@@ -49,7 +49,7 @@
 
 理论上游快照包含 20 章、104 篇笔记，已全部进入首页理论目录。理论关联共 311 条，已全部完成人工审核并标为 `approved`；当前开放课程的 311 张已批准关联已迁移到结构化上下文卡片并绑定到对应的中文课程标题，展开后提供直觉、关键点、应用和自检问题。T7 新增最后 15 个独立理论条目后，104 / 104 个理论目标均可进入应用内版本化中文阅读，其中 6 个因上游源文件为空而返回空正文。应用还会对相同的理论目标去重，并在存在中文正文时保留不同目标的英文入口。第 15 课的中心极限定理卡指向稳定标识 `theory/chapter-04-statistics/03-sampling`，并进入对应的版本化中文全文。
 
-当前 104 个理论条目均满足 `status: reviewed`、来源路径和 SHA-256 三重发布条件，包括既有《抽样》、T1–T6 的 88 篇批次内容及 T7 的最后 15 篇。它们是针对本地同步到 `main` 的快照审核的版本化中文内容；审核 revision 仅用于追溯，目录和阅读器中的原文入口均指向官方 `HenryNdubuaku/maths-cs-ai-compendium` 最新英文 `main`。T7 的 6 个空源条目不补造标题或正文，后续上游若加入内容，现有指纹将失配并触发待同步降级。
+当前 104 个理论条目均满足 `status: reviewed`、来源路径和 SHA-256 三重发布条件，包括既有《抽样》、T1–T6 的 88 篇批次内容及 T7 的最后 15 篇。它们是针对本地同步到 `main` 的快照审核的版本化中文内容；审核 revision 仅用于追溯，目录和阅读器中的原文入口均指向官方 `HenryNdubuaku/intelligent-systems-compendium` 最新英文 `main`。本地目录和来源元数据沿用 `maths-cs-ai-compendium` 标识，锁定的审核快照不变。T7 的 6 个空源条目不补造标题或正文，后续上游若加入内容，现有指纹将失配并触发待同步降级。
 
 术语基线见 [`docs/translation-glossary.md`](translation-glossary.md)；此前 89 篇理论译文的中英复核见 [`docs/theory-translation-review.md`](theory-translation-review.md)，T7 的逐篇来源、结构与审核结论见 [`docs/t7-theory-review.md`](t7-theory-review.md)。
 

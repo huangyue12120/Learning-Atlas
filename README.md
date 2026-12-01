@@ -116,6 +116,8 @@ npm test
 
 两个 Git submodule 均跟踪各自的 `main`。这不会在 clone 或每日检查时自动发布新内容：父仓库的每个提交仍记录确定的子模块 commit，以便复现已审核版本。
 
+理论上游已迁移至 `HenryNdubuaku/intelligent-systems-compendium`；本地目录名及内容元数据中的 `maths-cs-ai-compendium` 标识保持不变。已有 checkout 更新后，先运行 `git submodule sync --recursive`，再运行 `git submodule update --init --recursive`，将拉取地址切换至新仓库。
+
 ```bash
 # 只检查上游 main 是否有待审核的新提交
 python3 scripts/manage_upstreams.py --check
@@ -157,7 +159,7 @@ GitHub Actions 的命名采用统一的 `<类别> / <动作与对象>` 形式：
 本项目通过 Git submodule 引入两个只读、可追溯的上游来源：
 
 - [`ai-engineering-from-scratch`](https://github.com/rohitg00/ai-engineering-from-scratch)（MIT）
-- [`maths-cs-ai-compendium`](https://github.com/HenryNdubuaku/maths-cs-ai-compendium)（Apache-2.0）
+- [`intelligent-systems-compendium`](https://github.com/HenryNdubuaku/intelligent-systems-compendium)（Apache-2.0；本地目录为 `maths-cs-ai-compendium`）
 
 根项目原创软件代码（包括本地应用、脚本、测试和配置）采用 [Apache-2.0](LICENSE)。原创文档、设计材料和独立中文学习内容采用 [CC BY 4.0](LICENSE-CONTENT.md)。上游衍生译文和代码片段仍分别受上游 MIT 或 Apache-2.0 约束，并保留归属、来源指纹与变更说明；字体、npm 依赖和其他第三方资产继续使用各自许可证。已知边界和再分发提示见 [第三方归属清单](THIRD_PARTY_NOTICES.md)；这些文件不替代各上游或第三方的完整法律文本。
 

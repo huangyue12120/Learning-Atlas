@@ -51,7 +51,7 @@ const phases = [
 type Phase = typeof phases[number];
 const curriculumPhases = phases;
 const defaultLessonId = "practice/00-setup-and-tooling/01-dev-environment";
-const officialTheoryRepository = "https://github.com/HenryNdubuaku/maths-cs-ai-compendium";
+const officialTheoryRepository = "https://github.com/HenryNdubuaku/intelligent-systems-compendium";
 
 type LearningState = {
   completed: boolean;
@@ -191,7 +191,7 @@ function yamlList(block: string, key: string) {
 function sourceUrl(repository: string, revision: string, path: string) {
   const repositories: Record<string, string> = {
     "ai-engineering-from-scratch": "https://github.com/rohitg00/ai-engineering-from-scratch",
-    "maths-cs-ai-compendium": "https://github.com/HenryNdubuaku/maths-cs-ai-compendium"
+    "maths-cs-ai-compendium": officialTheoryRepository
   };
   const base = repositories[repository];
   if (!base) throw new Error(`Unknown source repository: ${repository}`);

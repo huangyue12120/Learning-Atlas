@@ -19,7 +19,7 @@ from published_scope import THEORY_REPOSITORY, expected_adaptation, is_theory_no
 
 UPSTREAM_URLS = {
     "ai-engineering-from-scratch": "https://github.com/rohitg00/ai-engineering-from-scratch",
-    "maths-cs-ai-compendium": "https://github.com/HenryNdubuaku/maths-cs-ai-compendium",
+    "maths-cs-ai-compendium": "https://github.com/HenryNdubuaku/intelligent-systems-compendium",
 }
 FRONT_MATTER = re.compile(r"\A---\r?\n(?P<body>.*?)\r?\n---\r?\n", re.DOTALL)
 SOURCE_BLOCK = re.compile(

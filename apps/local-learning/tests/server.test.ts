@@ -153,7 +153,7 @@ const emptyT7TheoryIds = new Set([
   "theory/chapter-20-bleeding-edge-ai/05-brain-machine-interfaces"
 ]);
 
-const officialTheoryMainUrl = /^https:\/\/github\.com\/HenryNdubuaku\/maths-cs-ai-compendium\/blob\/main\//;
+const officialTheoryMainUrl = /^https:\/\/github\.com\/HenryNdubuaku\/intelligent-systems-compendium\/blob\/main\//;
 
 afterEach(() => {
   while (cleanups.length) cleanups.pop()?.();
@@ -691,12 +691,12 @@ test("publishes the reviewed CLT theory card for statistics", async () => {
     ],
     application: "从一个偏斜总体反复抽取不同大小的样本，绘制样本均值分布，并比较其形状和标准差随样本量的变化。",
     checkQuestion: "样本量从 25 增加到 100 时，其他条件不变，样本均值的标准误差应缩小到原来的多少？",
-    sourceUrl: "https://github.com/HenryNdubuaku/maths-cs-ai-compendium/blob/main/chapter%2004%20-%20statistics/03.%20sampling.md",
+    sourceUrl: "https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2004%20-%20statistics/03.%20sampling.md",
     theoryId: "theory/chapter-04-statistics/03-sampling",
     readKind: "internal",
     readLanguage: "zh",
     readUrl: "/theory?theoryId=theory%2Fchapter-04-statistics%2F03-sampling",
-    latestSourceUrl: "https://github.com/HenryNdubuaku/maths-cs-ai-compendium/blob/main/chapter%2004%20-%20statistics/03.%20sampling.md"
+    latestSourceUrl: "https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2004%20-%20statistics/03.%20sampling.md"
   }]);
 });
 
@@ -1060,7 +1060,7 @@ test("publishes the reviewed sampling theory reader and rejects unsafe resources
   assert.equal(sampling.readKind, "internal");
   assert.equal(sampling.readLanguage, "zh");
   assert.match(sampling.readUrl, /^\/theory\?theoryId=/);
-  assert.match(sampling.sourceUrl, /^https:\/\/github\.com\/HenryNdubuaku\/maths-cs-ai-compendium\/blob\/main\//);
+  assert.match(sampling.sourceUrl, officialTheoryMainUrl);
   const response = await fetch(`${baseUrl}/api/theory/content?theoryId=${encodeURIComponent(theoryId)}`);
   assert.equal(response.status, 200);
   const content = await response.json();
@@ -1068,7 +1068,7 @@ test("publishes the reviewed sampling theory reader and rejects unsafe resources
   assert.equal(content.source.branch, "main");
   assert.equal(content.source.revision, "main");
   assert.equal(content.source.reviewedRevision, "9850ee574a370bc1cde59de98b394e953775b67d");
-  assert.equal(content.sourceUrl, "https://github.com/HenryNdubuaku/maths-cs-ai-compendium/blob/main/chapter%2004%20-%20statistics/03.%20sampling.md");
+  assert.equal(content.sourceUrl, "https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2004%20-%20statistics/03.%20sampling.md");
   assert.equal((content.markdown.match(/!\[/g) ?? []).length, 2);
   assert.equal((content.markdown.match(/^\$\$/gm) ?? []).length, 2);
   assert.equal((content.markdown.match(/```python/g) ?? []).length, 3);
