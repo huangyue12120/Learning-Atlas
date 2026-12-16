@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/18-ethics-safety-alignment/16-red-team-tooling-garak-llamaguard-pyrit/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 95c683baf99bd6286d226542b0816100708cae0f13cb7f0346d81f5b476cd5d4
   anchor:
     heading: Evaluation pitfalls
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 06 - machine learning/02. gradient machine learning.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: e9c5575ef27ceca98c958218c3c4d79d143fa074329bd6d947f4c0d3f8d6501a
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 2edc6dedbbbce51d68d4e4e27b229e3ff61a099e174fcef83420717d6ea3a181
   anchor:
     heading: Gradient Machine Learning
     slug: gradient-machine-learning

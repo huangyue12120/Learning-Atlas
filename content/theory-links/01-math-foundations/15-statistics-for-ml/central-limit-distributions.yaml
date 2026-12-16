@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/01-math-foundations/15-statistics-for-ml/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 03f4ef8f81f9ed57a1ea5e452d55a6ad7d8d80c136410a4c0acf437032d2504a
   anchor:
     heading: "Central Limit Theorem: Practical Implications"
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 04 - statistics/03. sampling.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 5d0f6c44422854b60f9027fa8411be8c54e78f08e827e9f0e5216e39e0f9f56d
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 817e2b3b41967ced7934226956c1a3b973cce219369d8b372b244bab930af9fa
   anchor:
     heading: Sampling
     slug: sampling

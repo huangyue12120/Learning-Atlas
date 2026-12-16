@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/22-voice-agents-pipecat-livekit/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "35a8d8f98837a5f06631800e84ebe0fea655e4f36149026091498193392806f4"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "7936f02d8f715f633f08dd191519290e4c502778908aec953b1e0e88da946525"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "Pipecat pipeline 使用哪两个数据流方向？",
       "options": [
-        "Read 和 write",
-        "Hot 和 cold",
-        "Inbound 和 outbound",
-        "DOWNSTREAM（从 source 到 sink）和 UPSTREAM（反馈、取消、插话）"
+        "读与写，取决于哪阶段持有缓冲区",
+        "热与冷，取决于阶段是否预热",
+        "入站与出站，取决于通话线路方向",
+        "DOWNSTREAM 从源到汇，UPSTREAM 传递反馈、取消和插话控制"
       ],
       "correct": 3,
       "explanation": "Frame 会沿 DOWNSTREAM 方向从 source 流向 sink，并沿 UPSTREAM 方向传递控制和取消信号。"
@@ -39,26 +39,26 @@
       "stage": "check",
       "question": "LiveKit Agents 提供哪两类 voice agent？",
       "options": [
-        "BatchAgent 和 StreamAgent",
-        "TextAgent 和 SpeechAgent",
-        "MultimodalAgent（直接处理音频）和 VoicePipelineAgent（STT/LLM/TTS 级联）",
-        "LocalAgent 和 CloudAgent"
+        "BatchAgent 与 StreamAgent，按音频是否缓冲区分",
+        "TextAgent 与 SpeechAgent，按输入是键入还是口述区分",
+        "MultimodalAgent 直接处理音频，VoicePipelineAgent 采用 STT/LLM/TTS 级联",
+        "LocalAgent 与 CloudAgent，按模型权重托管位置区分"
       ],
       "correct": 2,
-      "explanation": "MultimodalAgent 直接处理音频（类似 Realtime）；VoicePipelineAgent 使用 STT→LLM→TTS，以获得文本级控制。"
+      "explanation": "本题按冻结课程列出的 MultimodalAgent 和 VoicePipelineAgent 区分直接音频与级联路径。编者注：类名具有版本范围，不应直接当作其他版本的可用 API；课程外版本迁移需另行核验。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "什么是 barge-in（插话）？它如何处理？",
       "options": [
-        "LLM 成本突然升高；减少 token",
-        "用户在 Agent 说话时打断；UPSTREAM cancel frame 会让 TTS 在话语中途停止",
-        "Captcha 失败；重试",
-        "服务商中断；切换区域"
+        "服务商某区域故障；切换流量",
+        "用户打断 Agent 说话；用上行取消帧停止 TTS",
+        "长提示词造成成本上升；裁剪提示并限制输出",
+        "通话中的验证码失败；换代理会话重试"
       ],
       "correct": 1,
-      "explanation": "Barge-in 是用户打断；Pipecat 通过 UPSTREAM cancellation 干净地处理这种情况。"
+      "explanation": "插话要求取消或截断正在输出的语音，并协调后续生成与对话状态。编者注：具体帧传播与处理取决于管线实现，不能只发取消信号就保证所有缓冲音频和副作用已经停止。"
     },
     {
       "id": "q5",
@@ -71,17 +71,17 @@
         "约 5000 毫秒"
       ],
       "correct": 0,
-      "explanation": "高品质方案的延迟约为 450–600 毫秒；800–1200 毫秒很常见；超过 1500 毫秒就会让人感觉系统失灵。"
+      "explanation": "本题识别课程的体验目标：约 450–600 毫秒。编者注：体验还取决于语言、停顿检测、网络与测量起止点；这些是课程经验范围，不是所有语音产品的统一标准。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "如果忽略 STT confidence，会出现什么问题？",
       "options": [
-        "通话成本降低",
-        "延迟改善",
-        "TTS 速度加快",
-        "低置信度转写被当作绝对事实提供给 LLM，导致错误答案；应根据 confidence 做门控或请求确认"
+        "费用更低，因为 STT 服务商对噪声音频少收费",
+        "跳过噪声音频的重试，延迟改善",
+        "TTS 在 LLM 回复前启动，因此更快",
+        "低置信转写被当作事实，应按置信度筛查或请求确认"
       ],
       "correct": 3,
       "explanation": "把低置信度的 STT 结果当成事实，是 voice agent 的主要失败模式之一。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "为什么本课建议在发布前把各组件的延迟相加？",
       "options": [
-        "WebRTC 要求必须这样做",
-        "每个组件增加 50–200 毫秒；总和决定体验是否会让人感觉失灵",
-        "服务商按延迟计费",
-        "它满足合规要求"
+        "WebRTC 会拒绝超过固定总延迟的通话",
+        "各组件可能各增 50–200 毫秒，累计会影响对话体验",
+        "服务商按延迟计费，因此总延迟决定月费",
+        "为满足某些地区的录音合规要求"
       ],
       "correct": 1,
-      "explanation": "发布前应把整条链路（VAD + STT + LLM + TTS + transport）相加；目标延迟必须很紧。"
+      "explanation": "应为 VAD、STT、LLM、TTS 和传输分配延迟预算，并测量端到端体验。编者注：流式阶段可能重叠，不能把各阶段完整耗时简单相加当作实测首音延迟；50–200 毫秒是课程估计。"
     }
   ]
 }

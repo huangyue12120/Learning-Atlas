@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/13-llm-observability/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "f0ae301248818c070382324e9b0b5f811a773b7a44e8ecb9b6202109ef91a8c2"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "5d8192aaca58eb141de3016f087c1a61a20f0db6b306135dd5edd0b93bcf215c"
   },
   "status": "reviewed",
   "questions": [
@@ -13,18 +13,18 @@
       "stage": "pre",
       "question": "本课如何划分 2026 年的 LLM 可观测性市场？",
       "options": [
-        "开发平台（捆绑评估、提示词和会话）与网关/遥测工具",
-        "Python 与 TypeScript",
-        "供应商与开源",
-        "本地部署与云端"
+        "整合评估、提示与会话的开发平台，以及网关/遥测工具",
+        "深度支持笔记本的 Python 工具，以及偏 Web 的 TypeScript 工具",
+        "供应商托管 SaaS，以及社区支持的自托管开源工具",
+        "VPC 内部署，以及完全托管的多租户云 SaaS"
       ],
       "correct": 0,
-      "explanation": "本课按功能把市场分成两类：捆绑评估、提示词管理与会话回放的开发平台（LangSmith、Langfuse、Opik），以及只做遥测的网关/插桩工具（Helicone、Phoenix 等）。按语言、供应商/开源、本地/云来分都不是课文使用的划分维度。"
+      "explanation": "这是本课按功能组织的两类角色。编者注：产品可能横跨两类，不能由此推断某产品只提供遥测而没有评估能力。"
     },
     {
       "id": "q2",
       "stage": "check",
-      "question": "哪款工具被定位为 MIT 许可、强自托管能力，并提供每月 50K 事件免费云层？",
+      "question": "本课用哪款工具举例说明可自托管的观测平台及其所列云端免费配额？",
       "options": [
         "Phoenix",
         "Arize AX",
@@ -32,59 +32,59 @@
         "Langfuse"
       ],
       "correct": 3,
-      "explanation": "本课把 Langfuse 描述为核心 MIT/Apache 许可、可 Docker 自托管，并提供每月 50K events 的免费云层。Phoenix 是 Elastic License、LangSmith 是商业且仅 Enterprise 自托管、Arize AX 是商业产品，都不符合这组特征。"
+      "explanation": "课程对应例子是 Langfuse。编者注：许可证应按组件与版本核对，云端免费额度会变化；本题不对其他工具的许可证或当前配额作判断。"
     },
     {
       "id": "q3",
       "stage": "check",
-      "question": "相对于 Datadog 等单体可观测栈，Arize AX 的主要规模主张是什么？",
+      "question": "本课转述 Arize AX 的哪项大规模成本主张？",
       "options": [
-        "始终更贵",
-        "通过零拷贝 Iceberg/Parquet 集成，在大规模下约便宜 100 倍",
-        "每天少于 100 万事件免费",
+        "每天低于 100 万事件免费",
+        "通过零拷贝 Iceberg/Parquet 集成，声称大规模下约便宜 100 倍",
+        "每条 trace 存两种格式，因此所有规模下都更贵",
         "便宜 10%"
       ],
       "correct": 1,
-      "explanation": "Arize AX 把 trace 以 Parquet 存在你自己的 S3，通过零拷贝 Iceberg/Parquet 集成直接读取，声称大规模下比 Datadog 这类单体栈便宜约 100 倍。“始终更贵”“每天 100 万事件免费”“便宜 10%”都不是课文的主张。"
+      "explanation": "题目识别课程转述的零拷贝集成及成本主张。编者注：100 倍不是本地验证结果，实际账单取决于保留期、查询、存储和服务定价。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "本课称哪一层是错误的可移植性插桩位置？",
       "options": [
-        "在 HTTP/OpenAI SDK 层插桩",
+        "在 HTTP/OpenAI SDK 层插桩，因为这会隐藏词元数",
         "成功请求只采样 5%",
-        "使用 OpenTelemetry GenAI 语义约定",
-        "把插桩写进 Agent 框架，因为这会把系统绑定到该框架"
+        "采用 OpenTelemetry GenAI 语义约定，因为这会绑定供应商",
+        "只在智能体框架内部插桩，导致与该框架耦合"
       ],
       "correct": 3,
-      "explanation": "在智能体框架内部插桩会让系统与该框架耦合，所以本课称之为错误的位置；应在 HTTP/OpenAI-SDK 层用 OpenTelemetry GenAI 约定插桩才可移植。HTTP/SDK 层插桩、GenAI 约定本身都是正确做法，5% 采样是另一话题，不是“错误的插桩层”。"
+      "explanation": "框架独有的遥测会增加替换成本，标准化底层观测有助于移植。编者注：框架内部 span 仍有诊断价值，可以与 SDK 和网络层观测组合。"
     },
     {
       "id": "q5",
       "stage": "post",
-      "question": "本课认为 2026 年工具间的 OpenTelemetry 互操作层是哪组约定？",
+      "question": "本课为生成式 AI 观测互操作列举了哪类 OpenTelemetry 约定？",
       "options": [
-        "GenAI 语义约定（gen_ai.system、gen_ai.request.model、gen_ai.usage.input_tokens）",
-        "OTel HTTP 语义约定",
-        "OTel messaging 语义约定",
-        "OTel database 语义约定"
+        "GenAI 语义约定，例如 gen_ai.system、gen_ai.request.model、gen_ai.usage.input_tokens",
+        "HTTP 语义约定，例如 http.request.method、http.route、http.response.status_code",
+        "消息语义约定，例如 messaging.system、messaging.operation.name、messaging.destination.name",
+        "数据库语义约定，例如 db.system.name、db.operation.name、db.collection.name"
       ],
       "correct": 0,
-      "explanation": "本课指出 OpenTelemetry 在 2025 年末发布的 GenAI 语义约定（gen_ai.system、gen_ai.request.model、gen_ai.usage.input_tokens）是让各工具互操作的粘合层。HTTP、messaging、database 语义约定面向别的领域，不是 LLM 工具间的互操作约定。"
+      "explanation": "课程列举 GenAI 语义约定以统一模型请求和用量观测。编者注：字段名称与稳定性随规范版本变化，实施时须固定规范版本，不能照搬为永久字段契约。"
     },
     {
       "id": "q6",
       "stage": "post",
-      "question": "为什么每天超过 100 万请求后保留全部 trace 无法扩展？",
+      "question": "本课在高请求量下建议采样 trace 的主要经济原因是什么？",
       "options": [
-        "供应商会阻止它",
-        "Phoenix 只支持 100 万 trace",
-        "保留存储成本可能超过 LLM 调用本身，团队必须采样（例如 100% 错误、100% 高成本、5% 成功）",
-        "OpenTelemetry 限制 trace 数量"
+        "供应商会阻止日请求超过 100 万的账户保留全部 trace",
+        "Phoenix 每项目最多支持 100 万条 trace，随后拒绝所有 span",
+        "保留成本可能超过模型调用成本，适当采样成功请求可控制开销",
+        "OpenTelemetry 默认导出器将每日 span 固定限制为 100 万"
       ],
       "correct": 2,
-      "explanation": "每天超过 100 万请求后，保留全部 trace 的存储成本可能超过 LLM 调用本身，所以必须按规则采样（100% 错误、100% 高成本、5% 成功）。这与供应商阻止、Phoenix 限 100 万 trace、OpenTelemetry 限制 trace 数量都无关。"
+      "explanation": "采样用于控制遥测的存储与分析开销。编者注：100 万请求不是不可扩展的硬阈值，5% 成功采样也不是通用比例；应按事件大小、诊断需求和预算设计。"
     }
   ]
 }

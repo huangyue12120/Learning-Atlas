@@ -4,19 +4,23 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 01 - vectors/04. products.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 9e83fbd97192fa1a0ddaa70c35ed82b517360285b3d01df2faa039b13cfc0ce8
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 4a1adfa4f92597f94e58288e30d90dc5c6a370df56667ba1185ed4da8f091657
 status: reviewed
 ---
 # 向量乘积
 
 *向量乘积是衡量相似度和计算投影的基础工具。本文件涵盖内积、点积、余弦相似度、叉积和外积；这些运算支撑 AI 中的注意力机制、嵌入表示和几何推理。*
 
+**编者注：**原文简介提到外积，但正文实际继续介绍标量三重积和向量三重积，没有给出外积定义或示例。
+
 - 我们已经看到向量可以相加和缩放。两个向量也可以相乘，但乘法有多种定义，每一种都回答不同的问题。
 
 - **内积**是一个通用概念：它接收两个向量并返回一个标量，是“向量相乘”的抽象定义。
 
 - 任何内积都必须满足三条规则：
+
+**编者注：**这里讨论实向量空间上的内积。复向量空间中应使用共轭对称性，并在其中一个变量上采用共轭线性，不能直接套用下面的实数对称公式。
 
     - **正定性**：$\langle \mathbf{v}, \mathbf{v} \rangle \geq 0$，且仅当 $\mathbf{v}$ 为零向量时取等号。向量与自身的内积总是非负的。
 
@@ -37,7 +41,7 @@ $$\mathbf{a} \cdot \mathbf{b} = \|\mathbf{a}\| \, \|\mathbf{b}\| \cos(\theta)$$
 
 - 这个公式把点积与两个向量的夹角 $\theta$ 联系起来。结果反映了两个向量方向的一致程度。
 
-- 如果它们指向相同的方向（$\theta = 0°$），$\cos(\theta) = 1$ 并且点积最大化。
+- 如果它们指向相同的方向（$\theta = 0°$），$\cos(\theta) = 1$ 并且点积最大化。**编者注：**这里的最大值以两个向量的模长固定为前提；如果允许任意增大模长，点积并没有有限的全局最大值。
 
 - 如果它们是正交的（$\theta = 90°$），$\cos(\theta) = 0$ 并且点积恰好为零。这给我们一个精确的测试来检查正交性。
 
@@ -46,6 +50,8 @@ $$\mathbf{a} \cdot \mathbf{b} = \|\mathbf{a}\| \, \|\mathbf{b}\| \cos(\theta)$$
 - 向量与自身相乘给出其模的平方：$\mathbf{a} \cdot \mathbf{a} = \|\mathbf{a}\|^2$。
 
 - 点积还可以计算投影。$\mathbf{a}$ 在 $\mathbf{b}$ 上的投影是：
+
+**编者注：**投影公式要求 $\mathbf{b} \neq \mathbf{0}$；后面的余弦相似度和夹角公式要求两个向量均非零，否则分母为零。
 
 $$\text{proj}_{\mathbf{b}}(\mathbf{a}) = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{b}\|^2} \, \mathbf{b}$$
 - 想象一道光垂直照向 $\mathbf{b}$ 所在的直线。$\mathbf{a}$ 在这条直线上的投影就是它的影子，表示 $\mathbf{a}$ 沿 $\mathbf{b}$ 方向的分量。
@@ -75,7 +81,7 @@ $$\|\mathbf{a} \times \mathbf{b}\| = \|\mathbf{a}\| \, \|\mathbf{b}\| \sin(\thet
 
 - 当三个向量通过两种乘法组合时，我们得到的是 **三重积**。
 
-- **标量三重积** $\mathbf{a} \cdot (\mathbf{b} \times \mathbf{c})$ 先计算两个向量的叉积，再与第三个向量做点积。结果是一个标量，其绝对值等于三个向量张成的平行六面体体积。
+- **标量三重积** $\mathbf{a} \cdot (\mathbf{b} \times \mathbf{c})$ 先计算两个向量的叉积，再与第三个向量做点积。结果是一个标量，其绝对值等于三个向量张成的平行六面体体积。**编者注：**原文直接将它称为体积；三重积本身带定向符号，几何体积应取绝对值。
 
 - 如果标量三重积为零，三个向量就**共面**，它们张成的体积为零。
 
@@ -89,6 +95,25 @@ $$\mathbf{a} \times (\mathbf{b} \times \mathbf{c}) = (\mathbf{a} \cdot \mathbf{c
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 计算两个向量的点积，并使用它来找到它们之间的角度。尝试将它们设置为正交、平行或相反，看看角度如何变化。
+
+**编者注：**下列代码保留上游示例。推广到其他浮点输入时，应先排除零模长，再将计算出的余弦值限制到 $[-1, 1]$，避免舍入误差使反余弦产生 NaN。第二个任务中的精确等零适合给定的轴向示例；一般浮点向量应使用容差判断正交。
+**PyTorch**
+
+```python
+import torch
+
+a = torch.tensor([1.0, 2.0, 3.0])
+b = torch.tensor([4.0, -1.0, 2.0])
+
+dot = torch.dot(a, b)
+angle = torch.arccos(dot / (torch.linalg.norm(a) * torch.linalg.norm(b)))
+
+print(f"Dot product: {dot.item()}")
+print(f"Angle: {torch.rad2deg(angle).item():.1f}°")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -103,6 +128,23 @@ print(f"Angle: {jnp.degrees(angle):.1f}°")
 ```
 
 2. 计算两个三维向量的叉积，并通过检查其与每个原始向量的点积是否为零来验证结果是垂直的。
+**PyTorch**
+
+```python
+import torch
+
+a = torch.tensor([1.0, 0.0, 0.0])
+b = torch.tensor([0.0, 1.0, 0.0])
+
+cross = torch.linalg.cross(a, b)
+
+print(f"a x b = {cross}")
+print(f"Perpendicular to a: {(torch.dot(cross, a) == 0).item()}")
+print(f"Perpendicular to b: {(torch.dot(cross, b) == 0).item()}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -115,3 +157,5 @@ print(f"a x b = {cross}")
 print(f"Perpendicular to a: {jnp.dot(cross, a) == 0}")
 print(f"Perpendicular to b: {jnp.dot(cross, b) == 0}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2001%20-%20vectors/04.%20products.md)中追溯。

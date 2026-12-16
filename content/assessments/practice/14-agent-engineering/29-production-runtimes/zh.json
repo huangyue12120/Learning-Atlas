@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/29-production-runtimes/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "7adb8e50ca4aa6a64b1cb243308db76c4d7eab04b5ddf4d64d67f67c2b819644"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "6a177e4cf0ab4c6c22d9b97884e05a1c7e0a59f0f3bd18f19b8f0d3ab79273ad"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "本课列出的六种 runtime 形态是什么？",
       "options": [
-        "Map、filter、reduce、fold、scan、group",
-        "Request-response、streaming、durable execution、queue-based、event-driven、scheduled",
-        "REST、gRPC、GraphQL、WebSocket、SSE、MQTT",
-        "Read、write、exec、fork、exit、wait"
+        "函数式管线中的 map、filter、reduce、fold、scan、group",
+        "请求响应、流式、持久执行、队列、事件驱动、定时",
+        "REST、gRPC、GraphQL、WebSocket、SSE、MQTT 传输协议",
+        "操作系统中的 read、write、exec、fork、exit、wait"
       ],
       "correct": 1,
       "explanation": "这六种就是 runtime 形态；应先选择形态，再选择框架。"
@@ -26,36 +26,36 @@
       "stage": "pre",
       "question": "什么时候 request-response 不合适？",
       "options": [
-        "用于内部服务时",
-        "任务耗时超过约 30 秒，用户会挂起请求而 Worker 不断堆积时",
-        "用于 REST API 时",
-        "用于 1 秒的分类任务时"
+        "其他团队通过私有网络调用内部服务时",
+        "任务持续约三十秒以上，用户放弃等待且 Worker 积压时",
+        "REST API，因为 HTTP 不能携带 Agent 的响应体",
+        "一秒分类任务"
       ],
       "correct": 1,
-      "explanation": "同步 HTTP 只适合短任务；长任务需要 queue、durable 或 event 形态。"
+      "explanation": "长任务常需异步作业、进度反馈或持久恢复，避免长期占用请求处理资源。编者注：三十秒是课程经验值，适用性还取决于网关超时、并发和用户体验，并非 HTTP 的固定上限。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "durable execution 的核心属性是什么？",
       "options": [
-        "更低的 token 成本",
-        "更快的推理",
-        "原生语音支持",
-        "每一步之后都保存状态检查点，因此运行时在失败后可以从最后一个成功步骤恢复"
+        "跳过重试中每次重复模型调用，因此词元成本更低",
+        "跨步骤复用注意力缓存，因此推理更快",
+        "检查点保存每轮音频，因此原生支持语音",
+        "按持久边界保存状态，失败后从最近有效进度恢复"
       ],
       "correct": 3,
-      "explanation": "Checkpoint-and-resume 是关键差异；LangGraph 是本课引用的示例。"
+      "explanation": "关键是保存可恢复状态与执行进度。编者注：实际保存粒度由运行时决定，外部调用需处理幂等性；持久执行不等于每个副作用都恰好发生一次。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "Anthropic 的哪项观察支持为长时程 Agent 使用 queue-based runtime？",
       "options": [
-        "任务必须同步运行",
-        "任务总能在 5 秒内完成",
-        "Computer use 公告指出：每个任务包含几十到几百步是正常情况",
-        "Cron 可以解决所有问题"
+        "任务必须在一个网页请求处理器内同步完成",
+        "任务总在五秒内完成，所以不需要队列",
+        "计算机使用任务可能包含几十至几百步",
+        "Cron 可以解决所有问题，Worker 队列没有价值"
       ],
       "correct": 2,
       "explanation": "Anthropic 指出每个任务几十到几百步是正常的；这种工作负载需要队列或 durable runtime。"
@@ -63,41 +63,41 @@
     {
       "id": "q5",
       "stage": "check",
-      "question": "本课所说的“observability 是 load-bearing”是什么意思？",
+      "question": "本课强调长任务中的可观测性承担什么作用？",
       "options": [
-        "服务商要求用它计费",
-        "日志很好看",
-        "磁盘会被填满",
-        "没有 OTel GenAI span 和 Langfuse/Phoenix/Opik 后端，就无法调试在第 40 步失败的多步骤 Agent"
+        "服务商必须用用户发送的 span 流计费",
+        "只要 trace 界面漂亮，Agent 就可靠",
+        "长任务 trace 一天内必然填满磁盘",
+        "用 OTel GenAI 和轨迹后端等手段定位第四十步的失败"
       ],
       "correct": 3,
-      "explanation": "对于多步骤 Agent，observability 不是可选项；它决定了你是在调试，还是只能从头重放。"
+      "explanation": "多步轨迹、状态与错误记录有助于定位中途失败。编者注：课程列举的平台是实现示例，不是调试的唯一必要依赖；其他具有足够覆盖的日志与追踪系统也可支持定位。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "为什么 queue worker 必须有 dead-letter queue（DLQ）？",
       "options": [
-        "DLQ 会让任务更快",
-        "没有 DLQ，失败任务会静默消失",
-        "DLQ 是加密的",
-        "AWS 要求必须使用 DLQ"
+        "DLQ 会让重试任务运行得快得多",
+        "缺少 DLQ 等失败保留机制，失败任务可能静默丢失",
+        "DLQ 默认静态加密",
+        "AWS 要求每个队列都有 DLQ"
       ],
       "correct": 1,
-      "explanation": "失败任务如果没有 DLQ 就会消失；DLQ 是存放失败任务的“停车场”。"
+      "explanation": "DLQ 可保存超过重试预算的失败任务以便诊断和处置。编者注：没有 DLQ 并不必然丢任务，取决于确认、重试与保留策略；其他可靠失败存储也可承担此职责。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "本课建议将 cron 形态的 Agent 与什么结合？",
       "options": [
-        "durable execution，使失败的夜间运行可以在下一次 tick 恢复",
-        "WebRTC",
-        "GPU autoscaler",
-        "Streaming SSE"
+        "持久执行，使失败的夜间任务在后续调度时恢复",
+        "WebRTC，使失败夜间任务向用户播放音频",
+        "GPU 自动扩缩，使失败任务得到更多计算资源",
+        "SSE 流式输出，实时报告每个词元"
       ],
       "correct": 0,
-      "explanation": "Cron + durable execution 可以从失败的定时运行中干净地恢复。"
+      "explanation": "定时触发配合持久进度可支持失败恢复。编者注：调度器还需选择恢复同一运行并处理并发和去重，下一次 tick 不会天然继续旧任务。"
     }
   ]
 }

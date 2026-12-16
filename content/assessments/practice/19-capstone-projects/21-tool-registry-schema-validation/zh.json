@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/21-tool-registry-schema-validation/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "d633a38e510733538d8dc46ca122c2badf9cadb00dca36124bb5999941b70fe1"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "8fcf8e6209a9e6c15c99bb1781540ff660c838a9feb99c82e985ef1306683a27"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "为什么工具 schema 与处理器分开注册？",
       "options": [
-        "处理器无法返回 JSON，必须经 schema 转换",
-        "schema 是可校验数据，handler 是不透明代码",
-        "schema 必须先编译成机器码才能调用处理器",
-        "schema 必须写成 YAML，不能与 Python 混用"
+        "处理器不附加 schema 就无法返回 JSON",
+        "让校验器保持为纯数据逻辑，处理器保持不透明",
+        "必须先编译 schema 才能加载处理器",
+        "schema 必须存放在每个处理器旁边的 YAML 文件中"
       ],
       "correct": 1,
       "explanation": "schema 描述输入结构，可由纯函数递归校验；处理器承担执行行为。二者分离后，校验无需执行工具代码。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "schema 要求 integer，却收到 `True`，本课校验器会怎样处理？",
       "options": [
-        "先强制转换为整数，再执行后续字段校验",
-        "利用 True 等于 1 的特性，视为整数通过",
-        "直接抛出未处理异常，中止整个进程",
-        "返回类型错误，不将 bool 当作 integer"
+        "静默转换为整数并传给处理器",
+        "把它当作 1 并作为整数传给处理器",
+        "抛出未处理异常并停止分派循环",
+        "返回类型错误，因为这里的 bool 不视为整数"
       ],
       "correct": 3,
       "explanation": "Python 中 bool 是 int 的子类，校验器需要额外排除 bool，才能保持 JSON 布尔值与整数的区别。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "为什么注册表不能充当安全边界？",
       "options": [
-        "因为处理器只能异步调用，不能立即拒绝",
-        "结构合法的参数仍可能触发处理器的不当行为",
-        "仅因注册表在进程内，移到进程外即可安全",
-        "仅因 schema 使用 JSON，换成 YAML 即可安全"
+        "因为处理器是 async，可能会在另一个线程运行",
+        "因为通过输入校验后，处理器仍可能行为不当",
+        "因为注册表在进程内并共享处理器内存",
+        "因为 schema 是 JSON，可在运行时编辑"
       ],
       "correct": 1,
       "explanation": "输入形状正确只说明参数符合声明。处理器的副作用、超时和隔离仍需分派器与沙箱等独立机制约束。"

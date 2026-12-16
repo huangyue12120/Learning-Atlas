@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/00-setup-and-tooling/09-data-management",
   "translationSha256": "15489b2d2a0040727033cab017e77670d04f914f001b0a6a823c4f4b888489a9",
-  "assessmentSha256": "76537fa9bec5eb945e0b362b79232c170449b79950535b21a3a7125f1c8e9d95",
-  "reviewedBy": "Codex 逐题语义核对；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "a00e526309c6c302d5c9290da39ab71f463c306bb448a39c1e6d70050a2f8f9d",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "splits",
       "status": "reviewed",
       "headingId": "step-5-data-splits",
       "quote": "**测试集**：训练结束后的最终评估（通常 10%）",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "数据划分步骤要求测试集用于训练完成后的最终评估，候选正确项索引 0。‘无偏’仅在测试集未被用于训练/调参且抽样方案适当时成立，不能把固定 10% 当普适比例。"
     },
     {
       "id": "hf-hub",
       "status": "reviewed",
       "headingId": "概念",
       "quote": "Hugging Face Hub 托管和共享模型、数据集及演示工件",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "概念段说明 Hugging Face Hub 托管和共享模型、数据集与演示工件，候选正确项索引 3；datasets 库是访问数据集的工具，不是 Hub 的全部用途。"
     },
     {
       "id": "parquet",
       "status": "reviewed",
       "headingId": "第-4-步-数据集格式",
       "quote": "Parquet 是最佳存储格式，Arrow 是内存中处理的格式",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。补充题干适用条件或修正解析中的绝对化说法。"
+      "reviewNote": "格式表将 Parquet 描述为列式、压缩且支持选择性读取；候选正确项索引 1。其优势依赖分析/列读取场景与数据，不能把正文‘最佳格式’理解为任何存储场景中的普遍结论。"
     },
     {
       "id": "streaming",
       "status": "reviewed",
       "headingId": "第-3-步-流式处理大型数据集",
       "quote": "流式模式逐行加载，无需下载完整数据。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "流式步骤说明按需创建 IterableDataset，不必下载完整数据集；候选正确项索引 2。仍会读取实际迭代所需数据，不等于零网络传输或可随机访问完整本地副本。"
     },
     {
       "id": "dvc",
       "status": "reviewed",
       "headingId": "第-7-步-处理大型文件",
       "quote": "需要跨机器复现精确实验时再使用 DVC。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "大型文件步骤说明 DVC 在 Git 中追踪小型指针、将实际数据存于远端，以便跨机器复现实验；候选正确项索引 3。与仅 .gitignore 相比，DVC 提供数据版本追踪，但仍依赖正确配置远端存储。"
     }
   ]
 }

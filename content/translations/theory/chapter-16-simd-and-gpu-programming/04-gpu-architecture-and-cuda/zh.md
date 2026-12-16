@@ -2,17 +2,17 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 16 - SIMD and GPU programming/04. GPU architecture and CUDA.md
+  path: chapter 19 - CUDA and GPU programming/02. GPU architecture and CUDA.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 743fc0eca70d66a19ea7630e5a4e7cca559f4f52283298a21b20c8a17737225f
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 92fdbf93d4670d0b580d15665cf0593c3e18ca42f40601e8f3239b3fb7fdd92e
 status: reviewed
 ---
 # GPU 架构与 CUDA
 
 *GPU 通过大规模并行计算推动了 AI 发展。本文介绍 CPU 与 GPU 的设计取舍、GPU 内存层级、用 C++ 编写 CUDA 程序、SIMT 执行、内存访问、同步、流、性能分析工具和 NVIDIA GPU 代际。*
 
-- 需要 CUDA 实例和完整示例时，可查看配套教程仓库：[CUDA 教程仓库](https://github.com/HenryNdubuaku/cuda-tutorials)。
+- 本章提供 19 个含完整可编译 `.cu` 源码与分步讲解的 CUDA 教程，见[第 05 篇：向量与统计](05.%20CUDA%20tutorials%20-%20vectors%20and%20statistics.md)、[第 06 篇：矩阵与稀疏内核](06.%20CUDA%20tutorials%20-%20matrices%20and%20sparse%20kernels.md)和[第 07 篇：深度学习、强化学习与库](07.%20CUDA%20tutorials%20-%20deep%20learning,%20RL%20and%20libraries.md)。
 
 - 现代 NVIDIA GPU 可能有超过 10,000 个 CUDA 运算核心，CPU 通常有少得多、结构更复杂的核心。原文列出的 GPU 1,000–20,000、CPU 4–128 只是不同硬件的数量级示例；两种“核心”不能直接按数量比较。GPU 的优势来自大量并行执行单元、高内存带宽和调度方式，适合处理规模大、并行度高的矩阵运算。
 
@@ -59,6 +59,8 @@ status: reviewed
 ## CUDA 编程模型
 
 - CUDA（Compute Unified Device Architecture）是 NVIDIA 的 GPU 编程模型。你编写在 GPU 上运行的**内核**，CUDA 再把内核工作分配给大量线程。
+
+- 冻结原文还介绍于 2026 年 9 月推出的 NVIDIA 官方 **[CUDA Rust（`NVIDIA/cuda-rust`）](https://github.com/NVIDIA/cuda-rust)**：`cuda-oxide` 经 `cargo oxide` 把单源 SIMT 内核编译到 PTX，`cutile-rs` 则经 Tile IR 编译较高层的 tile 内核。非 Python 实作通过该上游入口追溯。
 
 ### 层级：网格、线程块与线程
 
@@ -132,7 +134,7 @@ int main() {
     vector_add<<<grid_size, block_size>>>(d_a, d_b, d_c, n);
 
     // Copy result from GPU to CPU
-    cudaMemcpy(h_c, d_a, bytes, cudaMemcpyDeviceToHost);
+    cudaMemcpy(h_c, d_c, bytes, cudaMemcpyDeviceToHost);
 
     // Verify
     printf("c[0] = %f (expected 3.0)\n", h_c[0]);
@@ -374,7 +376,7 @@ temp = torch.empty(1024, 1024, device='cuda')  # microseconds, not milliseconds
 
 ### 基于性能分析的优化
 
-- 不要凭猜测优化。先分析瓶颈，针对它修改，再重新测量。第 16 章文件 01 的屋顶线模型可帮助判断内核更受带宽还是计算能力限制：
+- 不要凭猜测优化。先分析瓶颈，针对它修改，再重新测量。本章第 01 篇的屋顶线模型可帮助判断内核更受带宽还是计算能力限制：
 
     - **内存带宽受限**（算术强度低）：检查数据布局和内存合并访问，融合内核，评估较低精度。CPU 预取不适用于 CUDA GPU 内核。
     - **计算能力受限**（算术强度高）：在精度和数值结果允许时使用 Tensor Core，提高并行度或采用更合适的指令。
@@ -384,17 +386,54 @@ temp = torch.empty(1024, 1024, device='cuda')  # microseconds, not milliseconds
 
 ## NVIDIA GPU 代际
 
-| 代际 | 发布年份 | 主要变化 | AI 相关能力示例 |
+| 代际 | 发布年份 | 主要变化 | AI 相关能力（稠密 Tensor 峰值） |
 | --- | ---: | --- | --- |
 | Pascal（P100） | 2016 | HBM2、NVLink | 深度学习 GPU 的早期代表 |
 | Volta（V100） | 2017 | 引入 Tensor Core | FP16 峰值约 125 TFLOPS；不是 TF32 |
-| Ampere（A100） | 2020 | TF32、结构化稀疏、第三代 Tensor Core | TF32 峰值受 2:4 稀疏设置影响；稠密约 156 TFLOPS，稀疏峰值约 312 TFLOPS |
-| Hopper（H100） | 2022 | Transformer Engine、HBM3 | FP8 峰值可达约 989 TFLOPS，具体依型号和稀疏设置 |
-| Blackwell（B200） | 2024 | 第二代 Transformer Engine、NVLink 5、多芯片设计 | 原文列出 FP4 约 2.5 PFLOPS；峰值依配置和稀疏度而变 |
+| Ampere（A100） | 2020 | TF32、2:4 稀疏、第三代 Tensor Core | FP16/BF16 312 TFLOPS，TF32 156 TFLOPS |
+| Hopper（H100/H200） | 2022/2024 | FP8 Transformer Engine、TMA、HBM3/HBM3e | FP16/BF16 989 TFLOPS，FP8 1,979 TFLOPS；H200 最高 141 GB、4.8 TB/s |
+| Blackwell（B200/GB200） | 2024/2025 | 第五代 Tensor Core、TMEM、NVFP4、NVLink 5 | FP16/BF16 2,250 TFLOPS，FP8 4,500 TFLOPS，FP4 9,000 TFLOPS；192 GB HBM3e、最高 8 TB/s |
 
 - **Tensor Core** 是矩阵乘加单元。它的指令形状取决于硬件代际、数据类型和 API；不能固定说一条指令只算 $4 \times 4$ 矩阵或一个周期完成。对于 $4 \times 4$ 的输出块，普通 CUDA 核心按标量方式计算会执行 64 次乘加，而 Tensor Core 可用矩阵指令处理一块数据。FP16 输入、FP32 累加是常见组合之一。
 
-- **Transformer Engine** 随 Hopper 引入，可在支持的框架和模型中管理 FP8 量化、缩放和精度选择。实际精度策略并非对每层都自动在 FP8/FP16 间任意切换；吞吐量与模型质量取决于配方、硬件和工作负载。
+- **Transformer Engine** 在 Hopper/Blackwell 上管理层间精度与缩放，让敏感累加维持较高精度、大量矩阵乘法使用 FP8 或 FP4。**编者注：**上表保留冻结原文的稠密峰值口径；厂商在启用 2:4 结构稀疏时常列出两倍数值。型号、功率和精度配置必须一致，峰值也不等于实测吞吐或无损量化保证。
+
+## 现代 NVIDIA 架构：Hopper 与 Blackwell
+
+- 传统 CUDA 循环由线程计算地址、把 HBM 数据加载到共享内存、在 `__syncthreads()` 等待，然后执行 warp 矩阵指令。Hopper（H100/H200）和 Blackwell（B200/GB200）引入更多**异步硬件引擎**，使搬运、矩阵乘法与非矩阵计算交叠。
+
+### 张量内存加速器（TMA）
+
+- 多维 tile 搬运原本消耗线程的地址计算、边界检查与重排指令，以及寄存器和发射槽。Hopper 的 **Tensor Memory Accelerator** 是专用硬件拷贝引擎。
+- 一个线程即可发出引用**张量描述符**的异步 TMA 指令。描述符编码形状、步长、填充和减少共享内存 bank 冲突的 swizzle；后台搬运完成后通过 `mbarrier` 通知，其他线程可以继续计算。
+
+### 线程块集群与分布式共享内存
+
+- 经典模型包含线程、线程块与网格，块间通常经 L2/HBM 通信。Hopper 新增**线程块集群**，让一组线程块在同一 GPC 内协同调度并保证并发执行。原文以 2–16 个块举例；实际支持上限须按设备与配置查询。
+- 集群内线程块可经 **DSMEM（分布式共享内存）**访问彼此的共享内存；结合 TMA **多播**，一次 HBM 读取可把权重或 key tile 广播到多个块，减少重复流量。
+
+### Hopper `wgmma`、Blackwell `tcgen05` 与 TMEM
+
+- **Hopper `wgmma`**将矩阵乘加从 32 线程 warp 扩展到四个 warp、共 128 线程的 warp group。它异步执行，至少一个矩阵操作数直接来自共享内存，减少寄存器流量，并可与地址计算或 softmax 交叠。
+- **Blackwell `tcgen05` 与张量内存（TMEM）**针对大型矩阵累加器给寄存器带来的压力，在每个 SM 上提供原文所列的 256 KB 专用片上 TMEM，主要保存 Tensor Core 累加器，也可保存操作数 A。
+- 第五代 Tensor Core 指令 `tcgen05.mma` 在 CUTLASS 中称 **UMMA**；一个线程即可发射，集群中的两个块还可协同完成跨两个 SM 的矩阵乘法。累加器留在 TMEM，尾部处理 warp 经 `tcgen05.ld` 取出完成的 tile，再做缩放与激活。**编者注：**单线程发射不表示无需协调其他参与线程、异步屏障或内存生命周期。
+
+### FP8 与 NVFP4 Tensor Core
+
+- **FP8** 的 `E4M3` 为 4 位指数、3 位尾数，常用于重视精度的前向激活与权重；`E5M2` 为 5 位指数、2 位尾数，适用于动态范围较大的梯度。比 FP16 少一半字节，可提高有效带宽和支持该格式的计算吞吐，但不是所有内核都提速两倍。
+- **Blackwell NVFP4**使用原生 4 位运算，原文列 B200 稠密峰值最高 9,000 TFLOPS。为控制量化误差，每 16 个元素共享细粒度 FP8 缩放因子，并配合张量级 FP32 缩放。相较 FP8 可进一步减少存储和提高吞吐；模型精度仍需单独验证。
+
+### 硬件协同设计案例：FlashAttention-3
+
+- 原文比较 FlashAttention-2 在 H100 上约 35% 的峰值利用率与 **FlashAttention-3**（Shah 等，2024）约 75%、FP16/BF16 约 740 TFLOPS 及 FP8 超过 1.2 PFLOPS。关键是围绕 Hopper 异步原语重排算法，数字只适用于相应基准条件。
+- **warp 专门化**：生产者 warp 持续驱动 TMA，把 Q、K、V tile 从 HBM 搬到共享内存环形缓冲区；消费者 warp group 集中执行 `wgmma` 和在线 softmax。
+- **乒乓调度与 softmax 交错**：指数由吞吐较低的特殊函数单元（SFU）执行；一组 warp 计算第 j 块的指数与缩放时，另一组执行第 j+1 块的矩阵乘法，以隐藏非矩阵计算延迟。
+- **FP8 非相干处理**：量化 Q/K 前使用正交随机 Hadamard 变换 H，满足 $HH^T=I$。因此 $(QH)(KH)^T=QK^T$，未量化内积保持不变，而异常值能量被分散到更多维度。原文报告相较普通 FP8 注意力约 2.6 倍的 RMSE 改善；量化后的结果仍有误差。
+
+### CUTLASS 与 CuTe 布局代数
+
+- 手工协调 TMA 描述符、共享内存 swizzle、集群多播、`wgmma` 流水线和 TMEM 分配很容易出错。NVIDIA 的 C++ GEMM/注意力模板库 **CUTLASS** 使用 **CuTe 布局代数**，以可组合的 `(shape, stride)` 描述 HBM、共享内存、寄存器和 TMEM 布局。
+- 分块、无 bank 冲突重排和线程到 fragment 的映射可表达为布局变换，减少散落的下标运算。FlashAttention-3 等高性能内核据此把相同数学抽象映射到 Ampere、Hopper 和 Blackwell。
 
 ## 编程练习（使用 nvcc 编译）
 

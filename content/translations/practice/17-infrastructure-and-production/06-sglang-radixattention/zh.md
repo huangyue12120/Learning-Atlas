@@ -4,8 +4,8 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: 2110c54d955c0bbe9b8166597c8b38e9951d36eac0ef70214f1026714a8c7dcb
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 9462abd1ce7616f6c1df31280f7f8b9e5182598e3febeb3ee698aaf768793fc3
 status: reviewed
 ---
 
@@ -16,7 +16,7 @@ status: reviewed
 
 # 前缀缓存服务：RadixAttention 与 KV 复用
 
-> 将 KV 缓存视为存放在基数树中的一等、可复用资源，调度会随之改变：vLLM 使用 FCFS（先到先服务），而缓存感知调度器会优先处理共享更长前缀的请求——本质上是深度优先的基数遍历，以使热点分支保留在 HBM。SGLang 是围绕这个思想构建服务的引擎。在具有 ShareGPT 风格 1K 提示词的 Llama 3.1 8B 上，SGLang 达到约 16,200 tok/s，vLLM 为约 12,500，即约 29% 优势；在前缀密集 RAG 工作负载上优势达到 6.4 倍；在语音克隆形状的工作负载上，缓存命中率超过 86%。到 2026 年，它已部署在 xAI、LinkedIn、Cursor、Oracle、GCP、Azure、AWS 的 40 万+ GPU 上。前缀顺序不一致时，6.4 倍会消失；排序就是工程师手中的杠杆。
+> 将 KV 缓存视为存放在基数树中的一等、可复用资源，调度会随之改变：不同于 vLLM 默认的 FCFS（先到先服务），缓存感知调度器优先处理共享更长前缀的请求——本质上是深度优先的基数遍历，使热点分支保留在 HBM。SGLang 围绕这一思想构建服务，但其发布版默认策略仍是 `fcfs`，最长前缀调度需要显式设置 `--schedule-policy lpm`（按 SGLang v0.5.23 核对）。其论文报告：相对于 2023 年的基线系统，在论文的基准任务中吞吐量最高提升 6.4 倍，缓存命中率为 50%–99%。SGLang 文档称其已运行在超过 400,000 张 GPU 上。陷阱在于前缀顺序不一致时收益会消失——排序是工程师手中的杠杆。
 
 **类型：** 学习
 **语言：** Python（标准库，玩具基数树缓存 + 缓存感知调度器）
@@ -32,7 +32,7 @@ status: reviewed
 
 ## 问题
 
-经典服务将每个请求的提示词视为不透明。即使 5,000 个 RAG 请求都以相同的 2,000-词元系统提示词和相同检索前言开头，vLLM 仍会将这段 2,000-词元前缀 prefill 5,000 次。GPU 重复做同一项工作。
+没有前缀缓存的服务引擎将每个请求的提示词视为不透明。即使 5,000 个 RAG 请求都以相同的 2,000-词元系统提示词和相同检索前言开头，它仍会对这段前缀执行 5,000 次 prefill，令 GPU 反复做相同工作。这是 SGLang 于 2023 年发布时开源服务系统的状态。vLLM 自 v0.4.0（2024 年 3 月）起就提供自动前缀缓存，当前版本对支持的模型默认启用。
 
 观察是：智能体和 RAG 工作负载中的提示词几乎总共享长前缀。系统提示词、工具模式、few-shot 示例、检索头、对话历史——都会跨请求重复。若将该前缀的 KV 缓存存一次并复用，就不必再 prefill。
 
@@ -68,19 +68,23 @@ FCFS 违反二者。一个共享 2,000 词元的请求会排在共享 50 词元�
 
 ### 应记住的基准数字
 
-- Llama 3.1 8B、H100、ShareGPT 1K 提示词：SGLang 约 16,200 tok/s，vLLM 约 12,500（约 29% 优势）。
-- 前缀密集 RAG（相同系统 + 相同文档、问题不同）：SGLang 最多 6.4 倍。
-- 语音克隆工作负载：86.4% 前缀缓存命中率。
-- SGLang 客户的生产命中率：取决于提示词纪律，介于 50–99%。
-- 2026 年部署在 40 万+ GPU 上。
+除最后一项外，下列数字均来自 SGLang 论文（arXiv:2312.07104），比较对象是 2023 年的基线系统。
+
+- 在论文的智能体控制、逻辑推理、few-shot 基准、JSON 解码、RAG 流水线与多轮聊天任务中，吞吐量最高提升 6.4 倍。
+- 这些基准的缓存命中率为 50%–99%；缓存感知调度平均达到最优命中率的 96%。
+- 在为 Chatbot Arena 提供服务的一个月中，LLaVA-NeXT-34B 的命中率为 52.4%，Vicuna-33B 为 74.1%；后者的平均首词元延迟缩短了 1.7 倍。
+- 与当前 vLLM 比较，没有可直接背诵的一手来源数字。两个引擎如今都缓存前缀，应使用自己的流量测量。
+- 根据 SGLang 文档（2026 年 12 月查阅），超过 400,000 张 GPU 在运行 SGLang。
 
 ### 排序陷阱 <!-- learning-atlas: the-ordering-gotcha -->
 
-6.4 倍依赖一致的提示词模板排序。若客户端在某些请求中构造 `[system, tools, context, history, question]`，另一些则构造 `[system, context, tools, history, question]`，树无法找到共享前缀。对人类看似共享前缀，对基数树却是两条不同序列。
+如此规模的收益依赖一致的提示词模板排序。若客户端在某些请求中构造 `[system, tools, context, history, question]`，另一些则构造 `[system, context, tools, history, question]`，树无法找到共享前缀。对人类看似共享前缀，对基数树却是两条不同序列。
 
 工程师的杠杆：提示词模板就是缓存键。固定顺序，将一切不可变内容（系统、工具、模式）放在前面，检索上下文放在后面，用户问题放在最后。不要将动态内容交错插入前缀。
 
-研究中的真实案例是：将动态内容移出可缓存前缀后，一次部署通过一项变更就将缓存命中率从 7% 提升至 74%。
+论文的消融实验说明了这一点：更高的缓存命中率会带来更大的批次、更高的吞吐量和更低的延迟（图 8）。
+
+一个公开报告的案例是：ProjectDiscovery 称，将动态内容移出可缓存前缀后，一项变更就将其部署的缓存命中率从 7% 提升至 74%。这是该公司在自身流量上的自报数字，不是本课程的测量结果。
 
 ### RadixAttention 在哪里取胜和失败
 
@@ -91,18 +95,18 @@ FCFS 违反二者。一个共享 2,000 词元的请求会排在共享 50 词元�
 - 具有长系统提示词的聊天。
 - 具有重复前言的语音/视觉工作负载。
 
-失败（回到 vLLM 级吞吐）的场景：
+失败（没有共享前缀可复用）的场景：
 
 - 具有唯一提示词的单次生成（代码补全、无系统提示词的开放聊天）。
 - 每个请求都将唯一内容交错到前缀中的动态提示词。
 
 ### 为什么这是调度问题，而不只是内核问题
 
-你可以将 KV 复用实现为内核技巧。SGLang 的洞见是：只有调度器令热点分支保留时，复用才会回报。朴素的“可用即复用”策略会在混合负载下抖动缓存。以基数树为索引的调度器，才将内核技巧转化为 29% 的生产优势。
+你可以将 KV 复用实现为内核技巧。SGLang 的洞见是：只有调度器令热点分支保留时，复用才会回报。朴素的“可用即复用”策略会在混合负载下抖动缓存。以基数树为索引的调度器，才将内核技巧转化为生产收益。
 
 ### 与 vLLM 的互相作用
 
-两个系统并非严格竞争者。2026 年 vLLM 增加了前缀缓存（`--enable-prefix-caching`）和缓存感知路由器（Rust 编写的 vLLM Router）。差距缩小但未完全消失：SGLang 整个栈以基数为先，vLLM 是后加。对于以前缀复用为主的工作负载，SGLang 仍是默认选择；对于没有强前缀模式的通用服务，vLLM 仍然相当或更好。
+两个系统并非严格竞争者，而且都缓存前缀。vLLM 在 v0.4.0（2024 年 3 月）通过 `--enable-prefix-caching` 提供自动前缀缓存；当前 vLLM 对支持的模型默认开启（按 2026 年 11 月的 v0.34.0 核对，使用 `--no-enable-prefix-caching` 可关闭）。两者的设计不同：vLLM 对每个 KV 块连同其全部前缀进行哈希，复用提示词开头最长的完整块序列，默认调度为先到先服务；SGLang 用基数树索引缓存，其默认 `--schedule-policy` 同样是 `fcfs`（按 2026 年 11 月的 v0.5.23 核对），`--schedule-policy lpm` 才按最长共享前缀调度。对于以前缀复用为主的工作负载，先测试启用 `--schedule-policy lpm` 的 SGLang；对于没有明显前缀模式的通用服务，vLLM 是通常的默认选项。两者都应使用自己的流量测量。
 
 ```figure
 roofline
@@ -110,7 +114,7 @@ roofline
 
 ## 使用
 
-`code/main.py` 实现玩具基数树 KV 缓存和两种调度策略：FCFS 与缓存感知。它将相同工作负载跑过两者，报告前缀缓存命中率和吞吐量差；随后运行“打乱排序”工作负载，展示 6.4 倍如何崩塌。
+`code/main.py` 实现玩具基数树 KV 缓存和两种调度策略：FCFS 与缓存感知。它将相同工作负载跑过两者，报告前缀缓存命中率和吞吐量差；随后运行“打乱排序”工作负载，展示收益如何消失。
 
 ## 交付
 
@@ -143,4 +147,4 @@ roofline
 - [SGLang documentation](https://sgl-project.github.io/) —— RadixAttention 与调度细节
 - [SGLang paper — Efficiently Programming Large Language Models (arXiv:2312.07104)](https://arxiv.org/abs/2312.07104) —— 设计参考
 - [LMSYS blog — SGLang with RadixAttention](https://www.lmsys.org/blog/2024-01-17-sglang/) —— 基准数字与调度器动机
-- [vLLM — Prefix Caching](https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/) —— vLLM 自身的类基数实现，用于比较
+- [vLLM — Automatic Prefix Caching](https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/) —— vLLM 的哈希实现，每个 KV 块的哈希与其前缀串联，用于比较

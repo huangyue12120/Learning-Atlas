@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/02-inference-platform-economics/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "18755cc93169ffb58313de925bfa5b2eeab3d0f542aaa20fb1405bc01f72b08d"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "180ded1a76ae01205837188a7d2f8958e2c9b7eeb4f6c340dfabb61acf79fe4a"
   },
   "status": "reviewed",
   "questions": [
@@ -13,13 +13,13 @@
       "stage": "pre",
       "question": "本课用哪三个市场分段来组织 2026 年的推理供应商？",
       "options": [
-        "单租户、多租户、本地部署",
-        "免费、付费、企业版",
-        "开源、商业、混合",
-        "专用芯片、GPU 平台、API 优先的模型市场"
+        "单租户云、多租户云和本地集群",
+        "免费层托管、按量托管和企业合同",
+        "开源引擎、商业引擎和混合引擎",
+        "定制芯片、GPU 平台和以 API 为主的服务市场"
       ],
       "correct": 3,
-      "explanation": "正确：课程用“定制芯片、GPU 平台、API 优先市场”三个分区组织 2026 年的推理供应商。其余选项是通用的部署或授权分类，不是本课的市场分段。"
+      "explanation": "这是课程用来理解推理供应商定位的三类标签。平台可能横跨多类，分类不等于互斥的市场份额统计。"
     },
     {
       "id": "q2",
@@ -32,7 +32,7 @@
         "30%"
       ],
       "correct": 3,
-      "explanation": "正确：课程的经验规则是持续利用率超过约 30% 时，按分钟（Baseten、Modal）开始胜过按 token（Fireworks、Together），因为 GPU 饱和后不必为闲置付费。5%、60%、90% 都不是课程给出的交叉点。"
+      "explanation": "约 30% 是本课示例的估算起点。实际盈亏平衡取决于模型吞吐、空闲收费、词元费率、输入输出比例、区域和副本数量。"
     },
     {
       "id": "q3",
@@ -45,25 +45,25 @@
         "Modal"
       ],
       "correct": 3,
-      "explanation": "正确：Modal 是纯 Python 无服务器、按秒计费，预热下冷启动 2–4 秒。Anyscale 是 Ray 原生，Baseten 按分钟计费，Fireworks 按 token 计费，均不符合该描述。"
+      "explanation": "课程用 Modal 说明 Python 原生的无服务器用法。冷启动数值来自课程所述场景，会随预热状态、权重大小和资源配置变化。"
     },
     {
       "id": "q4",
       "stage": "check",
-      "question": "Fireworks 的 LoRA 定价有什么显著差异？",
+      "question": "本课列举的 Fireworks LoRA 计费示例采用哪种词元费率？",
       "options": [
-        "LoRA 请求必须签订独立的专用 GPU 合同",
-        "使用 LoRA 的请求按基础模型的每 token 费率计费",
-        "使用 LoRA 的请求比基础模型更贵",
-        "完全不支持 LoRA"
+        "每个适配器都须另签专用 GPU 合同",
+        "LoRA 请求按基础模型词元单价的两倍收费",
+        "LoRA 请求按基础模型词元单价收费",
+        "无法直接服务适配器，必须先把它合并到基础权重"
       ],
-      "correct": 1,
-      "explanation": "正确：Fireworks 对微调（LoRA）模型按基础模型的每 token 费率计费，这是相对为 LoRA 收溢价者的实在差异点。说要独立合同、更贵或不支持都与课程相反。"
+      "correct": 2,
+      "explanation": "这里考查课程所列计费示例。实际采购按模型、部署方式、计划和生效日期核对报价，不能把同费率当作长期承诺。"
     },
     {
       "id": "q5",
       "stage": "post",
-      "question": "受监管的医疗客户需要 SOC 2 Type II、HIPAA 就绪姿态和专用 GPU，哪家平台最匹配？",
+      "question": "按本课的供应商案例，哪家被用于讨论同时需要 SOC 2 Type II、HIPAA 就绪和专用 GPU 的医疗负载？",
       "options": [
         "Together",
         "Anyscale",
@@ -71,20 +71,20 @@
         "Replicate"
       ],
       "correct": 2,
-      "explanation": "正确：Baseten 具备 SOC 2 Type II、可满足 HIPAA，并提供专用 GPU，最匹配受监管医疗需求。Together、Anyscale、Replicate 都不以这套企业合规姿态为卖点。"
+      "explanation": "题目确认课程案例中的 Baseten。实际医疗部署须核对合同、适用服务和数据处理范围，并在需要时确认 BAA；供应商名称不能证明部署已满足合规要求。"
     },
     {
       "id": "q6",
       "stage": "post",
-      "question": "为什么本课说平台层的“自定义引擎”宣传大多只是营销话术？",
+      "question": "为什么课程建议把平台评估扩展到推理引擎之外？",
       "options": [
-        "自定义引擎从来不会胜过 vLLM",
-        "每 token 价格是唯一真正的差异",
-        "vLLM 和 SGLang 约占生产开源推理的 80%，平台差异更多来自开发体验、归因和 SLA，而不是引擎名称",
-        "所有自定义引擎都是 TensorRT-LLM 的分支"
+        "多数定制引擎共享 TensorRT-LLM 的内核、限制和缺陷",
+        "各引擎在所有 GPU 上延迟一致，因此只需要比较每词元报价",
+        "多个平台使用成熟的通用引擎，仍应比较开发体验、SLA 和成本归因",
+        "定制引擎在所有基准中都与 vLLM 相差不到 1%"
       ],
       "correct": 2,
-      "explanation": "正确：vLLM 与 SGLang 约占生产开源推理的 80%，平台真正的差异在开发体验、归因和 SLA，而非引擎名称，所以自研引擎宣传多带营销成分。说引擎从不胜出、价格是唯一差异或都是 TensorRT-LLM 分支都不准确。"
+      "explanation": "本课强调引擎性能以外的平台特性。冻结原文引用的约 80% 没有明确统计范围和测量口径，选型应分别实测性能并查阅服务条款。"
     }
   ]
 }

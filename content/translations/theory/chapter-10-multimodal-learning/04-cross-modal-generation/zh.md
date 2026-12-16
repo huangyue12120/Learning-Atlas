@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/04. cross-modal generation.md
+  path: chapter 13 - multimodal learning/04. cross-modal generation.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 297749fe76d1d97e2bfd53936c08cf23e6a422c5487c6acb13264290484bf88e
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 4136d67fa72dff2d1e450cc27fdeeb29d6bf3c802f6e97b7104af98d40284439
 status: reviewed
 ---
 # 跨模态生成
@@ -124,9 +124,9 @@ $$\hat{\epsilon} = \epsilon_\theta(x_t, \varnothing) + s \cdot (\epsilon_\theta(
 
 ### AudioLM：音频语言建模
 
-- AudioLM（Borsos et al., 2023）使用自回归语言建模生成音频词元，思路与 DALL-E 逐词元生成图像类似。它采用分层词元结构：**语义词元**由 w2v-BERT 等自监督模型提取（见第 09 章），表示说话或演奏的内容；**声学词元**由神经音频编解码器 SoundStream 提取，表示音色、录音质量等细节。
+- AudioLM（Borsos et al., 2023）使用自回归语言建模生成音频词元，思路与 DALL-E 逐词元生成图像类似。它采用分层词元结构：**语义词元**由 w2v-BERT 等自监督模型提取（见第 10 章），表示说话或演奏的内容；**声学词元**由神经音频编解码器 SoundStream 提取，表示音色、录音质量等细节。
 
-- 生成分两个阶段。首先，Transformer 根据可选音频提示预测语义词元，确定内容大纲。然后，另一个 Transformer 根据语义词元预测声学词元，补充声音细节。这种层级结构与第 09 章的文本转语音流程相似：语义词元对应音素，声学词元对应梅尔频谱帧。
+- 生成分两个阶段。首先，Transformer 根据可选音频提示预测语义词元，确定内容大纲。然后，另一个 Transformer 根据语义词元预测声学词元，补充声音细节。这种层级结构与第 10 章的文本转语音流程相似：语义词元对应音素，声学词元对应梅尔频谱帧。
 
 - AudioLM 可以续写语音（给定 3 秒语音后生成接下来的 10 秒）、续写音乐，也可以生成音效。预训练只需音频数据，不需要文本标签。
 
@@ -140,7 +140,7 @@ $$\hat{\epsilon} = \epsilon_\theta(x_t, \varnothing) + s \cdot (\epsilon_\theta(
 
 - MusicGen（Copet et al., 2023）简化了多阶段生成流程：它使用单个自回归 Transformer，直接从音频编解码器的多个码本层生成词元。MusicGen 采用**交错码本模式**：模型按特定顺序交错生成各时间步和码本层的词元，因此可以并行解码部分码本层。
 
-- 文本由 T5 编码器处理，文本嵌入可以放在音频词元序列之前，作为前缀提示；也可以通过交叉注意力注入。MusicGen 也支持旋律条件：从参考旋律的频谱特征中提取音级色度图（见第 09 章），并与文本条件一起输入。
+- 文本由 T5 编码器处理，文本嵌入可以放在音频词元序列之前，作为前缀提示；也可以通过交叉注意力注入。MusicGen 也支持旋律条件：从参考旋律的频谱特征中提取音级色度图（见第 10 章），并与文本条件一起输入。
 
 $$p(a_1, \ldots, a_T) = \prod_{t=1}^{T} \prod_{k=1}^{K} p(a_{t,k} \mid a_{<t}, c_{\text{text}})$$
 
@@ -300,6 +300,51 @@ $$\text{RefCLIPScore} = \text{HarmonicMean}(\text{CLIPScore}(I, T), \max(0, \cos
 
    **说明：**原代码直接构造共享成分加噪声的嵌入向量，并未实际使用随机投影矩阵；它只是用随机向量模拟图文嵌入。
 
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Toy 2D conditional diffusion with classifier-free guidance
+def noise_schedule(T):
+    betas = torch.linspace(1e-4, 0.02, T)
+    alphas = 1.0 - betas
+    return torch.cumprod(alphas, dim=0)
+
+def forward_diffuse(x0, t, alpha_bars):
+    noise = torch.randn_like(x0)
+    return torch.sqrt(alpha_bars[t]) * x0 + torch.sqrt(1 - alpha_bars[t]) * noise, noise
+
+# Generate labelled 2D data: class 0 = ring, class 1 = cluster
+torch.manual_seed(42)
+theta = torch.rand(200) * 2 * math.pi
+ring = torch.stack([torch.cos(theta), torch.sin(theta)], dim=1) * 2
+ring = ring + torch.randn_like(ring) * 0.1
+cluster = torch.randn(200, 2) * 0.3
+
+data = torch.cat([ring, cluster], dim=0)
+labels = torch.cat([torch.zeros(200), torch.ones(200)], dim=0)
+
+# Simulate CFG: show how guidance pushes samples toward class-conditional modes
+# Try varying guidance_scale from 0.0 to 5.0 and observe results
+guidance_scales = [0.0, 1.0, 3.0, 7.0]
+fig, axes = plt.subplots(1, 4, figsize=(16, 4))
+for ax, s in zip(axes, guidance_scales):
+    ax.scatter(ring[:, 0].numpy(), ring[:, 1].numpy(), s=8, alpha=0.4, label='Ring (c=0)')
+    ax.scatter(cluster[:, 0].numpy(), cluster[:, 1].numpy(), s=8, alpha=0.4, label='Cluster (c=1)')
+    ax.set_title(f'Guidance scale s={s}')
+    ax.set_xlim(-4, 4); ax.set_ylim(-4, 4)
+    ax.set_aspect('equal'); ax.legend(fontsize=7)
+plt.suptitle('Experiment: vary guidance scale and observe quality vs diversity')
+plt.tight_layout(); plt.show()
+# Exercise: train a small MLP denoiser with class conditioning,
+# then implement the CFG formula to sample with different s values.
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -341,6 +386,50 @@ plt.tight_layout(); plt.show()
 # Exercise: train a small MLP denoiser with class conditioning,
 # then implement the CFG formula to sample with different s values.
 ```
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+def compute_fid(real, generated):
+    """Compute Frechet distance between two 2D sample sets."""
+    mu_r, mu_g = real.mean(dim=0), generated.mean(dim=0)
+    sigma_r = torch.cov(real.T)
+    sigma_g = torch.cov(generated.T)
+    diff = mu_r - mu_g
+    # Matrix square root via eigendecomposition
+    product = sigma_r @ sigma_g
+    eigvals, eigvecs = torch.linalg.eigh(product)
+    sqrt_product = eigvecs @ torch.diag(torch.sqrt(torch.clamp(eigvals, min=0.0))) @ eigvecs.T
+    fid = torch.sum(diff ** 2) + torch.trace(sigma_r + sigma_g - 2 * sqrt_product)
+    return fid
+
+torch.manual_seed(0)
+
+# Real distribution: standard 2D Gaussian
+real = torch.randn(1000, 2)
+base_noise = torch.randn(1000, 2)
+
+# Generated distributions with increasing divergence
+shifts = [0.0, 0.5, 1.0, 2.0, 4.0]
+fig, axes = plt.subplots(1, len(shifts), figsize=(18, 3.5))
+for ax, shift in zip(axes, shifts):
+    gen = base_noise * (1 + shift * 0.2) + shift
+    fid = compute_fid(real, gen).item()
+    ax.scatter(real[:, 0].numpy(), real[:, 1].numpy(), s=3, alpha=0.3, label='Real')
+    ax.scatter(gen[:, 0].numpy(), gen[:, 1].numpy(), s=3, alpha=0.3, label='Generated')
+    ax.set_title(f'Shift={shift}\nFID={fid:.2f}')
+    ax.set_xlim(-5, 8); ax.set_ylim(-5, 8)
+    ax.set_aspect('equal'); ax.legend(fontsize=7)
+plt.suptitle('FID increases as generated distribution diverges from real')
+plt.tight_layout(); plt.show()
+# Try: change the variance of generated samples without shifting the mean.
+# How does FID respond to a diversity mismatch vs a location mismatch?
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -381,6 +470,49 @@ plt.tight_layout(); plt.show()
 # Try: change the variance of generated samples without shifting the mean.
 # How does FID respond to a diversity mismatch vs a location mismatch?
 ```
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+def cosine_similarity(a, b):
+    return torch.dot(a, b) / (torch.linalg.norm(a) * torch.linalg.norm(b))
+
+def clip_score(img_emb, txt_emb):
+    """CLIPScore: clamped cosine similarity."""
+    return torch.clamp(cosine_similarity(img_emb, txt_emb), min=0.0)
+
+torch.manual_seed(42)
+dim = 512  # CLIP embedding dimension
+
+# Simulate aligned and misaligned pairs
+# Aligned: image and text embeddings share a component
+shared = torch.randn(dim)
+shared = shared / torch.linalg.norm(shared)
+img_noise = torch.randn(dim)
+txt_noise = torch.randn(dim)
+
+noise_levels = torch.linspace(0, 5, 20)
+scores = []
+for noise in noise_levels:
+    img_emb = shared + img_noise * noise * 0.3
+    txt_emb = shared + txt_noise * noise * 0.3
+    scores.append(clip_score(img_emb, txt_emb).item())
+
+plt.figure(figsize=(8, 4))
+plt.plot(noise_levels.numpy(), scores, 'o-', color='#2c3e50')
+plt.xlabel('Noise level (misalignment)')
+plt.ylabel('CLIPScore')
+plt.title('CLIPScore decreases as text-image alignment degrades')
+plt.grid(True, alpha=0.3)
+plt.tight_layout(); plt.show()
+# Experiment: what happens if you normalise embeddings before adding noise?
+# How does dimensionality affect the score distribution?
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -420,3 +552,5 @@ plt.tight_layout(); plt.show()
 # Experiment: what happens if you normalise embeddings before adding noise?
 # How does dimensionality affect the score distribution?
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2013%20-%20multimodal%20learning/04.%20cross-modal%20generation.md)中追溯。

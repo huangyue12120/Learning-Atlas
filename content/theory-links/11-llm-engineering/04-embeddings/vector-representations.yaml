@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/11-llm-engineering/04-embeddings/docs/en.md
-  revision: f7aadc1d61a9fbbe2bdb107d1e2bf0a6caeea299
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 21b2da56b70c914026936fce930ef6bf7a3a6319b13c5362a6ffcb7d60affaff
   anchor:
     heading: What Is an Embedding?
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 01 - vectors/01. vector spaces.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 1edd2e5bee4f13a5b527ff6743684a7de9bade90744a1bfdacb647c80068ee8b
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 22aa4ba123b765fa50ed2df63aa7c5ac70888a4b061866a7fe1f6d0d1cb7250a
   anchor:
     heading: Vector Spaces
     slug: vector-spaces

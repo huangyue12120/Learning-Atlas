@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/38-classifier-finetuning/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "9ab395074801fde74083b4481557a39e88229620fbdc34c1420e8d8903ca2c6e"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "aa97b4979838a6392f271e6bac4c55c058491f1dd9a36bda8f64c370cbb2a863"
   },
   "status": "reviewed",
   "questions": [
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "为什么平均池化使用 attention mask，而不对整个序列直接平均？",
       "options": [
-        "普通平均只统计特征轴，完全忽略批次轴",
-        "即使没有 padding 也必须按协议添加掩码",
-        "Transformer 隐藏向量在数学上不能求平均",
-        "排除 padding，避免其隐藏状态污染表示"
+        "普通均值会忽略批次维，并对所有样本求平均。",
+        "即使没有填充位置，均值池化也按约定必须使用掩码。",
+        "Transformer 输出在数学上无法对序列轴直接求均值。",
+        "填充位置会加入无关隐藏状态，稀释池化向量。"
       ],
       "correct": 3,
       "explanation": "主体仍为填充位置产生隐藏向量，直接平均会把这些无效位置混入表示。偏移方向取决于隐藏值，并不一定严格朝零。"
@@ -39,12 +39,12 @@
       "stage": "check",
       "question": "优化器参数列表过滤 `p.requires_grad`，实现了什么？",
       "options": [
-        "满足 Adam 构造器不接受冻结参数的硬性规定",
-        "为冻结参数恢复求导，以便后续自动更新主体",
-        "忽略分类头的所有参数，只让主体继续训练",
-        "仅纳入可训练参数，两种模式共用训练循环"
+        "它只优化可训练参数子集，因此仅训练头部和全量微调可共用同一路径。",
+        "它会让 PyTorch 对冻结参数继续执行自动微分，以便记录日志。",
+        "主体冻结时它会静默忽略头部，以节省优化器内存。",
+        "这是 Adam 构造器的要求，因为它会拒绝冻结参数。"
       ],
-      "correct": 3,
+      "correct": 0,
       "explanation": "冻结策略改变参数的 requires_grad，过滤后优化器只管理对应子集。切换训练范围无需重写每一步的训练逻辑。"
     },
     {

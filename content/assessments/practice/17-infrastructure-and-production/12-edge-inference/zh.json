@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/12-edge-inference/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "52a7959734c52da4593d84b7ac82fa76ad0df9f1e5b0cacf3456140b5bbc1881"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "97ec456739022efcdc26bb6022593eb39617af172a811c39b7d7fd70c31a5e01"
   },
   "status": "reviewed",
   "questions": [
@@ -13,26 +13,26 @@
       "stage": "pre",
       "question": "根据本课，移动端 LLM 推理比数据中心慢的核心约束是什么？",
       "options": [
-        "存储容量",
-        "Wi-Fi 延迟",
-        "计算吞吐量",
-        "内存带宽（移动 DRAM 为 50–90 GB/s，而 HBM3 为 2–3 TB/s）"
+        "闪存容纳量化模型权重的容量",
+        "手机到云端接口的 Wi-Fi 延迟",
+        "以 TOPS 衡量的移动 NPU 计算吞吐",
+        "内存带宽（课程对比移动 DRAM 50–90 GB/s 与 HBM3 2–3 TB/s）"
       ],
       "correct": 3,
-      "explanation": "decode 每生成一个词元都要读完整权重，受内存带宽约束；移动 DRAM 仅 50–90 GB/s，而 HBM3 达 2–3 TB/s，这 30–50 倍的带宽差决定了移动端更慢。存储容量、Wi-Fi 延迟、计算吞吐量都不是本课强调的核心瓶颈。"
+      "explanation": "本课强调访存受限 decode 的带宽瓶颈。编者注：带宽区间只是课程示例，具体设备与模型可能受计算、散热和内存容量等多种因素限制。"
     },
     {
       "id": "q2",
       "stage": "check",
       "question": "为什么 Apple Neural Engine 能避免 CPU-NPU 的复制开销？",
       "options": [
-        "Apple Silicon 使用统一内存，CPU 和 ANE 共享同一内存池",
-        "它使用 PCIe 5.0",
-        "Core ML 禁用了 KV 缓存",
-        "它在复制前把权重转成 FP4"
+        "Apple Silicon 采用统一内存，CPU 与 ANE 共享内存池",
+        "使用 PCIe 5.0",
+        "Core ML 禁用 KV 缓存，因此设备间无须复制张量",
+        "复制前将权重转成 FP4，使传输量接近零"
       ],
       "correct": 0,
-      "explanation": "Apple Silicon 采用统一内存，CPU 和 ANE 共享同一内存池，权重无需在两者间拷贝。PCIe 5.0、禁用 KV 缓存、复制前转 FP4 都不是课文给出的原因。"
+      "explanation": "统一内存减少独立设备内存之间的显式搬运需求。编者注：布局转换、同步和框架缓冲仍可能产生开销，不能保证所有操作都零复制。"
     },
     {
       "id": "q3",
@@ -50,41 +50,41 @@
     {
       "id": "q4",
       "stage": "check",
-      "question": "本课报告 2026 年移动 WebGPU 的覆盖率大约是多少？",
+      "question": "本课列举的移动 WebGPU 覆盖率估计是哪一范围？",
       "options": [
         "低于 10%",
-        "只有 iOS Safari",
+        "只有 iOS Safari 支持，Android 浏览器均不支持",
         "约 70–75%，Firefox Android 仍在追赶",
         "所有浏览器 100% 覆盖"
       ],
       "correct": 2,
-      "explanation": "本课给出 2026 年移动端 WebGPU 总体覆盖约 70–75%，Chrome Android 与 Safari iOS 26 已支持，Firefox Android 仍在追赶。低于 10%、仅 iOS Safari、100% 全覆盖都与课文数字不符。"
+      "explanation": "题目识别课程中的 70–75% 估计。编者注：原文未提供可重建的设备与用户分母；它不是当前浏览器兼容性统计，部署时应做功能检测。"
     },
     {
       "id": "q5",
       "stage": "post",
       "question": "为什么在普通手机上保留 128K 上下文并不现实？",
       "options": [
-        "Tokenizer 超过 8K 就会失败",
-        "模型权重、32K 词元的 KV 缓存和操作系统开销很容易超过 8 GB RAM",
-        "WebGPU 把上下文限制在 4K",
-        "iOS 禁止长上下文"
+        "手机分词器的合并表超过 8K 词元会溢出",
+        "在课程示例中，权重、32K KV 缓存与系统开销合计超出 8 GB 预算",
+        "WebGPU 将上下文上限固定为 4K",
+        "iOS 禁止沙箱应用中的设备端模型使用长上下文"
       ],
       "correct": 1,
-      "explanation": "本课算过在 8 GB RAM 手机上，4 GB 模型加上 32K 词元的约 2 GB KV 缓存再加操作系统开销就会 OOM，所以边缘部署通常把上下文压在 4K–8K。tokenizer 不会在 8K 处失败，WebGPU 没有 4K 上下文限制，iOS 也未禁止长上下文。"
+      "explanation": "可用内存须同时容纳权重、KV 和系统开销。编者注：4 GB 权重加 2 GB KV 并不单独证明超出 8 GB；须计算实际可用预算。KV 大小取决于模型、精度和上下文，不能给所有手机设统一上限。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "为什么本课把语音称为边缘推理的杀手级应用？",
       "options": [
-        "语音模型不需要 KV 缓存",
-        "语音模型总能放进 50 MB",
-        "语音 Agent 对延迟敏感（首词元 < 500 ms），本地推理可以完全消除网络延迟",
-        "语音只能在 WebAssembly 中运行"
+        "语音模型都能装进 50 MB",
+        "语音模型无须 KV 缓存",
+        "语音智能体对首响应延迟敏感，本地推理可去除云端往返时间",
+        "只能使用 WebAssembly，因为原生音频 API 禁止本地推理"
       ],
       "correct": 2,
-      "explanation": "语音智能体对延迟敏感（首词元需 < 500 ms），本地推理彻底消除网络延迟，因此成为边缘推理的杀手级应用。语音模型仍需 KV 缓存、未必能塞进 50 MB、也不限于 WebAssembly 运行。"
+      "explanation": "本地处理可减少云端往返，是语音交互的一种优势。编者注：500 ms 是课程交互目标而非所有语音系统的硬要求；本地模型计算慢时仍可能有较高总延迟。"
     }
   ]
 }

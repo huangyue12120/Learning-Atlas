@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/01-math-foundations/19-complex-numbers/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "afa1a143d05e7d9085945b89a6ff76e050bce2de4f4739df80e4bc625f66151a"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "a5ef0bbc92a7821a545f201b18a981937b3b88d1c73d4d6a316a6720c8a96bef"
   },
   "status": "reviewed",
   "questions": [
@@ -52,10 +52,10 @@
       "stage": "post",
       "question": "RoPE 为什么使用 complex rotation？",
       "options": [
-        "将所有位置变为同一绝对角度",
-        "把负位置裁剪为正位置",
-        "将注意力权重强制归一化",
-        "以旋转相位差表达相对位置"
+        "实数不能表示负位置，所以 RoPE 必须使用虚数",
+        "复数把位置编码压缩得比查找表更省内存",
+        "注意力 softmax 必须使用复数才能保持可微",
+        "对 query 和 key 作复数旋转，将相对位置编码为相位差"
       ],
       "correct": 3,
       "explanation": "query/key 的位置乘 e^(i*m*theta)，相对位置转为相位差。"

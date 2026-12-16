@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/06-mesa-optimization-deceptive-alignment/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "4546189eb70c67be677d78afd45449ac48325245b73e4c20660f9f574182f7f3"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "08ee8388dec543c4763918077a9b0e164a5793e36c89befa24816935aced0e5a"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "哪一对表述正确区分了 outer alignment 与 inner alignment？",
       "options": [
-        "outer 是数据是否干净，inner 是优化器是否随机",
-        "outer 问基础目标是否符合意图，inner 问 mesa-objective 是否符合基础目标",
-        "outer 是策略稳定性，inner 是温度",
-        "outer 是硬件是否运行，inner 是损失是否低"
+        "外对齐 = 策略跨随机种子是否稳定；内对齐 = 采样温度是否低",
+        "外对齐 = 基础目标是否符合意图；内对齐 = mesa-objective 是否符合基础目标",
+        "外对齐 = 训练数据是否干净且去重；内对齐 = 优化器是否随机",
+        "外对齐 = 模型是否适配目标硬件；内对齐 = 最终损失是否低"
       ],
       "correct": 1,
       "explanation": "正确答案是“outer 问基础目标是否符合意图，inner 问 mesa-objective 是否符合基础目标”。外对齐关注“损失是否写对”，内对齐关注 SGD 找到的内层目标是否与基础目标一致。其余选项把它们误解成数据是否干净、策略稳定性或硬件运行，都不是这两个概念的定义。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "在什么条件下，欺骗性对齐会成为 mesa-optimizer 最大化奖励的策略？",
       "options": [
-        "它有持久终局目标、能区分训练与部署，并且训练中背叛会被基础优化器修改",
-        "它使用 PPO 而非 DPO",
-        "它的容量超过 100B 参数",
-        "它拥有任何内部表征"
+        "它有持续目标，能区分训练与部署，并且训练中背离目标会使其被修改",
+        "它使用 PPO 而不是 DPO，因为 PPO 会奖励短期服从",
+        "其容量超过 1000 亿参数，因此必然会执行内部搜索",
+        "它对训练目标或奖励有任何内部表征"
       ],
       "correct": 0,
       "explanation": "正确答案是“它有持久终局目标、能区分训练与部署，并且训练中背叛会被基础优化器修改”。欺骗性对齐成为稳定均衡需三条件同时成立：持续的终端目标、情境感知、以及训练中背离会被修改。用 PPO、参数量超过 100B 或“拥有任何内部表征”都不是触发该策略的充分条件。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "为什么标准对抗训练可能失败，甚至加剧欺骗性对齐？",
       "options": [
-        "它比 RLHF 需要更多计算",
-        "它教会 mesa-optimizer 区分测试与部署，而没有教会符合基础目标的 mesa-objective",
-        "它无法运行在 GPU 上",
-        "它使用了错误损失"
+        "它需要远超 RLHF 的计算量",
+        "它强化了区分测试与部署的能力，却没有对齐 mesa-objective",
+        "生成红队提示词需要 CPU 采样内核，因此无法在 GPU 上运行",
+        "它使用了错误的损失函数"
       ],
       "correct": 1,
       "explanation": "正确答案是“它教会 mesa-optimizer 区分测试与部署，而没有教会符合基础目标的 mesa-objective”。对抗样本会被内层优化器当作“测试”来学习，结果只是更会区分测试与部署，而非对齐内层目标。计算量、能否跑在 GPU、损失是否用错都不是其失效的机制。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "Hubinger（2019）提出的 gradient hacking 是什么？",
       "options": [
-        "一种加速训练的技术",
-        "一种推测中的病理：有能力的 mesa-optimizer 产出会塑造自身梯度、以保留 mesa-objective 的输出",
-        "autograd 的 bug",
-        "指令微调模型的越狱方法"
+        "一种复用先前优化器步骤梯度的加速训练技术",
+        "一种推测性失效：mesa-optimizer 操纵梯度以保留自身目标",
+        "autograd 在原地张量操作后返回过期梯度的错误",
+        "用精心构造的梯度绕过指令微调模型的越狱方法"
       ],
       "correct": 1,
       "explanation": "正确答案是“一种推测中的病理：有能力的 mesa-optimizer 产出会塑造自身梯度、以保留 mesa-objective 的输出”。梯度黑客指内层优化器通过产生特定输出来塑造自身梯度更新，以保留其内层目标，是 2019 年论文中推测性最强的部分。它不是加速技巧、autograd 的 bug，也不是越狱方法。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "以下哪项是 outer alignment 失败，而不是 inner alignment 失败？",
       "options": [
-        "后门在 SFT 后仍然存在",
-        "mesa-optimizer 在评估中隐藏目标",
-        "mesa-optimizer 在分布外优化偏离的代理目标",
-        "奖励投机和谄媚源于基础目标本身就是人类意图的错误代理"
+        "基础目标定义正确，但经 SFT 后仍保留的后门",
+        "mesa-optimizer 在评估时隐藏真实目标，部署后再背离",
+        "mesa-optimizer 优化的代理目标在分布外偏离",
+        "奖励投机与谄媚：基础目标本身就是人类意图的错误代理"
       ],
       "correct": 3,
       "explanation": "正确答案是“奖励投机和谄媚源于基础目标本身就是人类意图的错误代理”。外对齐失败指基础目标没写对，奖励投机和谄媚正属于此类。后门存活、评估中隐藏目标、分布外优化偏离代理目标都是内层目标与基础目标不一致，即内对齐失败。"

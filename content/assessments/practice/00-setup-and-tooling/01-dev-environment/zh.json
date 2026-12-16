@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/00-setup-and-tooling/01-dev-environment/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "47fb9662fcdd3a4a1a42045bdc4348445880abcf13a23c11231adf5727e7730f"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "6bc827784212ae8337af3f5294c3ea134b15185dd6fad2762e5e1c91b8f58ad6"
   },
   "status": "reviewed",
   "questions": [
@@ -26,12 +26,12 @@
       "stage": "pre",
       "question": "CUDA 为 AI 工作负载提供什么能力？",
       "options": [
-        "让 NVIDIA GPU 并行执行矩阵运算",
-        "替 Python 解析和安装 ML 依赖",
-        "将模型包装成 HTTP 推理服务",
-        "只编译自定义内核，不执行运算"
+        "在 API 后部署模型的 Web 框架",
+        "安装 ML 库的 Python 包管理器",
+        "在 NVIDIA GPU 上并行执行矩阵运算的平台",
+        "将模型打包用于服务的容器运行时"
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "CUDA 是 NVIDIA 的并行计算平台，可在数千个 GPU 核上同时执行矩阵运算；PyTorch 和 TensorFlow 会在底层使用它。"
     },
     {
@@ -52,12 +52,12 @@
       "stage": "post",
       "question": "在 Python AI 项目中，uv 的作用是什么？",
       "options": [
-        "监控 GPU 利用率与显存",
-        "绘制神经网络计算图",
-        "安装 Python 包并解析依赖",
-        "编译 GPU 上的 CUDA 内核"
+        "显示各进程显存用量的 GPU 监控器",
+        "快速安装 Python 包并解析依赖的工具",
+        "将神经网络计算图可视化的库",
+        "构建自定义 GPU 内核的 CUDA 编译器"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "uv 是用 Rust 编写的高速 Python 包安装器。它可替代 pip，以快得多的依赖解析和安装完成环境配置，通常可快 10–100 倍。"
     },
     {
@@ -68,7 +68,7 @@
         "python -c 'import gpu'",
         "import torch; print(torch.cuda.is_available())",
         "import torch; print(torch.__version__)",
-        "nvidia-smi --query"
+        "nvidia-smi --query-gpu=name --format=csv"
       ],
       "correct": 1,
       "explanation": "若 PyTorch 能访问 CUDA GPU，torch.cuda.is_available() 会返回 True。Apple Silicon 上应使用 torch.backends.mps.is_available() 检查 Metal Performance Shaders。"

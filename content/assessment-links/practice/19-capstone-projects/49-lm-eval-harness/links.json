@@ -1,51 +1,51 @@
 {
   "lessonId": "practice/19-capstone-projects/49-lm-eval-harness",
-  "translationSha256": "9b75dfb033353b5b53e750689a44644679f71a9826a169a211cf3e7cf01a8389",
-  "assessmentSha256": "37100ad85d1a5f07ea432f4876b8e0128165d3e8fa98388802b1ef2a4bd8680e",
-  "reviewedBy": "Codex 按用户修复授权逐题核对选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-07",
+  "translationSha256": "98e227e9fd2947d050ca8403c48dd5b8a89421cf90f32d3b312f2c1a1cb438e7",
+  "assessmentSha256": "27c3fdb1936a6284b75202cee06f9575702f5be161874f6210c21e24a697e5e0",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "49-lm-eval-harness-pre-1",
       "status": "reviewed",
       "headingId": "任务规范",
       "quote": "{\"id\": \"arith-00\", \"prompt\": \"compute: 2 + 2\", \"targets\": [\"4\"], \"metric\": \"exact_match\"}",
-      "reviewNote": "任务记录把输入、参考集合和度量方式绑定，extras 可携带代码测试的 io_pairs。辅助数据不需要塞进模型提示词。"
+      "reviewNote": "四字段示例支持索引0；extras为可选辅助数据。"
     },
     {
       "id": "49-lm-eval-harness-pre-2",
       "status": "reviewed",
       "headingId": "指标契约",
       "quote": "每个指标都是从 (prediction, targets, extras) -> [0.0, 1.0] 浮点数的函数。",
-      "reviewNote": "targets 支持多个参考，extras 提供任务专用数据，浮点分数统一方向后便于聚合。接口无需知道模型内部结构。"
+      "reviewNote": "统一浮点指标签名支持索引2；多参考和extras不必进入prompt。"
     },
     {
       "id": "49-lm-eval-harness-check-3",
       "status": "reviewed",
       "headingId": "指标契约",
       "quote": "因缺少导入器而失败，不构成运行任意恶意 Python 的安全边界。",
-      "reviewNote": "删除 __import__ 会拦住本课 import os 测试，但收缩 builtins 不是可靠的任意 Python 安全沙箱。运行不可信预测仍需进程、资源及系统隔离。"
+      "reviewNote": "缺少导入器支持索引1的示例阻拦；不是任意Python安全沙箱。"
     },
     {
       "id": "49-lm-eval-harness-check-4",
       "status": "reviewed",
       "headingId": "模型适配器",
       "quote": "真实 adapter 负责调用模型并返回输出，harness 不关心它是哪一种模型。",
-      "reviewNote": "本课 ToyAdapter 与未来 HTTP 适配器共用 generate(prompts) 接口。统一边界允许替换模型，而不重写评分逻辑。"
+      "reviewNote": "适配器边界支持索引0；替换仍需generate契约一致。"
     },
     {
       "id": "49-lm-eval-harness-check-5",
       "status": "reviewed",
       "headingId": "运行器",
       "quote": "避免未来格式变化静默破坏仪表盘。",
-      "reviewNote": "版本字段让仪表盘识别数据格式演变，避免字段含义变化而静默误读。它与训练检查点中的格式版本用途相似。"
+      "reviewNote": "版本字符串支持索引3的格式识别；仍需下游分派实现。"
     },
     {
       "id": "49-lm-eval-harness-post-6",
       "status": "reviewed",
       "headingId": "指标契约",
       "quote": "框架先平均每个样例的分数得到任务分数，再平均任务分数得到总体分数。",
-      "reviewNote": "任务平均给予每个任务相同权重，不一定等于全部样本等权。保存 include-per-example 证据可揭示汇总分数掩盖的局部回归。"
+      "reviewNote": "先样例后任务平均支持索引0；任务等权不等于全样本等权，需逐例查回归。"
     }
   ]
 }

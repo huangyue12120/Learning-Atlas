@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/05-nlp-foundations-to-advanced/07-pos-tagging-parsing/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 0467cecc52d9f320a8e9df719ea25d5d7a0d103d24873b28964e8671c479e053
   anchor:
     heading: "Step 2: bigram HMM tagger"
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/02. text processing and classic NLP.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 54ead3ac20bf4838be83a4f31afbdbefe87f35144bae2deb42993f8f1d0042b3
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: da7de27f2db70e18d2fa0e8bd2c1d037b7866cd30dac4788f6bd33ea8775fe23
   anchor:
     heading: Text Processing and Classic NLP
     slug: text-processing-and-classic-nlp

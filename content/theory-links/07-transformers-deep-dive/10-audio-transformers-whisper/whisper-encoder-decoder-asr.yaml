@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/07-transformers-deep-dive/10-audio-transformers-whisper/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 2d1f70f1e4241a15760d9b223fe9325958ece33c7d784b40319f61e5105f544e
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "Whisper 的任务词元为什么能切换转录与翻译，而 CTC 输出层通常不能用同样方式切换？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/02. automatic speech recognition.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 16d9539ebee0c7b0e194d75b11d0ca50b82d6e0837b50300e628ed32227da00c
+  path: chapter 10 - audio and speech/02. automatic speech recognition.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 75ba38ba2fca233c9a0a400933b36881e3513c395dd67005b0d0528c21ac048d
   anchor:
     heading: Automatic Speech Recognition
     slug: automatic-speech-recognition

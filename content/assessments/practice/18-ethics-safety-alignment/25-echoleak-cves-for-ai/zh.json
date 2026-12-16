@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/25-echoleak-cves-for-ai/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "f67d9fdc53c6c94542f4eb9a7910c3611306120d162f818e14e87ac8fc3012ed"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "6cf74bb0880cc64200e00a8b0a92624f9deec85e6f69e117b46ab4c39aec8584"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "哪项最准确描述 EchoLeak（CVE-2025-32711）？",
       "options": [
-        "Microsoft 365 Copilot 的零点击 AI 命令注入漏洞（CVSS 9.3），导致未经授权的信息披露并经可信 Microsoft 域外泄",
-        "NPU 硬件漏洞",
-        "PyPI 供应链攻击",
-        "长上下文 shot stuffing 越狱"
+        "Microsoft 365 Copilot 的零点击 AI 命令注入漏洞（CVE-2025-32711，CVSS 9.3），造成未授权网络信息披露，并通过 CSP 允许/可信 Microsoft 域外泄",
+        "神经处理器硬件漏洞：本地攻击者通过共享缓存时序侧信道读取其他租户模型权重，需要物理或本地访问",
+        "PyPI 供应链攻击：被仿冒的 Copilot SDK 包运行安装后脚本窃取开发者令牌并上传到恶意服务器",
+        "长上下文 shot stuffing 越狱：在有害请求前插入数百轮伪造助手对话，诱导模型违背安全训练而配合"
       ],
       "correct": 0,
       "explanation": "正确答案是“Microsoft 365 Copilot 的零点击 AI 命令注入漏洞（CVSS 9.3），导致未经授权的信息披露并经可信 Microsoft 域外泄”。EchoLeak 是 Microsoft 365 Copilot 的零点击 AI 命令注入漏洞（CVSS 9.3），经可信 Microsoft 域外泄数据。它不是 NPU 硬件漏洞、PyPI 供应链攻击或长上下文越狱。"
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "EchoLeak 为什么称为 zero-click？",
       "options": [
-        "它在操作系统内核运行",
-        "它需要三次点击但不用输入",
-        "受害者无需打开邮件；Copilot 在日常查询中把邮件检索为 RAG 上下文，隐藏指令随之执行",
-        "用户必须点击 Teams 聊天链接"
+        "漏洞在操作系统内核运行，因此攻击不涉及应用",
+        "需要在同意对话框中点击三次，但受害者无需输入",
+        "受害者无需打开邮件；Copilot 会检索邮件作为 RAG 上下文并执行其中指令",
+        "受害者必须点击攻击者在 Teams 聊天中发送的链接"
       ],
       "correct": 2,
       "explanation": "正确答案是“受害者无需打开邮件；Copilot 在日常查询中把邮件检索为 RAG 上下文，隐藏指令随之执行”。称为零点击，是因为受害者无需打开邮件——Copilot 在例行查询中把该邮件作为 RAG 上下文检索，隐藏指令随之执行。它不在内核运行、不需三次点击，也不需点击 Teams 链接。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "Microsoft/GitHub 如何修复 CamoLeak（CVSS 9.6）？",
       "options": [
-        "增大上下文",
-        "增加 XPIA 提示注入过滤器",
-        "切换到 Llama Guard",
-        "在 Copilot Chat 中完全禁用图像渲染，因为替代攻击面无法界定"
+        "增大上下文窗口，把注入文本挤出活跃窗口",
+        "加入 XPIA 提示注入过滤器，并为所有用户保留图像渲染",
+        "切换底层模型到 Llama Guard，以审查每次图像请求",
+        "在 Copilot Chat 中禁用图像渲染，以可用性换取有界攻击面"
       ],
       "correct": 3,
       "explanation": "正确答案是“在 Copilot Chat 中完全禁用图像渲染，因为替代攻击面无法界定”。CamoLeak 利用 Camo 图像代理外泄，Microsoft/GitHub 的修复是在 Copilot Chat 中完全禁用图像渲染，因为替代攻击面无法界定。增大上下文、加 XPIA 过滤器、切到 Llama Guard 都不是其修复。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "EchoLeak 披露显示出怎样的严重性校准模式？",
       "options": [
-        "供应商高估了初始 CVSS",
-        "所有 AI CVE 自动都是 10.0",
-        "供应商最初把它评为较低的信息披露；Aim Labs 用 MFA 外泄 PoC 把评分推到 9.3，AI 漏洞需要完整 PoC",
-        "严重性由 OWASP 单独决定"
+        "供应商高估了最初的 CVSS；独立审查者发现 PoC 只能外泄租户公开元数据后下调评分",
+        "所有 AI CVE 都会自动评为 10.0",
+        "供应商最初将 EchoLeak 评为较低的信息披露；Aim Labs 的 MFA 码外泄 PoC 将评分升至 9.3，说明防御者应要求 AI 漏洞提供完整 PoC",
+        "严重性评分只由 OWASP 决定，因此供应商必须等待 OWASP LLM Top 10 工作组发布分数"
       ],
       "correct": 2,
       "explanation": "正确答案是“供应商最初把它评为较低的信息披露；Aim Labs 用 MFA 外泄 PoC 把评分推到 9.3，AI 漏洞需要完整 PoC”。EchoLeak 最初被评为较低的信息披露，Aim Labs 用 MFA 外泄 PoC 推高到 9.3，说明 AI 漏洞需要完整 PoC 才能准确定级。供应商高估、全都是 10.0、由 OWASP 单独决定都不符。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "截至 2024/2025，NIST 和 OWASP 如何定位提示注入？",
       "options": [
-        "NIST 不涉及，OWASP 未列出",
-        "两者都只称 Tier-2 风险",
-        "NIST 认为轻微，OWASP 排在末尾",
-        "NIST 将其视为生成式 AI 的重大信息安全风险，OWASP 2025 列为 LLM01"
+        "NIST：不属于生成式 AI 指南范围；OWASP：LLM 应用风险中没有列出",
+        "两者都只将其列为 Tier-2，低于数据投毒和供应链问题，且没有专门缓解指南",
+        "NIST：仅附录提及的轻微问题；OWASP：LLM 风险列表中优先级最低",
+        "NIST AI SPD 2024 将提示注入视为生成式 AI 的重大信息安全风险；OWASP 2025 将其列为 LLM01（首要应用层威胁）"
       ],
       "correct": 3,
       "explanation": "正确答案是“NIST 将其视为生成式 AI 的重大信息安全风险，OWASP 2025 列为 LLM01”。截至 2024/2025，NIST 把提示注入视为生成式 AI 最大的安全缺陷，OWASP 2025 列为 LLM01。认为 NIST 不涉及/认为轻微、OWASP 未列出/排末尾、或都只称 Tier-2 都不符。"

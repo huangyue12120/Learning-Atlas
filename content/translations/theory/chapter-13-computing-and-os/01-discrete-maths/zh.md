@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 13 - computing and OS/01. discrete maths.md
+  path: chapter 16 - computing and OS/01. discrete maths.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 2752bff7c95c7af9a60517da9851b96437b2a016d1fa89c2e3a954916cbd020c
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 6135ee7434e0c8a3853980c29f644fd74f65293c15a657a2a9c56ffd6f5c6e1d
 status: reviewed
 ---
 # 离散数学
@@ -139,7 +139,7 @@ status: reviewed
 
 ## 图论基础
 
-- 第 12 章介绍过邻接矩阵、图的类型、图拉普拉斯矩阵和谱理论等内容。本节聚焦计算机科学中常见的图结构与算法性质。
+- 第 15 章介绍过邻接矩阵、图的类型、图拉普拉斯矩阵和谱理论等内容。本节聚焦计算机科学中常见的图结构与算法性质。
 
 - **树**是连通且无环的无向图。对有限树，若有 $n$ 个节点，就有 $n-1$ 条边。树可用于表示文件系统、XML/HTML 文档、决策过程和递归分解。**有根树**指定一个根节点，其余每个节点都有唯一的父节点。
 

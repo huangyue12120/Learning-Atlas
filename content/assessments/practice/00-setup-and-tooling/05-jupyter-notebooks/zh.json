@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/00-setup-and-tooling/05-jupyter-notebooks/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "b5814d63ed98deabc15b82a5ad44102ad1336220cf0cea6e031f9a95de8dfa1c"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "5a8936ad2b4f3ac9a01fe1f436f6ad6278f12226f935f7a742bda684e6e6e8b3"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "Jupyter notebook 是什么？",
       "options": [
-        "将代码、说明和输出组合的交互文档",
-        "管理 Python 库及版本的依赖工具",
-        "追踪数据科学项目提交历史的系统",
-        "只编辑 .py 源文件、不执行的编辑器"
+        "结合代码单元格、文本与输出的交互文档",
+        "替你安装 Python 库的包管理器",
+        "面向数据科学项目的版本控制系统",
+        "编写并检查 Python 脚本的文本编辑器"
       ],
       "correct": 0,
       "explanation": "Notebook 是由代码、Markdown 和内联输出组合的交互文档，可分块执行并保留内核状态。它不是依赖管理器或版本控制系统。"
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "Jupyter 内核做什么？",
       "options": [
-        "执行代码并在单元格间保留变量",
-        "连接 GitHub 以记录 notebook 版本",
-        "管理 notebook 文件在磁盘上的存储",
-        "将 Markdown 源码格式化为 HTML"
+        "执行单元格代码，并在单元格间保留内存中的变量",
+        "将 notebook 连接到 GitHub，为每个单元格记录版本",
+        "打开文件时将 Markdown 单元格渲染为 HTML",
+        "管理 notebook 的文件存储和自动保存"
       ],
       "correct": 0,
       "explanation": "内核是独立的 Python 进程，执行单元格代码并在内存中维护状态（变量、导入）；同一 notebook 的所有单元格共享内核。"
@@ -52,12 +52,12 @@
       "stage": "post",
       "question": "Notebook 在你的机器上可用、但他人从上到下运行就失败的最常见原因是什么？",
       "options": [
-        "没有启用 %matplotlib inline 导致依赖丢失",
-        "Markdown 单元格太多改变了执行顺序",
-        "乱序执行留下从上到下运行时缺失的状态",
-        "Python 版本一定不同，与执行顺序无关"
+        "乱序执行单元格，留下了隐藏状态",
+        "Markdown 单元格过多，拖慢了内核启动",
+        "第一格缺少 %matplotlib inline 魔法命令",
+        "运行时使用了另一个 Python 次版本"
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "乱序运行会制造隐藏状态依赖：变量可能因为先运行了第 5 格才存在。Kernel > Restart & Run All 可验证线性执行。"
     },
     {
@@ -65,12 +65,12 @@
       "stage": "post",
       "question": "何时应将 notebook 中的代码移入 .py 脚本？",
       "options": [
-        "永远不移出，notebook 适合所有场景",
-        "只要开始使用 GPU 就必须移出",
-        "代码一旦超过十行就必须移出",
-        "成为可复用工具、流水线或生产代码时"
+        "永远不移出，notebook 即使在生产中也总是更好",
+        "代码成为可复用工具、训练流水线或生产代码时",
+        "只要一个单元格的代码超过 10 行就移出",
+        "代码需要 GPU 时，因为 notebook 只能使用 CPU"
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": "规则是“在 notebook 探索，在脚本交付”。可复用工具、训练流水线和所有生产代码应放入 .py 文件；notebook 适合探索和原型。"
     }
   ]

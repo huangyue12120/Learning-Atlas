@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/01. linguistic foundations.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: e96beed85b0061c1001e7475faeafb1b6ddc50fd5d9d64892b6bc9f05227a843
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 885fea0da75f9f68d810a0a56658fccc5545636c50b8c1ea0814f5815ee0cda5
 status: reviewed
 ---
 # 语言基础
@@ -30,7 +30,7 @@ status: reviewed
 
 - 英语有**前缀**（位于词根之前，如 un-、re-、pre-）和**后缀**（位于词根之后，如 -ing、-ed、-tion）。有些语言还使用**中缀**（插入词根内部）和**环缀**（分置于词根两侧）。
 
-![词素树：将“不快乐”拆分为前缀“不”，根“快乐”，后缀“ness”](../images/morpheme_tree.svg)
+![英文 unhappiness 的词素树：否定前缀 un、词根 happy 和名词后缀 -ness](../images/morpheme_tree.svg)
 
 
 - 词语形态变化有两类。**屈折变化**改变词语的语法特征，但不改变其核心意义或词性。例如，动词 “run” 可变为 “runs”（第三人称单数）、“running”（进行体）和 “ran”（过去式）；它们仍是意义相近的动词形式。
@@ -39,7 +39,7 @@ status: reviewed
 
 - 不同语言的形态复杂程度差异很大。英语相对偏**分析型**：每个词包含的词素较少，语法关系更多依靠词序表达。
 
-- 土耳其语和芬兰语是**黏着语**：一个词可以串接许多词素。阿拉伯语和希伯来语使用**模板形态**：词根由辅音骨架构成，例如表示“写”的 k-t-b；在其中嵌入不同元音模式可形成不同词，如 kitab（“书”）、kataba（“他写了”）和 maktub（“写好的”）。
+- 土耳其语和芬兰语是**黏着语**：一个词可以串接许多词素。阿拉伯语和希伯来语使用**模板形态**：词根由辅音骨架构成，例如表示“写”的 k-t-b；在其中嵌入不同元音模式可形成不同词，如 kitab（“书”）、kataba（“他写了”）和 maktub（“写好的”）。这些是语言类型的相对概括，并非绝对二分；一种语言或一个具体词形可以混合多种形态机制。
 
 - 形态结构会影响 NLP 中的词元切分。按词切分的分词器可能把 “run”“runs”“running” 和 “ran” 当作四个互不相关的符号。
 
@@ -84,7 +84,7 @@ P  → "on" | "under"
 
 - 在依存分析中，“sat”是根节点；“cat”作为主语（nsubj）依存于 “sat”，“on”作为介词修饰语依存于 “sat”，“mat”作为介词宾语依存于 “on”。除根节点外，每个词都恰好有一个中心词，因此整体构成一棵树。
 
-- 依赖语法在现代NLP中成为主导框架，因为依赖树更容易通过统计解析器生成，并且关系映射到语义角色（谁做了什么给谁）。
+- **依存语法**是许多现代 NLP 管线常用的框架。依存树适合由统计解析器生成，所标注的句法关系也有助于分析语义角色（谁对谁做了什么）；句法关系与语义角色并非一一对应。
 
 - **配价（valency）**指动词要求多少个论元。“sleep”是不及物动词，有一个论元（睡觉者）；“eat”是及物动词，有两个论元（进食者和被吃的东西）；“give”是双及物动词，有三个论元（给予者、所给之物和接受者）。动词的配价会限制哪些句法分析成立。
 
@@ -98,7 +98,7 @@ P  → "on" | "under"
     - **部分—整体关系**：表示某物是另一物的一部分，如车轮是汽车的一部分。
     - **多义关系**：一个词有多个彼此相关的意义。例如，“bank”可指金融机构，也可指河岸；语境有助于判断具体词义。
 
-- **词义消歧（WSD）**要判断多义词在特定语境中表达的是哪一种意思。例如，“我在银行存款”中的“银行”指金融机构；“我们坐在河岸边”中的 “bank” 则指河岸。词义消歧曾是早期 NLP 的核心问题之一；ELMo、BERT 等上下文嵌入模型会根据语境为同一个词生成不同表示，因此缓解了这一问题。
+- **词义消歧（WSD）**要判断多义词在特定语境中表达的是哪一种意思。例如，英文 “I deposit money in the bank” 中的 “bank” 指金融机构；“We sat on the bank” 中的 “bank” 则指河岸。词义消歧曾是早期 NLP 的核心问题之一；ELMo、BERT 等上下文嵌入模型会根据语境为同一个词生成不同表示，因此显著改善了这一问题，但并不保证在所有语境中都能完全消歧。
 
 - **组合语义学**研究词语的意义如何组合成短语或句子的意义。弗雷格提出的**组合性原则**认为，复杂表达式的意义由其组成部分的意义以及组合规则共同决定。“猫追狗”和“狗追猫”表达不同的意思，因为语法结构（谁是主语、谁是宾语）会与词义相互作用。
 
@@ -123,7 +123,7 @@ P  → "on" | "under"
 
 - 语用学是 NLP 中最难处理的领域之一。现代语言模型能通过训练数据隐式地掌握不少句法和语义规律，但语用推理仍是前沿挑战，尤其是理解讽刺、会话含义和依赖语境的意义。
 
-- **音系学**研究语言的语音系统。本章聚焦文本，这里简要介绍音系学，为第 09 章的音频与语音内容作铺垫。
+- **音系学**研究语言的语音系统。本章聚焦文本，这里简要介绍音系学，为第 10 章的音频与语音内容作铺垫。
 
 - **音位（phoneme）**是能够区别词义的最小语音单位。英语大约有 44 个音位。“bat” 和 “pat” 只差一个音位（/b/ 与 /p/），词义却完全不同；这样的词语构成一组**最小对立体**。
 
@@ -140,6 +140,44 @@ P  → "on" | "under"
 1. 使用常见前缀和后缀表，构建一个简单的形态分析器，把英语单词拆分为可能的词素。
 
 **编者注：**这段代码只按词缀表作启发式切分，不能保证找准词素边界；例如它会把 “unhappiness” 中的词根切成 “happi”。
+**PyTorch**
+
+```python
+prefixes = ['un', 're', 'pre', 'dis', 'mis', 'over', 'under', 'out', 'non']
+suffixes = ['ing', 'ed', 'ly', 'ness', 'ment', 'tion', 'able', 'ible', 'er', 'est', 'ful', 'less', 'ous']
+
+def analyse_morphemes(word):
+    """Simple morpheme analysis using known affixes."""
+    parts = []
+    remaining = word.lower()
+
+    # Check prefixes
+    for p in sorted(prefixes, key=len, reverse=True):
+        if remaining.startswith(p) and len(remaining) > len(p) + 2:
+            parts.append(f"[prefix: {p}]")
+            remaining = remaining[len(p):]
+            break
+
+    # Check suffixes
+    for s in sorted(suffixes, key=len, reverse=True):
+        if remaining.endswith(s) and len(remaining) > len(s) + 2:
+            root = remaining[:-len(s)]
+            parts.append(f"[root: {root}]")
+            parts.append(f"[suffix: {s}]")
+            remaining = None
+            break
+
+    if remaining is not None:
+        parts.append(f"[root: {remaining}]")
+
+    return parts
+
+for word in ['unhappiness', 'reusable', 'disconnected', 'overreacting', 'kindness']:
+    print(f"{word:20s} → {' + '.join(analyse_morphemes(word))}")
+```
+
+**JAX**
+
 ```python
 prefixes = ['un', 're', 'pre', 'dis', 'mis', 'over', 'under', 'out', 'non']
 suffixes = ['ing', 'ed', 'ly', 'ness', 'ment', 'tion', 'able', 'ible', 'er', 'est', 'ful', 'less', 'ous']
@@ -175,6 +213,113 @@ for word in ['unhappiness', 'reusable', 'disconnected', 'overreacting', 'kindnes
 ```
 
 2. 用递归下降法实现一个简单的上下文无关文法解析器。定义一套小型文法，并把句子解析为成分句法树。
+**PyTorch**
+
+```python
+class CFGParser:
+    """Recursive descent parser for a tiny English grammar."""
+    def __init__(self, tokens):
+        self.tokens = tokens
+        self.pos = 0
+
+    def peek(self):
+        return self.tokens[self.pos] if self.pos < len(self.tokens) else None
+
+    def consume(self, expected=None):
+        tok = self.peek()
+        if expected and tok != expected:
+            return None
+        self.pos += 1
+        return tok
+
+    def parse_det(self):
+        if self.peek() in ('the', 'a'):
+            return ('Det', self.consume())
+        return None
+
+    def parse_noun(self):
+        if self.peek() in ('cat', 'dog', 'mat', 'man'):
+            return ('N', self.consume())
+        return None
+
+    def parse_verb(self):
+        if self.peek() in ('sat', 'chased', 'saw'):
+            return ('V', self.consume())
+        return None
+
+    def parse_prep(self):
+        if self.peek() in ('on', 'under', 'with'):
+            return ('P', self.consume())
+        return None
+
+    def parse_np(self):
+        save = self.pos
+        det = self.parse_det()
+        noun = self.parse_noun()
+        if det and noun:
+            # Check for optional PP
+            pp = self.parse_pp()
+            if pp:
+                return ('NP', det, noun, pp)
+            return ('NP', det, noun)
+        self.pos = save
+        return None
+
+    def parse_pp(self):
+        save = self.pos
+        prep = self.parse_prep()
+        np = self.parse_np()
+        if prep and np:
+            return ('PP', prep, np)
+        self.pos = save
+        return None
+
+    def parse_vp(self):
+        save = self.pos
+        verb = self.parse_verb()
+        if verb:
+            np = self.parse_np()
+            if np:
+                return ('VP', verb, np)
+            pp = self.parse_pp()
+            if pp:
+                return ('VP', verb, pp)
+        self.pos = save
+        return None
+
+    def parse_sentence(self):
+        np = self.parse_np()
+        vp = self.parse_vp()
+        if np and vp and self.pos == len(self.tokens):
+            return ('S', np, vp)
+        return None
+
+def print_tree(tree, indent=0):
+    if isinstance(tree, str):
+        print(' ' * indent + tree)
+    elif isinstance(tree, tuple):
+        print(' ' * indent + tree[0])
+        for child in tree[1:]:
+            print_tree(child, indent + 2)
+
+sentences = [
+    "the cat sat on the mat",
+    "a dog chased the cat",
+]
+
+for sent in sentences:
+    tokens = sent.split()
+    parser = CFGParser(tokens)
+    tree = parser.parse_sentence()
+    print(f"\n'{sent}':")
+    if tree:
+        print_tree(tree)
+    else:
+        print("  (no parse found)")
+```
+
+**JAX**
+
 ```python
 class CFGParser:
     """Recursive descent parser for a tiny English grammar."""
@@ -279,6 +424,56 @@ for sent in sentences:
 ```
 
 3. 构建一个简单的词语关系图，探索词义关系。给定包含同义、反义和上下位关系的小型词表，找出任意两个词之间的路径。
+**PyTorch**
+
+```python
+from collections import defaultdict, deque
+
+relations = {
+    ('big', 'large'): 'synonym',
+    ('big', 'small'): 'antonym',
+    ('small', 'tiny'): 'synonym',
+    ('dog', 'animal'): 'hypernym',
+    ('cat', 'animal'): 'hypernym',
+    ('puppy', 'dog'): 'hypernym',
+    ('happy', 'glad'): 'synonym',
+    ('happy', 'sad'): 'antonym',
+    ('hot', 'cold'): 'antonym',
+    ('hot', 'warm'): 'synonym',
+}
+
+# Build adjacency list
+graph = defaultdict(list)
+for (w1, w2), rel in relations.items():
+    graph[w1].append((w2, rel))
+    graph[w2].append((w1, rel))
+
+def find_path(start, end):
+    """BFS to find a path between two words through the relation graph."""
+    queue = deque([(start, [(start, None)])])
+    visited = {start}
+    while queue:
+        node, path = queue.popleft()
+        if node == end:
+            return path
+        for neighbor, rel in graph[node]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append((neighbor, path + [(neighbor, rel)]))
+    return None
+
+pairs = [('big', 'tiny'), ('puppy', 'cat'), ('happy', 'sad')]
+for w1, w2 in pairs:
+    path = find_path(w1, w2)
+    if path:
+        steps = " → ".join(f"{w}({r})" if r else w for w, r in path)
+        print(f"{w1} → {w2}: {steps}")
+    else:
+        print(f"{w1} → {w2}: no path found")
+```
+
+**JAX**
+
 ```python
 relations = {
     ('big', 'large'): 'synonym',
@@ -324,3 +519,5 @@ for w1, w2 in pairs:
     else:
         print(f"{w1} → {w2}: no path found")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2007%20-%20computational%20linguistics/01.%20linguistic%20foundations.md)中追溯。

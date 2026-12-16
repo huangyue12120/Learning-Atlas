@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/02. vision language models.md
+  path: chapter 13 - multimodal learning/02. vision language models.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: c32dba5a1c73fecb1fc8305df2a3539ed0ee89a1cbf1a27cce0d8bda015c8f71
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: f76a84d97b92082e0f32974941ab22af4f3a37e9abc5d93dbe6314466e05585b
 status: reviewed
 ---
 # 视觉语言模型
 
-*视觉语言模型联合理解图像和文本，可用于视觉问答、图像描述和视觉推理。本文介绍 VQA、图像描述、视觉定位，以及 VisualBERT、BLIP、LLaVA、Flamingo、PaLI、Qwen-VL 等将视觉编码器与大型语言模型连接起来的架构。*
+*视觉语言模型联合理解图像和文本，可用于视觉问答、图像描述和视觉推理。本文介绍 VQA、图像描述、视觉定位，动态高清与原生分辨率架构（LLaVA、Flamingo、PaLI、Qwen2-VL、InternVL、Pixtral），以及主动视觉推理。*
 
 - 想象一下，你是一位博物馆导游，能够通过看一幅画来描述它：画中有哪些物体，它讲述了一个什么故事，传达了哪些情感，并回答游客提出的问题。**视觉语言模型（VLM）**就是这种计算等价物——一个系统，能够同时理解图像和文本，从而描述视觉场景、回答问题、遵循视觉指令，并在给定自然语言查询的情况下定位图像中的特定对象。
 
@@ -173,6 +173,16 @@ $$H_v = VW, \quad W \in \mathbb{R}^{d_v \times d_{\text{LLM}}}$$
 
 - 这三个模型家族都体现了训练数据筛选的重要性。网页抓取得到的图文对常有噪声，图像和文本也可能不匹配。训练各阶段会逐步过滤和筛选数据，从数十亿组噪声较多的图文对转向数百万条高质量指令样例。最终微调数据的质量往往比模型参数量更能影响表现。
 
+## 动态高清与原生分辨率视觉语言模型
+
+- 把财务表格、长手机截图或宽银幕画面压到 $336 \times 336$，会使文字模糊并破坏比例。现代 VLM 主要采用两种互补策略，以处理任意宽高比、密集文档和多分钟视频。
+
+- **动态高清切片**以 LLaVA-NeXT 的 **AnyRes** 和 InternVL 为代表：从 $1 \times 2$、$2 \times 2$、$2 \times 3$ 等候选布局中选择适合图像宽高比的网格，切成高清方形图块，并附一张缩小的全局缩略图。固定分辨率 ViT 独立编码每块，随后拼接词元；缩略图保留整体布局，切片恢复局部细节。
+
+- 另一条路线使用**原生分辨率编码器**与多模态旋转位置编码。**Pixtral**（Mistral AI，2024）把原生分辨率 ViT 与 **2D RoPE** 结合，使任意宽高比下的图块在注意力分数中携带准确的高度、宽度坐标。
+
+- **Qwen2-VL** 及 Qwen2.5-VL 的 **M-RoPE** 将旋转通道拆为时间 $t$、高度 $h$、宽度 $w$ 三个子空间。文本中三者同步前进，等价于一维序列；静态图像固定 $t$，让 $h,w$ 遍历二维图块；视频让 $t$ 随采样帧变化，同时保留帧内空间布局。再把相邻 $2 \times 2$ 图块合成一个词元，可减少词元成本，并处理从小图标到宽文档和长视频的输入。
+
 ## 视觉定位与指代表达
 
 - 设想你在一群人中指着某个人说“戴红帽子的女人”。这句话用语言指向了图像中的特定区域。**视觉定位**（visual grounding）就是根据图像和自然语言指代表达，找出被指对象的位置。**指代表达理解**输出边界框，**指代表达分割**输出像素掩码。
@@ -249,11 +259,75 @@ $$\mathcal{L}_{\text{LM}} = -\sum_{t=1}^{T} \log p(w_t \mid w_{<t}, V)$$
 
 - 许多现代 VLM 在预训练时组合多个目标（例如 BLIP 使用 ITC、ITM 和 LM，CoCa 使用 ITC 和 LM），之后再用纯 LM 目标在指令数据上微调。
 
+## 视觉推理与借助图像思考
+
+- 阅读密集时刻表、模糊电路图或远景店招时，人会先看整体，再聚焦局部、放大细字或旋转页面，并核验读到的内容，而不是远看一眼就下结论。
+
+- 传统一次性图像编码缺乏这种主动观察循环：开始时漏掉的细节，后续文本生成往往无法重新获得。原文以 o3 和围绕 Qwen2.5-VL 构建的视觉智能体循环为例，说明**借助图像思考**如何把视觉检查纳入多步推理。
+
+- 模型把裁剪、缩放、旋转、增强对比度或运行短 Python 程序测量角度、叠加网格等视为动作。新的高清裁剪或标注图像作为视觉词元重新进入上下文，下一步便可检验细节证据。
+
+- 这类似推理语言模型在困难问题上投入额外测试时计算（第 07、20 章）：不必一开始把整张巨图都编码到最高分辨率，而是先低成本浏览全局，再把计算分配到与问题相关的区域。本章第 05 篇将把循环推广到感知、思考和行动的统一多模态智能体。
+
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 实现一个简单的基于注意力的图像描述解码器。使用随机“图像特征”作为编码器输出，训练解码器生成固定描述，并观察每个解码步骤的注意力权重如何在不同空间位置间变化。
 
    **说明：**原代码把给定词序列作为输入执行前向计算，没有预测词元的输出层，也没有定义损失函数、优化器或参数更新步骤，因此既没有训练解码器，也没有实际生成描述；直接运行无法保证出现有意义的注意力变化。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+# Simulate a 4x4 spatial grid of image features (16 regions, dim=32)
+torch.manual_seed(42)
+img_features = torch.randn(16, 32)  # 16 spatial regions, 32-dim
+
+# Vocabulary: 0=<start>, 1="a", 2="red", 3="car", 4=<end>
+vocab_size, embed_dim, hidden_dim = 5, 16, 32
+W_embed = torch.randn(vocab_size, embed_dim) * 0.1
+W_attn_q = torch.randn(hidden_dim, 32) * 0.1  # query projection
+W_h = torch.randn(embed_dim + 32, hidden_dim) * 0.1
+
+def attend(h, img_feats, W_q):
+    """Compute soft attention over image features given decoder state h."""
+    query = h @ W_q  # (32,)
+    scores = img_feats @ query  # (16,)
+    weights = F.softmax(scores, dim=0)  # (16,)
+    context = weights @ img_feats  # (32,)
+    return context, weights
+
+def decode_step(h, word_idx, img_feats):
+    context, attn_weights = attend(h, img_feats, W_attn_q)
+    word_emb = W_embed[word_idx]  # (16,)
+    inp = torch.cat([word_emb, context])  # (48,)
+    h_new = torch.tanh(inp @ W_h)  # (32,)
+    return h_new, attn_weights
+
+# Run decoding for the sequence: <start> -> "a" -> "red" -> "car" -> <end>
+target_seq = [0, 1, 2, 3, 4]
+h = torch.zeros(hidden_dim)
+all_attn = []
+for word_idx in target_seq[:-1]:
+    h, attn_w = decode_step(h, word_idx, img_features)
+    all_attn.append(attn_w)
+
+# Visualise attention maps (reshaped to 4x4 grid) at each step
+words = ["<start>", "a", "red", "car"]
+fig, axes = plt.subplots(1, 4, figsize=(14, 3))
+for i, (ax, w) in enumerate(zip(axes, words)):
+    ax.imshow(all_attn[i].reshape(4, 4).detach().numpy(), cmap='viridis')
+    ax.set_title(f'Attending when\ngenerating after "{w}"')
+    ax.axis('off')
+plt.suptitle('Attention Over Image Regions at Each Decoding Step')
+plt.tight_layout(); plt.show()
+# Try changing img_features to see how attention patterns shift!
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -308,6 +382,64 @@ plt.tight_layout(); plt.show()
 ```
 
 2. 模拟视觉词元处理流程：将图像切分为图像块，把图像块投影到嵌入空间，再与文本词元嵌入拼接，最后在组合序列上运行单层自注意力。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+torch.manual_seed(7)
+
+# Create a synthetic 8x8 "image" with 3 channels
+image = torch.rand(8, 8, 3)
+
+# Step 1: Patchify into 4x4 patches -> 4 patches
+patch_size = 4
+patches = image.reshape(2, patch_size, 2, patch_size, 3)
+patches = patches.permute(0, 2, 1, 3, 4).reshape(4, patch_size * patch_size * 3)  # (4, 48)
+print(f"Number of patches: {patches.shape[0]}, patch dim: {patches.shape[1]}")
+
+# Step 2: Project patches to embedding dim (d=16)
+d_model = 16
+W_patch = torch.randn(patches.shape[1], d_model) * 0.1
+visual_tokens = patches @ W_patch  # (4, 16)
+
+# Step 3: Create text token embeddings (simulate 3 text tokens)
+text_tokens = torch.randn(3, d_model) * 0.1
+
+# Step 4: Concatenate visual + text tokens
+combined = torch.cat([visual_tokens, text_tokens], dim=0)  # (7, 16)
+print(f"Combined sequence length: {combined.shape[0]} (4 visual + 3 text)")
+
+# Step 5: Single-head self-attention over the combined sequence
+W_Q = torch.randn(d_model, d_model) * 0.1
+W_K = torch.randn(d_model, d_model) * 0.1
+W_V = torch.randn(d_model, d_model) * 0.1
+
+Q = combined @ W_Q
+K = combined @ W_K
+V = combined @ W_V
+attn_scores = (Q @ K.T) / math.sqrt(d_model)
+attn_weights = F.softmax(attn_scores, dim=-1)  # (7, 7)
+
+output = attn_weights @ V  # (7, 16)
+
+# Visualise the cross-modal attention pattern
+labels = ['V1', 'V2', 'V3', 'V4', 'T1', 'T2', 'T3']
+fig, ax = plt.subplots(figsize=(6, 5))
+im = ax.imshow(attn_weights.detach().numpy(), cmap='Blues')
+ax.set_xticks(range(7)); ax.set_xticklabels(labels)
+ax.set_yticks(range(7)); ax.set_yticklabels(labels)
+ax.set_xlabel('Key'); ax.set_ylabel('Query')
+ax.set_title('Self-Attention: Visual (V) and Text (T) Tokens')
+plt.colorbar(im, ax=ax); plt.tight_layout(); plt.show()
+# Observe: text tokens attend to visual tokens (cross-modal attention)!
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -364,6 +496,46 @@ plt.colorbar(im, ax=ax); plt.tight_layout(); plt.show()
 ```
 
 3. 用坐标词元实现视觉定位。将给定边界框转换为离散词元，再从词元还原边界框，并比较不同区间数下的量化误差。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+def encode_bbox(bbox, num_bins=1000):
+    """Convert continuous bbox (x, y, w, h) in [0,1] to discrete tokens."""
+    tokens = torch.round(bbox * (num_bins - 1)).to(torch.int32)
+    return tokens
+
+def decode_bbox(tokens, num_bins=1000):
+    """Convert discrete tokens back to continuous bbox."""
+    return tokens.to(torch.float32) / (num_bins - 1)
+
+# Ground-truth bounding box (normalised to [0, 1])
+gt_bbox = torch.tensor([0.123, 0.456, 0.333, 0.222])
+
+# Test quantisation at different bin resolutions
+bin_sizes = [10, 50, 100, 500, 1000]
+errors = []
+for n_bins in bin_sizes:
+    tokens = encode_bbox(gt_bbox, n_bins)
+    reconstructed = decode_bbox(tokens, n_bins)
+    error = torch.max(torch.abs(gt_bbox - reconstructed)).item()
+    errors.append(error)
+    print(f"Bins={n_bins:>5d} | Tokens={tokens.tolist()} | "
+          f"Reconstructed={reconstructed.tolist()} | Max error={error:.6f}")
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(bin_sizes, errors, 'o-', color='#e74c3c', linewidth=2, markersize=8)
+ax.set_xlabel('Number of Bins'); ax.set_ylabel('Max Quantisation Error')
+ax.set_title('Bounding Box Quantisation Error vs Bin Resolution')
+ax.set_xscale('log'); ax.set_yscale('log')
+ax.grid(True, alpha=0.3); plt.tight_layout(); plt.show()
+# Try: what happens with very few bins (e.g., 5)? When is the error acceptable?
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -399,3 +571,5 @@ ax.set_xscale('log'); ax.set_yscale('log')
 ax.grid(True, alpha=0.3); plt.tight_layout(); plt.show()
 # Try: what happens with very few bins (e.g., 5)? When is the error acceptable?
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2013%20-%20multimodal%20learning/02.%20vision%20language%20models.md)中追溯。

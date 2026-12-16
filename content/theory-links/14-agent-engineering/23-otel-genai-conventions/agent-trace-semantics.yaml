@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/14-agent-engineering/23-otel-genai-conventions/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 368256f3ca81864c30c7f11fce1bd54aa6fe9cfb231300d8624ddbb0b18e5ac4
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "如果每个工具调用都没有关联到所属 agent run，为什么单个工具 span 很难解释一次任务失败？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 18 - ML systems design/03. large scale infrastructure.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 841b9c77948b5562ca325220c837cf0ded6c3c88e452745191849ad678ecfd61
+  path: chapter 21 - ML systems design/03. large scale infrastructure.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 97e9933a19b4319b68b00cabdec6df06d8df9f47df6d0ed9b295ec22328e7956
   anchor:
     heading: Tracing
     slug: tracing

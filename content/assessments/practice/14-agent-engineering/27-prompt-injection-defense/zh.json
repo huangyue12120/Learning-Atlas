@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/27-prompt-injection-defense/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "3255f9b46d30b81b336173bda5c250150260c7a68c15d5a1c1242abad5060236"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "df23ac92a65c7165877d5547079f630a3444420ce0b938f44fce10e7f52ca389"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "什么是 indirect prompt injection（间接提示注入）？",
       "options": [
-        "模型误点击",
-        "用户直接输入“忽略所有规则”",
-        "指令嵌入 Agent 检索的数据（网页、PDF、电子邮件或记忆笔记）中，并在摄入时覆盖 developer prompt",
-        "system prompt 中的一个拼写错误"
+        "截图坐标错误导致模型误点并执行错误行动",
+        "用户直接在聊天框输入忽略规则以覆盖开发者提示",
+        "页面、PDF、邮件或记忆笔记中隐藏指令，试图覆盖开发者提示",
+        "系统提示中的错字改变模型对开发者指令的理解"
       ],
       "correct": 2,
       "explanation": "Greshake 等人提出了 indirect prompt injection 一词：攻击者控制的检索内容携带了指令。"
@@ -24,15 +24,15 @@
     {
       "id": "q2",
       "stage": "pre",
-      "question": "本课认为，处理检索到的 prompt 等同于什么？",
+      "question": "本课把不加限制地执行检索内容中的指令，类比为什么风险？",
       "options": [
-        "一次静态分析",
-        "在 Agent 的工具使用面上执行任意代码",
-        "言论自由",
-        "一次纯函数调用"
+        "宿主机上没有副作用的纯函数调用",
+        "对 Agent 工具定义进行静态分析",
+        "在 Agent 已有工具权限范围内执行任意行动",
+        "模型阅读网页内容时的言论自由问题"
       ],
-      "correct": 1,
-      "explanation": "Greshake 的观点是：检索到的指令可以触达 Agent 有权访问的任何工具。"
+      "correct": 2,
+      "explanation": "注入可能诱使 Agent 滥用它原本就能访问的工具。编者注：这是对权限风险的类比，不表示阅读任何检索文本就实际获得宿主机任意代码执行能力；风险受工具、沙箱和批准策略约束。"
     },
     {
       "id": "q3",
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "PVE 代表什么？",
       "options": [
-        "Pre-Vectorize-Embed",
-        "Prompt-Validator-Executor：在昂贵的主模型提交调用前，为每次工具调用运行廉价快速的验证器",
-        "Provider-Verifier-Encoder",
-        "Plan-Verify-Execute，一种 HTN 方言"
+        "Pre-Vectorize-Embed：每次嵌入调用前先向量化内容",
+        "Prompt-Validator-Executor：执行前由较轻验证器检查工具调用",
+        "Provider-Verifier-Encoder：服务商验证并编码每次模型输出",
+        "Plan-Verify-Execute：符号 Planner 逐步验证的 HTN 方言"
       ],
       "correct": 1,
       "explanation": "PVE 会在主模型提交调用前，用廉价验证器包裹每次工具调用。"
@@ -65,10 +65,10 @@
       "stage": "check",
       "question": "为什么仅在 system prompt 中写“忽略不可信指令”是不够的？",
       "options": [
-        "它太短",
-        "它只是 instruction-following，不是 enforcement；足够有说服力的注入内容仍可能覆盖模型",
-        "服务商会将其删除",
-        "它被加密"
+        "规则太短，模型会忽略低于固定词元数的系统指令",
+        "它依赖模型遵循指令，缺少强制执行，仍可能被注入影响",
+        "服务商在模型读取系统提示前删除这条规则",
+        "规则在请求中被加密，运行时模型无法读取"
       ],
       "correct": 1,
       "explanation": "真正的防御需要来源标记、allowlist、逐步安全检查和 PVE 式验证，而不只是提示词。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "什么是 overtrust（过度信任）检索到的记忆？",
       "options": [
-        "加载了错误的模型",
-        "昨天的 Agent 写入被投毒的记忆笔记，今天的 Agent 读取并重新执行其中的注入",
-        "忘记清空索引",
-        "缓存过于激进"
+        "Agent 崩溃重启后加载了错误模型检查点",
+        "前一天存入投毒笔记，后一天读取并再次执行注入",
+        "未清理索引，陈旧记忆积压拖慢检索",
+        "缓存过度，来源过期后仍复用旧答案"
       ],
       "correct": 1,
       "explanation": "持久记忆投毒意味着：如果把记忆视为可信，注入内容就会跨会话存活。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "本课建议为每段内容附加什么 metadata？",
       "options": [
-        "token 数量",
-        "只有 timestamp",
-        "加密密钥",
-        "source tag：user_message、tool_output 或 retrieved；验证器拒绝检索内容中的指令"
+        "每块词元计数，超预算先裁掉最老块",
+        "只有获取时间戳，用来丢弃过期块",
+        "附加一个加密密钥，就能签名并检测篡改",
+        "来源标签，如 user_message、tool_output、retrieved，验证器拒绝检索内容中的越权指令"
       ],
       "correct": 3,
-      "explanation": "Provenance tagging 让验证器可以按内容的信任级别处理它。"
+      "explanation": "来源标签让策略区分数据和授权。编者注：标签必须由可信边界赋予，不能信任内容自称的身份；验证器和标签都不是注入绝不成功的保证。"
     }
   ]
 }

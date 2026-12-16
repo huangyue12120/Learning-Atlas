@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 03 - calculus/03. multivariate calculus.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: c5d61d7e68490b647953977bc7cfc5a858f5d19e5d4c936062619b07b046785b
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 2a2364507359cdeea0356943eac79ab64df7ec2377cf6da041c8d5927e7451bc
 status: reviewed
 ---
 # 多元微积分
@@ -124,6 +124,24 @@ $$\frac{dz}{dt} = (2xy + 3)(-\sin t) + (x^2 - 2y)(\cos t)$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 用 `jax.grad` 计算 $f(x, y) = x^2 y + 3x - 2y$ 在点 $(1, 2)$ 处的梯度。函数有两个标量参数，可用 `argnums` 分别计算对 $x$ 和 $y$ 的偏导数。**编者注：**原文称 $f$ 接受向量输入，与示例代码不符。
+**PyTorch**
+
+```python
+import torch
+
+def f(x, y):
+    return x**2 * y + 3 * x - 2 * y
+
+x = torch.tensor(1.0, requires_grad=True)
+y = torch.tensor(2.0, requires_grad=True)
+df_dx, df_dy = torch.autograd.grad(f(x, y), (x, y))
+
+print(f"∂f/∂x = {df_dx.item():.4f}  (expected: {2*x.item()*y.item() + 3:.4f})")
+print(f"∂f/∂y = {df_dy.item():.4f}  (expected: {x.item()**2 - 2:.4f})")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -140,6 +158,22 @@ print(f"∂f/∂y = {df_dy(x, y):.4f}  (expected: {x**2 - 2:.4f})")
 ```
 
 2. 计算向量值函数的雅可比矩阵，使用 `jax.jacobian`。与手动计算进行比较。
+**PyTorch**
+
+```python
+import torch
+
+def F(x):
+    return torch.stack([x[0]**2 + x[1], x[0] * x[1]**2])
+
+x = torch.tensor([1.0, 2.0])
+J = torch.func.jacrev(F)(x)
+print(f"Jacobian at (1,2):\n{J}")
+# Expected: [[2*x[0], 1], [x[1]**2, 2*x[0]*x[1]]] = [[2, 1], [4, 4]]
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -154,6 +188,24 @@ print(f"Jacobian at (1,2):\n{J(x)}")
 ```
 
 3. 使用 `jax.hessian` 计算 $f(x, y) = x^3 + 2xy^2 - y^3$ 的 Hessian 矩阵，然后验证它是否对称。
+**PyTorch**
+
+```python
+import torch
+
+def f(xy):
+    x, y = xy[0], xy[1]
+    return x**3 + 2 * x * y**2 - y**3
+
+point = torch.tensor([1.0, 2.0])
+hess = torch.func.hessian(f)(point)
+print(f"Hessian:\n{hess}")
+print(f"Symmetric: {torch.allclose(hess, hess.T)}")
+# Expected: [[6x, 4y], [4y, 4x-6y]] = [[6, 8], [8, -8]]
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -174,6 +226,65 @@ print(f"Symmetric: {jnp.allclose(hess, hess.T)}")
     - 每个 `Var` 保存自身的值，以及如何沿链式法则向后传播梯度。
     - 尝试加入除法、幂运算等操作。
     - 自动微分是 JAX、PyTorch 等框架的重要机制。**编者注：**NumPy 本身不提供自动微分；原文将它与 JAX、PyTorch 并列不准确。
+**PyTorch**
+
+```python
+import torch
+
+class Var:
+    def __init__(self, val, children=(), backward_fn=None):
+        self.val = val
+        self.grad = 0.0
+        self.children = children
+        self.backward_fn = backward_fn
+
+    def __add__(self, other):
+        out = Var(self.val + other.val, children=(self, other))
+        def _backward():
+            self.grad += out.grad    # d(a+b)/da = 1
+            other.grad += out.grad   # d(a+b)/db = 1
+        out.backward_fn = _backward
+        return out
+
+    def __mul__(self, other):
+        out = Var(self.val * other.val, children=(self, other))
+        def _backward():
+            self.grad += other.val * out.grad  # d(a*b)/da = b
+            other.grad += self.val * out.grad  # d(a*b)/db = a
+        out.backward_fn = _backward
+        return out
+
+    def backward(self):
+        order, visited = [], set()
+        def topo(v):
+            if v not in visited:
+                visited.add(v)
+                for c in v.children:
+                    topo(c)
+                order.append(v)
+        topo(self)
+        self.grad = 1.0
+        for v in reversed(order):
+            if v.backward_fn:
+                v.backward_fn()
+
+# f(x, y) = x*x*y + x  at (3, 2)
+x = Var(3.0)
+y = Var(2.0)
+f = x * x * y + x       # = 3*3*2 + 3 = 21
+f.backward()
+print(f"Var:     f = {f.val}, df/dx = {x.grad}, df/dy = {y.grad}")
+
+# Verify against PyTorch autograd
+xt = torch.tensor(3.0, requires_grad=True)
+yt = torch.tensor(2.0, requires_grad=True)
+ft = xt * xt * yt + xt
+ft.backward()
+print(f"PyTorch: f = {ft.item()}, df/dx = {xt.grad.item()}, df/dy = {yt.grad.item()}")
+```
+
+**JAX**
+
 ```python
 class Var:
     def __init__(self, val, children=(), backward_fn=None):
@@ -224,3 +335,5 @@ print(f"f = {f.val}")           # 21.0
 print(f"df/dx = {x.grad}")     # 2*x*y + 1 = 13.0
 print(f"df/dy = {y.grad}")     # x*x = 9.0
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2003%20-%20calculus/03.%20multivariate%20calculus.md)中追溯。

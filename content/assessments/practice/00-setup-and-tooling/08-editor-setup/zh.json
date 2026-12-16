@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/00-setup-and-tooling/08-editor-setup/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "f1c32b55f7195cb73d2c9003cdcd7ee97316a3a164bfdc5a1e5cd73df2e2e731"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "653dc60873af32f6fadf6deeb10bd0b7f0004947303eddf8ae0435a6805f517f"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "Language Server Protocol（LSP）是什么？",
       "options": [
-        "编辑器之间同步项目文件的协议",
-        "压缩源代码及类型信息的文件格式",
-        "让两人共享远程键盘的网络协议",
-        "编辑器与语言服务器交换语言功能的标准"
+        "在编辑器与远程主机之间传输文件的协议",
+        "压缩源文件、加快加载的格式",
+        "在共享编辑器中进行远程结对编程的网络协议",
+        "让编辑器从服务器获取补全和类型信息的标准"
       ],
       "correct": 3,
       "explanation": "LSP 规定编辑器与语言服务器如何交换请求和结果，提供补全、诊断及类型信息；具体检查能力取决于所用服务器与配置。"
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "为什么保存时格式化对团队项目有用？",
       "options": [
-        "保存时自动统一代码格式",
-        "压缩代码来加快 Git 操作",
-        "删除空白来减小文件体积",
-        "执行代码来发现运行时错误"
+        "无需手工整理就能保持团队代码风格一致",
+        "压缩源文件以加快 git push 和 pull",
+        "剥离空白和注释以缩小文件体积",
+        "在代码执行前发现运行时 bug"
       ],
       "correct": 0,
       "explanation": "保存时运行团队约定的 Black 或 Ruff 等格式化器可统一代码风格；前提是团队使用一致配置。格式化器不能替代测试或运行时调试。"
@@ -52,10 +52,10 @@
       "stage": "post",
       "question": "为什么 AI 工作应在 VS Code 中启用 notebook.output.scrolling？",
       "options": [
-        "为编辑器开启平滑滚动动画",
-        "允许用鼠标滚轮切换单元格",
-        "专门给宽 dataframe 提供横向滚动",
-        "把大量训练输出限制在可滚动区域"
+        "为编辑器启用平滑滚动动画",
+        "允许使用鼠标滚轮在单元格间滚动",
+        "为宽 dataframe 启用水平滚动",
+        "避免长训练日志撑满输出面板"
       ],
       "correct": 3,
       "explanation": "大量训练日志会使输出区域过长；启用输出滚动可将其限制在可滚动区域，便于阅读。它不改变模型训练或数据处理。"
@@ -65,12 +65,12 @@
       "stage": "post",
       "question": "将 python.analysis.typeCheckingMode 设为 basic 会实现什么？",
       "options": [
-        "为 Python 源文件启用语法高亮",
-        "按 PEP 8 重新格式化 Python 文件",
-        "为解释器启用 Python 3.12 特性",
-        "在运行前报告部分参数类型不匹配"
+        "按 PEP 8 标准格式化 Python 代码",
+        "在编辑器中开启 Python 3.12 语言特性",
+        "在代码运行前标出错误的参数类型",
+        "为 Python 文件开启语法高亮"
       ],
-      "correct": 3,
+      "correct": 2,
       "explanation": "basic 可依据类型注解报告部分参数不匹配；它不会为解释器启用新特性，也不保证识别任意张量的运行时形状，形状仍需断言和测试。"
     }
   ]

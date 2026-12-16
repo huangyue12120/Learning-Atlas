@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/16-multi-agent-and-swarms/15-voting-debate-topology/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 0f2ec5623ae8f6c1e4f9beb9d32232a341a1755c624489179c83026ada237c31
   anchor:
     heading: The four topologies
@@ -21,9 +21,9 @@ card:
   check_question: "在图形辩论中，连通性如何影响一个智能体的异议能否被最终汇总者看见？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 14 - data structures and algorithms/04. graphs.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: e2bd3fed00e6a650f86b6d07a2d8d3263976543dba09ed7c9ddca6b3dfd93697
+  path: chapter 17 - data structures and algorithms/04. graphs.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 3526f7a9b4d39aa2c891eb8fc0a4d9a3a2ba8de6a5ce56ffefbd937a66dcc9d1
   anchor:
     heading: Graphs
     slug: graphs

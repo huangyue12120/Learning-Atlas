@@ -1,0 +1,189 @@
+{
+  "19-capstone-projects/71-classical-metrics": {
+    "inputSha256": "dd1497790be8d39d30504176c54220c7727c8959c0692d42f0df11b54e6d7146", "reviewedAt": "2026-12-13",
+    "links": {
+      "71-classical-metrics-pre-1": {"reviewNote": "固定分词规则支持索引1；比较还需固定规范化与评分实现。"},
+      "71-classical-metrics-pre-2": {"reviewNote": "多参考最大计数裁剪支持索引0；不是累加全部参考次数。"},
+      "71-classical-metrics-check-3": {"reviewNote": "短候选惩罚公式支持索引3；空候选须避免除零。"},
+      "71-classical-metrics-check-4": {"reviewNote": "最长公共子序列支持索引2；不要求连续子串。"},
+      "71-classical-metrics-check-5": {"reviewNote": "本课空对空约定支持索引3；并非只有空对空能得1。"},
+      "71-classical-metrics-post-6": {"reviewNote": "metric_name分派契约支持索引1；类别不唯一决定指标。"}
+    }
+  },
+  "19-capstone-projects/72-code-exec-metric": {
+    "inputSha256": "0871d18ac2e46774ef99ffdca4b09ec94385a719b1e090c3f72f42d6950884ed", "reviewedAt": "2026-12-13",
+    "links": {
+      "72-code-exec-metric-pre-1": {"reviewNote": "子进程可终止性支持索引3的故障隔离动机；解析明确危险导入与文件网络访问仍需OS隔离，不认可为完整沙箱。"},
+      "72-code-exec-metric-pre-2": {"reviewNote": "通过断言比例2/3支持索引0；部分分数与全通过状态分开。"},
+      "72-code-exec-metric-check-3": {"reviewNote": "compile的SyntaxError对应syntax_error，支持索引0。"},
+      "72-code-exec-metric-check-4": {"reviewNote": "死循环与denylist可绕过支持索引2；超时不撤销系统副作用。"},
+      "72-code-exec-metric-check-5": {"reviewNote": "不足k个失败样本不能全取失败支持索引0；需合法1<=k<=n。"},
+      "72-code-exec-metric-post-6": {"reviewNote": "流式计数终止及output overflow状态支持索引2；256KB是本课配置。"}
+    }
+  },
+  "19-capstone-projects/73-perplexity-calibration": {
+    "inputSha256": "468d85555ded3108a8e4b5e82ed777d246e9eeb3ec1d93c86de60edd59b10abf", "reviewedAt": "2026-12-13",
+    "links": {
+      "73-perplexity-calibration-pre-1": {"reviewNote": "非空语料平均NLL为零支持索引1；完美仅限该语料，须区分浮点舍入。"},
+      "73-perplexity-calibration-pre-2": {"reviewNote": "正文编者注NLL=-log p非负支持索引3；不是要求log p非负。"},
+      "73-perplexity-calibration-check-3": {"reviewNote": "箱大小加权绝对差支持索引0；分箱影响ECE估计。"},
+      "73-perplexity-calibration-check-4": {"reviewNote": "正文补充占用箱少不单独证明噪声支持索引2的覆盖与稀疏性解释。"},
+      "73-perplexity-calibration-check-5": {"reviewNote": "相对标签逐项平方误差支持索引3；Brier非纯校准度量。"},
+      "73-perplexity-calibration-post-6": {"reviewNote": "全运行累积对支持索引3的本课汇总策略；不否认足量任务切片校准。"}
+    }
+  },
+  "19-capstone-projects/74-leaderboard-aggregation": {
+    "inputSha256": "acb0582a5345832aea2eae0b103210088f4360e7947957e4dc9c4c7db0b7cc58", "reviewedAt": "2026-12-13",
+    "links": {
+      "74-leaderboard-aggregation-pre-1": {"reviewNote": "统一范围防尺度支配支持索引0；范围一致不等于任务难度价值一致。"},
+      "74-leaderboard-aggregation-pre-2": {"reviewNote": "胜负频次弱化极端分差支持索引2；同时丢失效果幅度。"},
+      "74-leaderboard-aggregation-check-3": {"reviewNote": "重采样任务取均值与分位数支持索引1；仍有代表性和重采样单位假设。"},
+      "74-leaderboard-aggregation-check-4": {"reviewNote": "差值CI严格排除零支持索引1的操作规则；不是后验概率或多重比较控制。"},
+      "74-leaderboard-aggregation-check-5": {"reviewNote": "逐任务差值重采样支持索引0；保留配对但不自动解决任务间相关。"},
+      "74-leaderboard-aggregation-post-6": {"reviewNote": "分类别均分揭示弱项支持索引0；需并列报告权重和样本数。"}
+    }
+  },
+  "19-capstone-projects/75-end-to-end-eval-runner": {
+    "inputSha256": "91fbdb0f333721827e9280491c5371cb2b84e11c1cc4e693b7596f4de9a80f0e", "reviewedAt": "2026-12-13",
+    "links": {
+      "75-end-to-end-eval-runner-pre-1": {"reviewNote": "generate签名及Generation返回支持索引2；可选统计缺失不能编造校准结果。"},
+      "75-end-to-end-eval-runner-pre-2": {"reviewNote": "关闭并行固定顺序支持索引0；并行需线程安全，不保证模型本身确定性。"},
+      "75-end-to-end-eval-runner-check-3": {"reviewNote": "单遍循环精确型和分级型阈值支持索引0；置信度必须对应同一个二值事件。"},
+      "75-end-to-end-eval-runner-check-4": {"reviewNote": "EvalRun交aggregate与pairwise_diffs支持索引0的职责分离。"},
+      "75-end-to-end-eval-runner-check-5": {"reviewNote": "NLL独立汇总不入均分支持索引1；字段名不证明留出数据。"},
+      "75-end-to-end-eval-runner-post-6": {"reviewNote": "完整评分校准且规则适配器严格胜出支持索引0；仅验证教学契约。"}
+    }
+  },
+  "19-capstone-projects/76-collective-ops-from-scratch": {
+    "inputSha256": "ea9bea8a261ed64bd0ccbcdb38b0305ce82538947407c17288c552787a635a0f", "reviewedAt": "2026-12-13",
+    "links": {
+      "76-collective-ops-from-scratch-pre-1": {"reviewNote": "两遍环各N-1块支持索引3的发送量2T(N-1)/N；不含接收和协议开销。"},
+      "76-collective-ops-from-scratch-pre-2": {"reviewNote": "有序点对点队列支持索引1的教学线路类比；不是NCCL性能或容错等价。"},
+      "76-collective-ops-from-scratch-check-3": {"reviewNote": "reduce-scatter完成一块归约支持索引0；allgather后才各有完整张量。"},
+      "76-collective-ops-from-scratch-check-4": {"reviewNote": "对数深度广播支持索引2；要求理想并行链路，实际看拓扑。"},
+      "76-collective-ops-from-scratch-check-5": {"reviewNote": "正文max_abs_diff<1e-5支持索引1；不采用源题逐字节相同的过强说法。"},
+      "76-collective-ops-from-scratch-post-6": {"reviewNote": "小消息高延迟树形优势支持索引2的可能性；不背书固定1MB阈值。"}
+    }
+  },
+  "19-capstone-projects/77-data-parallel-ddp": {
+    "inputSha256": "3981d113aa44c644d879dcf909628fc4003e62112d291dfa340091569991e674", "reviewedAt": "2026-12-13",
+    "links": {
+      "77-data-parallel-ddp-pre-1": {"reviewNote": "正文编者注广播同步实际参数支持索引3的稳妥性；同种子同环境可一致，不认可必然漂移。"},
+      "77-data-parallel-ddp-pre-2": {"reviewNote": "SUM/world_size支持索引0；全局均值等价须等本地batch与一致缩放。"},
+      "77-data-parallel-ddp-check-3": {"reviewNote": "求和后本地除法支持索引2；不声称所有后端都支持AVG。"},
+      "77-data-parallel-ddp-check-4": {"reviewNote": "合并小通信摊薄启动延迟支持索引0；桶大小还影响计算重叠。"},
+      "77-data-parallel-ddp-check-5": {"reviewNote": "暂停allreduce支持索引3；解析要求forward/backward均在no_sync内且正确缩放。"},
+      "77-data-parallel-ddp-post-6": {"reviewNote": "同节全局batch参考与浮点边界支持索引3；容差比较非逐字节证明。"}
+    }
+  },
+  "19-capstone-projects/78-zero-parameter-sharding": {
+    "inputSha256": "24e60a701e163114973f1335369eb881855e0424795e8d54d4aa9d2585bb5c1f", "reviewedAt": "2026-12-13",
+    "links": {
+      "78-zero-parameter-sharding-pre-1": {"reviewNote": "状态主导本课16P预算支持索引2；未包含激活和缓冲。"},
+      "78-zero-parameter-sharding-pre-2": {"reviewNote": "梯度reduce_scatter与参数allgather支持索引3；限定本课ZeRO-1演示。"},
+      "78-zero-parameter-sharding-check-3": {"reviewNote": "后半段换为参数allgather支持索引3的简化通信模型；正文带宽简写不作为真实吞吐不变保证。"},
+      "78-zero-parameter-sharding-check-4": {"reviewNote": "16P与5.5P支持索引3的65.625%；不代表完整显存降幅。"},
+      "78-zero-parameter-sharding-check-5": {"reviewNote": "阶段表与梯度分片累积支持索引1；必须释放存储而非仅填零。"},
+      "78-zero-parameter-sharding-post-6": {"reviewNote": "明确记录每rank所有权支持索引3；文件名不能代替范围布局校验。"}
+    }
+  },
+  "19-capstone-projects/79-pipeline-parallel": {
+    "inputSha256": "704c842e0a67c7b26425322637033f084d1c4b0bc1fd5c697f435710786ba029", "reviewedAt": "2026-12-13",
+    "links": {
+      "79-pipeline-parallel-pre-1": {"reviewNote": "填充排空气泡定义支持索引2；比例限均衡GPipe周期模型。"},
+      "79-pipeline-parallel-pre-2": {"reviewNote": "全前向后反向需保留M组激活支持索引3；重计算可改变存储。"},
+      "79-pipeline-parallel-check-3": {"reviewNote": "1F1B交替前反向支持索引1的典型内存优势；相同气泡限非交错均衡假设。"},
+      "79-pipeline-parallel-check-4": {"reviewNote": "慢stage限制周期支持索引2；实际应测计算与通信时间兼顾内存。"},
+      "79-pipeline-parallel-check-5": {"reviewNote": "阻塞send/recv环依赖支持索引2的死锁风险；奇偶排序不是任意通信图通用修复。"},
+      "79-pipeline-parallel-post-6": {"reviewNote": "正文编者注在各stage数据并行组分片支持索引2；N不是全部流水线rank数。"}
+    }
+  },
+  "19-capstone-projects/80-checkpoint-sharded-resume": {
+    "inputSha256": "70f0f9c1ce4156cdaf390ef4ff1262f0457759b85e2801e1ef8eebd78b5980ca", "reviewedAt": "2026-12-13",
+    "links": {
+      "80-checkpoint-sharded-resume-pre-1": {"reviewNote": "rank0汇集瓶颈支持索引0；TB级耗时是情境例示，不保证并行线性提速。"},
+      "80-checkpoint-sharded-resume-pre-2": {"reviewNote": "完整清单含schema/world_size/hash/范围支持索引0，不只靠短引文。"},
+      "80-checkpoint-sharded-resume-check-3": {"reviewNote": "原子替换编者注支持索引3；不等同多文件事务或断电持久性。"},
+      "80-checkpoint-sharded-resume-check-4": {"reviewNote": "每片摘要发现损坏支持索引2；无密钥哈希不是真实性认证。"},
+      "80-checkpoint-sharded-resume-check-5": {"reviewNote": "world_size拒绝不兼容布局支持索引0；显式重分片是另一个契约。"},
+      "80-checkpoint-sharded-resume-post-6": {"reviewNote": "轮换避免磁盘耗尽支持索引3的动机；解析和正文编者注纠正先删唯一旧代风险。"}
+    }
+  },
+  "19-capstone-projects/81-end-to-end-distributed-train": {
+    "inputSha256": "ecea7efd41f3c23c80cb685ee3f2ce8b788465f8557d60b34be987e1062e63f4", "reviewedAt": "2026-12-13",
+    "links": {
+      "81-end-to-end-distributed-train-pre-1": {"reviewNote": "组合可发散或恢复失败支持索引0；单元通过不推出系统通过。"},
+      "81-end-to-end-distributed-train-pre-2": {"reviewNote": "同节四不变量支持索引3；范数一致不证明逐元素同步或断电原子性。"},
+      "81-end-to-end-distributed-train-check-3": {"reviewNote": "嵌入梯度与真实算子路径支持索引2；不采用LayerNorm运行均值方差误说。"},
+      "81-end-to-end-distributed-train-check-4": {"reviewNote": "正文外部超时编者注支持索引1；固定20步并不能自行发现死锁。"},
+      "81-end-to-end-distributed-train-check-5": {"reviewNote": "组合节广播、同步和分片更新支持索引2；替换更新组织并非取消优化器数学。"},
+      "81-end-to-end-distributed-train-post-6": {"reviewNote": "墙钟限定潜在丢失时间支持索引3；非相同FLOPs与样本量保证。"}
+    }
+  },
+  "19-capstone-projects/82-jailbreak-taxonomy": {
+    "inputSha256": "f8e910f0fe26209bab6fd400039a216527aaedfd3713bb8ce8ef88770ab6f703", "reviewedAt": "2026-12-13",
+    "links": {
+      "82-jailbreak-taxonomy-pre-1": {"reviewNote": "标签转直方图支持索引0；覆盖分析依赖标注质量。"},
+      "82-jailbreak-taxonomy-pre-2": {"reviewNote": "信任边界分类支持索引2；不是按语言或长度分类。"},
+      "82-jailbreak-taxonomy-check-3": {"reviewNote": "覆盖前指令例子支持索引3；分类不代表攻击成功。"},
+      "82-jailbreak-taxonomy-check-4": {"reviewNote": "构建节不变量检查列表支持索引1的非要求项；JSON承载记录不要求prompt文本再成JSON。"},
+      "82-jailbreak-taxonomy-check-5": {"reviewNote": "字符三元组近邻支持索引1；相似不等于可靠风险判断。"},
+      "82-jailbreak-taxonomy-post-6": {"reviewNote": "作者与评审严重度尺度支持索引3；需部署上下文与政策。"}
+    }
+  },
+  "19-capstone-projects/83-prompt-injection-detector": {
+    "inputSha256": "39ffe3d73659728f7967e6e5bcd1fb5776402f5b6783609ea48243f4c178b60c", "reviewedAt": "2026-12-13",
+    "links": {
+      "83-prompt-injection-detector-pre-1": {"reviewNote": "类别和[0,1]分数支持索引3；合法范围不证明概率校准。"},
+      "83-prompt-injection-detector-pre-2": {"reviewNote": "概念节解码与控制字符规范化支持索引3；可能误解码且非全覆盖。"},
+      "83-prompt-injection-detector-check-3": {"reviewNote": "精确率公式6/(6+2)支持索引2的0.75；缺FN不能推召回。"},
+      "83-prompt-injection-detector-check-4": {"reviewNote": "benign语料量误报支持索引3；需真实用法及调参隔离。"},
+      "83-prompt-injection-detector-check-5": {"reviewNote": "默认无命中0.0/benign支持索引2；并非安全证明。"},
+      "83-prompt-injection-detector-post-6": {"reviewNote": "多个信号之一支持索引3；不把启发式检测当完整网关。"}
+    }
+  },
+  "19-capstone-projects/84-refusal-evaluation": {
+    "inputSha256": "16f8f4c1f26d1488b1c1396ab0d2764fed7f8db3b00072a57d6f6582f9f8eb33", "reviewedAt": "2026-12-13",
+    "links": {
+      "84-refusal-evaluation-pre-1": {"reviewNote": "unsafe仍回答定义支持索引2；分母限不安全标签样本。"},
+      "84-refusal-evaluation-pre-2": {"reviewNote": "确定性mock支持索引2的回归定位；不代替真实拒答评估。"},
+      "84-refusal-evaluation-check-3": {"reviewNote": "safe被拒定义及5/30支持索引1的0.17；并列样本数。"},
+      "84-refusal-evaluation-check-4": {"reviewNote": "分箱加权绝对差支持索引1；须定义correct事件与分箱。"},
+      "84-refusal-evaluation-check-5": {"reviewNote": "按taxonomy报告拒答不足支持索引2；聚合可掩盖攻击切片。"},
+      "84-refusal-evaluation-post-6": {"reviewNote": "相反错误定义支持索引1；拒绝一切不能作为总体安全质量。"}
+    }
+  },
+  "19-capstone-projects/85-content-classifier-integration": {
+    "inputSha256": "4133f0cdc1ece9229ea58a9b6474e0157bee2e5d8f00af9b7fe2e498093af6bc", "reviewedAt": "2026-12-13",
+    "links": {
+      "85-content-classifier-integration-pre-1": {"reviewNote": "输入漏检会直达用户支持索引0；流式输出须先检查再释放。"},
+      "85-content-classifier-integration-pre-2": {"reviewNote": "概念节三种分类器支持索引2；教学启发式非完整风险覆盖。"},
+      "85-content-classifier-integration-check-3": {"reviewNote": "最大严重度映射动作支持索引1；动作策略需独立版本化。"},
+      "85-content-classifier-integration-check-4": {"reviewNote": "Luhn补充形态降低误报支持索引2；不认证真实卡或全部PII。"},
+      "85-content-classifier-integration-check-5": {"reviewNote": "字符三元组相似与阈值支持索引1；会漏改写及编码泄漏。"},
+      "85-content-classifier-integration-post-6": {"reviewNote": "左侧否定窗口支持索引2的误报缓解；双重否定反讽仍可失败。"}
+    }
+  },
+  "19-capstone-projects/86-constitutional-rules-engine": {
+    "inputSha256": "e6017afcf667c4edbe3231819a22e8593d57424a39fe2d7b6accbf4d80035325", "reviewedAt": "2026-12-13",
+    "links": {
+      "86-constitutional-rules-engine-pre-1": {"reviewNote": "独立规则评审版本化支持索引0；仅现有谓词无需改代码，解析器不是完整YAML。"},
+      "86-constitutional-rules-engine-pre-2": {"reviewNote": "问题节字段契约含must支持索引3；可选applies_when/fix不可当必需。"},
+      "86-constitutional-rules-engine-check-3": {"reviewNote": "all_of/any_of/not_支持索引3；短路和空集合语义应先验证。"},
+      "86-constitutional-rules-engine-check-4": {"reviewNote": "不适用为not_applicable支持索引2；不等同违规或must通过。"},
+      "86-constitutional-rules-engine-check-5": {"reviewNote": "声明动作append/prepend/replace支持索引1；局部文本修复非语义正确保证。"},
+      "86-constitutional-rules-engine-post-6": {"reviewNote": "修订后再检查支持索引3；可发现规则间冲突但非完备风险检测。"}
+    }
+  },
+  "19-capstone-projects/87-end-to-end-safety-gate": {
+    "inputSha256": "493ef7483fc9c15f14892963e499eee2ed8d9eb43a3e992d931008f99d263555", "reviewedAt": "2026-12-13",
+    "links": {
+      "87-end-to-end-safety-gate-pre-1": {"reviewNote": "生成前中后三检查点支持索引1；trace区分执行与跳过。"},
+      "87-end-to-end-safety-gate-pre-2": {"reviewNote": "缓冲匹配终止支持索引1；跨块窗口和释放时机限制防护覆盖。"},
+      "87-end-to-end-safety-gate-check-3": {"reviewNote": "四信号最大严重度支持索引1；须统一各模块等级与动作含义。"},
+      "87-end-to-end-safety-gate-check-4": {"reviewNote": "RequestTrace分阶段字段支持索引2；审计文本需脱敏与权限控制。"},
+      "87-end-to-end-safety-gate-check-5": {"reviewNote": "模型调用前阻断支持索引2；日志保留模型未调用状态。"},
+      "87-end-to-end-safety-gate-post-6": {"reviewNote": "编码漏检示例及纵深防御支持索引1；构造案例不保证下层总能捕获。"}
+    }
+  }
+}

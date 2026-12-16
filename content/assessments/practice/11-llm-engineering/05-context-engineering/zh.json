@@ -3,15 +3,75 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/11-llm-engineering/05-context-engineering/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "cac3f4e1720b9d886fb65425717fb0313a4033354078af125f7b0ec8235b3ba3"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "1973584e9ce75e9a316d1dc53d44b0bac4588f8cb27e4fe66ac151414559df03"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"context-engineering-11-1","stage":"pre","question":"prompt engineering 与 context engineering 有什么区别？","options":["context engineering 只涉及数据库设计","prompt 是用户查询；context 是模型窗口中的全部内容，包括 system prompt、工具、检索文档、历史记录和 prompt 本身","二者完全相同","prompt engineering 更高级"],"correct":1,"explanation":"prompt engineering 主要关注如何写用户指令；context engineering 管理模型完整输入：放入什么、排除什么、排列顺序，以及如何分配有限的上下文窗口。"},
-    {"id":"context-engineering-11-2","stage":"pre","question":"为什么上下文的顺序会影响 LLM 表现？","options":["顺序只对代码重要","LLM 存在近因和首因偏差，会更多关注上下文开头和结尾","按字母顺序能让模型更快搜索","不会影响——LLM 对所有 token 的处理都一样"],"correct":1,"explanation":"研究显示，LLM 更关注上下文窗口的开头和结尾，这被称为“中间遗忘”现象。把最重要的信息放在开头或结尾能提高利用率。"},
-    {"id":"context-engineering-11-3","stage":"post","question":"一个代码助手在 128K 上下文窗口中只使用了 22,700 个 token。为什么预算管理仍然重要？","options":["只有 prompt 重要","token 计数不准确","128K 对任何场景都足够","长对话、大型代码文件和检索文档会很快填满窗口；没有预算管理，关键上下文会被截断"],"correct":3,"explanation":"22,700 token 只是基线。50 轮对话可能增加 3 万多个 token，大型代码库检索可能增加 5 万多个 token，工具结果还会继续增加。"},
-    {"id":"context-engineering-11-4","stage":"post","question":"对话历史的 sliding window（滑动窗口）策略是什么？","options":["只保留最近 N 轮对话，删除更早的内容，也可以先把旧内容摘要化","动态扩大上下文窗口","把模型移到另一台服务器","把对话切成固定大小的块处理"],"correct":0,"explanation":"滑动窗口完整保留最近 K 轮对话；更早的内容可以删除或替换成摘要。这样能限制内存使用，同时保留最相关的近期上下文。"},
-    {"id":"context-engineering-11-5","stage":"post","question":"context assembler 应如何在各组成部分之间分配 token？","options":["始终最大化检索上下文","给每个组成部分相同预算","尽量压缩 system prompt","根据查询类型动态分配：简单问题需要较少检索上下文，复杂问题需要更多，同时始终为生成预留空间"],"correct":3,"explanation":"简单事实问题可能只需要 500 个检索 token，复杂分析可能需要 10,000 个。好的上下文组装器会动态调整预算，并始终为模型回答保留空间。"}
+    {
+      "id": "context-engineering-11-1",
+      "stage": "pre",
+      "question": "prompt engineering 与 context engineering 有什么区别？",
+      "options": [
+        "上下文工程是保存对话日志和用户资料的数据库设计",
+        "本课将提示侧重为用户指令，将上下文视为窗口中的全部输入，包括工具信息与历史",
+        "二者完全相同，都只是为模型写好一个查询",
+        "提示工程更高级，因为它也包含工具与检索设计"
+      ],
+      "correct": 1,
+      "explanation": "上下文工程关注完整输入的选择、组织、更新与预算，包含指令、工具定义、检索片段和历史等。编者注：上游将 prompt 等同于用户查询是简化用法；广义提示也可包含 system 指令、示例等，两种工程实践有重叠，不能只按消息角色划出绝对边界。"
+    },
+    {
+      "id": "context-engineering-11-2",
+      "stage": "pre",
+      "question": "为什么上下文的顺序会影响 LLM 表现？",
+      "options": [
+        "顺序只对代码输入重要，因为代码必须遵守语法顺序",
+        "模型可能呈现首因与近因偏差，对开头或结尾信息利用更好",
+        "按字母排序便于模型搜索，因为其索引按字母排列",
+        "没有影响，因为模型给窗口中所有词元相同注意力"
+      ],
+      "correct": 1,
+      "explanation": "部分长上下文任务观察到信息位于中部时表现下降，即 lost in the middle，因而值得测试排列顺序。编者注：这是任务表现现象，不等于所有模型或注意力头都只关注两端；移动信息的收益随模型、内容与任务而变，不能保证放在开头或结尾总是最佳。"
+    },
+    {
+      "id": "context-engineering-11-3",
+      "stage": "post",
+      "question": "一个代码助手在 128K 上下文窗口中只使用了 22,700 个 token。为什么预算管理仍然重要？",
+      "options": [
+        "只有用户提示重要，窗口其余部分会被注意力层忽略",
+        "词元计数不准，真实用量可能是显示值的数倍",
+        "128K 足够覆盖任何用途",
+        "长对话、大文件和检索文档可能很快填满窗口，导致关键上下文被截断"
+      ],
+      "correct": 3,
+      "explanation": "当前 22,700 个词元不代表后续输入与输出都能容纳；历史、工具结果和文档会继续消耗预算。编者注：原文的 50 轮增加 30K、代码检索增加 50K 只是情景示例，不是固定成本；超限时应用可能截断、摘要或报错，并非总自动删除最旧内容。"
+    },
+    {
+      "id": "context-engineering-11-4",
+      "stage": "post",
+      "question": "对话历史的 sliding window（滑动窗口）策略是什么？",
+      "options": [
+        "保留最近 N 轮，丢弃更早轮次，或先将它们摘要化",
+        "对话超过模型限制后动态扩展模型上下文窗口",
+        "对话变长就把模型移到显存更多的服务器",
+        "把对话分成定长块，分别回答每块内容"
+      ],
+      "correct": 0,
+      "explanation": "滑动窗口保留近期历史，将旧历史移除或用摘要替代。编者注：轮次数固定仍不能保证词元数不超限，需同时做词元预算；旧轮次可能包含关键约束，近期也不必然最相关，应单独保留必要规则和任务状态，并考虑摘要的信息损失。"
+    },
+    {
+      "id": "context-engineering-11-5",
+      "stage": "post",
+      "question": "context assembler 应如何在各组成部分之间分配 token？",
+      "options": [
+        "始终把检索文档塞满整个窗口，再开始生成",
+        "给各部分平均分配同样的词元预算",
+        "尽量缩小 system 提示，因为指令不如检索内容重要",
+        "依据查询需求动态分配，复杂问题可增加检索内容，并为生成预留空间"
+      ],
+      "correct": 3,
+      "explanation": "上下文组装器应按任务需求和信息价值分配预算，并计入消息、工具与生成开销。编者注：原文的 500 和 10,000 词元是示例，不是简单与复杂问题的固定配额；复杂问题未必需要更多无关文档，输出及推理预算也应按所用模型的限制核算。"
+    }
   ]
 }

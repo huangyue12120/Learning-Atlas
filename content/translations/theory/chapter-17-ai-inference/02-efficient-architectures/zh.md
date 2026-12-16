@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/02. efficient architectures.md
+  path: chapter 20 - AI inference/02. efficient architectures.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: a0011aa9b67a35918d63e4d6c18febf8699183fdf1fdcbd566142a47f4206370
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: a37dbd86b665b6812257b42e03f0c691196f5825d66622ca78b530843b70505e
 status: reviewed
 ---
 # 高效架构
 
-*提升模型速度不只靠降低数值精度，也可以改用每个词元所需计算更少的架构。本文介绍 StreamingLLM、稀疏与线性注意力、多查询与分组查询注意力、推理时的混合专家、知识蒸馏、剪枝和神经架构搜索。*
+*提升模型速度不只靠降低数值精度，也可以改用每个词元所需计算更少的架构。本文介绍 StreamingLLM、稀疏与线性注意力、混合 SSM—注意力、多查询/分组查询与多头潜在注意力（MLA）、KV cache 压缩、循环与自适应深度 Transformer、推理时的混合专家、知识蒸馏、剪枝和神经架构搜索。*
 
 - 上一篇介绍的量化降低每次运算的成本；本文介绍如何从架构上减少运算次数。两种方法可以组合使用，但实际加速幅度取决于模型、硬件、数据长度和实现，不能用固定倍数概括。
 
@@ -53,6 +53,12 @@ $$h_t = \bar{A} h_{t-1} + \bar{B} x_t, \quad y_t = C h_t$$
 - 其中 $\bar{A}$ 和 $\bar{B}$ 随输入变化（具有选择性），使模型能按输入调整信息保留与更新方式。论文在部分语言任务上报告了有竞争力的效果，但不能推断 Mamba 在所有任务上都优于 Transformer；其序列计算规模可随 $n$ 线性增长。
 - **取舍**：线性注意力和 SSM 在长序列上的计算或状态存储可能更省，但在需要精确检索远距离信息的任务上，部分模型不如完整注意力。混合架构会组合 Transformer 层与 Mamba 等模块，效果取决于具体设计。
 
+### 混合 SSM—注意力与常量状态推理
+
+- 将全部上下文压入固定大小状态，会让精确长距离回忆受到信息容量限制；纯 Transformer 则为每个新词元增加 KV cache。
+- **Jamba**、**Nemotron-H** 等混合架构让多数层采用 Mamba/Mamba-2 递归状态，少数层保留完整注意力。原文举例每 8–12 个块保留一个注意力块。SSM 层解码只更新固定大小状态，注意力层仍能随机访问提示词。
+- **编者注：**“常量”只指固定配置下 SSM 层的状态及每步计算，不包括仍随上下文增长的注意力层缓存。原文所列 KV 减少一个数量级、长上下文吞吐提高 2–3 倍属于特定配置结果，不保证全部任务的检索质量不变。
+
 ## 多查询注意力与分组查询注意力
 
 - 标准多头注意力（MHA，第 7 章）为每个头分别计算键 $K$ 和值 $V$ 投影。若有 $h$ 个头，KV cache 通常保存 $h$ 组键和值。**多查询注意力（MQA）**和**分组查询注意力（GQA）**会共享部分 K/V 投影，以缩小缓存。
@@ -67,16 +73,27 @@ $$\text{MHA： } h \text{ 个头、} h \text{ 组 K/V} \quad \to \quad \text{GQA
 
 ### 多头潜在注意力（MLA）
 
-- **MLA**（DeepSeek-V2，2024）通过低秩潜在空间压缩 KV cache。概念上，它为每个词元缓存压缩向量 $\mathbf{c}_t$，再在注意力计算时重建 K/V：
+- **MLA**由 DeepSeek-V2 引入，并用于 V3 与 R1。它从词元隐藏状态 $h_t$ 联合压缩键和值，只缓存低秩潜在向量 $c_t^{KV}$，而不是每个头完整的 K/V。
 
-$$\mathbf{c}_t = W_{\text{compress}} \cdot [\mathbf{k}_t; \mathbf{v}_t], \quad \mathbf{k}_t = W_K^{\text{up}} \cdot \mathbf{c}_t, \quad \mathbf{v}_t = W_V^{\text{up}} \cdot \mathbf{c}_t$$
+$$c_t^{KV}=W^{DKV}h_t,\qquad k_t^C=W^{UK}c_t^{KV},\qquad v_t^C=W^{UV}c_t^{KV}$$
 
-- 这是简化示意，省略了 MLA 中位置编码等其他细节。DeepSeek-V2 报告称，相较其 MHA 基线，KV cache 大小减少 93.3%；这是该模型配置和评测口径下的结果，不是所有架构都能达到的压缩比例。论文还报告了与基线接近的任务质量。
-- 从潜在向量重建 K/V 会增加一些计算。若推理受内存带宽限制，减少缓存读取可能抵消额外计算；若瓶颈不同，则总体收益也会不同。
+- 相较 MHA，原文报告约 93% 的 KV 缓存降幅，同时保持接近或更高的模型质量；这是模型配置相关结果。若每步都重建所有历史 K/V，额外计算会抵消部分收益。
+- **推理权重吸收**利用矩阵乘法结合律，预先把键上投影与查询投影组合，并把值上投影吸收到输出投影中，直接在压缩缓存上计算：
+
+$$(q_t^C)^Tk_j^C=(W^Qh_t)^T(W^{UK}c_j^{KV})=h_t^T\left((W^Q)^TW^{UK}\right)c_j^{KV}$$
+
+- **解耦 RoPE**解决位置相关旋转妨碍权重吸收的问题：内容潜在向量不带旋转，另缓存很小的共享位置键向量；最终注意力分数是压缩内容分数与位置分数之和。缓存并非只有上式的内容向量。
+
+### KV cache 压缩（SnapKV、H2O 与量化缓存）
+
+- GQA/MLA 是训练时的架构选择，服务系统还可对已训练模型做运行时精度压缩或选择性词元驱逐。
+- **量化缓存**将 FP16 改为 FP8、INT8 或按通道/组 INT4，理论上可减少 2–4 倍缓存数据，实际开销和质量变化见第 01 篇。
+- **H2O**（Zhang 等，2023）保留近期窗口和累计注意力高分的 heavy hitter 词元。原文报告某些配置可丢弃约 80% 缓存且准确率变化较小，不能推广到任意输入。
+- **SnapKV**（Li 等，2024）在提示词尾部的观察窗口统计各头关注的位置，用一维池化保留相邻短语，在预填充结束后一次性选出每头的重要 KV 位置，无须微调。长上下文内存与速度收益、精确检索能力仍需按任务验证。
 
 ### FlashAttention
 
-- **FlashAttention**（Dao 等，2022；第 16 章第 5 篇有详细介绍）不是新的注意力架构，而是实现优化。它分块计算标准注意力，不把完整注意力矩阵写入高带宽显存（HBM），从而：
+- **FlashAttention**（Dao 等，2022；第 19 章第 03 篇有详细介绍；编者注：原文仍写第 05 篇，迁移后 Triton 专题实际为第 03 篇）不是新的注意力架构，而是实现优化。它分块计算标准注意力，不把完整注意力矩阵写入高带宽显存（HBM），从而：
     - 将中间存储需求从 $O(n^2)$ 降至 $O(n)$。
     - 通过分块、在片上 SRAM 中复用数据和在线 softmax，在部分工作负载上比朴素实现快约 2–4 倍；实际速度取决于硬件、序列长度和基线实现。
     - 数学上计算标准注意力结果，不引入近似误差；浮点运算顺序变化可能带来舍入差异。
@@ -99,6 +116,16 @@ $$\mathbf{c}_t = W_{\text{compress}} \cdot [\mathbf{k}_t; \mathbf{v}_t], \quad \
 - 以 Mixtral 8×7B 为例，模型总参数约 47B（8 个专家加共享组件），每个词元激活参数约 13B（两个专家加共享层）。这些是近似参数量；被激活参数较少意味着计算量可能较低，但部署通常仍需存放或调取全部专家权重，不能直接等同于 13B 稠密模型的显存和服务成本。质量也取决于任务与评测。
 - **专家卸载**：显存不足时，可把未激活专家放在 CPU 内存或 SSD，需要时传到 GPU。传输会增加延迟；若能根据路由情况预取，可能减轻等待，但路由并非总能准确预测。
 - **专家缓存**：可在 GPU 内存中使用 LRU 等策略保留近期使用的专家。重复使用同一批专家时可能提高缓存命中率；命中率取决于输入分布、路由行为和缓存容量。
+
+## 推理中的循环与自适应深度 Transformer
+
+- 标准 Transformer 的顺序深度与独立参数量耦合；循环 Transformer 复用一组较小的共享核心块，让潜在状态反复细化（第 07 章）。
+
+$$h_t^{(k)}=f_\theta(h_t^{(k-1)}),\qquad k=1,\ldots,K$$
+
+- 权重复用减少参数存储，若工作集适合缓存，也可能减少 HBM 访问；这不是任意大小模型都能常驻 SRAM/L2 的保证。
+- **自适应深度**让容易词元早退，困难推理执行更多循环。Mixture-of-Depths 动态绕过昂贵块，置信门控动态循环则在不增加参数和显式中间词元的情况下调整测试时计算。两者相关但并非同一架构。
+- 取舍在于**顺序延迟与批处理**：后一次循环依赖前一次，深循环增加单词元延迟；混合退出深度需要调度与 KV 状态管理，推测或并行优化不能无条件消除依赖。
 
 ## 知识蒸馏
 
@@ -128,6 +155,48 @@ $$\mathcal{L} = \alpha \cdot \text{KL}(p_{\text{teacher}}^{T} \| p_{\text{studen
 ## 编程练习（使用 Colab 或 Notebook）
 
 1. 实现滑动窗口注意力，并将理论注意力分数数量与完整注意力作比较。示例代码统计的是矩阵元素数量，不是框架实际峰值显存。
+
+**PyTorch**
+
+```python
+import math
+import torch
+
+def full_attention(Q, K, V):
+    """Standard O(n^2) attention."""
+    scores = Q @ K.T / math.sqrt(Q.shape[-1])
+    weights = torch.softmax(scores, dim=-1)
+    return weights @ V
+
+def sliding_window_attention(Q, K, V, window_size=128):
+    """Sliding window attention: each token attends to window_size previous tokens."""
+    n, d = Q.shape
+    output = torch.zeros_like(Q)
+
+    for i in range(n):
+        start = max(0, i - window_size + 1)
+        k_window = K[start:i + 1]
+        v_window = V[start:i + 1]
+        scores = Q[i] @ k_window.T / math.sqrt(d)
+        weights = torch.softmax(scores, dim=-1)
+        output[i] = weights @ v_window
+
+    return output
+
+n, d = 512, 64
+torch.manual_seed(0)
+Q = torch.randn(n, d)
+K = torch.randn(n, d)
+V = torch.randn(n, d)
+
+out_full = full_attention(Q, K, V)
+out_win = sliding_window_attention(Q, K, V, window_size=128)
+print(f"Full attention memory:    O(n^2) = {n*n} entries")
+print(f"Window (w=128) memory:    O(n*w) = {n*128} entries")
+print(f"Reduction: {n*n / (n*128):.1f}x")
+```
+
+**JAX**
 
 ```python
 import jax
@@ -168,6 +237,31 @@ print(f"Reduction: {n*n / (n*128):.1f}x")
 
 2. 比较 MHA、GQA 和 MQA 的 KV cache 大小，观察在缓存缩减幅度与头间共享之间的折中。代码计算的是每层的理论大小。
 
+**PyTorch**
+
+```python
+import torch
+
+def kv_cache_size(n_heads, n_kv_heads, d_head, seq_len, dtype=torch.float16):
+    """KV-cache size in MB."""
+    elem_bytes = torch.tensor(0, dtype=dtype).element_size()
+    return 2 * n_kv_heads * d_head * seq_len * elem_bytes / 1e6
+
+n_heads = 32
+d_head = 128
+seq_len = 32768
+
+mha = kv_cache_size(n_heads, n_heads, d_head, seq_len)       # 32 KV heads
+gqa = kv_cache_size(n_heads, 8, d_head, seq_len)              # 8 KV heads
+mqa = kv_cache_size(n_heads, 1, d_head, seq_len)              # 1 KV head
+
+print(f"MHA (32 KV heads): {mha:.0f} MB per layer")
+print(f"GQA (8 KV heads):  {gqa:.0f} MB per layer ({mha/gqa:.0f}x smaller)")
+print(f"MQA (1 KV head):   {mqa:.0f} MB per layer ({mha/mqa:.0f}x smaller)")
+```
+
+**JAX**
+
 ```python
 def kv_cache_size(n_heads, n_kv_heads, d_head, seq_len, bytes=2):
     """KV-cache size in MB."""
@@ -187,6 +281,41 @@ print(f"MQA (1 KV head):   {mqa:.0f} MB per layer ({mha/mqa:.0f}x smaller)")
 ```
 
 3. 在随机生成的多头注意力输出上模拟剪枝，并根据各头范数估算输出变化。该范数仅是重要性代理，不等同于真实模型中的验证结果。
+
+**PyTorch**
+
+```python
+import torch
+
+torch.manual_seed(0)
+n_heads, seq_len, d_head = 8, 64, 32
+
+# Random multi-head attention output (one per head)
+head_outputs = torch.randn(n_heads, seq_len, d_head)
+
+# Full output: concatenate all heads
+full_output = head_outputs.reshape(seq_len, n_heads * d_head)
+
+# Importance: measure each head's contribution by its norm
+head_norms = torch.linalg.norm(head_outputs, dim=(1, 2))
+print("Head importance (by norm):", torch.round(head_norms, decimals=2))
+
+# Prune least important heads
+for n_keep in [8, 6, 4, 2]:
+    top_heads = torch.argsort(head_norms)[-n_keep:]
+    pruned = head_outputs[top_heads].reshape(seq_len, n_keep * d_head)
+
+    # Pad to original size for comparison (zero out pruned heads)
+    full_pruned = torch.zeros_like(head_outputs)
+    full_pruned[top_heads] = head_outputs[top_heads]
+    full_pruned = full_pruned.reshape(seq_len, n_heads * d_head)
+
+    error = torch.linalg.norm(full_output - full_pruned) / torch.linalg.norm(full_output)
+    print(f"Keep {n_keep}/{n_heads} heads: relative error = {error:.4f}, "
+          f"memory = {n_keep/n_heads:.0%}")
+```
+
+**JAX**
 
 ```python
 import jax
@@ -219,3 +348,5 @@ for n_keep in [8, 6, 4, 2]:
     print(f"Keep {n_keep}/{n_heads} heads: relative error = {error:.4f}, "
           f"memory = {n_keep/n_heads:.0%}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2020%20-%20AI%20inference/02.%20efficient%20architectures.md)中追溯。

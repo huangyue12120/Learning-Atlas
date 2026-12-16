@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/00-setup-and-tooling/12-debugging-and-profiling",
   "translationSha256": "710c5f5818e37d0e664920010568f88709d544860acee7bdf5b4f0e4765431ed",
-  "assessmentSha256": "6331b45fd1e39f1833f81ebd4f890b6c248cd35bf529e6002eaaf73901504ab4",
-  "reviewedBy": "Codex 逐题语义核对；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "6ef24f731c3523e2d4c5128a0465ee509fbd776008008506439c3c974d2e939a",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "silent-failure",
       "status": "reviewed",
       "headingId": "问题",
       "quote": "代码从未报错。bug 可能是张量在错误设备上",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。补充题干适用条件或修正解析中的绝对化说法。"
+      "reviewNote": "问题与概念段指出程序可不抛异常却因设备、数据或训练逻辑错误产生不可靠结果，支持候选正确索引 2；普通软件也可能静默出错，不能说这是 AI 独有。"
     },
     {
       "id": "profiler",
       "status": "reviewed",
       "headingId": "第-4-部分-为代码段计时",
       "quote": "了解时间花在哪里是优化的第一步。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "性能分析章节以计时代码段和资源消耗定位瓶颈，支持候选正确索引 0。不同 profiler 能采集的时间、内存或 GPU 指标依工具而异，不能由此推断业务正确性或 bug 数量。"
     },
     {
       "id": "data-leakage",
       "status": "reviewed",
       "headingId": "数据泄漏",
       "quote": "模型在测试集上达到 99% 准确率，也可能源于数据泄漏。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。补充题干适用条件或修正解析中的绝对化说法。"
+      "reviewNote": "数据泄漏章节明确列出训练/测试重叠、标签进入特征和未来信息等风险，支持候选正确索引 1；异常高准确率只是排查线索，不单独证明发生泄漏。"
     },
     {
       "id": "data-loading",
       "status": "reviewed",
       "headingId": "第-4-部分-为代码段计时",
       "quote": "常见发现是：数据加载占用了 60% 的训练时间。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。补充题干适用条件或修正解析中的绝对化说法。"
+      "reviewNote": "计时章节建议分别测量数据加载、前向与反向阶段，支持先测数据加载的候选正确索引 2。60% 是示例而非固定占比，DataLoader 调参须先确认瓶颈。"
     },
     {
       "id": "nan-root-cause",
       "status": "reviewed",
       "headingId": "nan-损失",
       "quote": "def detect_nan(model, loss, step):",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "NaN 损失章节建议检查梯度并在故障步设条件断点以查看张量值，支持候选正确索引 3；该方法帮助定位而不保证单独确定根因，解析列出的学习率、log(0) 和除零均为可能原因。"
     }
   ]
 }

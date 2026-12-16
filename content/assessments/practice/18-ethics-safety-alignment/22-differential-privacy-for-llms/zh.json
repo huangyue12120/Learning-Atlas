@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "7734a0b2d461c53e207b40cda54639eb96faa15c910a6d5f3ced5e9907fcbe8d"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "5fe1161c477c180206f9ec89ff5e8279ffe9efb481ba0303506798dba7c4e109"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "（epsilon, delta）差分隐私为随机算法 M 提供什么保证？",
       "options": [
-        "对只差一个样本的两个数据集和任意事件 S，都有 P(M(D)∈S)≤e^epsilon P(M(D')∈S)+delta，单个个体难以被可靠推断",
-        "M 与非隐私算法在数学上完全等价",
-        "M 永远不会记忆训练数据",
-        "M 除噪声外是确定性的"
+        "对于只差一个样本的数据集和任意事件 S，P(M(D)∈S) ≤ e^ε·P(M(D')∈S)+δ",
+        "当 ε 小于 1 时，M 可证明等价于非隐私算法",
+        "每一步都加噪，因此 M 绝不记忆任何训练数据",
+        "除加性噪声外 M 是确定性的，输出是 D 的固定函数"
       ],
       "correct": 0,
       "explanation": "正确答案是“对只差一个样本的两个数据集和任意事件 S，都有 P(M(D)∈S)≤e^epsilon P(M(D')∈S)+delta，单个个体难以被可靠推断”。（ε, δ）-DP 保证相邻数据集的输出分布足够接近，除 δ 概率例外外无法可靠推断任一个体的贡献。它不等价于非隐私算法、不保证永不记忆，也不是“除噪声外确定”。"
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "以下哪项不是 Abadi 等人（2016）DP-SGD 的步骤？",
       "options": [
-        "每一步重新随机化模型分词器",
-        "把每个样本梯度裁剪到阈值 C",
-        "求和裁剪梯度并加入 sigma·C 规模的高斯噪声",
-        "采样 mini-batch 并计算逐样本梯度"
+        "在每个训练步骤之间重新随机化模型分词器",
+        "将每个样本的梯度裁剪到阈值 C",
+        "对裁剪后的梯度求和，并加入尺度为 σ·C 的高斯噪声",
+        "抽取一个小批次并计算逐样本梯度"
       ],
       "correct": 0,
       "explanation": "正确答案是“每一步重新随机化模型分词器”。DP-SGD 的步骤是采样小批次、算逐样本梯度、裁剪到阈值 C、求和并加 σ·C 高斯噪声。“每步重新随机化分词器”不是 DP-SGD 的步骤。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "为什么 LoRA + DP-SGD 成为 2025 年常见配置？",
       "options": [
-        "LoRA 会故意增大 epsilon",
-        "LoRA 让 accountant 不再需要",
-        "对前沿模型做全参数 DP-SGD 代价过高；LoRA 只更新小适配器，减少逐样本梯度存储且仍给适配器提供 DP 保证",
-        "LoRA 是一种分词器"
+        "LoRA 的设计会增大 ε",
+        "LoRA 免去了隐私记账器",
+        "前沿规模的全参数 DP-SGD 代价过高；LoRA 小适配器减少逐样本梯度负担",
+        "LoRA 充当分词器，阻止私有文本进入基础模型权重"
       ],
       "correct": 2,
       "explanation": "正确答案是“对前沿模型做全参数 DP-SGD 代价过高；LoRA 只更新小适配器，减少逐样本梯度存储且仍给适配器提供 DP 保证”。全参数 DP-SGD 成本过高，LoRA 只更新小适配器、减少逐样本梯度存储，并对适配器提供 DP 保证，所以 LoRA+DP-SGD 常见。LoRA 不会故意增大 ε、不让记账器失效，也不是分词器。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "2025 年 3 月的审计如何解释 canary-MIA 与训练数据提取之间的张力？",
       "options": [
-        "它完全取消了 canary",
-        "它证明两者测量同一属性",
-        "它证明 DP-SGD 没必要",
-        "两者测量不同对象：插入 canary 的 MIA 低估了最可提取样本导致的真实记忆风险"
+        "它用真实用户记录替代 canary，因而不再需要 canary",
+        "高频插入 canary 后，两者测量相同属性",
+        "它证明 canary 测试已界定所有记忆风险，因此不再需要 DP-SGD",
+        "两者测量不同：canary 不是最容易提取的样本，因此 MIA 会低估风险"
       ],
       "correct": 3,
       "explanation": "正确答案是“两者测量不同对象：插入 canary 的 MIA 低估了最可提取样本导致的真实记忆风险”。2025 年 3 月审计指出 canary-MIA 与提取测量不同对象：canary 未针对可提取性优化，会低估最易提取样本带来的真实记忆风险。它没有取消 canary、不证明两者相同，也不证明 DP-SGD 没必要。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "PMixED 为 DP 训练提供了什么替代？",
       "options": [
-        "新的 Rényi DP accountant",
-        "在推理时对 next-token 分布做混合专家和聚合噪声，不需要 DP 训练",
-        "只用 epsilon-delta 计算 epsilon",
-        "更快的 DP-SGD"
+        "一种跟踪训练各步累积隐私损失的新 Rényi DP 记账器",
+        "无需 DP 训练，在推理时混合专家对下一词元分布实现 DP",
+        "无需改变训练，仅从 ε-δ 记账计算 ε 的方法",
+        "逐批次裁剪而非逐样本裁剪、以节省内存的 DP-SGD 变体"
       ],
       "correct": 1,
       "explanation": "正确答案是“在推理时对 next-token 分布做混合专家和聚合噪声，不需要 DP 训练”。PMixED 在推理时让多专家对下一词元分布做混合并加聚合噪声实现 DP，完全避开 DP 训练。它不是新的 Rényi 记账器、不只是计算 ε，也不是更快的 DP-SGD。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "Differential Privacy Reversal via LLM Feedback 攻击是什么？",
       "options": [
-        "攻击分词器熵",
-        "对 canary 插入的反制",
-        "把 DP 训练模型的置信度分数当作 oracle，重新识别个体，即使直接输出没有泄露",
-        "把 epsilon 重置为零"
+        "攻击分词器熵以推断哪些合并来自私有文本",
+        "在训练前过滤 canary 字符串的防护措施",
+        "把 DP 训练模型的置信度分数作为预言机来重新识别个人",
+        "每个训练轮次后将 ε 重置为零以恢复隐私的方法"
       ],
       "correct": 2,
       "explanation": "正确答案是“把 DP 训练模型的置信度分数当作 oracle，重新识别个体，即使直接输出没有泄露”。该攻击把 DP 训练模型的置信度分数当预言机重新识别个体，即使直接输出不泄露，置信度分布仍可能泄露。它不是攻击分词器熵、反制 canary 或把 ε 重置为零。"

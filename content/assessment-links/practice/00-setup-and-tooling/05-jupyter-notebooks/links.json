@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/00-setup-and-tooling/05-jupyter-notebooks",
   "translationSha256": "3510714588e263be008d12d946d35851db664527537676a019fc0499ab883ede",
-  "assessmentSha256": "cf986033634a4953fcc6aaea452aff97ae82e0a9ca5a2a0c04d56b1f5dc23a5d",
-  "reviewedBy": "Codex 逐题语义核对；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "88375160526731e28beaed7d31ae5788307e2d41c9b42ebf0d86f88e493f28bc",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "notebook",
       "status": "reviewed",
       "headingId": "问题",
       "quote": "它让你分块运行代码、内联查看输出、混合代码和说明，并快速迭代。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。补充题干适用条件或修正解析中的绝对化说法。"
+      "reviewNote": "问题段描述 notebook 可分块运行代码、显示输出并混合说明；候选正确项索引 0。题目与解析同时区分 notebook 和依赖管理、版本控制。"
     },
     {
       "id": "kernel",
       "status": "reviewed",
       "headingId": "概念",
       "quote": "内核（kernel）是在后台运行的 Python 进程。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "概念段定义内核为后台 Python 进程，执行单元格并保留共享内存状态，候选正确项索引 0；不是浏览器本身或独立脚本。"
     },
     {
       "id": "time-magics",
       "status": "reviewed",
       "headingId": "第-4-步-magic-command",
       "quote": "`%timeit` 会多次运行并取平均；`%%time` 只运行一次。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "Magic command 段区分 %timeit 多次运行取统计量与 %%time 单次计时；候选正确项索引 1。课程将前者用于微基准，未声称平均值适合所有统计目的。"
     },
     {
       "id": "execution-order",
       "status": "reviewed",
       "headingId": "常见陷阱",
       "quote": "你先运行第 5 格，再运行第 2 格，最后运行第 7 格。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "常见陷阱段示例先运行第 5 格、再第 2 格、再第 7 格，说明隐藏状态会使从上到下重跑失败；候选正确项索引 0。"
     },
     {
       "id": "move-to-script",
       "status": "reviewed",
       "headingId": "notebook-与脚本-分别在何时使用",
       "quote": "规则是：**在 notebook 探索，在脚本交付**。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "课程明示‘在 notebook 探索，在脚本交付’，并建议可复用工具、训练流水线和生产代码移入脚本；候选正确项索引 1。不是要求所有探索代码立即迁移。"
     }
   ]
 }

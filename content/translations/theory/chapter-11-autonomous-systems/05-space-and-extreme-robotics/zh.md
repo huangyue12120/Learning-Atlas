@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 11 - autonomous systems/05. space and extreme robotics.md
+  path: chapter 14 - autonomous systems/05. space and extreme robotics.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 94db5c1563ff57b1ac4364678dab009f960d7b6af9de303f197ccd7bc6f54ffd
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 33246f3c6a018f1c302152168036d59f8b4883dfd08715104f10e5b710e09bfc
 status: reviewed
 ---
 # 空间与极端环境机器人
@@ -172,6 +172,48 @@ $$\pi^* = \arg\max_\pi P(G \mid \xi_{0:t})$$
 
 代码直接对机器人当前坐标和最近邻坐标取平均，没有指定共同目标；邻居图还会随位置变化，且未必对称，因此不一定收敛到所有初始位置的全局平均值。绘图取用第 29 步，而循环实际执行 30 次更新。
 
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+n_robots = 10
+torch.manual_seed(0)
+positions = torch.rand(n_robots, 2) * 10.0 - 5.0
+
+# Communication graph: each robot talks to its 3 nearest neighbours
+def get_neighbours(positions, k=3):
+    dists = torch.linalg.norm(positions[:, None] - positions[None, :], dim=-1)
+    # For each robot, find k nearest (excluding self)
+    neighbours = torch.argsort(dists, dim=1)[:, 1:k + 1]
+    return neighbours
+
+history = [positions.clone()]
+
+for step in range(30):
+    neighbours = get_neighbours(positions)
+    new_positions = torch.zeros_like(positions)
+    for i in range(n_robots):
+        nbr_pos = positions[neighbours[i]]
+        new_positions[i] = (positions[i] + nbr_pos.sum(dim=0)) / (len(neighbours[i]) + 1)
+    positions = new_positions
+    history.append(positions.clone())
+
+# Plot convergence
+fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+for ax, step_idx, title in zip(axes, [0, 10, 29], ["Initial", "Step 10", "Final"]):
+    h = history[step_idx].numpy()
+    ax.scatter(h[:, 0], h[:, 1], s=50)
+    ax.set_xlim(-6, 6); ax.set_ylim(-6, 6)
+    ax.set_aspect("equal"); ax.grid(True); ax.set_title(title)
+plt.suptitle("Swarm Consensus: Robots Converge to Agreement")
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -216,6 +258,65 @@ plt.show()
 2. 实现 Reynolds 群集运动规则（分离、对齐、内聚），模拟机器人群体协同移动。
 
 图中标为“Step 200”的快照取自历史索引 199；代码执行 200 次更新并保存了索引 200 的状态，因此图上最后一个快照少了一步。
+
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+n = 30
+torch.manual_seed(1)
+pos = torch.rand(n, 2) * 10.0 - 5.0
+vel = torch.rand(n, 2) * 1.0 - 0.5
+
+dt = 0.1
+separation_radius = 1.0
+neighbour_radius = 3.0
+
+trajectories = [pos.clone()]
+
+for _ in range(200):
+    new_vel = torch.zeros_like(vel)
+    for i in range(n):
+        diffs = pos - pos[i]
+        dists = torch.linalg.norm(diffs, dim=1)
+
+        # Neighbours within radius (exclude self)
+        nbr_mask = (dists < neighbour_radius) & (dists > 0)
+        sep_mask = (dists < separation_radius) & (dists > 0)
+
+        # Separation: steer away from very close neighbours
+        sep = -diffs[sep_mask].sum(dim=0) if sep_mask.any() else torch.zeros(2)
+
+        # Alignment: match average velocity of neighbours
+        align = vel[nbr_mask].mean(dim=0) - vel[i] if nbr_mask.any() else torch.zeros(2)
+
+        # Cohesion: steer toward average position of neighbours
+        cohesion = pos[nbr_mask].mean(dim=0) - pos[i] if nbr_mask.any() else torch.zeros(2)
+
+        new_vel[i] = vel[i] + 1.5 * sep + 0.5 * align + 0.3 * cohesion
+
+    # Limit speed
+    speeds = torch.linalg.norm(new_vel, dim=1, keepdim=True)
+    vel = torch.where(speeds > 2.0, new_vel / speeds * 2.0, new_vel)
+    pos = pos + vel * dt
+    trajectories.append(pos.clone())
+
+# Plot snapshots
+fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+for ax, idx, title in zip(axes, [0, 50, 199], ["Start", "Step 50", "Step 200"]):
+    p = trajectories[idx].numpy()
+    ax.scatter(p[:, 0], p[:, 1], s=20, c="blue")
+    ax.set_aspect("equal"); ax.grid(True); ax.set_title(title)
+    lim = max(abs(p).max() + 1, 6)
+    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
+plt.suptitle("Reynolds' Flocking: Separation + Alignment + Cohesion")
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
 
 ```python
 import jax
@@ -286,6 +387,53 @@ plt.show()
 
 3. 模拟共享自主控制：人提供带噪声的方向输入，机器人提供通往目标的平滑路径，再用不同的 alpha 值混合两者的控制。
 
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+goal = torch.tensor([10.0, 5.0])
+dt = 0.1
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+for ax, alpha in zip(axes, [1.0, 0.5, 0.0]):
+    torch.manual_seed(3)
+    pos = torch.tensor([0.0, 0.0])
+    path = [pos.clone()]
+
+    for step in range(150):
+        # Robot autonomy: smooth path to goal
+        direction = goal - pos
+        u_robot = direction / (torch.linalg.norm(direction) + 1e-6) * 1.0
+
+        # Human input: roughly correct direction but noisy
+        noise = torch.randn(2) * 0.5
+        u_human = u_robot + noise
+
+        # Blend
+        u = alpha * u_human + (1 - alpha) * u_robot
+        pos = pos + u * dt
+        path.append(pos.clone())
+
+        if torch.linalg.norm(pos - goal) < 0.3:
+            break
+
+    path = torch.stack(path).numpy()
+    ax.plot(path[:, 0], path[:, 1], "b-", alpha=0.7)
+    ax.plot(goal[0].item(), goal[1].item(), "r*", markersize=15)
+    ax.plot(0, 0, "go", markersize=10)
+    ax.set_title(f"α={alpha:.1f} ({'human' if alpha==1 else 'robot' if alpha==0 else 'shared'})")
+    ax.set_xlim(-1, 12); ax.set_ylim(-3, 8)
+    ax.set_aspect("equal"); ax.grid(True)
+
+plt.suptitle("Shared Autonomy: Blending Human and Robot Control")
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -331,3 +479,5 @@ plt.suptitle("Shared Autonomy: Blending Human and Robot Control")
 plt.tight_layout()
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2014%20-%20autonomous%20systems/05.%20space%20and%20extreme%20robotics.md)中追溯。

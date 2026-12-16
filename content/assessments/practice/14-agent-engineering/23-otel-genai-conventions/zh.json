@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/23-otel-genai-conventions/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "68d36147171159b481cfb2dcef90e8709e67508fb1394ad3e4fde8471ec72c57"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "236caafd3eeacb809eb58d0366ced0e7f6e5e59ca17c052202d16ea78a67d498"
   },
   "status": "reviewed",
   "questions": [
@@ -39,12 +39,12 @@
       "stage": "check",
       "question": "invoke_agent span 什么时候使用 CLIENT，什么时候使用 INTERNAL？",
       "options": [
-        "始终使用 INTERNAL",
-        "CLIENT 只用于 HTTPS",
-        "始终使用 CLIENT",
-        "CLIENT 用于远程 Agent 服务（OpenAI Assistants、Bedrock Agents）；INTERNAL 用于进程内框架（LangChain、CrewAI、本地 ReAct）"
+        "HTTPS 用 CLIENT，gRPC 和 stdio 等其他传输一律用 INTERNAL",
+        "远程 Agent 服务用 CLIENT，进程内框架运行用 INTERNAL",
+        "始终用 CLIENT，因为每次调用都跨服务边界",
+        "始终用 INTERNAL，因为 span 是在调用方进程中创建的"
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": "远程 Agent 调用使用 CLIENT；进程内 Agent 运行使用 INTERNAL。"
     },
     {
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "关于 content capture（输入和输出），默认规则是什么？",
       "options": [
-        "默认捕获所有内容",
-        "Instrumentations 默认不应捕获内容；通过 gen_ai.* attributes 选择性启用捕获",
-        "只在出错时捕获",
-        "只捕获输出，从不捕获输入"
+        "默认采集全部内容，可用配置退出",
+        "插桩默认不应采集内容；需明确选择启用",
+        "仅错误时采集，其余情况丢弃输入输出",
+        "只采集输出且始终保存在 span 上"
       ],
       "correct": 1,
       "explanation": "默认关闭 content capture 可以保护 PII 和密钥；选择启用必须是明确的。"
@@ -78,26 +78,26 @@
       "stage": "post",
       "question": "本课建议在生产环境中如何存储 prompt 内容？",
       "options": [
-        "将内容存储在外部（S3、日志存储），并在 span 中记录引用 ID",
-        "在每个 span 中以纯文本捕获完整 prompt",
-        "将 prompt 加密后写入 span attributes",
-        "永远不存储任何内容"
+        "将内容存到 S3、日志存储等外部系统，span 仅保留引用 ID",
+        "在每个 span 上保存完整明文提示词以便重放",
+        "用 collector 持有的密钥加密 span 属性中的提示词",
+        "永不存任何内容，只保留延迟和词元量"
       ],
       "correct": 0,
-      "explanation": "外部存储配合 pointer ID，可以避免 PII 泄露到运维人员能够读取的 trace 中。"
+      "explanation": "内容与 trace 分开可让访问控制、保留期与脱敏独立管理。编者注：引用 ID 不自动阻止泄露，外部内容存储仍需授权、脱敏和最小化采集。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "如何选择启用 GenAI 语义约定的 experimental stable preview？",
       "options": [
-        "支付许可费用",
-        "编辑 OTel collector 配置",
+        "向 OpenTelemetry 指导委员会购买许可证",
+        "修改 collector 配置以启用 gen_ai pipeline",
         "设置 OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental",
-        "从源代码重新构建 SDK"
+        "用 gen_ai 构建标签从源码重建 SDK"
       ],
       "correct": 2,
-      "explanation": "这个环境变量会固定 experimental conventions，避免 attributes 被静默重命名。"
+      "explanation": "本题识别冻结课程给出的实验约定启用值。编者注：latest_experimental 并不固定一个不可变的属性版本；升级插桩包时约定仍可能变化，需要锁定依赖并核查兼容性。"
     }
   ]
 }

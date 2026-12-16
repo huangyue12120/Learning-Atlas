@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/18-frontier-safety-frameworks-rsp-pf-fsf/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "bb3fa9a9967d048a8f2ea1e5d20caf0f8ef4b9c1959960926b85e2b5e5f91fce"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "c0b5d4462c114e533c882edb0737ce3bc9741ddc0d974b6622d87a6b3145faf0"
   },
   "status": "reviewed",
   "questions": [
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "OpenAI Preparedness Framework v2 中，哪项标准表示“伤害发生很快或不可逆”？",
       "options": [
-        "全新（Net-new）",
-        "可信（Plausible）",
-        "可测量（Measurable）",
-        "即时或不可逆（Instantaneous-or-irremediable）"
+        "全新风险（此前不存在）",
+        "合理可信（存在现实路径）",
+        "可测量（能够测试）",
+        "即时或不可补救"
       ],
       "correct": 3,
       "explanation": "正确答案是“即时或不可逆（Instantaneous-or-irremediable）”。PF v2 中“即时或不可补救”标准表示伤害发生很快或无法撤销。全新风险指不是已有风险的放大、可信/可测量分别指威胁模型合理与可实证评估，都不表示“快或不可逆”。"
@@ -52,12 +52,12 @@
       "stage": "check",
       "question": "2025 年之后前沿安全框架的 competitor-adjustment clause 是什么？",
       "options": [
-        "如果同行发布而没有相当防护，实验室可以降低自己的安全要求",
-        "出口管制豁免",
-        "模型卡披露要求",
-        "API 访问定价规则"
+        "根据竞争对手价格调整 API 访问费用的规则",
+        "允许实验室向盟友共享模型权重的出口管制豁免",
+        "同行未采取相当措施就发布时，实验室可放宽自身防护的条款",
+        "要求模型卡公开竞争实验室评估分数的披露规定"
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "正确答案是“如果同行发布而没有相当防护，实验室可以降低自己的安全要求”。调整条款指若另一家实验室在没有可比安全措施下发布，本实验室可相应降低要求。出口管制豁免、模型卡披露、API 定价都不是该条款。"
     },
     {
@@ -67,8 +67,8 @@
       "options": [
         "有帮助、诚实、无害",
         "监控、不可读性、无能力",
-        "速度、准确率、成本",
-        "外部、内部、mesa"
+        "速度、准确性和成本效率",
+        "内对齐、外对齐和 mesa 对齐"
       ],
       "correct": 1,
       "explanation": "正确答案是“监控、不可读性、无能力”。本课描述的安全案例三支柱是监控、不可读性（无法在预算内执行连贯欺骗）和无能力。HHH、速度/准确率/成本、外部/内部/mesa 都不是这三支柱。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "Anthropic 的 Capability Thresholds、OpenAI 的 High Capability thresholds 与 DeepMind 的 Critical Capability Levels 存在哪种结构对齐？",
       "options": [
-        "没有任何公开文档",
-        "都是分层的前沿能力阈值并公布评估标准，虽然术语不同",
-        "术语和数值截点完全相同",
-        "三者使用完全相同的评估"
+        "三者均未公开记录，外部读者无法比较",
+        "尽管名称不同，都是分层能力阈值并公布评估标准",
+        "三个框架在术语和数字阈值上完全相同",
+        "三个框架使用完全相同的评估，由同一第三方实验室运行"
       ],
       "correct": 1,
       "explanation": "正确答案是“都是分层的前沿能力阈值并公布评估标准，虽然术语不同”。三家框架在结构上对齐：都是分层的前沿能力阈值并公布评估标准，只是术语不同。它们并非没有公开文档、术语与数值截点完全相同，也不使用完全相同的评估。"

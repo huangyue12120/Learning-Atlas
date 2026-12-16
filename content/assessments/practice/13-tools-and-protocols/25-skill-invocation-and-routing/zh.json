@@ -3,16 +3,88 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/13-tools-and-protocols/25-skill-invocation-and-routing/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "d10a022ab941750c2ac4fd8764135c97f47b35322e9f2d9ccaf6fc073df40b60"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "371345d829f68124c6b8a01a17fb602ab7af3a0dcd2f479b7ff4e52bdf7b8395"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"skill-routing-q1","stage":"pre","question":"从 host 角度看，哪一个事件是 programmatic skill activation？","options":["evaluation harness 为定时场景选择命名 skill","用户在 host UI 选择命名 skill","模型根据语义相关性推断 skill","catalog 在发现阶段读取 descriptions"],"correct":0,"explanation":"programmatic activation 来自 runtime 或 harness 控制流，例如评估选择精确 skill；用户选择是显式激活，语义匹配是模型隐式激活。"},
-    {"id":"skill-routing-q2","stage":"check","question":"主机识别 `user-invocable: false` 后，portability guide 应如何描述该字段？","options":["filesystem permission bit","skill description 的替代品","由 adapter 解释的 host-specific invocation extension","每个 Agent Skill 的必需字段"],"correct":2,"explanation":"某个 host 可以为扩展赋予含义，但不能使其普遍化；可移植工具应保留或显式适配它。"},
-    {"id":"skill-routing-q3","stage":"check","question":"隐式模型 router 遇到低于激活阈值的 near-miss query 时应怎么办？","options":["激活字母顺序第一的 skill","对该请求静默降低阈值","把 query 转成 human slash command","拒绝激活并在没有 skill 的情况下继续，或请求澄清"],"correct":3,"explanation":"near-miss negative 能暴露过度触发；router 只有尊重阈值、报告未激活并允许正常推理或澄清，阈值才有用。"},
-    {"id":"skill-routing-q4","stage":"check","question":"human/model 2x2 中，`human=true, model=false` 表示什么？","options":["skill 拥有不受限的 tool 权限","人可以显式调用，但模型不应隐式选择它","只有 evaluation harness 可以激活","模型只有发起网络请求后才能激活"],"correct":1,"explanation":"两个轴描述激活渠道，不描述权限；该象限适合昂贵或有扰动的流程，只允许用户有意选择。"},
-    {"id":"skill-routing-q5","stage":"post","question":"evaluation harness 为什么通常按精确名称激活 skill？","options":["让 descriptions 变得不必要","精确命名授予 sandbox escape 权限","隔离路由差异，让重复运行可比较","证明所有 host 共享一种命令语法"],"correct":2,"explanation":"harness 通常要测试 skill 本身，而不是 discovery model；精确选择移除一项变量，隐式路由的 precision/recall 应另行评估。"},
-    {"id":"skill-routing-q6","stage":"post","question":"哪种设计能正确分离 invocation 与 authority？","options":["只有 bundle 含 shell script 才允许模型激活","用户调用 skill 后批准它请求的所有动作","由 host policy 路由激活，再按 permission model 审查每个请求动作","让 extension metadata 替代 filesystem 和 network policy"],"correct":2,"explanation":"激活只决定指令是否进入上下文；权限审查决定读、写、命令或网络调用能否执行。"}
+    {
+      "id": "skill-routing-q1",
+      "stage": "pre",
+      "question": "从 host 角度看，哪一个事件是 programmatic skill activation？",
+      "options": [
+        "评估 harness 为某个场景选择指定名称的 skill",
+        "用户在主机 UI 的 slash 菜单选择指定 skill",
+        "模型按提示的语义相关性推断 skill",
+        "主机启动时，目录在发现阶段读取描述"
+      ],
+      "correct": 0,
+      "explanation": "programmatic activation 来自 runtime 或 harness 控制流，例如评估选择精确 skill；用户选择是显式激活，语义匹配是模型隐式激活。"
+    },
+    {
+      "id": "skill-routing-q2",
+      "stage": "check",
+      "question": "主机识别 `user-invocable: false` 后，portability guide 应如何描述该字段？",
+      "options": [
+        "施加到 skill 目录的文件系统权限位",
+        "路由时替代 skill description 的字段",
+        "由适配器解释的主机特定调用扩展",
+        "校验器检查的、每个 Agent Skill 都必需的字段"
+      ],
+      "correct": 2,
+      "explanation": "某个 host 可以为扩展赋予含义，但不能使其普遍化；可移植工具应保留或显式适配它。"
+    },
+    {
+      "id": "skill-routing-q3",
+      "stage": "check",
+      "question": "隐式模型 router 遇到低于激活阈值的 near-miss query 时应怎么办？",
+      "options": [
+        "激活所有匹配中按字母排序的第一个 skill",
+        "为此请求静默降低阈值后激活",
+        "把查询转成人工 slash command 并执行",
+        "不激活并继续处理，或请求澄清"
+      ],
+      "correct": 3,
+      "explanation": "near-miss negative 能暴露过度触发；router 只有尊重阈值、报告未激活并允许正常推理或澄清，阈值才有用。"
+    },
+    {
+      "id": "skill-routing-q4",
+      "stage": "check",
+      "question": "human/model 2x2 中，`human=true, model=false` 表示什么？",
+      "options": [
+        "人调用后，skill 获得不受限的工具权限",
+        "人可以显式调用，但模型不应自行选择它",
+        "评估 harness 可在定时运行中激活它",
+        "模型只有发起网络请求后才能激活它"
+      ],
+      "correct": 1,
+      "explanation": "两个轴描述激活渠道，不描述权限；该象限适合昂贵或有扰动的流程，只允许用户有意选择。"
+    },
+    {
+      "id": "skill-routing-q5",
+      "stage": "post",
+      "question": "evaluation harness 为什么通常按精确名称激活 skill？",
+      "options": [
+        "harness 会读正文，所以无需描述",
+        "精确命名会授予 skill 包逃离沙箱的权限",
+        "隔离路由变化，使运行结果可比较",
+        "证明所有主机共享一种 skill 命令语法"
+      ],
+      "correct": 2,
+      "explanation": "harness 通常要测试 skill 本身，而不是 discovery model；精确选择移除一项变量，隐式路由的 precision/recall 应另行评估。"
+    },
+    {
+      "id": "skill-routing-q6",
+      "stage": "post",
+      "question": "哪种设计能正确分离 invocation 与 authority？",
+      "options": [
+        "只有包中含 shell 脚本时才允许模型激活",
+        "用户调用 skill 后，批准其后续请求的全部动作",
+        "按主机策略激活，再独立审查每项动作",
+        "让扩展元数据取代文件系统和网络策略检查"
+      ],
+      "correct": 2,
+      "explanation": "激活只决定指令是否进入上下文；权限审查决定读、写、命令或网络调用能否执行。"
+    }
   ]
 }

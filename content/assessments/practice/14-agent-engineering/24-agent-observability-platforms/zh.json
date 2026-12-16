@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/24-agent-observability-platforms/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "58a97d135b98c254d66e1f0f1fd2785e17634cbecd9cdd5792ce60eb698341c8"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "6d5daf67c36255e1399ed8f84c23a5b30956bed2bd12182f157d6c95831be20e"
   },
   "status": "reviewed",
   "questions": [
@@ -19,19 +19,19 @@
         "MIT"
       ],
       "correct": 3,
-      "explanation": "Langfuse 采用 MIT 许可证；2025 年 6 月之后，LLM-as-a-judge、annotation queues、prompt experiments 和 Playground 也都包含在内。"
+      "explanation": "本题识别课程引用的 Langfuse 2025 年 6 月开源范围及 MIT 许可。编者注：这是来源中的历史描述，具体目录和组件仍以对应版本许可证为准，不能据此断言所有附加企业功能均无限制开放。"
     },
     {
       "id": "q2",
       "stage": "pre",
       "question": "根据本课，Arize Phoenix 最擅长什么？",
       "options": [
-        "深入的 Agent 专项评估：trace 聚类、异常检测、RAG 检索相关性和 OpenInference 自动插桩",
-        "自动优化循环",
-        "Prompt 版本控制",
-        "代码静态分析"
+        "自动改写提示并重复测试直到评分不再提升的优化循环",
+        "Agent 评估，包括轨迹聚类、异常检测、RAG 相关性及 OpenInference 插桩",
+        "托管提示词注册表、差异、环境发布标签及回滚",
+        "在部署或 CI 前静态分析 Agent 代码中的不安全工具调用"
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": "Phoenix 专注于行为漂移和 RAG 评估，并使用 OpenInference 自动插桩。"
     },
     {
@@ -65,39 +65,39 @@
       "stage": "check",
       "question": "本课如何评价服务商发布的平台基准结果？",
       "options": [
-        "它们是决定性的",
-        "只把它们当作方向性参考；应在自己的语料上测量",
-        "只有 Opik 的结果可靠",
-        "OpenTelemetry 禁止发布这类结果"
+        "结论具有决定性，无需自己评估",
+        "作为方向性参考，在自己的语料上测量",
+        "只有 Opik 可靠，因为它公开方法",
+        "OpenTelemetry 规范禁止发布此类基准"
       ],
       "correct": 1,
-      "explanation": "即使引用的 Opik 与 Langfuse 之间存在 14 倍差距，也应先在自己的数据上测量，再做决定。"
+      "explanation": "厂商基准应结合负载、版本和测量口径理解，并用自己的数据验证。编者注：本题不保留未经本轮核实的固定平台差距作为选型依据。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "为什么只有 tracing、没有 evaluation 时，会被认为只是昂贵的日志记录？",
       "options": [
-        "服务商会为 span 收费",
-        "你能看到运行过程，却没有为其评分，因此回归不可见，也无法二分定位",
-        "磁盘成本高于 CPU",
-        "Span 无法重放"
+        "服务商对每个 span 收费，因此未评分 trace 浪费预算",
+        "只看运行而不评分，质量回归可能不可见，定位更困难",
+        "磁盘比 CPU 贵，保存 trace 超过任何计算收益",
+        "Span 不能重放，因此 trace 无法复现失败"
       ],
       "correct": 1,
-      "explanation": "只有 evals 能把 trace 转化为可行动的质量信号。"
+      "explanation": "结合质量评估，轨迹才能更直接支持回归分析。编者注：日志和 trace 本身也有诊断价值，并非只有 eval 才能发现问题；二者应结合使用。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "本课对自行构建 LLM-judge 有什么警告？",
       "options": [
-        "CRITIC 的原则适用：judge 需要外部依据进行事实验证，否则可能只是盖章认可",
-        "它们必须运行在 GPU 上",
-        "Apache 2.0 禁止使用它们",
-        "它们只能在 TypeScript 中运行"
+        "应像 CRITIC 一样用外部依据核验事实，避免只会认可输出",
+        "评判模型不能在 CPU 上服务，必须用 GPU",
+        "Apache 2.0 禁止自行构建评判者",
+        "只能用 TypeScript，因为评判 SDK 没有 Python 绑定"
       ],
       "correct": 0,
-      "explanation": "没有基于外部工具的验证，LLM-judge 就会逐渐变成橡皮图章（CRITIC，第 5 课）。"
+      "explanation": "事实评判应尽量绑定可靠外部依据。编者注：LLM 评判者仍可能偏置或误判，外部工具也需可靠；并非任何没有工具的评判都会失败。"
     }
   ]
 }

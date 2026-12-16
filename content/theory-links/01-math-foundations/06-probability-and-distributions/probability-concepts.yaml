@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/01-math-foundations/06-probability-and-distributions/docs/en.md
-  revision: 3f9715c62a3bedcffb68a260f1a65ee2dd9cc10a
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: a07e78b85e86e435d4afea907e6c8fdf06c004bcc76869e0dce20d7ab3ad52ed
   anchor:
     heading: Events, Sample Spaces, and Probability
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 05 - probability/02. probability concepts.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: b1e9e26c552f860a7aa4c7e281f7a76e2e1f4bc61a0f05891f5f7ff8b2519ab7
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 9488bd43acb8b0ad89345cc640db8cdae5c3bd8a84e5fae186966277811153de
   anchor:
     heading: Probability Concepts
     slug: probability-concepts

@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/00-setup-and-tooling/10-terminal-and-shell/docs/en.md
-  revision: 3f9715c62a3bedcffb68a260f1a65ee2dd9cc10a
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 5febcabad487875619e38bab7b925c05ac61d3f059cbfcb0d7d8a4902fd8e4bf
   anchor:
     heading: "Step 2: Piping and redirects"
@@ -21,9 +21,9 @@ card:
   check_question: "某命令把报错写到标准错误，而你只对标准输出做管道和重定向；结果文件中会缺少什么信息？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 15 - production software engineering/01. linux and CMD.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 9aca3225191627bb64a5a357054f25f3c662fc4070d981b5fa7573d487fc5476
+  path: chapter 18 - production software engineering/01. linux and CMD.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 880aeaf9c23ea54edf0cd974e28ce612502b82c0804b4c52ef891fa233c62393
   anchor:
     heading: Pipes and Redirection
     slug: pipes-and-redirection

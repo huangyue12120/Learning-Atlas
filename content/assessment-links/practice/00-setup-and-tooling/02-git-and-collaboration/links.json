@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/00-setup-and-tooling/02-git-and-collaboration",
   "translationSha256": "a6bc08ed6065530d325d767d0f2a7a514b1efbcc407858a5d1252aeb8a4a72f1",
-  "assessmentSha256": "9e1dd4beb7adbe9002ceb1e8111972da558224406c8829bc38d3c972340e75b6",
-  "reviewedBy": "Codex 逐题语义核对；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "3b03833bc45357e0d1d4999c34bab9364959fffc0a6898d51a8732d1af90ede9",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "version-control",
       "status": "reviewed",
       "headingId": "the-concept",
       "quote": "Git 记录项目文件的变更历史",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "本课说明 Git 记录项目变更、可回溯并支持协作；候选正确项索引为 2。其余选项把版本控制误说成云端储存、自动部署或模型转换。"
     },
     {
       "id": "repository",
       "status": "reviewed",
       "headingId": "the-concept",
       "quote": "仓库保存受版本控制的项目文件及其提交历史",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "编者注定义仓库为受版本控制的项目文件及提交历史，直接对应候选正确项索引 0；不是仅指远程网站或某个单文件。"
     },
     {
       "id": "daily-workflow",
       "status": "reviewed",
       "headingId": "the-concept",
       "quote": "日常保存顺序是先暂存（git add），再提交（git commit），最后推送（git push）。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "编者注明确 add、commit、push 的先后顺序，候选正确项索引为 2。push 是远程备份步骤，不与本地提交混为一谈。"
     },
     {
       "id": "new-branch",
       "status": "reviewed",
       "headingId": "第-3-步-为实验创建分支",
       "quote": "git checkout -b experiment",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "练习与命令表均说明 git checkout -b 用于创建分支并切换；目标命令含分支名 experiment/new-optimizer，候选正确项索引 0 与该操作一致。"
     },
     {
       "id": "ignore-checkpoints",
       "status": "reviewed",
-      "headingId": "提示",
-      "quote": "为每个扩展名各加一条模式，例如 `*.pt`。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "headingId": "学习目标",
+      "quote": "编写 `.gitignore` 以排除模型检查点和大型二进制文件",
+      "reviewNote": "学习目标支持将大型检查点排除出 Git，候选正确项索引为 0。‘可重新生成’是常见工作流理由而非所有权重都可无成本重建；不将其泛化为每个项目都必须忽略模型文件。"
     }
   ]
 }

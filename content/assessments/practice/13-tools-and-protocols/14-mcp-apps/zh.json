@@ -3,16 +3,88 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/13-tools-and-protocols/14-mcp-apps/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "733a1c55d87023b378ed67c2b13afb119c522e83294f9bf8c50ab709d715d413"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "b9ec0d72de8dfc995535108d542607f978f5bc9035b2869145abc20f5fefbc13"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"mcp-apps-q1","stage":"pre","question":"现代 MCP App 应在什么地方把 UI resource 绑定到工具？","options":["只在最终的 text 结果中","独立的 HTTP GET 流中","MCP session cookie 中","tools/list 返回的工具定义中"],"correct":3,"explanation":"工具定义中的嵌套 _meta.ui.resourceUri 让主机在调用前预加载并审查 UI。"},
-    {"id":"mcp-apps-q2","stage":"check","question":"2026-07-28 客户端如何声明支持 MCP Apps？","options":["使用 notifications/initialized","使用 Mcp-Session-Id","在每个请求的 io.modelcontextprotocol/clientCapabilities.extensions 中声明","接受所有 ui:// resource"],"correct":2,"explanation":"扩展通过逐请求的客户端能力 map 选择性启用。"},
-    {"id":"mcp-apps-q3","stage":"check","question":"ui/initialize 初始化什么？","options":["协议层服务器 session","OAuth 客户端注册","iframe 与主机之间的 Apps postMessage bridge","Streamable HTTP GET 通道"],"correct":2,"explanation":"ui/initialize 属于 Apps bridge 方言，与已移除的 MCP 核心握手分开。"},
-    {"id":"mcp-apps-q4","stage":"check","question":"对于不依赖用户、随包提供的 App，哪种 resource 响应最安全？","options":["没有 resultType 和缓存策略","resultType complete、有限 ttlMs、public cacheScope，以及 deny-first CSP","把 session token 嵌入 HTML","无限 ttlMs 和通配 CSP 域名"],"correct":1,"explanation":"完整结果、明确缓存提示和收窄的 CSP 让线上及浏览器策略可检查。"},
-    {"id":"mcp-apps-q5","stage":"post","question":"主机收到一个 URI 的 resources/read body，但 Mcp-Name header 却不同，应怎么办？","options":["同时打开两个 resource","优先 header","优先 body","返回 HTTP 400 和 JSON-RPC 错误 -32020"],"correct":3,"explanation":"路由 header 与 body 必须先匹配，之后才评估版本支持或功能策略。"},
-    {"id":"mcp-apps-q6","stage":"post","question":"不支持 MCP Apps 的主机正确的降级是什么？","options":["将 HTML 作为可信主机 chrome 返回","保留工具的普通 text 或 structured output，并省略 UI 绑定","创建隐藏 session 后重试","自动授予该扩展"],"correct":1,"explanation":"可选扩展不能让未协商它的客户端无法使用底层工具。"}
+    {
+      "id": "mcp-apps-q1",
+      "stage": "pre",
+      "question": "现代 MCP App 应在什么地方把 UI resource 绑定到工具？",
+      "options": [
+        "只在工具调用的最终文本结果中",
+        "主机持有的独立 HTTP GET 流中",
+        "随每个请求发送的 MCP session cookie 中",
+        "tools/list 返回的工具定义中"
+      ],
+      "correct": 3,
+      "explanation": "工具定义中的嵌套 _meta.ui.resourceUri 可让主机在调用前加载和审查 UI。编者注：预加载不等于信任；仍须隔离 iframe、限制来源与权限，并将 UI 资源和工具描述视为不可信输入。"
+    },
+    {
+      "id": "mcp-apps-q2",
+      "stage": "check",
+      "question": "2026-07-28 客户端如何声明支持 MCP Apps？",
+      "options": [
+        "notifications/initialized",
+        "首次响应返回的 Mcp-Session-Id 头",
+        "每个请求的 io.modelcontextprotocol/clientCapabilities.extensions",
+        "接受发现结果中的所有 ui:// resource"
+      ],
+      "correct": 2,
+      "explanation": "本课 target 快照通过逐请求能力声明选择性启用扩展。编者注：客户端声明支持不代表同意执行每个应用或授予数据访问；主机仍应逐项审查来源和权限。"
+    },
+    {
+      "id": "mcp-apps-q3",
+      "stage": "check",
+      "question": "ui/initialize 初始化什么？",
+      "options": [
+        "主机与服务端之间的协议级会话",
+        "为应用 iframe 来源注册 OAuth 客户端",
+        "iframe 与主机间的 Apps postMessage bridge",
+        "服务端事件使用的 Streamable HTTP GET 通道"
+      ],
+      "correct": 2,
+      "explanation": "ui/initialize 初始化 Apps bridge 方言，不是 MCP 核心握手。编者注：消息桥接需要校验来源、消息类型和调用权限，不能把能建立 bridge 等同于 iframe 获得主机权限。"
+    },
+    {
+      "id": "mcp-apps-q4",
+      "stage": "check",
+      "question": "对于不依赖用户、随包提供的 App，哪种 resource 响应最安全？",
+      "options": [
+        "无 resultType、无缓存策略，并由主机应用设置宽松 CSP",
+        "resultType complete、有界 ttlMs、public cacheScope 和默认拒绝的 CSP",
+        "把 session token 嵌入 HTML，使用 private 缓存",
+        "无限 ttlMs、public 缓存和脚本通配 CSP"
+      ],
+      "correct": 1,
+      "explanation": "对确为用户无关的随包 UI，完整结果、明确的有界缓存提示和收窄 CSP 易于审查。编者注：public 只适用于无用户特定内容且确实可公开共享的响应；CSP 也不是 iframe 隔离的替代品，实际策略仍须按客户端和规范验证。"
+    },
+    {
+      "id": "mcp-apps-q5",
+      "stage": "post",
+      "question": "主机收到一个 URI 的 resources/read body，但 Mcp-Name header 却不同，应怎么办？",
+      "options": [
+        "在两个独立 frame 打开两个资源",
+        "优先 header 并忽略 body URI",
+        "优先 body 并忽略 header 名称",
+        "返回 HTTP 400 与 JSON-RPC 错误 -32020"
+      ],
+      "correct": 3,
+      "explanation": "路由 header 和请求 body 不一致时，应在检查版本或功能策略前拒绝，避免歧义路由。编者注：这是该 target 传输契约的具体错误码，不可视作其他版本的普遍规则；错误响应还应避免泄露跨主体资源信息。"
+    },
+    {
+      "id": "mcp-apps-q6",
+      "stage": "post",
+      "question": "不支持 MCP Apps 的主机正确的降级是什么？",
+      "options": [
+        "把 HTML 当可信主机界面返回并跳过沙箱 iframe",
+        "保留普通文本或结构化输出，并省略 UI 绑定",
+        "创建隐藏 session 后重试",
+        "自动授予扩展并在聊天中渲染 UI"
+      ],
+      "correct": 1,
+      "explanation": "可选 UI 扩展不应令未协商它的客户端无法使用工具，故退回非 UI 输出。编者注：fallback 内容仍须经过适当转义与安全处理；不能把工具输出直接作为可信 HTML 渲染。"
+    }
   ]
 }

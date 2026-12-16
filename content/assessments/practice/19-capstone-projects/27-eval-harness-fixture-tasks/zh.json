@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/27-eval-harness-fixture-tasks/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "99c19873be512c0054896bb2f291307b15a13ed7c769b62f0eade69582ef11b9"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "9b64d824eb7da3b55e3b35b4b64eb74cfb8ad4be29b37876f79f553286fc975a"
   },
   "status": "reviewed",
   "questions": [
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "为什么报告同时包含 pass@1 与 pass@k？",
       "options": [
-        "pass@1 已实现，pass@k 只是预留字段",
-        "多次机会会掩盖首次质量，需同时看两者",
-        "前者只用于仪表盘，后者只供调试脚本",
-        "k 大于 1 时二者相等，可互相校验"
+        "pass@1 是 verifier registry 支持的版本；pass@k 留待未来 verifier",
+        "pass@k 可能掩盖模型很少一次答对，因此 pass@1 可体现首次尝试质量",
+        "pass@1 是用户在仪表板看到的值；pass@k 仅供内部调试",
+        "k>1 时 pass@k 与 pass@1 在数学上相同"
       ],
       "correct": 1,
       "explanation": "多次采样可以抬高至少成功一次的概率。并列报告让读者看到模型是否依靠大量重试取得结果。"
@@ -52,12 +52,12 @@
       "stage": "check",
       "question": "为什么每个样本前都调用 `_prepare_scratch`？",
       "options": [
-        "每次恢复相同缺陷初态，不继承先前输出",
-        "只为防止多个任务竞争同一个临时目录",
-        "只有 shell 验证器需要，其他验证不复位",
-        "只用于提升性能，不影响样本相互独立性"
+        "仅与会写入磁盘文件的 shell verifier 有关",
+        "避免多个 worker 在共享临时目录中发生竞态",
+        "纯粹是预热文件缓存的性能优化",
+        "让每个样本从有缺陷的初始环境开始，而非沿用上次输出"
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "若第 N+1 次继承第 N 次修改，评测就变成持续修复而非独立采样。重置工作目录使成功率的试验单位保持一致。"
     },
     {
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "区分模型回归还是工作台问题时，哪项产物最有帮助？",
       "options": [
-        "逐任务逐样本结果及验证器详情",
-        "仅保存 fixture JSON 的输入配置",
-        "仅保存智能体内部推理的对话记录",
-        "仅保存验证器注册表的一份源码"
+        "每个任务、每个样本的 SampleResult 和 verifier 详细消息",
+        "定义每个 bug 及其单元测试的 fixture JSON 文件",
+        "失败样本的智能体思维链记录",
+        "verifier registry 源码和近期 Git 历史"
       ],
       "correct": 0,
       "explanation": "逐样本成功、延迟和验证细节支持定位差异。它提供排查证据，但仅凭相同 fixture 的不同判定仍不能自动排除工作台缺陷。"

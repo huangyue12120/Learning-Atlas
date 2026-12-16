@@ -3,16 +3,88 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "ca82af19e905c3efe28591d20fd8ce3066c76ec2fc781f9aa784ff1141ffc6e3"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "7ceeab92603775ac5ed3c31c0037d6103fb3b74cccf3d668d21cab7256ca0ee2"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"mcp-roots-q1","stage":"pre","question":"MCP Roots 提供了什么安全保证？","options":["它只是信息性的 workspace 指引，不是授权或沙箱","每个服务器进程的操作系统隔离","调用者拥有 root 下每个文件的证明","自动阻止符号链接逃逸"],"correct":0,"explanation":"Roots 是信息性的，并在 2026-07-28 中已弃用；服务器仍需自行实现授权、路径包含和沙箱。"},
-    {"id":"mcp-roots-q2","stage":"check","question":"workspace 范围会随每次工具调用变化时，最清晰的现代替代是什么？","options":["存放在传输 session 下的隐藏值","变更后发送 roots/list 请求","自报的 clientInfo 名称","服务器授权的显式 workspace URI 参数"],"correct":3,"explanation":"显式句柄可见且可重放，但服务器仍必须针对已认证主体授权它。"},
-    {"id":"mcp-roots-q3","stage":"check","question":"MCP 2026-07-28 如何传递 form 模式的 elicitation？","options":["作为 server/discover 的 HTTP 重定向","通过 notifications/roots/list_changed","通过 Mcp-Session-Id 流发送反向请求","放在 input_required 结果的 inputRequests 中"],"correct":3,"explanation":"MRTR 把 elicitation/create 放入 inputRequests，客户端再带 inputResponses 重试原操作；不支持 form 的客户端应返回带 requiredCapabilities 的 -32021。"},
-    {"id":"mcp-roots-q4","stage":"check","question":"哪种值绝不能通过 form 模式 elicitation 收集？","options":["破坏性操作确认布尔值","从枚举中选择的笔记 ID","API 访问 token","非敏感的显示偏好"],"correct":2,"explanation":"secret 和凭据不能经过 MCP 客户端传输；敏感外部交互应使用严格绑定的 URL 模式流程。"},
-    {"id":"mcp-roots-q5","stage":"post","question":"用户拒绝删除确认时，安全结果是什么？","options":["因为模型已经选了笔记，所以仍然删除","把缺少内容当作默示同意","返回完整的非错误拒绝结果并保留笔记","重复对话直到用户接受"],"correct":2,"explanation":"拒绝是明确的拒绝，不能转换为同意、错误循环或变更操作。"},
-    {"id":"mcp-roots-q6","stage":"post","question":"哪种设计能把破坏性确认安全绑定到用户实际看到的内容？","options":["只对选中的笔记 ID 做 Base64 编码，不签名","签名主体、原始参数摘要、候选 ID、阶段和过期时间，并重新检查实时目标","把 clientInfo 作为权威用户身份","信任 action accept 返回的任意笔记 ID"],"correct":1,"explanation":"完整性保护状态可以防止篡改；共享的原子一次性 nonce claim 可以防重放，变更前的最终实时检查则处理竞态。"}
+    {
+      "id": "mcp-roots-q1",
+      "stage": "pre",
+      "question": "MCP Roots 提供了什么安全保证？",
+      "options": [
+        "仅提供工作区范围信息，不是授权或沙箱",
+        "隔离所启动的每个服务端进程",
+        "证明调用者拥有声明根目录下的全部文件",
+        "自动阻止符号链接逃出根目录"
+      ],
+      "correct": 0,
+      "explanation": "Roots 提供信息性工作区范围，不能替代文件授权、路径约束和操作系统沙箱。编者注：本课关于在 MCP 2026-07-28 中弃用的表述只绑定 target 快照；安全边界由实际应用实现，而不是由一个路径声明产生。"
+    },
+    {
+      "id": "mcp-roots-q2",
+      "stage": "check",
+      "question": "workspace 范围会随每次工具调用变化时，最清晰的现代替代是什么？",
+      "options": [
+        "隐藏在传输会话 ID 下的工作区值",
+        "每次变更工具调用后发送 roots/list",
+        "把自报 clientInfo 名称映射到工作区",
+        "由服务端鉴权的显式 workspace URI 参数"
+      ],
+      "correct": 3,
+      "explanation": "显式 workspace URI 让每次操作的范围可见，但服务端仍须针对已认证主体检查访问权与路径包含关系。编者注：URI 不是授权凭证；还需处理符号链接、路径规范化与检查后替换等逃逸风险。"
+    },
+    {
+      "id": "mcp-roots-q3",
+      "stage": "check",
+      "question": "MCP 2026-07-28 如何传递 form 模式的 elicitation？",
+      "options": [
+        "server/discover 的 HTTP 重定向",
+        "notifications/roots/list_changed 通知",
+        "经 Mcp-Session-Id 流发出的反向请求",
+        "input_required 结果中的 inputRequests"
+      ],
+      "correct": 3,
+      "explanation": "本课 target 快照把 elicitation/create 嵌入 inputRequests，客户端带 inputResponses 重试；elicitation {} 或 elicitation.form 表示支持表单模式。编者注：若当前客户端只支持 URL 模式，服务端应返回 -32021 并说明 data.requiredCapabilities.elicitation.form，不是要求不支持该模式的客户端发出此服务端错误；该流程仅适用于所述修订。"
+    },
+    {
+      "id": "mcp-roots-q4",
+      "stage": "check",
+      "question": "哪种值绝不能通过 form 模式 elicitation 收集？",
+      "options": [
+        "破坏性操作的布尔确认",
+        "从枚举选择的笔记 ID",
+        "API 访问令牌",
+        "非敏感显示偏好"
+      ],
+      "correct": 2,
+      "explanation": "本课禁止用 form 模式收集 API 凭据，应让敏感外部交互进入严格绑定的受信流程。编者注：URL 模式也不自动安全；须核对目标域、主体、回调及一次性状态，避免把秘密放入 URL、模型上下文或日志。"
+    },
+    {
+      "id": "mcp-roots-q5",
+      "stage": "post",
+      "question": "用户拒绝删除确认时，安全结果是什么？",
+      "options": [
+        "模型已选中笔记，因此仍然删除",
+        "把内容缺失当成默示删除同意",
+        "返回完整非错误的拒绝结果，并保留笔记",
+        "重复对话直到用户同意删除"
+      ],
+      "correct": 2,
+      "explanation": "拒绝表示不授权该操作，不能据模型意图、空值或重复催促转换为同意。编者注：还应保证没有在确认前执行删除；重新发起不同操作时需要新的、绑定具体目标的确认。"
+    },
+    {
+      "id": "mcp-roots-q6",
+      "stage": "post",
+      "question": "哪种设计能把破坏性确认安全绑定到用户实际看到的内容？",
+      "options": [
+        "仅 Base64 编码所选笔记 ID 和参数摘要，不检查签名",
+        "签名主体、参数摘要、候选 ID、阶段和过期时间，再检查实时目标",
+        "以 clientInfo 为权威身份，并按客户端缓存确认",
+        "只要 action 为 accept，就信任任意返回的笔记 ID"
+      ],
+      "correct": 1,
+      "explanation": "完整性保护将确认绑定到用户看到的对象和参数；共享存储中的原子一次性 nonce 认领防重放，变更前实时检查处理目标变化。编者注：签名自身并不能保证一次性；仍需重新鉴权，并使检查与变更满足所需事务或并发约束。"
+    }
   ]
 }

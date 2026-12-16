@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/05. scaling and deployment.md
+  path: chapter 20 - AI inference/05. scaling and deployment.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: a18d9bcb15892ca2aa52e72346cc599df3709e3096673b8cd1f8145e93f3a31b
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 695ff898fb5b69a52d17da09b01a3dbb7f9df6071791ad8897e376e2897bd144
 status: reviewed
 ---
 # 扩展与部署
 
-*要为数百万用户提供大模型服务，需要把推理分布到多张 GPU 上、在目标模型验证词元之前先生成候选词元、缓存共享上下文，并选择合适的服务框架。本文介绍推理并行、推测解码、前缀缓存、KV cache 驱逐、推理框架、成本优化和监控。*
+*要为数百万用户提供大模型服务，需要把推理分布到多张 GPU 上、在目标模型验证词元之前先生成候选词元、缓存共享上下文，并选择合适的服务框架。本文介绍推理并行（含大规模 MoE 的宽专家并行）、现代推测解码、前缀缓存、KV cache 驱逐、推理框架、成本优化和监控。*
 
 - 单张 H100 为 70B 模型服务时能支持多少并发用户，取决于请求长度、吞吐目标、量化和服务配置；不能用固定人数推算所需 GPU。即使按每张 GPU 服务 100 名并发用户的假设，服务 1000 万用户也需 10 万张 GPU。云费用还取决于租赁价格、利用率和地区，因此原文给出的每年约 30 亿美元只能视为粗略情景估算。提升资源利用率会影响成本，但实际节省额要用部署数据计算。
 
@@ -37,6 +37,13 @@ $$W = [W_1 | W_2 | \cdots | W_N], \quad Y_i = X W_i, \quad Y = \text{concat}(Y_1
 - 序列很长时，即使模型权重能放入单张 GPU，KV cache 也可能放不下。**序列并行**可把序列对应的缓存键和值分片到多张 GPU。
 - 计算注意力时，各 GPU 处理本地缓存片段，并通过归约合并结果。它可用于 KV cache 超过单卡容量的长上下文推理；通信量和实际延迟取决于注意力实现和互连。
 
+### 宽专家并行（Wide EP）
+
+- DeepSeek-V3 等 MoE 有 671B 总参数、256 个路由专家，每词元仅激活约 37B。若所有专家挤在 8-GPU 节点内，KV 空间受限，各专家收到的小词元批次也难以充分利用矩阵单元。
+- **宽专家并行**将专家分布到数十或数百 GPU，注意力采用数据并行。原文列出预填充 `EP32`、解码最高 `EP320` 的生产配置。减少每卡专家权重后可留出 KV 空间，聚合路由词元也能扩大专家局部批次。**编者注：**专家副本、冗余专家、分片和负载决定实际每卡驻留数，不可简单保证每卡仅一两个专家。
+- 每个 MoE 块先用稀疏 **all-to-all dispatch**把词元送到专家所在 GPU，再 **combine**回原注意力 rank；跨节点 RDMA 可能成为瓶颈。
+- **双批次重叠**参考 DualPipe，并结合 DeepEP 等低延迟通信内核，让微批 A 的异步派发/合并与微批 B 的注意力/专家 GEMM 交叠，再互换角色。隐藏通信的程度取决于拓扑、批次和计算量，不保证完全消除等待。
+
 ## 推测解码
 
 - **推测解码**让较小的草稿模型先快速生成多个候选词元，再由目标大模型并行验证。普通自回归解码每生成一个词元都要调用目标模型；若草稿模型和目标模型的分布相近，单次验证可能接受多个词元，从而减少昂贵的目标模型解码步骤。
@@ -53,11 +60,11 @@ $$\text{加速比} \approx \frac{k \times \text{接受率}}{\text{成本比}} \a
 
 - 此式只是粗略示意，成本比的定义、草稿时间和验证时间会影响实际加速，不能保证达到 2–3 倍。
 - **为什么算法可不损失质量**：在正确使用草稿分布与目标分布进行接受/拒绝和重采样时，输出分布可与只运行目标模型相同。这里的“无损”指统计分布不变，不代表输出内容每次都相同。
-- **变体**：
-    - **Medusa**（Cai 等，2024）：在目标模型上增加多个轻量预测头，同时预测多个后续词元，不另配独立草稿模型；收益依实现而异。
-    - **EAGLE**（Li 等，2024）：训练轻量草稿头，利用目标模型的隐藏状态预测后续词元。论文在特定任务上报告了较高接受率。
-    - **自推测解码**：目标模型先只运行部分层生成草稿，再用完整模型验证。
-    - **并行解码**：构造多个候选分支组成搜索树，并行验证整棵树；分支会增加 KV cache 的内存使用。
+- **现代推测解码架构**常用与目标模型紧密耦合的轻量预测头及动态树验证，减少独立草稿模型带来的存储、词表和分布差异；独立草稿模型并未因此失效。
+- **Medusa**（Cai 等，2024）在顶层隐藏状态上连接多个并行线性头，一次预测多个未来位置。
+- **EAGLE-2**（Li 等，2024）根据历史特征与采样词元，用轻量自回归头外推目标模型内部特征；再按置信度在固定验证预算内加深高置信分支、剪去不确定分支，构建上下文相关动态草稿树。
+- **EAGLE-3**（2025）融合低、中、高层隐藏表示，并让训练更贴近多步推测 rollout，提高数据扩展时的接受长度。**编者注：**这一代不应被理解为必须继续精确预测单一目标层的特征。
+- **基于 MTP 的自推测**复用预训练时的多词元预测模块（如 DeepSeek-V3），共享骨干表示和词表，无须单独管理独立草稿模型。原文所列 1.5–2 倍以上加速是条件相关结果；只有正确实现目标分布验证与拒绝重采样时，才保留统计无损性质，不能把所有 Medusa/MTP 模式一概称为无损。
 
 ## 前缀缓存
 
@@ -68,7 +75,7 @@ $$\text{加速比} \approx \frac{k \times \text{接受率}}{\text{成本比}} \a
 
 ## KV cache 驱逐
 
-- 除了量化 KV cache（第 17 章第 1 篇）以及用 GQA/MLA 缩小缓存（第 2 篇），还可以按策略移除未来较少参与注意力计算的缓存词元。
+- 除了量化 KV cache（第 20 章第 1 篇）以及用 GQA/MLA 缩小缓存（第 2 篇），还可以按策略移除未来较少参与注意力计算的缓存词元。
 - **H2O**（Heavy-Hitter Oracle，Zhang 等，2023）观察到某些模型和任务中的注意力分数集中在少数词元上。它保留：
     1. **近期词元**：例如 StreamingLLM 中最近的 $w$ 个词元。
     2. **高注意力词元**：过去解码步骤中累计注意力分数最高的前 $k$ 个词元。
@@ -125,11 +132,76 @@ $$\text{加速比} \approx \frac{k \times \text{接受率}}{\text{成本比}} \a
 - **GPU 利用率**：监控 SM 占用、显存占用和内存带宽。高带宽占用且低 SM 占用可能提示访存受限；高 SM 占用可能提示计算负载较高，但仍应结合内核性能分析，不要直接据此得出扩容结论。
 - **模型质量**：跟踪回复长度、留出集困惑度和用户反馈等指标。输入分布变化、KV cache 量化或驱逐策略、以及服务流程缺陷都可能影响输出质量。
 - **成本**：按模型和 GPU 类型跟踪每词元成本。成本上升而吞吐未增加时，可检查模型版本、批次配置、内存使用和 GPU 利用率。
-- **工具**：可用 Prometheus 与 Grafana（第 15 章）监控基础设施，使用 vLLM/TensorRT-LLM 的指标端点，并通过自定义日志采集模型级指标。
+- **工具**：可用 Prometheus 与 Grafana（第 18 章）监控基础设施，使用 vLLM/TensorRT-LLM 的指标端点，并通过自定义日志采集模型级指标。
 
 ## 编程练习（使用 Colab 或 Notebook）
 
 1. 模拟推测解码：用较快的“草稿”函数和较慢的“目标”函数，测量一次生成并验证多个候选词元可能带来的速度变化。给出的代码只模拟流程，不实现保持目标分布不变所需的正确拒绝采样。
+
+**PyTorch**
+
+```python
+import time
+import torch
+
+torch.manual_seed(42)
+
+def target_model(tokens):
+    """Slow but accurate model. Returns probability of each candidate token."""
+    time.sleep(0.01)  # simulate 10ms per forward pass
+    # For simulation: accept tokens that are even numbers
+    return torch.where(tokens % 2 == 0, 0.9, 0.1)
+
+def draft_model(k=1):
+    """Fast but approximate model. Generates k candidate tokens."""
+    time.sleep(0.001 * k)  # simulate 1ms per token
+    return torch.randint(0, 10, (k,))
+
+def standard_decoding(n_tokens):
+    """Generate one token at a time with the target model."""
+    tokens = []
+    for _ in range(n_tokens):
+        time.sleep(0.01)  # target model generates 1 token
+        tokens.append(int(torch.randint(0, 10, (1,)).item()))
+    return tokens
+
+def speculative_decoding(n_tokens, k=4):
+    """Generate k draft tokens, verify with target, accept/reject."""
+    tokens = []
+    total_target_calls = 0
+
+    while len(tokens) < n_tokens:
+        candidates = draft_model(k)
+        probs = target_model(candidates)
+        total_target_calls += 1
+
+        draws = torch.rand(k)
+        for tok, prob, u in zip(candidates.tolist(), probs.tolist(), draws.tolist()):
+            if u < prob:
+                tokens.append(tok)
+                if len(tokens) >= n_tokens:
+                    break
+            else:
+                tokens.append(tok + 1)  # simplified resampling
+                break
+
+    return tokens, total_target_calls
+
+n = 50
+start = time.time()
+_ = standard_decoding(n)
+standard_time = time.time() - start
+
+start = time.time()
+_, target_calls = speculative_decoding(n, k=5)
+spec_time = time.time() - start
+
+print(f"Standard:    {standard_time:.2f}s ({n} target calls)")
+print(f"Speculative: {spec_time:.2f}s ({target_calls} target calls)")
+print(f"Speedup:     {standard_time / spec_time:.1f}x")
+```
+
+**JAX**
 
 ```python
 import random
@@ -197,6 +269,50 @@ print(f"Speedup:     {standard_time / spec_time:.1f}x")
 
 2. 粗略估算不同优化策略下的 LLM 部署成本。示例公式是人为设定的吞吐启发式，不是测量值：`500 / (params_B * precision_bits / 16)` 对 7B FP16 得到约 71 tok/s，而代码注释称其归一化为 500 tok/s；参数与注释不一致。代码也没有根据具体 GPU 带宽或内核性能建模，因此不宜用于预算报价。
 
+**PyTorch**
+
+```python
+import math
+import torch
+
+def serving_cost_analysis(
+    model_name, params_B, precision_bits,
+    gpu_name, gpu_mem_gb, gpu_cost_per_hr,
+    target_throughput_tps,
+):
+    """Estimate serving cost for an LLM deployment."""
+    model_size_gb = params_B * precision_bits / 8.0
+    gpus_for_model = max(1, math.ceil((model_size_gb * 1.2) / gpu_mem_gb))  # 1.2x for KV-cache
+
+    # Rough throughput estimate (memory-bandwidth limited)
+    tokens_per_gpu = 500.0 / (params_B * precision_bits / 16.0)
+    total_throughput = tokens_per_gpu * gpus_for_model
+
+    replicas = max(1, math.ceil(target_throughput_tps / total_throughput))
+    total_gpus = gpus_for_model * replicas
+    cost_per_hr = total_gpus * gpu_cost_per_hr
+    cost_per_1M_tokens = cost_per_hr / (total_throughput * replicas * 3600.0 / 1e6)
+
+    print(f"{model_name} @ {precision_bits}-bit on {gpu_name}:")
+    print(f"  Model size: {model_size_gb:.0f} GB → {gpus_for_model} GPU(s)/replica")
+    print(f"  Throughput: {total_throughput:.0f} tok/s/replica")
+    print(f"  Replicas for {target_throughput_tps} tok/s: {replicas}")
+    print(f"  Total GPUs: {total_gpus}")
+    print(f"  Cost: ${cost_per_hr:.0f}/hr, ${cost_per_1M_tokens:.2f}/1M tokens\n")
+    return cost_per_1M_tokens
+
+print("=== Cost Comparison ===\n")
+costs = torch.tensor([
+    serving_cost_analysis("Llama-70B", 70, 16, "H100", 80, 8.0, 1000),
+    serving_cost_analysis("Llama-70B", 70, 8, "H100", 80, 8.0, 1000),
+    serving_cost_analysis("Llama-70B", 70, 4, "A100", 80, 4.0, 1000),
+    serving_cost_analysis("Llama-8B", 8, 4, "A10G", 24, 1.0, 1000),
+])
+print(f"Lowest $/1M tokens: ${costs.min().item():.2f}")
+```
+
+**JAX**
+
 ```python
 def serving_cost_analysis(
     model_name, params_B, precision_bits,
@@ -238,3 +354,5 @@ serving_cost_analysis("Llama-70B", 70, 4, "A100", 80, 4.0, 1000)
 # Smaller model: 8B on A10G
 serving_cost_analysis("Llama-8B", 8, 4, "A10G", 24, 1.0, 1000)
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2020%20-%20AI%20inference/05.%20scaling%20and%20deployment.md)中追溯。

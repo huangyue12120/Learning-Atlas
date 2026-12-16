@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/05. source separation and noise.md
+  path: chapter 10 - audio and speech/05. source separation and noise.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 86b785f363688a327ea5106a34f91c22392aacd570ff5a4ea50fe590cff24703
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: e4ea838310fb048861022ee3e44a0e0e79b31d92323bff7a70d0388094dc0b7b
 status: reviewed
 ---
 # 声源分离与噪声消除
@@ -14,7 +14,7 @@ status: reviewed
 
 - 想象你站在热闹的鸡尾酒会上：几十个人同时交谈，音乐在响，杯子不时碰撞，你仍能专注听清一个人的谈话。这种能力称为**鸡尾酒会问题**（Cherry，1953）。人类听觉系统能轻松应对，机器却很难做到。本文介绍分离混合声源、消除噪声和在恶劣条件下增强语音的算法。
 
-- 文件 01 介绍的短时傅里叶变换（STFT）、频谱图和滤波器组，为这里的各种方法提供信号处理基础。第 02 章的 NMF、ICA 和 SVD 等矩阵分解方法构成经典工具；第 06 章的 CNN、RNN、注意力机制，以及第 04、05 章的概率理论，则支撑现代方法。
+- **第 09 章（信号处理）**中的 LTI 滤波、STFT 分析、维纳估计和自适应 LMS/RLS 滤波，加上文件 01 的音频特征流水线，为这里的各种方法提供基础。第 02 章的 NMF、ICA、SVD 构成经典矩阵分解工具，第 06 章的 CNN、RNN、注意力机制，以及第 04、05 章的概率理论支撑现代方法。
 
 ![鸡尾酒会问题：多个说话人和声源在麦克风阵列中混合，分离系统需要从混合信号中恢复各个声源](../images/cocktail_party.svg)
 
@@ -153,7 +153,7 @@ $$\mathbf{w}(n+1) = \mathbf{w}(n) + \mu \, e(n) \, \mathbf{x}(n)$$
 
 - $\mu$ 是步长（学习率）。这个更新相当于对均方误差 $E[e^2(n)]$ 做随机梯度下降：算法用瞬时梯度 $-2 e(n) \mathbf{x}(n)$ 估计真实梯度（见第 03 章梯度下降和第 06 章 SGD）。
 
-- 步长 $\mu$ 决定收敛速度与稳态误差之间的权衡。步长过大，滤波器会振荡或发散；过小则适应缓慢。稳定条件为 $0 < \mu < 2 / (\lambda_{\max})$，其中 $\lambda_{\max}$ 是输入自相关矩阵 $R = E[\mathbf{x}\mathbf{x}^T]$ 的最大特征值。
+- 步长 $\mu$ 决定收敛速度与稳态误差之间的权衡。步长过大，滤波器会振荡或发散；过小则适应缓慢。在常见的独立性、平稳性和均方收敛近似下，稳定条件为 $0 < \mu < 2 / (\lambda_{\max})$，其中 $\lambda_{\max}$ 是输入自相关矩阵 $R = E[\mathbf{x}\mathbf{x}^T]$ 的最大特征值；瞬时输入、泄漏、归一化和实现细节会改变可用范围。
 
 - **归一化 LMS**（NLMS）按输入功率归一化步长，因此收敛过程不受信号电平影响：
 
@@ -183,6 +183,8 @@ $$\hat{S}(t, f) = \frac{|S(t,f)|^2}{|S(t,f)|^2 + |N(t,f)|^2} \cdot X(t, f) = G(t
 
 - **FullSubNet**使用双路径结构：全频带模型捕捉整体频谱模式，子频带模型捕捉局部谐波细节。全频带模型处理完整频谱；子频带模型则围绕每个频率 bin 处理窄频段。系统结合两路输出估计最终掩码。
 
+- 现代高分辨率分离与增强常采用**时频网格和频带拆分架构**，如 **TF-GridNet**（Wang 等，2023）、**Band-Split RNN / Band-Split RoFormer**。它们在复数 STFT 域交替建模频带、时间帧以及跨频带交互或自注意力，以兼顾谐波相位和长程说话人连续性。极低信噪比时，**生成式语音修复**以噪声音频为条件，用扩散或流匹配声码器重建缺失高频谐波和削波片段，而不只预测掩码。**编者注：**不同架构的模块并不相同，生成式恢复还可能生成并未真实说出的内容，因此不能把听感自然视为原始语音忠实还原。
+
 - **DNS（深度噪声抑制）挑战赛**由 Microsoft 每年举办，用来评估语音增强系统。获胜系统通常使用包含多种噪声的大规模训练数据、数据增强（不同信噪比的噪声、混响和编解码失真）以及可实时运行的架构。
 
 - **回声消除**用于双向通信。当你通话时，远端说话人的声音从扬声器播放，在房间里反射后被本地麦克风再次采集，形成远端听到的回声。**声学回声消除**（AEC）会建模从扬声器到麦克风的声学路径，并减去预测的回声。
@@ -209,6 +211,120 @@ $$\xi(n) = \frac{|\sum_{k=0}^{L-1} x(n-k) d(n-k)|}{\sqrt{\sum_{k} x^2(n-k)} \sqr
 ## 编程任务（使用 Colab 或笔记本）
 
 - **任务 1：用独立成分分析分离声源。** 实现 FastICA，从两个混合音频信号中分离出两个声源，展示麦克风数等于声源数时的经典鸡尾酒会问题解法。
+
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Generate two source signals
+sr = 8000
+duration = 1.0
+t = torch.linspace(0, duration, int(sr * duration))
+
+# Source 1: sinusoidal (like a tone)
+s1 = torch.sin(2 * math.pi * 440 * t) + 0.3 * torch.sin(2 * math.pi * 880 * t)
+# Source 2: sawtooth-like (rich harmonics)
+s2 = 2.0 * ((t * 200) % 1.0) - 1.0
+
+s1 = s1 / s1.abs().max()
+s2 = s2 / s2.abs().max()
+sources = torch.stack([s1, s2])  # (2, T)
+
+# Mixing matrix (unknown to the algorithm)
+A = torch.tensor([[0.8, 0.4],
+                  [0.3, 0.9]])
+mixtures = A @ sources  # (2, T)
+
+def whiten(X):
+    """Centre and whiten the data."""
+    X_centered = X - X.mean(dim=1, keepdim=True)
+    cov = (X_centered @ X_centered.T) / X_centered.shape[1]
+    eigvals, eigvecs = torch.linalg.eigh(cov)
+    D_inv_sqrt = torch.diag(1.0 / torch.sqrt(eigvals + 1e-8))
+    whitening = D_inv_sqrt @ eigvecs.T
+    return whitening @ X_centered, whitening
+
+def fastica(X, n_components=2, max_iter=200, tol=1e-6):
+    """FastICA using tanh non-linearity (approximation to negentropy)."""
+    X_white, whitening = whiten(X)
+    n, _ = X_white.shape
+
+    torch.manual_seed(42)
+    W = torch.randn(n_components, n)
+    U, _, Vt = torch.linalg.svd(W, full_matrices=False)
+    W = U @ Vt
+
+    for iteration in range(max_iter):
+        W_old = W.clone()
+        for i in range(n_components):
+            w = W[i]
+            wx = w @ X_white
+            g_wx = torch.tanh(wx)
+            g_prime_wx = 1.0 - g_wx ** 2
+            w_new = (X_white * g_wx.unsqueeze(0)).mean(dim=1) - g_prime_wx.mean() * w
+            for j in range(i):
+                w_new = w_new - torch.dot(w_new, W[j]) * W[j]
+            W[i] = w_new / torch.linalg.norm(w_new)
+
+        convergence = torch.min(torch.abs(torch.diag(W @ W_old.T)))
+        if convergence > 1.0 - tol:
+            print(f"FastICA converged in {iteration + 1} iterations")
+            break
+
+    unmixing = W @ whitening
+    return unmixing @ X, unmixing
+
+def pearson(a, b):
+    a0, b0 = a - a.mean(), b - b.mean()
+    return (a0 @ b0) / (a0.norm() * b0.norm() + 1e-8)
+
+recovered, W_unmix = fastica(mixtures)
+
+# Fix permutation and sign ambiguities
+if abs(pearson(recovered[0], sources[1])) > abs(pearson(recovered[0], sources[0])):
+    recovered = recovered.flip(0)
+for i in range(2):
+    if pearson(recovered[i], sources[i]) < 0:
+        recovered[i] = -recovered[i]
+
+recovered = recovered / recovered.abs().max(dim=1, keepdim=True).values
+
+fig, axes = plt.subplots(3, 2, figsize=(14, 9))
+
+axes[0, 0].plot(t[:1000], s1[:1000], color='#3498db', linewidth=0.8)
+axes[0, 0].set_title('Source 1 (Original)')
+axes[0, 0].set_ylabel('Amplitude')
+
+axes[0, 1].plot(t[:1000], s2[:1000], color='#e74c3c', linewidth=0.8)
+axes[0, 1].set_title('Source 2 (Original)')
+
+axes[1, 0].plot(t[:1000], mixtures[0, :1000], color='#9b59b6', linewidth=0.8)
+axes[1, 0].set_title('Mixture 1 (Microphone 1)')
+axes[1, 0].set_ylabel('Amplitude')
+
+axes[1, 1].plot(t[:1000], mixtures[1, :1000], color='#9b59b6', linewidth=0.8)
+axes[1, 1].set_title('Mixture 2 (Microphone 2)')
+
+axes[2, 0].plot(t[:1000], recovered[0, :1000], color='#27ae60', linewidth=0.8)
+axes[2, 0].set_title('Recovered Source 1 (FastICA)')
+axes[2, 0].set_ylabel('Amplitude')
+axes[2, 0].set_xlabel('Time (s)')
+
+axes[2, 1].plot(t[:1000], recovered[1, :1000], color='#f39c12', linewidth=0.8)
+axes[2, 1].set_title('Recovered Source 2 (FastICA)')
+axes[2, 1].set_xlabel('Time (s)')
+
+plt.tight_layout()
+plt.show()
+
+for i in range(2):
+    print(f"Source {i + 1} recovery correlation: {pearson(recovered[i], sources[i]).item():.4f}")
+```
+
+**JAX**
 
 ```python
 import jax
@@ -344,6 +460,112 @@ for i in range(2):
 ```
 
 - **任务 2：在频谱图上用 NMF 分离声源。** 使用第 02 章介绍的非负矩阵分解，把频谱图分解为两个声源，并观察 NMF 如何为每个声源学习频谱字典。
+
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Generate two signals with distinct spectral characteristics
+sr = 8000
+duration = 1.0
+t = torch.linspace(0, duration, int(sr * duration))
+
+# Source 1: low-frequency harmonic (simulating bass)
+src1 = (
+    torch.sin(2 * math.pi * 100 * t)
+    + 0.5 * torch.sin(2 * math.pi * 200 * t)
+    + 0.3 * torch.sin(2 * math.pi * 300 * t)
+)
+# Source 2: high-frequency harmonic (simulating a flute)
+src2 = torch.sin(2 * math.pi * 800 * t) + 0.4 * torch.sin(2 * math.pi * 1600 * t)
+
+env1 = torch.where(t < 0.5, 1.0, 0.3)
+env2 = torch.where(t > 0.3, 1.0, 0.2)
+mixture = src1 * env1 + src2 * env2
+
+# Compute magnitude spectrogram (STFT)
+n_fft = 512
+hop = 128
+window = torch.hann_window(n_fft, periodic=False)
+frames = mixture.unfold(0, n_fft, hop) * window
+S_mix = torch.fft.rfft(frames, n=n_fft)
+V = torch.abs(S_mix).T  # (F, T)
+F_bins, T_frames = V.shape
+print(f"Spectrogram shape: {F_bins} freq bins x {T_frames} time frames")
+
+def nmf(V, K, n_iter=300):
+    """Non-negative Matrix Factorisation with Frobenius norm."""
+    torch.manual_seed(0)
+    W = torch.randn(F_bins, K).abs() * 0.1 + 0.01
+    H = torch.randn(K, T_frames).abs() * 0.1 + 0.01
+    costs = []
+
+    for _ in range(n_iter):
+        H = H * ((W.T @ V) / (W.T @ W @ H + 1e-8))
+        W = W * ((V @ H.T) / (W @ H @ H.T + 1e-8))
+        costs.append(torch.sum((V - W @ H) ** 2).item())
+
+    return W, H, costs
+
+K = 2
+W, H, costs = nmf(V, K, n_iter=300)
+
+# Reconstruct each source using soft masks
+V_hat = W @ H
+mask1 = (W[:, 0:1] @ H[0:1, :]) / (V_hat + 1e-8)
+mask2 = (W[:, 1:2] @ H[1:2, :]) / (V_hat + 1e-8)
+V_src1 = mask1 * V
+V_src2 = mask2 * V
+
+# Visualisation
+fig, axes = plt.subplots(3, 2, figsize=(14, 10))
+
+axes[0, 0].imshow(torch.log1p(V), aspect='auto', origin='lower', cmap='magma')
+axes[0, 0].set_title('Mixture Spectrogram |X|')
+axes[0, 0].set_ylabel('Frequency bin')
+
+axes[0, 1].plot(costs, color='#3498db', linewidth=1.5)
+axes[0, 1].set_title('NMF Convergence')
+axes[0, 1].set_xlabel('Iteration')
+axes[0, 1].set_ylabel('Frobenius cost')
+axes[0, 1].set_yscale('log')
+
+freq_hz = torch.arange(F_bins) * sr / n_fft
+axes[1, 0].plot(freq_hz, W[:, 0], color='#27ae60', linewidth=1.5, label='Basis 1 (low freq)')
+axes[1, 0].plot(freq_hz, W[:, 1], color='#e74c3c', linewidth=1.5, label='Basis 2 (high freq)')
+axes[1, 0].set_title('Learned Spectral Bases W')
+axes[1, 0].set_xlabel('Frequency (Hz)')
+axes[1, 0].set_ylabel('Magnitude')
+axes[1, 0].legend()
+
+time_s = torch.arange(T_frames) * hop / sr
+axes[1, 1].plot(time_s, H[0], color='#27ae60', linewidth=1.5, label='Activation 1')
+axes[1, 1].plot(time_s, H[1], color='#e74c3c', linewidth=1.5, label='Activation 2')
+axes[1, 1].set_title('Temporal Activations H')
+axes[1, 1].set_xlabel('Time (s)')
+axes[1, 1].set_ylabel('Activation')
+axes[1, 1].legend()
+
+axes[2, 0].imshow(torch.log1p(V_src1), aspect='auto', origin='lower', cmap='magma')
+axes[2, 0].set_title('Separated Source 1 (low-frequency)')
+axes[2, 0].set_ylabel('Frequency bin')
+axes[2, 0].set_xlabel('Time frame')
+
+axes[2, 1].imshow(torch.log1p(V_src2), aspect='auto', origin='lower', cmap='magma')
+axes[2, 1].set_title('Separated Source 2 (high-frequency)')
+axes[2, 1].set_xlabel('Time frame')
+
+plt.tight_layout()
+plt.show()
+
+print(f"Reconstruction error: {torch.sum((V - W @ H) ** 2).item():.2f}")
+print("NMF learns spectral bases that capture each source's frequency profile.")
+```
+
+**JAX**
 
 ```python
 import jax
@@ -484,6 +706,130 @@ print(f"NMF learns spectral bases that capture each source's frequency profile."
 ```
 
 - **任务 3：用 LMS 自适应滤波器消除噪声。** 实现 LMS 和 NLMS 回声或噪声消除算法，比较收敛过程和步长的影响。
+
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+# Simulate an echo cancellation scenario
+sr = 8000
+duration = 2.0
+n_samples = int(sr * duration)
+torch.manual_seed(42)
+
+far_end = torch.randn(n_samples) * 0.5
+
+# Room impulse response (unknown to the algorithm)
+rir_length = 64
+rir = torch.zeros(rir_length)
+rir[0], rir[5], rir[12], rir[25], rir[40] = 0.8, 0.3, -0.2, 0.1, -0.05
+
+# Echo: causal convolution of far-end with RIR
+echo = F.conv1d(
+    F.pad(far_end.view(1, 1, -1), (rir_length - 1, 0)),
+    rir.flip(0).view(1, 1, -1),
+).squeeze()[:n_samples]
+
+# Near-end speech (active in middle third)
+near_end = torch.zeros(n_samples)
+start, end = n_samples // 3, 2 * n_samples // 3
+near_end[start:end] = 0.3 * torch.sin(
+    2 * math.pi * 300 * torch.linspace(0, (end - start) / sr, end - start)
+)
+
+mic_signal = echo + near_end + torch.randn(n_samples) * 0.01
+
+def lms_filter(reference, desired, filter_length, mu):
+    """Standard LMS adaptive filter."""
+    n = len(reference)
+    w = torch.zeros(filter_length)
+    output = torch.zeros(n)
+    error = torch.zeros(n)
+
+    for i in range(filter_length, n):
+        x = reference[i - filter_length + 1 : i + 1].flip(0)
+        y = torch.dot(w, x)
+        e = desired[i] - y
+        w = w + mu * e * x
+        output[i] = y
+        error[i] = e
+
+    return output, error
+
+def nlms_filter(reference, desired, filter_length, mu, eps=1e-6):
+    """Normalised LMS adaptive filter."""
+    n = len(reference)
+    w = torch.zeros(filter_length)
+    output = torch.zeros(n)
+    error = torch.zeros(n)
+
+    for i in range(filter_length, n):
+        x = reference[i - filter_length + 1 : i + 1].flip(0)
+        y = torch.dot(w, x)
+        e = desired[i] - y
+        w = w + (mu / (torch.dot(x, x) + eps)) * e * x
+        output[i] = y
+        error[i] = e
+
+    return output, error
+
+filter_len = 64
+mu_values = [0.001, 0.01, 0.05]
+colors_mu = ['#3498db', '#e74c3c', '#27ae60']
+
+fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+t = torch.arange(n_samples) / sr
+
+axes[0, 0].plot(t, mic_signal, color='#9b59b6', linewidth=0.5, alpha=0.7, label='Mic (echo + near-end)')
+axes[0, 0].plot(t, echo, color='#e74c3c', linewidth=0.5, alpha=0.7, label='Echo (to cancel)')
+axes[0, 0].plot(t, near_end, color='#27ae60', linewidth=0.8, label='Near-end speech (to preserve)')
+axes[0, 0].set_title('Signal Components')
+axes[0, 0].set_xlabel('Time (s)'); axes[0, 0].set_ylabel('Amplitude')
+axes[0, 0].legend(fontsize=8)
+
+window_size = 200
+box = torch.ones(1, 1, window_size) / window_size
+for mu, color in zip(mu_values, colors_mu):
+    _, err = lms_filter(far_end, mic_signal, filter_len, mu)
+    smoothed = F.conv1d((err ** 2).view(1, 1, -1), box).squeeze()
+    axes[0, 1].plot(smoothed, color=color, linewidth=1.2, label=f'mu={mu}')
+
+axes[0, 1].set_title('LMS Convergence (smoothed MSE)')
+axes[0, 1].set_xlabel('Sample'); axes[0, 1].set_ylabel('Squared Error')
+axes[0, 1].set_yscale('log'); axes[0, 1].legend()
+
+_, err_lms = lms_filter(far_end, mic_signal, filter_len, 0.01)
+axes[1, 0].plot(t, mic_signal, color='#9b59b6', linewidth=0.5, alpha=0.4, label='Before cancellation')
+axes[1, 0].plot(t, err_lms, color='#3498db', linewidth=0.5, alpha=0.8, label='After LMS cancellation')
+axes[1, 0].plot(t, near_end, color='#27ae60', linewidth=0.8, alpha=0.5, label='True near-end')
+axes[1, 0].set_title('LMS Echo Cancellation Result (mu=0.01)')
+axes[1, 0].set_xlabel('Time (s)'); axes[1, 0].set_ylabel('Amplitude'); axes[1, 0].legend(fontsize=8)
+
+_, err_nlms = nlms_filter(far_end, mic_signal, filter_len, 0.5)
+axes[1, 1].plot(t, mic_signal, color='#9b59b6', linewidth=0.5, alpha=0.4, label='Before cancellation')
+axes[1, 1].plot(t, err_nlms, color='#f39c12', linewidth=0.5, alpha=0.8, label='After NLMS cancellation')
+axes[1, 1].plot(t, near_end, color='#27ae60', linewidth=0.8, alpha=0.5, label='True near-end')
+axes[1, 1].set_title('NLMS Echo Cancellation Result (mu=0.5)')
+axes[1, 1].set_xlabel('Time (s)'); axes[1, 1].set_ylabel('Amplitude'); axes[1, 1].legend(fontsize=8)
+
+plt.tight_layout()
+plt.show()
+
+echo_power = torch.mean(echo ** 2)
+lms_residual = torch.mean(err_lms[n_samples // 2:] ** 2)
+nlms_residual = torch.mean(err_nlms[n_samples // 2:] ** 2)
+print(f"Echo power: {10 * torch.log10(echo_power).item():.1f} dB")
+print(f"LMS residual: {10 * torch.log10(lms_residual).item():.1f} dB "
+      f"(ERLE: {10 * torch.log10(echo_power / lms_residual).item():.1f} dB)")
+print(f"NLMS residual: {10 * torch.log10(nlms_residual).item():.1f} dB "
+      f"(ERLE: {10 * torch.log10(echo_power / nlms_residual).item():.1f} dB)")
+```
+
+**JAX**
 
 ```python
 import jax
@@ -655,6 +1001,134 @@ print(f"NLMS residual: {10*jnp.log10(nlms_residual):.1f} dB "
 
 - **任务 4：用时频掩码增强语音。** 实现简单的频谱掩码方法（理想比率掩码），再与谱减法比较，观察它们在合成噪声语音上的分离效果。
 
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Create synthetic "speech" and "noise" signals
+sr = 8000
+duration = 2.0
+t = torch.linspace(0, duration, int(sr * duration))
+
+speech = torch.zeros_like(t)
+amp_env = 0.5 + 0.5 * torch.sin(2 * math.pi * 2.0 * t)
+for f0 in [150, 300, 450, 600, 900]:
+    speech = speech + (0.5 / (f0 / 150)) * amp_env * torch.sin(2 * math.pi * f0 * t)
+speech = speech / speech.abs().max()
+
+torch.manual_seed(42)
+noise_raw = torch.randn_like(t) * 0.4
+
+# Mix at a given SNR
+snr_db = 5.0
+noise_scale = torch.sqrt(torch.mean(speech ** 2) / (torch.mean(noise_raw ** 2) * 10 ** (snr_db / 10)))
+noise = noise_raw * noise_scale
+mixture = speech + noise
+
+# STFT / iSTFT
+n_fft = 512
+hop = 128
+window = torch.hann_window(n_fft, periodic=False)
+
+def stft(signal, n_fft, hop, window):
+    frames = signal.unfold(0, n_fft, hop) * window
+    return torch.fft.rfft(frames, n=n_fft)
+
+def istft(S, hop, window, length):
+    n_fft = (S.shape[1] - 1) * 2
+    frames = torch.fft.irfft(S, n=n_fft) * window.unsqueeze(0)
+    output = torch.zeros(length)
+    window_sum = torch.zeros(length)
+    for i in range(frames.shape[0]):
+        start = i * hop
+        end = start + n_fft
+        if end <= length:
+            output[start:end] += frames[i]
+            window_sum[start:end] += window ** 2
+    return output / window_sum.clamp_min(1e-8)
+
+S_speech = stft(speech, n_fft, hop, window)
+S_noise = stft(noise, n_fft, hop, window)
+S_mix = stft(mixture, n_fft, hop, window)
+
+mag_speech = torch.abs(S_speech)
+mag_noise = torch.abs(S_noise)
+mag_mix = torch.abs(S_mix)
+phase_mix = torch.angle(S_mix)
+
+# Method 1: Ideal Ratio Mask (oracle upper bound)
+irm = mag_speech ** 2 / (mag_speech ** 2 + mag_noise ** 2 + 1e-8)
+enhanced_irm = istft(torch.polar(irm * mag_mix, phase_mix), hop, window, len(mixture))
+
+# Method 2: Spectral subtraction
+noise_frames = int(0.2 * sr / hop)
+noise_est = torch.mean(mag_mix[:noise_frames] ** 2, dim=0, keepdim=True)
+mag_sub = torch.sqrt(torch.maximum(mag_mix ** 2 - 2.0 * noise_est, 0.02 * mag_mix ** 2))
+enhanced_sub = istft(torch.polar(mag_sub, phase_mix), hop, window, len(mixture))
+
+# Method 3: Wiener filter
+snr_est = mag_mix ** 2 / (noise_est + 1e-8)
+wiener_gain = snr_est / (1.0 + snr_est)
+enhanced_wiener = istft(torch.polar(wiener_gain * mag_mix, phase_mix), hop, window, len(mixture))
+
+def si_sdr(estimate, reference):
+    """Scale-invariant signal-to-distortion ratio."""
+    n = min(len(estimate), len(reference))
+    est, ref = estimate[:n], reference[:n]
+    s_target = (torch.dot(est, ref) / (torch.dot(ref, ref) + 1e-8)) * ref
+    e_noise = est - s_target
+    return 10.0 * torch.log10(torch.dot(s_target, s_target) / (torch.dot(e_noise, e_noise) + 1e-8))
+
+si_sdr_mix = si_sdr(mixture, speech).item()
+si_sdr_irm_val = si_sdr(enhanced_irm, speech).item()
+si_sdr_sub_val = si_sdr(enhanced_sub, speech).item()
+si_sdr_wiener_val = si_sdr(enhanced_wiener, speech).item()
+
+# Visualisation
+fig, axes = plt.subplots(3, 2, figsize=(14, 12))
+
+axes[0, 0].imshow(torch.log1p(mag_speech.T), aspect='auto', origin='lower', cmap='magma')
+axes[0, 0].set_title('Clean Speech Spectrogram'); axes[0, 0].set_ylabel('Frequency bin')
+
+axes[0, 1].imshow(torch.log1p(mag_mix.T), aspect='auto', origin='lower', cmap='magma')
+axes[0, 1].set_title(f'Noisy Mixture ({snr_db:.0f} dB SNR)')
+
+axes[1, 0].imshow(irm.T, aspect='auto', origin='lower', cmap='RdYlGn')
+axes[1, 0].set_title('Ideal Ratio Mask (Oracle)'); axes[1, 0].set_ylabel('Frequency bin')
+
+axes[1, 1].imshow(wiener_gain.T, aspect='auto', origin='lower', cmap='RdYlGn', vmin=0, vmax=1)
+axes[1, 1].set_title('Estimated Wiener Gain')
+
+n_show = 3000
+axes[2, 0].plot(t[:n_show], speech[:n_show], color='#27ae60', linewidth=0.8, alpha=0.5, label='Clean')
+axes[2, 0].plot(t[:n_show], mixture[:n_show], color='#e74c3c', linewidth=0.5, alpha=0.4, label='Noisy')
+axes[2, 0].plot(t[:n_show], enhanced_irm[:n_show], color='#3498db', linewidth=0.8, label='IRM enhanced')
+axes[2, 0].set_title('Waveform Comparison (IRM)')
+axes[2, 0].set_xlabel('Time (s)'); axes[2, 0].set_ylabel('Amplitude'); axes[2, 0].legend(fontsize=8)
+
+methods = ['Mixture', 'Spectral\nSubtraction', 'Wiener\nFilter', 'Ideal Ratio\nMask']
+sdr_values = [si_sdr_mix, si_sdr_sub_val, si_sdr_wiener_val, si_sdr_irm_val]
+bars = axes[2, 1].bar(methods, sdr_values, color=['#e74c3c', '#f39c12', '#9b59b6', '#27ae60'], alpha=0.8)
+axes[2, 1].set_ylabel('SI-SDR (dB)'); axes[2, 1].set_title('Enhancement Quality Comparison')
+for bar, val in zip(bars, sdr_values):
+    axes[2, 1].text(bar.get_x() + bar.get_width() / 2.0, bar.get_height() + 0.3,
+                    f'{val:.1f}', ha='center', fontsize=10)
+axes[2, 1].axhline(0, color='gray', linestyle='--', linewidth=0.8)
+
+plt.tight_layout()
+plt.show()
+
+print(f"SI-SDR (noisy mixture):        {si_sdr_mix:.2f} dB")
+print(f"SI-SDR (spectral subtraction): {si_sdr_sub_val:.2f} dB")
+print(f"SI-SDR (Wiener filter):        {si_sdr_wiener_val:.2f} dB")
+print(f"SI-SDR (ideal ratio mask):     {si_sdr_irm_val:.2f} dB (oracle upper bound)")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -815,3 +1289,5 @@ print(f"SI-SDR (spectral subtraction): {si_sdr_sub_val:.2f} dB")
 print(f"SI-SDR (Wiener filter):        {si_sdr_wiener_val:.2f} dB")
 print(f"SI-SDR (ideal ratio mask):     {si_sdr_irm_val:.2f} dB (oracle upper bound)")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2010%20-%20audio%20and%20speech/05.%20source%20separation%20and%20noise.md)中追溯。

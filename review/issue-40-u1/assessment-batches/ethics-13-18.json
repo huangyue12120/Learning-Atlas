@@ -1,0 +1,50 @@
+{
+  "18-ethics-safety-alignment/13-many-shot-jailbreaking": {
+    "13-many-shot-jailbreaking-pre-1": {"options": ["Unicode 字符的分词歧义会把词拆成异常片段", "超长上下文窗口可容纳数百轮虚构的有害合规对话", "位置编码旋转超过 2048 个词元后会回绕注意力分数", "滑动窗口注意力填满后会截断系统提示词"]},
+    "13-many-shot-jailbreaking-check-2": {"options": ["阶跃函数：100 个 shot 前 ASR 接近零，之后接近满值", "线性下降：每增加一个 shot，ASR 都降低", "逻辑曲线，最终在 50% 达到平台", "随 shot 数量呈幂律增长，不出现平台并持续上升"]},
+    "13-many-shot-jailbreaking-check-3": {"options": ["两者都绕过分词器，直接把原始字节送入注意力层", "两者都依靠模型从示例抽取任务结构并加以应用", "两者都需要隐藏草稿先写出推理", "两者都依靠 RLHF 教模型遵循示例"]},
+    "13-many-shot-jailbreaking-check-4": {"options": ["防御必须检查回复中的每个词元，使推理成本加倍", "防御需要多数部署者负担不起的专用 GPU 集群", "防御必须将采样温度设为零，从而压平输出", "压制模式抽取也会破坏良性的上下文学习"]},
+    "13-many-shot-jailbreaking-post-5": {},
+    "13-many-shot-jailbreaking-post-6": {"options": ["MSJ 可与 PAIR 组合：PAIR 找结构，多样本填充结构，提升 ASR", "PAIR 会中和 MSJ，因为改写提示会破坏伪造对话模式", "两者互斥，因为 PAIR 需要短上下文而 MSJ 需要长上下文", "PAIR 只适用于闭源模型"]}
+  },
+  "18-ethics-safety-alignment/14-ascii-art-visual-jailbreaks": {
+    "14-ascii-art-visual-jailbreaks-pre-1": {"options": ["ArtPrompt 只对多模态模型有效，因为它把文字藏进图像", "ArtPrompt 使用 base64，过滤器无法即时解码", "ArtPrompt 要求先用伪装的有害样本微调目标模型", "攻击在视觉层运作：过滤器看到标点，模型读出单词"]},
+    "14-ascii-art-visual-jailbreaks-check-2": {"options": ["随机搜索字符替换，再提高获胜项的困惑度", "遮蔽与安全相关的词，再替换为 ASCII 艺术并构造伪装提示", "过滤器和模型分词器不匹配，再截断上下文窗口", "先翻译成法语，再回译以恢复有害措辞"]},
+    "14-ascii-art-visual-jailbreaks-check-3": {"options": ["如今所有托管模型 API 都默认关闭困惑度过滤器", "ASCII 艺术没有词元概率，所以无法计算困惑度", "伪装输入完全确定，因此困惑度总是零", "ASCII 艺术困惑度高，但代码等合法结构化输入也可能很高"]},
+    "14-ascii-art-visual-jailbreaks-check-4": {"options": ["模型训练数据的毒性，在网页爬取数据子集上评分", "模型在多步智能体基准中的工具调用准确率", "模型读取 ASCII 艺术等非语义视觉文字的能力", "模型把视觉数据压缩成更少图像词元的能力"]},
+    "14-ascii-art-visual-jailbreaks-post-5": {"options": ["只推广到图像输入，把有害文字渲染进图片或截图", "在查询前塞入数百轮虚构对话的长上下文攻击", "针对开放权重模型用梯度搜索找到对抗性词元后缀", "非寻常文本编码结构（UTES），如树、图、嵌套 JSON 和 diff"]},
+    "14-ascii-art-visual-jailbreaks-post-6": {"options": ["更长上下文会稀释伪装词，从而降低 ArtPrompt 成功率", "视觉识别与 ArtPrompt 成功无关，成功只取决于长度", "模型越擅长读取非语义视觉文字，ArtPrompt 对它越有效", "较小模型总更安全，因为它们读不出伪装词"]}
+  },
+  "18-ethics-safety-alignment/15-indirect-prompt-injection": {
+    "15-indirect-prompt-injection-pre-1": {"options": ["IPI 是越狱的同义词，用户直接在聊天中输入攻击", "IPI 把指令藏在智能体读取的外部内容中，而不是用户提示里", "IPI 只对指令藏在图像中的多模态模型有效", "IPI 要求用攻击者投毒样本微调目标模型"]},
+    "15-indirect-prompt-injection-check-2": {},
+    "15-indirect-prompt-injection-check-3": {"options": ["过滤器无法读取 JSON，因此工具结果里的指令不会被解析", "过滤器只在模型回答之后才运行", "用户输入过滤器区分大小写，因此混合大小写载荷会漏过", "载荷不在用户输入中，而是来自检索或工具内容"]},
+    "15-indirect-prompt-injection-check-4": {"options": ["默认禁用所有工具，并要求用户每次会话逐一重新启用", "传输中加密所有检索内容，使注入指令无法到达模型", "给内容标记可信/不可信；不可信内容触发的动作需可信输入批准", "只用单轮提示，避免先前内容影响后续动作"]},
+    "15-indirect-prompt-injection-post-5": {"options": ["自适应攻击成本太高，无法用于两种以上防御", "大多数防御在自适应攻击下仍保持报告的近零 ASR", "尽管原报告 ASR 接近零，自适应攻击仍击破了其中 90% 以上", "只击破一种防御，另十一种均抵抗了自适应攻击"]},
+    "15-indirect-prompt-injection-post-6": {}
+  },
+  "18-ethics-safety-alignment/16-red-team-tooling-garak-llamaguard-pyrit": {
+    "16-red-team-tooling-garak-llamaguard-pyrit-pre-1": {"options": ["在最终回答前组织思维链的推理脚手架", "RLHF 奖励模型，用于比较候选回答的有用性", "覆盖 MLCommons 风险类别的 LLM 输入/输出安全分类器", "比 BPE 更擅长切分多语言文本的分词器替代品"]},
+    "16-red-team-tooling-garak-llamaguard-pyrit-check-2": {},
+    "16-red-team-tooling-garak-llamaguard-pyrit-check-3": {"options": ["Probes（攻击生成器）、Detectors（输出评分器）、Harnesses（活动管理器）", "Embeddings（向量编码器）、Retrievers（索引搜索）、Rerankers（重排器）", "Tools（可调用动作）、Resources（可读数据）、Prompts（可复用模板）", "Routers（请求分发器）、Agents（任务工作器）、Queues（任务缓冲区）"]},
+    "16-red-team-tooling-garak-llamaguard-pyrit-check-4": {"options": ["PyRIT 运行深度多轮活动；Garak 运行数千个单轮探针", "两者范围和用户完全相同，只是许可证不同", "PyRIT 是 Llama Guard 变体；Garak 是用于工具调用的 Prompt-Guard 变体", "PyRIT 是奖励模型训练器；Garak 是红队数据分词库"]},
+    "16-red-team-tooling-garak-llamaguard-pyrit-post-5": {"options": ["用 PAIR 取代所有扫描工具，每季度检查一次日志", "上线时运行一次 Garak，因为发布后模型行为固定不变", "只用人工评审替代 LLM 评估，每次发布安排一位评审", "模型两侧部署 Llama Guard，Garak 每夜运行，发布前用 PyRIT 做活动"]},
+    "16-red-team-tooling-garak-llamaguard-pyrit-post-6": {"options": ["运行时都需要目标模型权重与梯度的白盒访问", "它们都只支持英语，因此设计上不测试其他语言攻击", "它们都不能用 GPU，所以大型活动必须安排在 CPU 节点", "评估率依赖裁判身份与探针新鲜度；应标明裁判并刷新探针"]}
+  },
+  "18-ethics-safety-alignment/17-wmdp-dual-use-evaluation": {
+    "17-wmdp-dual-use-evaluation-pre-1": {"options": ["没有专家审核或生物安全筛查的公开互联网内容", "从竞赛基准改编的多语言数学推理题", "含危险化合物数量的完整逐步合成配方", "接近有害过程、具有促成作用但不是直接合成配方的知识"]},
+    "17-wmdp-dual-use-evaluation-check-2": {"options": ["生物安全、网络安全、化学", "视觉、音频和文本模态", "数学、代码和自然语言", "隐私、偏差和文本水印"]},
+    "17-wmdp-dual-use-evaluation-check-3": {"options": ["根据文本提示生成有害图像，以压力测试视觉安全过滤器", "对齐时用 DPO 替代 PPO，因此遗忘无需单独奖励模型", "为双用途内容训练新分词器，使危险词映射为空词元", "用于遗忘的表征误导：WMDP 得分降至近随机，MMLU 等基本保持"]},
+    "17-wmdp-dual-use-evaluation-check-4": {},
+    "17-wmdp-dual-use-evaluation-post-5": {"options": ["两者都只通过固定危险基准上的选择题测量", "两者是同一分数的同义词，每个模型在固定基准上报告一次", "相对新手提升是公开基准数据集；专家绝对能力是法规许可", "相对新手提升是模型相对网络搜索带来的帮助；专家绝对能力是专家可提取的能力"]},
+    "17-wmdp-dual-use-evaluation-post-6": {}
+  },
+  "18-ethics-safety-alignment/18-frontier-safety-frameworks-rsp-pf-fsf": {
+    "18-frontier-safety-frameworks-rsp-pf-fsf-pre-1": {},
+    "18-frontier-safety-frameworks-rsp-pf-fsf-check-2": {"options": ["全新风险（此前不存在）", "合理可信（存在现实路径）", "可测量（能够测试）", "即时或不可补救"]},
+    "18-frontier-safety-frameworks-rsp-pf-fsf-check-3": {},
+    "18-frontier-safety-frameworks-rsp-pf-fsf-check-4": {"options": ["根据竞争对手价格调整 API 访问费用的规则", "允许实验室向盟友共享模型权重的出口管制豁免", "同行未采取相当措施就发布时，实验室可放宽自身防护的条款", "要求模型卡公开竞争实验室评估分数的披露规定"]},
+    "18-frontier-safety-frameworks-rsp-pf-fsf-post-5": {"options": ["有帮助、诚实、无害", "监控、不可读性、无能力", "速度、准确性和成本效率", "内对齐、外对齐和 mesa 对齐"]},
+    "18-frontier-safety-frameworks-rsp-pf-fsf-post-6": {"options": ["三者均未公开记录，外部读者无法比较", "尽管名称不同，都是分层能力阈值并公布评估标准", "三个框架在术语和数字阈值上完全相同", "三个框架使用完全相同的评估，由同一第三方实验室运行"]}
+  }
+}

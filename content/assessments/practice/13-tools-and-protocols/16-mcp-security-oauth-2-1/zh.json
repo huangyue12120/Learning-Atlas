@@ -3,16 +3,88 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/13-tools-and-protocols/16-mcp-security-oauth-2-1/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "75b4a7f19783d3e4492b2825d0f5e86dafd70501f8f4cbf344977b8e0b8312a5"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "d1ecdd0579fe82c443eff990f391622e33e90d082bad54830352f12109e54d27"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"mcp-oauth-q1","stage":"pre","question":"在 2026-07-28 中，新 MCP OAuth 客户端注册首选哪种机制？","options":["把 access token 放进 URL","Mcp-Session-Id","Client ID Metadata Documents","Dynamic Client Registration"],"correct":2,"explanation":"首选 CIMD；DCR 已弃用，只作为兼容路径保留。"},
-    {"id":"mcp-oauth-q2","stage":"check","question":"带 loopback redirect 的桌面客户端在 DCR 回退时应声明哪种 application_type？","options":["web","stateless","native","confidential"],"correct":2,"explanation":"桌面、移动、命令行和 loopback 客户端都属于 native 应用。"},
-    {"id":"mcp-oauth-q3","stage":"check","question":"客户端收到授权响应中的 iss 值后必须做什么？","options":["规范化后比较 hostname","把它存为 clientInfo","PKCE 成功后忽略","在使用响应前与记录的 issuer 做精确比较"],"correct":3,"explanation":"RFC 9207 issuer 检查可防止不同 issuer 之间的授权响应混淆。"},
-    {"id":"mcp-oauth-q4","stage":"check","question":"客户端应如何按 issuer 对 OAuth 凭据和 access token 编 key？","options":["issuer 生成的凭据按 issuer，token 按 issuer 加 resource","所有注册和 token 都放在一个全局 client name 下","只按服务器展示名称","按协议 session 标识符"],"correct":0,"explanation":"issuer 和 resource key 能防止凭据跨越安全权威或受众；自托管 CIMD URL 仍然可移植。"},
-    {"id":"mcp-oauth-q5","stage":"post","question":"resource 返回 403，并说明所需 scope 是 notes:delete，下一步正确做法是什么？","options":["未经授权就在本地添加 notes:delete","解释 scope、取得同意、为它授权，然后用新 request ID 重试","把 MCP token 发给下游 API","复用当前 token 并忽略 challenge"],"correct":1,"explanation":"step-up 流程应先取得新授权的 token，再重试操作。"},
-    {"id":"mcp-oauth-q6","stage":"post","question":"对于 MCP resource https://notes.example.com/mcp，RFC 9728 metadata URL 是什么？","options":["https://notes.example.com/.well-known/oauth-protected-resource/mcp","https://auth.example.com/.well-known/oauth-protected-resource","https://notes.example.com/.well-known/oauth-protected-resource","https://notes.example.com/mcp/.well-known/oauth-protected-resource"],"correct":0,"explanation":"RFC 9728 会把受保护 resource 的路径保留在 well-known 段之后，因此必须保留 /mcp 后缀。"}
+    {
+      "id": "mcp-oauth-q1",
+      "stage": "pre",
+      "question": "在 2026-07-28 中，新 MCP OAuth 客户端注册首选哪种机制？",
+      "options": [
+        "在 URL 中放 access token",
+        "Mcp-Session-Id",
+        "Client ID Metadata Documents",
+        "Dynamic Client Registration"
+      ],
+      "correct": 2,
+      "explanation": "本课 target 授权配置偏好 CIMD，DCR 作为兼容路径而非默认新注册方式。编者注：这是课程快照中的 profile 结论；生产部署须查实际授权服务器支持、客户端标识验证及规范版本。"
+    },
+    {
+      "id": "mcp-oauth-q2",
+      "stage": "check",
+      "question": "带 loopback redirect 的桌面客户端在 DCR 回退时应声明哪种 application_type？",
+      "options": [
+        "web",
+        "stateless",
+        "native",
+        "confidential"
+      ],
+      "correct": 2,
+      "explanation": "带 loopback redirect 的桌面客户端归为 native。编者注：application_type 分类不意味着客户端可保密嵌入共享 secret；公有原生客户端应采用适当授权码与 PKCE 流程。"
+    },
+    {
+      "id": "mcp-oauth-q3",
+      "stage": "check",
+      "question": "客户端收到授权响应中的 iss 值后必须做什么？",
+      "options": [
+        "规范化后只比较 hostname",
+        "存为 clientInfo 并用作注册标签",
+        "PKCE 成功后忽略",
+        "使用响应前与已记录的 issuer 精确比较"
+      ],
+      "correct": 3,
+      "explanation": "RFC 9207 的 issuer 检查可防授权响应在不同 issuer 之间混淆；应对照重定向前记录的 issuer。编者注：不能因 PKCE 验证成功就省略 issuer 绑定。"
+    },
+    {
+      "id": "mcp-oauth-q4",
+      "stage": "check",
+      "question": "客户端应如何按 issuer 对 OAuth 凭据和 access token 编 key？",
+      "options": [
+        "注册凭据按 issuer，access token 按 issuer 与 resource",
+        "所有注册和 token 使用一个全局客户端名",
+        "只按服务器展示名复用",
+        "按协议 session ID 存储"
+      ],
+      "correct": 0,
+      "explanation": "按 issuer 与 resource audience 隔离可避免凭据跨安全权威或受众复用。编者注：展示名不是安全标识；token 缓存还须尊重过期、scope、撤销和安全存储要求。"
+    },
+    {
+      "id": "mcp-oauth-q5",
+      "stage": "post",
+      "question": "resource 返回 403，并说明所需 scope 是 notes:delete，下一步正确做法是什么？",
+      "options": [
+        "未获用户授权就把 notes:delete 加进本地 token scope",
+        "解释所需 scope、取得同意、完成授权，再用新请求 ID 重试",
+        "把 MCP token 转交下游 API 并在那里重试删除",
+        "忽略 challenge，以相同 token 和 ID 重试"
+      ],
+      "correct": 1,
+      "explanation": "step-up 应先得到具有所需授权的新 token，再安全重试操作。编者注：用户拒绝时不得执行；重试前应确认操作幂等性或使用业务幂等键，避免不确定结果导致重复副作用。"
+    },
+    {
+      "id": "mcp-oauth-q6",
+      "stage": "post",
+      "question": "对于 MCP resource https://notes.example.com/mcp，RFC 9728 metadata URL 是什么？",
+      "options": [
+        "https://notes.example.com/.well-known/oauth-protected-resource/mcp",
+        "https://auth.example.com/.well-known/oauth-protected-resource",
+        "https://notes.example.com/.well-known/oauth-protected-resource",
+        "https://notes.example.com/mcp/.well-known/oauth-protected-resource"
+      ],
+      "correct": 0,
+      "explanation": "本题按 RFC 9728 对含路径的受保护资源构造 well-known metadata URI，资源路径 /mcp 保留在 well-known 段之后。编者注：必须按 RFC 的具体插入规则构造和验证；不应以 hostname 猜测或删除资源路径。"
+    }
   ]
 }

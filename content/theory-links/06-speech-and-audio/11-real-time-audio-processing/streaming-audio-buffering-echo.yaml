@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/06-speech-and-audio/11-real-time-audio-processing/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 38770fe883e05dd7bc541c3d3dbca612686e46d48c7d9a2f4ab2b8b9bb9735db
   anchor:
     heading: Common gotchas
@@ -21,9 +21,9 @@ card:
   check_question: "如果播放参考比麦克风回声错开多个音频块，AEC 即使有正确滤波长度，为什么仍难以抵消回声？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/05. source separation and noise.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 86b785f363688a327ea5106a34f91c22392aacd570ff5a4ea50fe590cff24703
+  path: chapter 10 - audio and speech/05. source separation and noise.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: e4ea838310fb048861022ee3e44a0e0e79b31d92323bff7a70d0388094dc0b7b
   anchor:
     heading: Source Separation and Noise Cancellation
     slug: source-separation-and-noise-cancellation

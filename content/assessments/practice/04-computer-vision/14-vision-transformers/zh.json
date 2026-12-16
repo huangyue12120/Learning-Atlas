@@ -1,12 +1,77 @@
 {
-  "kind":"practice-assessment",
-  "source":{"repository":"ai-engineering-from-scratch","path":"phases/04-computer-vision/14-vision-transformers/quiz.json","revision":"39ea8a1c6d0b61f071226eff7ede4d4105fed820","sha256":"ae1186235c50ba06b0dbbb6ea04e90d8d29ad8e59fbe9c3d32c7fc1d20fa087d"},
-  "status":"reviewed",
-  "questions":[
-    {"id":"vision-transformers-04-1","stage":"pre","question":"ViT 如何把图像转换为 token 序列？","options":["使用 kernel_size=stride=patch_size 的卷积把图像切成不重叠 patch，并在一次操作中把每个 patch 线性投影为 token embedding","把整张图像展平为一个向量","先运行 CNN，再把其特征图作为 token","对像素强度排序"],"correct":0,"explanation":"ViT 的第一层可以是 kernel_size=stride=16 的卷积，把 224×224 图像变成 14×14 个 16×16 patch，并投影到 768 维，得到 196 个 token。"},
-    {"id":"vision-transformers-04-2","stage":"pre","question":"ViT 中的 [CLS] token 是什么，为什么需要它？","options":["缺失数据的占位符","特殊像素值","dropout 掩码","加在 token 序列开头的可学习向量；经过 N 层 Transformer 后，它聚合整张图像的信息并输入分类头"],"correct":3,"explanation":"ViT 沿用了 BERT 的约定，把可学习的 CLS 向量放在 patch 序列前面。自注意力让它看到所有 patch，因此分类器只需读取 CLS 输出。"},
-    {"id":"vision-transformers-04-3","stage":"post","question":"原始 ViT 论文为什么需要 JFT-300M 预训练才能超过 ResNet，而 DeiT 不需要？","options":["DeiT 使用了不同的注意力","ViT 论文有错误","ViT 比 CNN 缺少更强的归纳偏置，数据不足时容易过拟合；DeiT 用强增强（RandAugment、Mixup、CutMix）、随机深度和可选的 CNN 蒸馏，使 ViT 只用 ImageNet-1k 也能训练良好","ViT 没有 JFT-300M 就无法运行"],"correct":2,"explanation":"ViT 没有内置局部性和平移等变性，必须从数据中学习这些规律。DeiT 用更强训练方案和 CNN teacher 蒸馏弥补了归纳偏置不足。"},
-    {"id":"vision-transformers-04-4","stage":"post","question":"Pre-LayerNorm（`x = x + sublayer(LN(x))`）和 post-LayerNorm（`x = LN(x + sublayer(x))`）中，现代 Transformer 使用哪个？为什么？","options":["post-LN，因为更简单","二者都不用，现代 Transformer 跳过 LayerNorm","pre-LN；它能稳定训练更深网络，减少对 learning-rate warmup 的依赖，并避免 post-LN 在约 6 层后出现的梯度不稳定","二者完全相同"],"correct":2,"explanation":"pre-LN 让每个子层接收归一化输入，同时残差流不必经过 LN，数值更稳定。ViT、GPT-2 及之后的现代 LLM 普遍使用它。"},
-    {"id":"vision-transformers-04-5","stage":"post","question":"Swin Transformer 引入窗口注意力，解决了什么问题？","options":["不支持 BatchNorm","对纹理过拟合","梯度消失","完整注意力的成本为 O((H*W)^2)；Swin 把注意力限制在 7×7 patch 的局部窗口，使成本降为 O(H*W*window^2)，交替 block 再把窗口移动半个大小以混合跨窗口信息"],"correct":3,"explanation":"224×224 图像用 4×4 patch 得到 3136 个 token，完整注意力代价很高。7×7 窗口和交替移窗把 CNN 式局部性带回 Transformer，同时让信息逐层跨窗口传播。"}
+  "kind": "practice-assessment",
+  "source": {
+    "repository": "ai-engineering-from-scratch",
+    "path": "phases/04-computer-vision/14-vision-transformers/quiz.json",
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "7ee2bab4c44021ad3b6a3157604faaf3d337c7e1a92f731d186ce1df4294335d"
+  },
+  "status": "reviewed",
+  "questions": [
+    {
+      "id": "vision-transformers-04-1",
+      "stage": "pre",
+      "question": "经典 ViT 如何直接把等大的不重叠图像块转换为词元序列？",
+      "options": [
+        "用卷积核大小和步幅都等于图像块大小的卷积，同时切块并线性投影每块",
+        "把整张图展平为一个向量，再截成等长的连续片段",
+        "先运行一个 CNN，再直接拿其特征图当作词元",
+        "按像素亮度排序，每个亮度区间合并成一个词元"
+      ],
+      "correct": 0,
+      "explanation": "例如对 224×224 图像使用核大小和步幅都为 16 的卷积，得到 14×14 个图像块，每块投影到 768 维，共 196 个词元。编者注：这里是经典 ViT 对规则图像块做线性投影的等价实现；混合 ViT 也可以用 CNN 提取特征后再构造词元。"
+    },
+    {
+      "id": "vision-transformers-04-2",
+      "stage": "pre",
+      "question": "ViT 中的 [CLS] token 是什么，为什么需要它？",
+      "options": [
+        "替代输入中缺失或被遮挡图像块的占位词元",
+        "图像块嵌入前用于标记图像边界的特殊像素值",
+        "训练时施加在各层注意力权重上的 dropout 掩码",
+        "放在词元序列开头的可学习向量，编码后的输出供分类头读取"
+      ],
+      "correct": 3,
+      "explanation": "ViT 沿用 BERT 的做法，把可学习的 [CLS] 词元放在图像块序列前。自注意力使它能汇聚来自各图像块的信息，分类头读取它的最终表示。编者注：[CLS] 是这种分类设计的选择，并非所有 ViT 都必需；也可以在图像块词元上池化。"
+    },
+    {
+      "id": "vision-transformers-04-3",
+      "stage": "post",
+      "question": "为什么早期 ViT 在一些对比中受益于 JFT-300M 等大规模预训练，而 DeiT 可以只用 ImageNet-1k 训练？",
+      "options": [
+        "DeiT 换了一种注意力机制，比原始 ViT 块所需的数据少得多",
+        "原始 ViT 论文有误；后续研究表明不需任何预训练数据就总能匹配 ResNet",
+        "ViT 的局部性等归纳偏置较弱，小数据下容易过拟合；DeiT 以强数据增强等训练手段缓解",
+        "没有 JFT-300M，ViT 架构就无法运行"
+      ],
+      "correct": 2,
+      "explanation": "经典 ViT 的注意力没有 CNN 那样的强局部性与平移等变性约束。DeiT 用更强的数据增强、正则化和训练配方提高数据效率，并给出可选的教师蒸馏方案。编者注：这不是说 ViT 必须用特定的 JFT-300M 才能训练，也不意味着 DeiT 只能通过蒸馏工作。"
+    },
+    {
+      "id": "vision-transformers-04-4",
+      "stage": "post",
+      "question": "比较 Pre-LayerNorm（`x = x + sublayer(LN(x))`）和 Post-LayerNorm（`x = LN(x + sublayer(x))`），哪项描述了许多深层 Transformer 采用前者的理由？",
+      "options": [
+        "选择 Post-LN：它归一化残差流，因此很深的堆叠也不需要预热",
+        "两者都不用：现代 Transformer 都在块内用 BatchNorm 代替 LayerNorm",
+        "选择 Pre-LN：残差路径更直接，通常有利于深层训练稳定，也能降低对学习率预热的依赖",
+        "两者等价：LayerNorm 可与残差相加和子层运算交换顺序"
+      ],
+      "correct": 2,
+      "explanation": "Pre-LN 把归一化移到子层之前，残差路径不会在每次相加后都穿过 LayerNorm。编者注：这有助于梯度传播，不等于任意深度或配置都不需要预热，也不存在只按层数决定 Pre-LN 与 Post-LN 的硬阈值。"
+    },
+    {
+      "id": "vision-transformers-04-5",
+      "stage": "post",
+      "question": "Swin Transformer 引入窗口注意力，解决了什么问题？",
+      "options": [
+        "修复图像块网格非正方形时，注意力块无法使用 BatchNorm 的问题",
+        "避免全局注意力只拟合局部纹理而忽视形状",
+        "通过跳过一些层来抑制深层 Transformer 的梯度消失",
+        "将注意力限制在局部窗口以避免全局两两比较，再在交替块之间移窗以交换窗口间信息"
+      ],
+      "correct": 3,
+      "explanation": "若一共有 N 个图像块、每个固定窗口有 M×M 个块，窗口注意力的词元配对数是 O(N M^2)，而全局注意力是 O(N^2)。编者注：这里的 N 是图像块数，不是原始像素边长；移窗让跨窗信息逐层传播，并不会在同一层恢复全局比较。"
+    }
   ]
 }

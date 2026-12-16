@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/04. speaker and audio analysis.md
+  path: chapter 10 - audio and speech/04. speaker and audio analysis.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 50400c0042671313fcff23634d2a6b3b48d6489843c5c416baeaff67ac704a4f
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: ffb12a1834f443fb242f191dd6e7264d1ac7d2666bdf48788ec47818f9d45d49
 status: reviewed
 ---
 # 说话人识别与音频分析
@@ -154,6 +154,115 @@ $$\text{chroma}(p) = \sum_{k : \text{pitch}(k) \bmod 12 = p} |X(k)|^2$$
 ## 编程任务（使用 Colab 或笔记本）
 
 - **任务 1：使用统计池化提取说话人嵌入。** 构建一个简易 x-vector 模型，用 TDNN 层处理帧级特征，再通过统计池化生成说话人嵌入。
+
+**PyTorch**
+
+```python
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+# Simulate frame-level MFCC features for multiple speakers
+def generate_speaker_data(n_speakers=5, utterances_per_speaker=20,
+                          n_frames=100, n_features=40):
+    """Generate synthetic speaker data with speaker-dependent patterns."""
+    torch.manual_seed(42)
+    speaker_patterns = torch.randn(n_speakers, n_features) * 0.5
+    all_features, all_labels = [], []
+
+    for spk in range(n_speakers):
+        for _ in range(utterances_per_speaker):
+            noise = torch.randn(n_frames, n_features) * 0.3
+            all_features.append(speaker_patterns[spk].unsqueeze(0) + noise)
+            all_labels.append(spk)
+
+    perm = torch.randperm(len(all_features))
+    features = torch.stack(all_features)[perm]
+    labels = torch.tensor(all_labels, dtype=torch.long)[perm]
+    return features, labels
+
+features, labels = generate_speaker_data()
+n_speakers = 5
+n_features = 40
+
+class XVectorNet(nn.Module):
+    """x-vector-style model with TDNN layers and statistics pooling."""
+
+    def __init__(self, n_features=40, hidden=128, embed_dim=64, n_speakers=5):
+        super().__init__()
+        self.tdnn1 = nn.Conv1d(n_features, hidden, kernel_size=5, padding=2)
+        self.tdnn2 = nn.Conv1d(hidden, hidden, kernel_size=5, padding=2)
+        self.tdnn3 = nn.Conv1d(hidden, hidden, kernel_size=7, padding=3)
+        self.seg1 = nn.Linear(2 * hidden, embed_dim)
+        self.cls = nn.Linear(embed_dim, n_speakers)
+
+    def forward(self, x, return_embedding=False):
+        # x: (batch, frames, features)
+        h = F.relu(self.tdnn1(x.transpose(1, 2)))
+        h = F.relu(self.tdnn2(h))
+        h = F.relu(self.tdnn3(h))
+        # Statistics pooling over time
+        mu = h.mean(dim=-1)
+        sigma = h.std(dim=-1, unbiased=False)
+        pooled = torch.cat([mu, sigma], dim=-1)
+        embedding = F.relu(self.seg1(pooled))
+        if return_embedding:
+            return embedding
+        return self.cls(embedding)
+
+torch.manual_seed(0)
+model = XVectorNet(n_features=n_features, hidden=128, embed_dim=64, n_speakers=n_speakers)
+optimizer = torch.optim.SGD(model.parameters(), lr=1e-3)
+losses = []
+
+for epoch in range(300):
+    optimizer.zero_grad()
+    logits = model(features)
+    loss = F.cross_entropy(logits, labels)
+    loss.backward()
+    optimizer.step()
+    losses.append(loss.item())
+
+# Extract embeddings and project to 2D via PCA
+with torch.no_grad():
+    embeddings = model(features, return_embedding=True)
+
+emb_centered = embeddings - embeddings.mean(dim=0, keepdim=True)
+_, _, Vt = torch.linalg.svd(emb_centered, full_matrices=False)
+proj_2d = emb_centered @ Vt[:2].T
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+axes[0].plot(losses, color='#3498db', linewidth=1.5)
+axes[0].set_xlabel('Epoch')
+axes[0].set_ylabel('Cross-Entropy Loss')
+axes[0].set_title('Speaker Classification Training')
+axes[0].set_yscale('log')
+
+colors = ['#3498db', '#e74c3c', '#27ae60', '#f39c12', '#9b59b6']
+for spk in range(n_speakers):
+    mask = labels == spk
+    axes[1].scatter(proj_2d[mask, 0], proj_2d[mask, 1], c=colors[spk],
+                    label=f'Speaker {spk}', alpha=0.7, s=30)
+axes[1].set_xlabel('PC 1')
+axes[1].set_ylabel('PC 2')
+axes[1].set_title('Speaker Embeddings (PCA projection)')
+axes[1].legend()
+
+plt.tight_layout()
+plt.show()
+
+# Verification demo: cosine similarity
+emb_norm = F.normalize(embeddings, dim=-1)
+sim_matrix = emb_norm @ emb_norm.T
+same = labels[:, None] == labels[None, :]
+print(f"Embedding shape: {tuple(embeddings.shape)}")
+print(f"Avg same-speaker similarity: {sim_matrix[same].mean().item():.4f}")
+print(f"Avg diff-speaker similarity: {sim_matrix[~same].mean().item():.4f}")
+```
+
+**JAX**
 
 ```python
 import jax
@@ -305,6 +414,90 @@ print(f"Avg diff-speaker similarity: {jnp.mean(sim_matrix[labels[:, None] != lab
 
 - **任务 2：用余弦相似度验证说话人。** 给定预先计算的说话人嵌入，实现验证系统，计算 EER（等错误率）并绘制检测误差权衡（DET）曲线。
 
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def generate_verification_pairs(n_speakers=20, dim=64, n_pairs=2000):
+    """Generate speaker embeddings and verification trial pairs."""
+    torch.manual_seed(42)
+    centroids = F.normalize(torch.randn(n_speakers, dim), dim=-1)
+
+    is_target = torch.bernoulli(torch.full((n_pairs,), 0.5)).long()
+    spk1 = torch.randint(0, n_speakers, (n_pairs,))
+    offset = torch.randint(1, n_speakers, (n_pairs,))
+    spk2 = torch.where(is_target == 1, spk1, (spk1 + offset) % n_speakers)
+
+    enroll = centroids[spk1] + torch.randn(n_pairs, dim) * 0.15
+    test = centroids[spk2] + torch.randn(n_pairs, dim) * 0.15
+    return enroll, test, is_target
+
+enroll, test, labels = generate_verification_pairs()
+
+# Compute cosine similarity scores
+scores = F.cosine_similarity(enroll, test, dim=-1)
+
+# Compute FAR and FRR at various thresholds
+thresholds = torch.linspace(-1.0, 1.0, 500)
+target_scores = scores[labels == 1]
+impostor_scores = scores[labels == 0]
+
+fars = (impostor_scores.unsqueeze(0) >= thresholds.unsqueeze(1)).float().mean(dim=1)
+frrs = (target_scores.unsqueeze(0) < thresholds.unsqueeze(1)).float().mean(dim=1)
+
+# Find EER: where FAR ≈ FRR
+eer_idx = torch.argmin(torch.abs(fars - frrs))
+eer = ((fars[eer_idx] + frrs[eer_idx]) / 2.0).item()
+eer_threshold = thresholds[eer_idx].item()
+
+print(f"Equal Error Rate (EER): {eer:.4f} ({eer * 100:.2f}%)")
+print(f"EER threshold: {eer_threshold:.4f}")
+
+fig, axes = plt.subplots(1, 3, figsize=(18, 5))
+
+bins = torch.linspace(-0.5, 1.0, 60).numpy()
+axes[0].hist(target_scores.numpy(), bins=bins, alpha=0.6, color='#27ae60',
+             label='Target (same speaker)', density=True)
+axes[0].hist(impostor_scores.numpy(), bins=bins, alpha=0.6, color='#e74c3c',
+             label='Impostor (different speaker)', density=True)
+axes[0].axvline(eer_threshold, color='#f39c12', linestyle='--', linewidth=2,
+                label=f'EER threshold = {eer_threshold:.3f}')
+axes[0].set_xlabel('Cosine Similarity Score')
+axes[0].set_ylabel('Density')
+axes[0].set_title('Score Distributions')
+axes[0].legend()
+
+axes[1].plot(thresholds, fars, color='#e74c3c', linewidth=2, label='FAR')
+axes[1].plot(thresholds, frrs, color='#3498db', linewidth=2, label='FRR')
+axes[1].axvline(eer_threshold, color='#f39c12', linestyle='--', linewidth=1.5)
+axes[1].scatter([eer_threshold], [eer], color='#f39c12', s=100, zorder=5,
+                label=f'EER = {eer:.4f}')
+axes[1].set_xlabel('Threshold')
+axes[1].set_ylabel('Error Rate')
+axes[1].set_title('FAR and FRR vs Threshold')
+axes[1].legend()
+
+axes[2].plot(fars, frrs, color='#9b59b6', linewidth=2)
+axes[2].plot([0, 1], [0, 1], 'k--', alpha=0.3)
+axes[2].scatter([eer], [eer], color='#f39c12', s=100, zorder=5,
+                label=f'EER = {eer:.4f}')
+axes[2].set_xlabel('False Acceptance Rate')
+axes[2].set_ylabel('False Rejection Rate')
+axes[2].set_title('DET Curve')
+axes[2].set_xlim([0, 0.5])
+axes[2].set_ylim([0, 0.5])
+axes[2].legend()
+axes[2].set_aspect('equal')
+
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -422,6 +615,110 @@ plt.show()
 ```
 
 - **任务 3：提取并嵌入 AST 风格的频谱图块。** 实现音频频谱图 Transformer 的图块提取和嵌入层，并展示模型如何把频谱图切分为词元。
+
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+# Generate a synthetic spectrogram (harmonic structure + noise)
+def generate_spectrogram(n_time=128, n_freq=128):
+    """Create a synthetic spectrogram with harmonic patterns."""
+    torch.manual_seed(42)
+    spec = torch.randn(n_time, n_freq) * 0.1
+    f_axis = torch.arange(n_freq, dtype=torch.float32)
+    t_axis = torch.arange(n_time, dtype=torch.float32)
+
+    for f0 in [15, 30, 45, 70]:
+        envelope = torch.exp(-0.5 * ((f_axis - f0) / 3.0) ** 2)
+        time_mod = 0.5 + 0.5 * torch.sin(2 * math.pi * t_axis / 40.0)
+        spec = spec + torch.outer(time_mod, envelope)
+
+    return spec.clamp_min(0.0)
+
+spectrogram = generate_spectrogram()
+n_time, n_freq = spectrogram.shape
+
+# Patch extraction parameters
+patch_h, patch_w = 16, 16
+stride_h, stride_w = 16, 16
+embed_dim = 192  # ViT-Small dimension
+
+n_patches_h = n_time // stride_h
+n_patches_w = n_freq // stride_w
+n_patches = n_patches_h * n_patches_w
+
+print(f"Spectrogram: {n_time} x {n_freq}")
+print(f"Patch size: {patch_h} x {patch_w}")
+print(f"Number of patches: {n_patches_h} x {n_patches_w} = {n_patches}")
+
+# Extract non-overlapping patches
+patches = (
+    spectrogram.unfold(0, patch_h, stride_h)
+    .unfold(1, patch_w, stride_w)
+    .contiguous()
+    .view(n_patches, patch_h * patch_w)
+)
+print(f"Patches shape: {tuple(patches.shape)}")
+
+# Linear projection + CLS token + learnable positional embeddings
+torch.manual_seed(0)
+proj = nn.Linear(patch_h * patch_w, embed_dim)
+pos_embed = torch.randn(n_patches + 1, embed_dim) * 0.02
+cls_token = torch.zeros(1, embed_dim)
+
+with torch.no_grad():
+    patch_tokens = proj(patches)
+    tokens = torch.cat([cls_token, patch_tokens], dim=0) + pos_embed
+
+print(f"Token sequence shape: {tuple(tokens.shape)}")
+print(f"Each token has dimension: {embed_dim}")
+
+# Visualisation
+fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+
+axes[0, 0].imshow(spectrogram.T, aspect='auto', origin='lower', cmap='magma')
+for i in range(0, n_time + 1, stride_h):
+    axes[0, 0].axvline(i - 0.5, color='white', linewidth=0.5, alpha=0.5)
+for j in range(0, n_freq + 1, stride_w):
+    axes[0, 0].axhline(j - 0.5, color='white', linewidth=0.5, alpha=0.5)
+axes[0, 0].set_title(f'Spectrogram with {patch_h}x{patch_w} Patch Grid')
+axes[0, 0].set_xlabel('Time frame')
+axes[0, 0].set_ylabel('Frequency bin')
+
+n_show = min(16, n_patches)
+patch_grid = patches[:n_show].view(n_show, patch_h, patch_w)
+combined = torch.cat([patch_grid[i] for i in range(min(8, n_show))], dim=1)
+axes[0, 1].imshow(combined.T, aspect='auto', origin='lower', cmap='magma')
+axes[0, 1].set_title(f'First {min(8, n_show)} Patches (concatenated)')
+axes[0, 1].set_xlabel('Patch index (horizontal)')
+axes[0, 1].set_ylabel('Frequency within patch')
+
+token_norms = F.normalize(tokens, dim=-1)
+sim = token_norms @ token_norms.T
+im = axes[1, 0].imshow(sim, cmap='RdBu_r', vmin=-1, vmax=1)
+axes[1, 0].set_title('Token Similarity Matrix (cosine)')
+axes[1, 0].set_xlabel('Token index')
+axes[1, 0].set_ylabel('Token index')
+plt.colorbar(im, ax=axes[1, 0], fraction=0.046)
+
+pos_norms = F.normalize(pos_embed, dim=-1)
+pos_sim = pos_norms @ pos_norms.T
+im2 = axes[1, 1].imshow(pos_sim, cmap='RdBu_r', vmin=-1, vmax=1)
+axes[1, 1].set_title('Positional Embedding Similarity')
+axes[1, 1].set_xlabel('Position index')
+axes[1, 1].set_ylabel('Position index')
+plt.colorbar(im2, ax=axes[1, 1], fraction=0.046)
+
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
 
 ```python
 import jax
@@ -544,6 +841,94 @@ plt.show()
 
 - **任务 4：计算音级色度图并分析和弦。** 从合成的谐波信号计算并显示音级色度图，展示音乐信息检索如何把不同八度折叠到 12 个音级。
 
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Generate a synthetic musical signal: C major chord -> G major chord
+sr = 16000
+duration = 2.0
+t = torch.linspace(0, duration, int(sr * duration))
+half = len(t) // 2
+
+c_major = (
+    0.5 * torch.sin(2 * math.pi * 261.63 * t[:half])
+    + 0.4 * torch.sin(2 * math.pi * 329.63 * t[:half])
+    + 0.3 * torch.sin(2 * math.pi * 392.00 * t[:half])
+)
+g_major = (
+    0.5 * torch.sin(2 * math.pi * 196.00 * t[:half])
+    + 0.4 * torch.sin(2 * math.pi * 246.94 * t[:half])
+    + 0.3 * torch.sin(2 * math.pi * 293.66 * t[:half])
+)
+signal = torch.cat([c_major, g_major])
+
+# Compute STFT
+n_fft = 4096
+hop_length = 512
+window = torch.hann_window(n_fft, periodic=False)
+frames = signal.unfold(0, n_fft, hop_length) * window
+S = torch.fft.rfft(frames, n=n_fft)
+power_spec = torch.abs(S) ** 2
+freqs = torch.fft.rfftfreq(n_fft, 1.0 / sr)
+
+# Map frequency bins to pitch classes (MIDI: 69 + 12 * log2(f / 440))
+note_names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+valid_freqs = freqs[1:]
+valid_power = power_spec[:, 1:]
+midi = 69.0 + 12.0 * torch.log2(valid_freqs.clamp_min(1e-10) / 440.0)
+chroma_bins = torch.round(midi).to(torch.long) % 12
+
+chromagram = torch.zeros((power_spec.shape[0], 12))
+for p in range(12):
+    mask = (chroma_bins == p).float()
+    chromagram[:, p] = (valid_power * mask.unsqueeze(0)).sum(dim=1)
+
+# Normalise each frame
+chromagram = chromagram / (chromagram.max(dim=1, keepdim=True).values + 1e-8)
+
+# Visualisation
+fig, axes = plt.subplots(3, 1, figsize=(14, 10))
+
+axes[0].plot(t[:3000], signal[:3000], color='#3498db', linewidth=0.5, label='C major')
+axes[0].plot(t[half:half + 3000], signal[half:half + 3000], color='#e74c3c',
+             linewidth=0.5, label='G major')
+axes[0].set_title('Waveform: C major -> G major')
+axes[0].set_ylabel('Amplitude')
+axes[0].set_xlabel('Time (s)')
+axes[0].legend()
+
+time_axis = torch.arange(power_spec.shape[0]) * hop_length / sr
+axes[1].imshow(torch.log1p(power_spec[:, :500].T), aspect='auto', origin='lower',
+               cmap='magma', extent=[0, time_axis[-1].item(), 0, freqs[500].item()])
+axes[1].set_title('Power Spectrogram')
+axes[1].set_ylabel('Frequency (Hz)')
+axes[1].set_xlabel('Time (s)')
+
+im = axes[2].imshow(chromagram.T, aspect='auto', origin='lower', cmap='YlOrRd',
+                    extent=[0, time_axis[-1].item(), -0.5, 11.5])
+axes[2].set_yticks(range(12))
+axes[2].set_yticklabels(note_names)
+axes[2].set_title('Chromagram (pitch class energy over time)')
+axes[2].set_ylabel('Pitch class')
+axes[2].set_xlabel('Time (s)')
+plt.colorbar(im, ax=axes[2], fraction=0.046, label='Normalised energy')
+
+mid_frame = chromagram.shape[0] // 2
+print("C major region - expected: C, E, G")
+print(f"  Chroma values: {dict(zip(note_names, [f'{v:.2f}' for v in chromagram[mid_frame // 2]]))}")
+print("G major region - expected: G, B, D")
+print(f"  Chroma values: {dict(zip(note_names, [f'{v:.2f}' for v in chromagram[mid_frame + mid_frame // 2]]))}")
+
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -651,3 +1036,5 @@ print(f"  Chroma values: {dict(zip(note_names, [f'{v:.2f}' for v in chromagram[m
 plt.tight_layout()
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2010%20-%20audio%20and%20speech/04.%20speaker%20and%20audio%20analysis.md)中追溯。

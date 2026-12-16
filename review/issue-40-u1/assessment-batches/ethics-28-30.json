@@ -1,0 +1,25 @@
+{
+  "18-ethics-safety-alignment/28-alignment-research-ecosystem": {
+    "28-alignment-research-ecosystem-pre-1": {"options": ["ML Alignment & Theory Scholars：研究导师项目，自 2021 年以来有 527+ 名学者、180+ 篇论文，约 80% 的 2025 年前校友从事安全/安保", "为缺少内部标注团队的实验室提供托管偏好标注与微调的奖励模型训练服务", "由欧盟 AI Office 资助并拥有的前沿安全机构，为每个成员国评估通用模型", "颁发 AI 出口许可、审查出口前前沿模型权重并发布年度合规审计的监管机构"]},
+    "28-alignment-research-ecosystem-check-2": {"options": ["通过带记账的噪声梯度训练实现 LLM 差分隐私", "通过 SynthID 在解码时偏置 green-list 词元实现水印", "基于一组书面原则进行 AI 反馈训练的 Constitutional AI", "AI Control（第 10 课）：通过 U/T/H 协议在可能发生子版本的情况下维持安全"]},
+    "28-alignment-research-ecosystem-check-4": {"options": ["针对精选红队提示集对基础模型进行对抗训练", "在可信执行环境中运行硬件认证的可验证推理", "只做闭源红队测试，不公开方法说明", "基于任务的能力评估及自主任务时间跨度研究"]},
+    "28-alignment-research-ecosystem-post-5": {"options": ["实验室评估自家模型面临利益冲突；外部评估者可以验证失败", "提高引用数，以供资助方排名和续资安全组织", "EU AI Act 要求任何在欧洲发布通用模型的实验室这样做", "联合论文跳过通常的同行评审流程，从而加快发表"]},
+    "28-alignment-research-ecosystem-post-6": {"options": ["起草加州训练数据法律，包括该州生成式 AI 开发者透明度要求", "制定 AI 生成媒体水印标准，包括生成时嵌入来源信号", "部署前模型福利评估（第 19 课），包括 Claude Opus 4 System Card 中的外部福利评估", "评估可信监控器发现不可信模型子版本能力的 AI Control 基准"]}
+  },
+  "18-ethics-safety-alignment/29-moderation-systems-openai-perspective-llamaguard": {
+    "29-moderation-systems-openai-perspective-llamaguard-pre-1": {"options": ["C2PA 水印端点", "基于 GPT-4o 的 moderation 分类器，一次处理文本与图像并返回 13 类结果 schema（含 harassment、hate、self-harm、sexual、violence、illicit 及子类），对多数开发者免费", "基于人类偏好对训练的 RLHF 奖励模型，在策略优化时给候选回复打分并向开发者返回标量分值", "以推理为重点的前沿模型，回答前会使用额外词元思考，定价高于标准聊天模型，适合长链数学与编码问题"]},
+    "29-moderation-systems-openai-perspective-llamaguard-check-2": {"options": ["election-interference", "violence/graphic", "self-harm/intent", "harassment/threatening"]},
+    "29-moderation-systems-openai-perspective-llamaguard-check-3": {"options": ["输入审核、输出审核、自定义领域规则审核", "文档的 telescopic / periscopic / microscopic 缩放层级", "自动红队扫描器的 probe / detector / harness 阶段", "推理流水线的 tokenizer / model / detokenizer 阶段"]},
+    "29-moderation-systems-openai-perspective-llamaguard-check-4": {"options": ["根据聊天用户的点赞日志学习的用户满意度奖励", "通过多跳问题的逐步逻辑判断推理质量", "通过文本 green-token z 分数测量水印强度", "毒性及侮辱、威胁、身份攻击等子分数"]},
+    "29-moderation-systems-openai-perspective-llamaguard-post-5": {"options": ["无法捕捉模型输出失败或幻觉；编码攻击（第 12–14 课）也可能完全绕过输入分类器", "无法在 GPU 上运行，因此每个输入都必须在 CPU 节点筛查并增加数秒延迟", "总会屏蔽提及敏感主题的合法内容", "使输出分类器不再必要"]},
+    "29-moderation-systems-openai-perspective-llamaguard-post-6": {"options": ["并入 Llama Guard 4", "被 Google Jigsaw 的 Perspective API 取代，微软现将其作为自有服务转售给所有 Azure 客户", "2024 年 2 月弃用、2027 年 3 月 15 日退役；迁移目标为 Azure AI Content Safety（基于 LLM，与 Azure OpenAI 集成）", "立即弃用且不提供替代品，Azure 客户须从头构建审核分类器"]}
+  },
+  "18-ethics-safety-alignment/30-dual-use-risk-cyber-bio-chem-nuclear": {
+    "30-dual-use-risk-cyber-bio-chem-nuclear-pre-1": {"options": ["2024–2025 年间保持不变", "从早期研究的‘严重提升’转为后续‘没有可测提升’，所有实验室都认为模型对生物威胁毫无帮助", "从 2024 年‘轻度提升’，到 2025 年 4 月‘接近能实质帮助新手制造已知生物威胁’，再到 Anthropic 2025 年‘2.53 倍提升仍不足以排除 ASL-3’", "从‘没有提升’转为‘轻度提升’，实验室发现模型略微帮助新手完成常规实验室任务"]},
+    "30-dual-use-risk-cyber-bio-chem-nuclear-check-2": {"options": ["前沿模型拒绝所有网络任务，没有国家关联行为者能让智能体编码工具协助入侵活动", "开源模型在进攻性网络任务上超过前沿模型，攻击者因而转向自托管权重并停用商业 API", "与中国有关联的国家行为者使用 Claude 智能体编码工具自动化网络攻击活动的 80–90%，仅 4–6 个步骤需要人工介入", "网络攻击仍完全依靠人工；攻击者只用模型撰写钓鱼邮件，不让模型执行任何入侵步骤"]},
+    "30-dual-use-risk-cyber-bio-chem-nuclear-check-3": {"options": ["增加模型上下文长度", "用虚拟模拟器替代所有实验室设备，使实验无需任何实体材料、仪器、湿实验室或工作人员即可完全在软件中完成", "观察湿实验室视频并实时纠正操作流程；OpenAI 2025 年 12 月演示称 AI 驱动的流程优化使 GPT-5 迭代湿实验效率提高 79 倍", "生成看似合理但无法执行的虚假流程"]},
+    "30-dual-use-risk-cyber-bio-chem-nuclear-check-4": {"options": ["前沿模型拒绝讨论物理，因此设计上不回答核相关问题", "实验室达成协议，从训练数据中删除所有核信息", "核领域最容易受 AI 攻击，因此实验室使用最严格的过滤器", "瓶颈在于获取裂变材料而非信息，因此 AI 带来的提升有限"]},
+    "30-dual-use-risk-cyber-bio-chem-nuclear-post-5": {"options": ["RLHF 拒答训练能完美处理两者，因此无需额外控制", "过滤新手提升后，专家绝对能力会自动归零", "新手防护不足以控制专家绝对能力；还需遗忘和 control 措施", "只需关注新手提升，因为专家无需帮助就能获得所有能力"]},
+    "30-dual-use-risk-cyber-bio-chem-nuclear-post-6": {"options": ["修复 CVE-2025-32711 的补丁", "经审核的安全机构可获得用于防御工作的能力访问权限，使防守方占优", "GPT-5 的开源发布", "关闭政府实验室以外所有客户对具备网络能力模型的 API 访问"]}
+  }
+}

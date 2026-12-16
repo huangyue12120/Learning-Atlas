@@ -1,4 +1,4 @@
-# CAIS、CAISI 与社会规模风险：练习指南
+# CAIS、CAISSI（原 CAISI） 与社会规模风险：练习指南
 
 - 课程路径：phases/15-autonomous-systems/22-cais-caisi-societal-risk
 - 可运行 Python 文件：main.py
@@ -17,6 +17,8 @@
 
 ## 运行与验证
 
-运行：python3 code/main.py
+运行：python3 main.py
 
-确认输出包含风险标签与缓解清单，并在记录中区分 CAIS、CAISI 和政策推断。
+确认输出包含风险标签与缓解清单，并在记录中区分 CAIS、CAISSI（原 CAISI） 和政策推断。
+
+以上命令在阅读器创建的私人工作区根目录执行。目标快照将美国政府中心名称更新为 CAISSI（原 CAISI）；不要混同于非营利组织 CAIS。已有工作区文件不会自动覆盖；请在新学习数据目录中验证更新。

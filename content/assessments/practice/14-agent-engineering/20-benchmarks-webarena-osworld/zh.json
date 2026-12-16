@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/20-benchmarks-webarena-osworld/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "bafde36ce075d401aed5aba711f09a51416386d5f86977c3f6b4026dfe14a571"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "ea01306d9bc7784cdb43a1bd95d7ed0a80cbf6009e7d60ccb1782f788ff04185"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "为什么 WebArena 要自行托管四个目标应用？",
       "options": [
-        "为了避免 TLS",
-        "为了固定可复现的版本，使评估基于实际执行且不易出现 flaky 结果",
-        "为了节省资金",
-        "为了运行在 GPU 上"
+        "避免真实生产网站返回 TLS 握手错误",
+        "固定应用版本，支持可重复、基于执行的评估",
+        "节省线上站点对每个 Agent 收取的 API 费",
+        "让四个网页应用在 GPU 上渲染得更快"
       ],
       "correct": 1,
       "explanation": "固定版本并自行托管应用，可以让基于执行的评估长期保持可靠且可比较。"
@@ -24,15 +24,15 @@
     {
       "id": "q2",
       "stage": "pre",
-      "question": "为什么 OSWorld 使用真实操作系统截图，而不是 accessibility API？",
+      "question": "本课讨论的 OSWorld 截图模式主要要测什么？",
       "options": [
-        "截图成本更低",
-        "Accessibility API 会泄露个人身份信息",
-        "Accessibility API 速度太快",
-        "截图迫使 Agent 在 1920×1080 画面上完成真正的 GUI grounding，符合生产约束"
+        "截图一定比任何可访问性树都少耗词元",
+        "可访问性 API 会泄露所有窗口标题与文本框中的个人信息",
+        "可访问性 API 太快",
+        "在课程所用 1920×1080 截图上完成 GUI 视觉定位"
       ],
       "correct": 3,
-      "explanation": "基于截图的评估迫使 Agent 完成从像素到元素的 grounding，这正是实际生产环境的约束。"
+      "explanation": "截图模式要求把像素中的元素映射为操作目标。编者注：这是输入模式与分辨率的评测设置，不表示 OSWorld 的所有配置都排斥可访问性输入，或所有生产环境都有相同约束。"
     },
     {
       "id": "q3",
@@ -52,52 +52,52 @@
       "stage": "check",
       "question": "OSWorld-Human 在基础基准之上增加了什么？",
       "options": [
-        "人工整理的黄金行动轨迹，用来揭示 Agent 1.4–2.7 倍的步骤低效率差距",
-        "更高的屏幕分辨率",
-        "更多任务",
-        "一个新的操作系统"
+        "人工整理的参考行动轨迹，揭示课程所述 1.4–2.7 倍步骤效率差距",
+        "更高屏幕分辨率，使所有 Agent 的定位任务更难",
+        "给基础基准新增数百个应用和工作流",
+        "新增操作系统，使基准同时覆盖 Windows、macOS 和 Linux"
       ],
       "correct": 0,
-      "explanation": "黄金轨迹让轨迹效率变得可测量，而不仅是成功率可测量。"
+      "explanation": "参考轨迹使成功率之外的步骤效率可比较。编者注：1.4–2.7 倍对应课程引用的系统与评测，不是任意 Agent 的固定差距。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "本课引用了 WebArena 发布时的哪个数字？",
       "options": [
-        "最佳 Agent 50%，人类 50%",
-        "最佳 Agent 在所有任务上都是 0%",
-        "最佳 Agent 99%，人类 100%",
-        "最佳 GPT-4 Agent 成功率 14.41%，人类为 78.24%"
+        "最佳 GPT-4 Agent 的成功率为 99%，人类为 100%",
+        "最佳 GPT-4 Agent 的成功率为 14.41%，人类为 78.24%",
+        "最佳 Agent 与人类的成功率均为 50%",
+        "最佳 GPT-4 Agent 的成功率为 0%"
       ],
-      "correct": 3,
-      "explanation": "14.41% 对 78.24% 的差距就是 WebArena 发布时报告的数字。"
+      "correct": 1,
+      "explanation": "WebArena 论文（arXiv:2307.13854v4）报告，论文所测的最佳 GPT-4 Agent 端到端任务成功率为 14.41%，人类基线为 78.24%。这两个数字对应论文的任务与实验设置。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "本课警告：当 Agent 使用 DOM 或 accessibility API 时，screenshot-only evaluation 会发生什么？",
       "options": [
-        "不会发生任何变化",
-        "测试会轻易通过",
-        "超出速率限制",
-        "会错过 OSWorld 设计用来衡量的 grounding 挑战"
+        "没有变化，因为两种输入路径得分相同",
+        "DOM 文本直接暴露所有答案，因此测试轻易通过",
+        "很快超过可访问性 API 的速率限制",
+        "跳过截图模式意在衡量的一部分视觉定位挑战"
       ],
       "correct": 3,
-      "explanation": "在 screenshot-only 基准上评估使用 accessibility API 的 Agent，会跳过 grounding 测试。"
+      "explanation": "给截图模式额外提供 DOM 或可访问性信息会改变任务条件，应分别报告。编者注：额外结构输入不保证消除全部定位困难，也不代表其他输入模式本身无效。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "为什么忽略轨迹长度是一种基准评估失败？",
       "options": [
-        "长度是唯一重要的指标",
-        "它会隐藏仅凭成功率无法发现的成本和低效率（OSWorld-Human 揭示了 1.4–2.7 倍的差距）",
-        "轨迹无法测量",
-        "轨迹长度总是与黄金轨迹一致"
+        "长度是最重要指标，成功率是次要指标",
+        "隐藏成功率看不到的成本与低效，如课程引用的 1.4–2.7 倍差距",
+        "同一任务多次运行步数会变，所以轨迹不可测",
+        "轨迹长度总与参考路径相同"
       ],
       "correct": 1,
-      "explanation": "两个成功率都是 60% 的 Agent，步骤数可能相差 2–3 倍；只有测量轨迹长度，才能看见成本和效率差异。"
+      "explanation": "步骤数可暴露相同成功率下的效率差异。编者注：步骤成本并不相同，还需结合墙钟时间、词元、工具费用及失败任务的消耗，不能仅按步数等同实际费用。"
     }
   ]
 }

@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/00-setup-and-tooling/11-linux-for-ai",
   "translationSha256": "21c408fc96e99ec33b77b9bdf0fd3a1a119e46ea6e404ac45a619bffe061085f",
-  "assessmentSha256": "1f94f4ac23fa83bf31020089c4dbefcd62143dbce209228abd2c0827af64617e",
-  "reviewedBy": "Codex 逐题语义核对；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "18dad75e3b30c194b99e2974ba9b594128aaf26bfaead870694c2097a561b2a5",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "home",
       "status": "reviewed",
       "headingId": "file-system-layout",
       "quote": "家目录是 `~` 或 `/home/your-username`",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；保留数值、命令或已有平衡选项，未为凑长度改写。"
+      "reviewNote": "文件系统布局明确 `~` 指当前用户家目录，并给出常见 `/home/username` 路径，支持候选正确索引 2；不是根目录、临时目录或系统程序目录。"
     },
     {
       "id": "sudo",
       "status": "reviewed",
       "headingId": "用户与-sudo",
       "quote": "部分操作需要 root（管理员）权限",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；保留数值、命令或已有平衡选项，未为凑长度改写。"
+      "reviewNote": "用户与 sudo 小节说明 sudo 可按授权配置以提升权限执行单条命令，支持候选正确索引 0；实际权限取决于 sudoers 配置和调用者授权。"
     },
     {
       "id": "chmod",
       "status": "reviewed",
       "headingId": "权限",
       "quote": "chmod +x",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；保留数值、命令或已有平衡选项，未为凑长度改写。补充题干适用条件或修正解析中的绝对化说法。"
+      "reviewNote": "权限小节将 `chmod +x` 用于添加执行位，支持候选正确索引 2。题干已限定文件系统允许执行且仅缺执行位；若目录不可访问或挂载为 noexec，该命令并不足以修复。"
     },
     {
       "id": "disk-space",
       "status": "reviewed",
       "headingId": "磁盘空间",
       "quote": "du -h --max-depth=1 / 2>/dev/null | sort -hr | head -20",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "磁盘空间段示例组合 `du`、深度限制与按大小倒序排序来定位顶层大目录，支持候选正确索引 2；权限不足、挂载边界或排除路径会影响所见结果，不代表所有空间问题都由最大目录造成。"
     },
     {
       "id": "sed",
       "status": "reviewed",
       "headingId": "注意事项-从-macos-到-linux",
       "quote": "`sed -i '' 's/a/b/' file`",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "跨 macOS/Linux 注意事项说明 BSD sed 的 `-i ''` 与 GNU sed 的 `-i` 用法差异，支持候选正确索引 3；具体语法仍应结合目标 sed 实现及脚本兼容要求。"
     }
   ]
 }

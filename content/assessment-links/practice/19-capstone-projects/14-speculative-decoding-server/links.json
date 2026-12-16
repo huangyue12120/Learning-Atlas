@@ -1,58 +1,58 @@
 {
   "lessonId": "practice/19-capstone-projects/14-speculative-decoding-server",
   "translationSha256": "9583d418ab9243825333d1bbf7200c836e4252303879886bf7cf712e44225791",
-  "assessmentSha256": "11cca2344c13e7f20463666cf649a8711fc70955dd09b7eb5ad0f32062c24a9f",
-  "reviewedBy": "Codex 按用户修复授权逐题核对选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-07",
+  "assessmentSha256": "585e69f7f25cae6985b00ff5bb8f2d716803f2719f1f2210ebdefc093fd41362",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "14-speculative-decoding-server-pre-1",
       "status": "reviewed",
       "headingId": "concept",
       "quote": "目标模型一次前向验证这 k 个词元",
-      "reviewNote": "草稿阶段便宜地产生候选，目标阶段批量校验并决定接受长度。目标模型仍负责最终分布，不能由草稿直接替代。"
+      "reviewNote": "草稿提议、目标一次前向验证支持索引 3；分布保持另需正确接受拒绝算法。"
     },
     {
       "id": "14-speculative-decoding-server-pre-2",
       "status": "reviewed",
       "headingId": "问题",
       "quote": "EAGLE-3 草稿头在目标模型的隐藏状态上训练，并预测后面的 N 个词元",
-      "reviewNote": "训练后的草稿头利用目标隐藏状态预测后续词元，与基于历史片段匹配的 n-gram 草稿不同。提高接受率仍需在实际输入上测量。"
+      "reviewNote": "目标隐藏状态上训练草稿头支持索引 2；接受率仍随输入变化。"
     },
     {
       "id": "14-speculative-decoding-server-check-3",
       "status": "reviewed",
       "headingId": "concept",
       "quote": "服务配置必须报告按 batch size 分桶的延迟，才能暴露这一点。",
-      "reviewNote": "吞吐平均值无法表现最慢请求，草稿拒绝和验证开销可能改变长尾。跨批量测量能揭示吞吐收益与单请求等待之间的权衡。"
+      "reviewNote": "按 batch 分桶延迟支持索引 0；平均吞吐不能反映拒绝开销和长尾。"
     },
     {
       "id": "14-speculative-decoding-server-check-4",
       "status": "reviewed",
       "headingId": "concept",
       "quote": "接受率取决于草稿—目标对齐程度和输入分布。",
-      "reviewNote": "草稿在某类数据上拟合良好，不表示对另一类数据也同样准确。输入分布改变会影响候选被目标模型接受的比例。"
+      "reviewNote": "接受率依草稿目标对齐及分布支持索引 0；不假定跨代码/聊天流量恒定。"
     },
     {
       "id": "14-speculative-decoding-server-check-5",
       "status": "reviewed",
       "headingId": "concept",
       "quote": "HPA 根据队列等待而不是 CPU 自动扩缩。",
-      "reviewNote": "队列等待反映到达流量超过当前服务容量的程度。本课把它接到 HPA，节点数量则属于另一层容量管理。"
+      "reviewNote": "队列等待而非 CPU 的 HPA 信号支持索引 2；仍需稳定窗口配置。"
     },
     {
       "id": "14-speculative-decoding-server-post-6",
       "status": "reviewed",
       "headingId": "关键术语",
       "quote": "在一次目标前向中验证的草稿分支树",
-      "reviewNote": "P-EAGLE 用分支树增加并行候选，再交给目标模型校验。并行候选不等于取消验证，也不是量化方法。"
+      "reviewNote": "一次目标前向验证草稿分支树支持索引 2；并行不代表取消验证。"
     },
     {
       "id": "14-speculative-decoding-server-post-7",
       "status": "reviewed",
       "headingId": "交付",
       "quote": "两个模型在质量匹配时达到 2.5 倍以上吞吐",
-      "reviewNote": "课程用两个模型和匹配质量约束加速结果，目标是至少 2.5 倍。它是该交付物的验收目标，不是任意部署都能获得的保证。"
+      "reviewNote": "两个模型质量匹配下 2.5 倍以上为交付目标，支持索引 0；不是任意模型的收益保证。"
     }
   ]
 }

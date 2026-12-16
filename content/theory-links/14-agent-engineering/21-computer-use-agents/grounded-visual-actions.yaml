@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/14-agent-engineering/21-computer-use-agents/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: cb7dd4c16d935462eba8e79a8266c9f055199e5e3c78e3eea75adce252b36434
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "为什么截图上的正确按钮坐标在页面滚动后不能直接复用？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/02. vision language models.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: c32dba5a1c73fecb1fc8305df2a3539ed0ee89a1cbf1a27cce0d8bda015c8f71
+  path: chapter 13 - multimodal learning/02. vision language models.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: f76a84d97b92082e0f32974941ab22af4f3a37e9abc5d93dbe6314466e05585b
   anchor:
     heading: Grounding and Referring
     slug: grounding-and-referring

@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/12-multimodal-ai/02-clip-contrastive-pretraining/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 7fff707b218b7a4bc72c9ec19b75c72f07d62a64084e86e0d6b28045a5680695
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "如果只计算图到文的损失，哪一个跨模态检索方向没有被直接约束？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/01. multimodal representations.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: e8c9e500dcf5e90e7b18f769ae7eb7df75b8d1bcfe44a19fd8dc89459767ae86
+  path: chapter 13 - multimodal learning/01. multimodal representations.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 3b7d261e91a3029c2fb9e61a028b642cdb26e482ec2739cb65df7d406114d589
   anchor:
     heading: Contrastive Learning for Multimodal Alignment
     slug: contrastive-learning-for-multimodal-alignment

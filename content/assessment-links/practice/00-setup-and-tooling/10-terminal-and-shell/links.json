@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/00-setup-and-tooling/10-terminal-and-shell",
   "translationSha256": "dc14738ca18d6c859ab1bca034b287d304bc242025596db1c2914a1505cedfb4",
-  "assessmentSha256": "d938c21f980a854469d0f763a983b30bf8ed522640f8189ea6c0cad7e87a5b20",
-  "reviewedBy": "Codex 逐题语义核对；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "e1a4973e682dd8e42b42e88daa62acaed00c9ef007949948133fed78c4df2c97",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "pipe",
       "status": "reviewed",
       "headingId": "step-2-piping-and-redirects",
       "quote": "将一条命令的 stdout 作为下一条命令的 stdin",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "题干、管道定义与命令示例都说明前一命令 stdout 接到后一命令 stdin，候选正确索引 2；不意味着命令必然并行执行或输出写入文件。"
     },
     {
       "id": "sighup",
       "status": "reviewed",
       "headingId": "关键术语",
       "quote": "使命令不受 hangup 信号影响，关闭终端也不会终止",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "正文将 nohup 说明为忽略 hangup 信号，解析说明关闭终端时子进程通常收到 SIGHUP 并按默认动作终止；候选正确索引 2。具体进程管理器、shell 和信号处理可能改变个别进程行为，题干保留‘通常’。"
     },
     {
       "id": "tmux",
       "status": "reviewed",
       "headingId": "第-4-步-tmux",
       "quote": "tmux 可创建带多个 pane 的持久终端会话",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "tmux 步骤展示持久会话、detach/attach 与多个 pane，支持候选正确索引 2。tmux 不会自动重启失败训练，也不应与 nohup 的日志重定向能力混同。"
     },
     {
       "id": "redirect",
       "status": "reviewed",
       "headingId": "step-2-piping-and-redirects",
       "quote": "将 stderr 发送到 stdout 的同一位置",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "重定向步骤演示 `> output.log 2>&1`；先将 stdout 指向文件，再让 stderr 指向当时 stdout 的同一位置，支持候选正确索引 3。不是双倍内存或运行两次。"
     },
     {
       "id": "port-forward",
       "status": "reviewed",
       "headingId": "第-6-步-远程-gpu-机器的-ssh",
       "quote": "ssh -L 8888:localhost:8888 user@gpu-box-ip",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；保留数值、命令或已有平衡选项，未为凑长度改写。"
+      "reviewNote": "SSH 步骤使用 `ssh -L` 将本地端口转发至 GPU 主机上可访问的 localhost:8888，支持候选正确索引 0；需远端 Jupyter 已监听该端口且 SSH 连接可用，不是 scp/rsync 文件传输。"
     }
   ]
 }

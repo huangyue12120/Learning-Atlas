@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 15 - production software engineering/03. codebase design.md
+  path: chapter 18 - production software engineering/03. codebase design.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: caa1585e3d172d4152d460a616e2cedb28756a48acba914982bbdccb261fbd9e
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 386fdb3ba59f6e0fd74bb6d236a91faeca4cfd8cd0cb51fef2555b2806adbf74
 status: reviewed
 ---
 # 代码库设计与模式
@@ -375,6 +375,18 @@ pip install -e ".[dev]"    # install in editable mode with dev dependencies
 - **说明约束**：例如“只使用标准库”“兼容 Python 3.10”“不使用全局变量”“遵循 `src/models/transformer.py` 中的现有模式”。
 
 - **要求解释**：可以要求说明关键设计选择，以便审查者看清实现假设并发现问题。
+
+### 现代智能体工程实践
+
+- 不应只把智能体当结对程序员，还应设计其工作环境。原文归纳了四类提高可靠性的做法。
+
+- **上下文工程与仓库指令**：把简短、可执行的 `AGENTS.md` 或模块规则纳入版本控制，说明目录、构建与测试命令、命名约定和陷阱；详细信息通过文档引用提供，避免无关内容挤占上下文。
+
+- **MCP 等标准化工具协议**：Model Context Protocol 以统一、受权限约束的方式连接文档、工单、数据库模式和 CI，减少人工复制与脆弱的定制集成，使能力可在不同编辑器和智能体运行环境间复用。
+
+- **验证优先与测试驱动循环**：先写失败单测、类型签名或可复现错误脚本，再让智能体修改、运行、读取失败并迭代。快速而确定的检查把开放请求变为明确目标，但通过检查仍不替代规格与差异审查。
+
+- **隔离沙箱**：在容器、临时虚拟机或受限工作区运行工具，并使用最小权限凭据。网络、写入和破坏性命令应受审批或默认限制。**编者注：**`git worktree` 只隔离工作树，不是安全沙箱；还需操作系统或容器级权限边界才能保护宿主与生产数据。
 
 ### 用质量检查发现问题
 

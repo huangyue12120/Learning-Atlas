@@ -3,16 +3,88 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/13-tools-and-protocols/23-capstone-tool-ecosystem/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "e38ef3c3520460b2bf9086f33f511a86d45a3e1ee848c7c3420fde79fcad55a8"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "c85c05e82d3994bd202355c35ac8da477b78b8c068c71e4c6d959ae2a21960b2"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"tool-ecosystem-q1","stage":"pre","question":"本课标准库 harness 成功运行能证明什么？","options":["进程内策略和数据流按断言运行","真实 MCP 传输完成了初始化","OAuth authorization server 发出了有效 token","collector 收到了每个 OpenTelemetry span"],"correct":0,"explanation":"harness 使用 Python 函数、静态 token、fixture 和内存 span；它只验证这些本地边界，协议、认证、导出、浏览器和沙箱集成仍需后续测试。"},
-    {"id":"tool-ecosystem-q2","stage":"check","question":"哪条流程符合 MCP 2026-07-28：发现服务器并轮询长时间工作？","options":["server/connect、tools/poll、tasks/status","server/discover、返回 task handle 的 tools/call、tasks/get","initialize、tools/call、tasks/result","GET /mcp、tools/call、tasks/list"],"correct":1,"explanation":"无状态版本使用强制的 server/discover；可选 Tasks 扩展返回 task handle 并使用 tasks/get，旧握手、GET、tasks/result 和 tasks/list 不属于这条流程。"},
-    {"id":"tool-ecosystem-q3","stage":"check","question":"A2A v1 在 gRPC 和 JSON-RPC binding 中如何命名发送消息操作？","options":["AgentMessage","message/create","tasks/send","SendMessage"],"correct":3,"explanation":"A2A v1 使用 SendMessage；HTTP+JSON binding 暴露 POST /message:send。"},
-    {"id":"tool-ecosystem-q4","stage":"check","question":"哪个 MCP Apps SDK 调用允许 App 向其来源服务器请求工具？","options":["host.callTool(name, args)","app.callServerTool({ name, arguments })","app.invoke(name, args)","server.tools.call(args)"],"correct":1,"explanation":"App 实例用包含 name 和可选 arguments 的对象调用 callServerTool，host 再代理底层 tools/call。"},
-    {"id":"tool-ecosystem-q5","stage":"post","question":"综合课 Agent Skill 对 MCP tools 和 sandbox 有什么权限？","options":["用户显式调用后可绕过批准","授予 body 中列出的所有工具","授予只读网络访问","没有；每项能力仍由 host adapter 和策略授权"],"correct":3,"explanation":"skill 提供过程；发现、调用、tool 暴露、授权、凭据和隔离仍由 host 及外部 runtime 边界执行。"},
-    {"id":"tool-ecosystem-q6","stage":"post","question":"哪种证据最能证明 telemetry 跨越了生产导出边界？","options":["一条要求发送 span 的 skill 指令","含有 traceId key 的本地字典","预期 span 层级的图","接收端 collector 中带 trace 和 parent 断言的数据"],"correct":3,"explanation":"接收端观察证明 SDK、传播器、exporter、传输和 collector 路径都工作了；本地数据和图只能证明本地构造或意图。"}
+    {
+      "id": "tool-ecosystem-q1",
+      "stage": "pre",
+      "question": "本课标准库 harness 成功运行能证明什么？",
+      "options": [
+        "进程内策略和数据流按断言运行",
+        "真实 MCP 传输完成了初始化",
+        "OAuth authorization server 发出了有效 token",
+        "collector 收到了每个 OpenTelemetry span"
+      ],
+      "correct": 0,
+      "explanation": "harness 使用 Python 函数、静态 token、fixture 和内存 span；它只验证这些本地边界，协议、认证、导出、浏览器和沙箱集成仍需后续测试。"
+    },
+    {
+      "id": "tool-ecosystem-q2",
+      "stage": "check",
+      "question": "哪条流程符合 MCP 2026-07-28：发现服务器并轮询长时间工作？",
+      "options": [
+        "server/connect、tools/poll、tasks/status",
+        "server/discover、tools/call、tasks/get",
+        "initialize、tools/call、tasks/result",
+        "GET /mcp、tools/call、tasks/list"
+      ],
+      "correct": 1,
+      "explanation": "按本课冻结的 MCP 2026-07-28 契约，先 server/discover，再 tools/call；可选 io.modelcontextprotocol/tasks 扩展返回任务句柄，以 tasks/get 轮询并从终态取得结果。编者注：不把该流程推广到其他协议版本；本课标准库模拟没有证明真实服务器支持此扩展。"
+    },
+    {
+      "id": "tool-ecosystem-q3",
+      "stage": "check",
+      "question": "A2A v1 在 gRPC 和 JSON-RPC binding 中如何命名发送消息操作？",
+      "options": [
+        "AgentMessage",
+        "message/create",
+        "tasks/send",
+        "SendMessage"
+      ],
+      "correct": 3,
+      "explanation": "A2A v1 使用 SendMessage；HTTP+JSON binding 暴露 POST /message:send。"
+    },
+    {
+      "id": "tool-ecosystem-q4",
+      "stage": "check",
+      "question": "哪个 MCP Apps SDK 调用允许 App 向其来源服务器请求工具？",
+      "options": [
+        "host.callTool(name, args)",
+        "app.callServerTool({ name, arguments })",
+        "app.invoke(name, args)",
+        "server.tools.call(args)"
+      ],
+      "correct": 1,
+      "explanation": "按本课 SDK 契约，App 用含 name 和可选 arguments 的对象调用 app.callServerTool，由主机代理 tools/call。编者注：方法可调用不代表请求获准；主机仍须执行来源、工具权限与用户批准检查。"
+    },
+    {
+      "id": "tool-ecosystem-q5",
+      "stage": "post",
+      "question": "综合课 Agent Skill 对 MCP tools 和 sandbox 有什么权限？",
+      "options": [
+        "用户显式调用后即可绕过批准",
+        "授予 SKILL.md 正文列出的所有工具",
+        "授予沙箱内用于查文档的只读网络访问",
+        "不提供权限；每项能力仍由主机适配器和策略授权"
+      ],
+      "correct": 3,
+      "explanation": "skill 提供过程；发现、调用、tool 暴露、授权、凭据和隔离仍由 host 及外部 runtime 边界执行。"
+    },
+    {
+      "id": "tool-ecosystem-q6",
+      "stage": "post",
+      "question": "哪种证据最能证明 telemetry 跨越了生产导出边界？",
+      "options": [
+        "要求每次工具调用都发 span 的 skill 指令",
+        "含 traceId 和父 span ID 的本地字典",
+        "设计审查中的预期 span 层级图",
+        "接收端 collector 中带 trace 与 parent 断言的数据"
+      ],
+      "correct": 3,
+      "explanation": "接收端数据及关联断言能验证被测 SDK、传播、导出、传输与 collector 路径，而本地对象或设计图只能证明构造或意图。编者注：单次接收不能证明所有事件均被导出，也不能代替采样、丢失率和敏感字段脱敏检查。"
+    }
   ]
 }

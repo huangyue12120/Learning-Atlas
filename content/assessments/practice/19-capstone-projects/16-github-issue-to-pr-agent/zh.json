@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/16-github-issue-to-pr-agent/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "7a21bf608f8a342e91d0c74c455e7b4b6aa57bde8e81f5b06c11522198974ae5"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "e6c6d7595a35985649431a4503e6bde2e398d917c7c8be0916aa8b768cec2536"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "生产环境如何触发异步云编码智能体？",
       "options": [
-        "标签或评论触发 webhook，再分发沙箱任务",
-        "人工上传仓库文件，再手动启动远程编辑任务",
-        "长期维持 SSH 连接，等待操作者逐条输入命令",
-        "由定时 cron 访问仓库，不处理 webhook 事件"
+        "由 issue 标签或 PR 评论触发的 GitHub webhook",
+        "手动把仓库压缩包上传到 Web 控制台",
+        "通过 SSH 长连接进入 VM 并轮询仓库",
+        "按固定间隔运行的定时 cron 任务"
       ],
       "correct": 0,
       "explanation": "webhook 将仓库事件转成一次有边界的任务，dispatcher 再分配 worker。人工上传和常驻 SSH 不对应本课的事件驱动流程。"
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "为什么使用短期 GitHub App 安装令牌，而非个人访问令牌？",
       "options": [
-        "PAT 在 GitHub 上没有创建 PR 的能力",
-        "短期、细权限、仓库范围受限，便于按任务使用",
-        "App 令牌可以绕过所有 GitHub API 限流",
-        "App 无需安装与授权，比 PAT 减少全部接入代码"
+        "个人访问令牌无法在沙箱 worker 内创建 PR",
+        "App 令牌可按任务限定权限且短期有效",
+        "App 可完全避免已安装仓库的 GitHub 速率限制",
+        "App 的认证和克隆配置比 PAT 更简单"
       ],
       "correct": 1,
       "explanation": "短期且仓库范围受限的凭据可降低每个 worker 的授权范围与泄漏窗口。它不代表免除速率限制，个人令牌也并非不能创建 PR。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "哪两项保护防止智能体覆盖 main？",
       "options": [
-        "在 worker 禁用 Git，完全依靠 API 修改主分支",
-        "分支保护禁止直推与强推，App 不获绕过权限",
-        "每次推送显示验证码，由模型自动识别并提交",
-        "克隆前加密仓库，解密后允许覆盖默认分支"
+        "禁用 worker 的 git，通过 REST contents API 提交",
+        "分支保护禁止直接推送，并且 App 不在绕过名单中",
+        "每次推送都要求 dispatcher 先完成人机验证码",
+        "克隆前加密仓库，密钥交由 dispatcher 持有"
       ],
       "correct": 1,
       "explanation": "分支规则必须与 App 的绕过设置配合，才能约束其推送行为。只声明规则却授予 App 绕过权会破坏保护目的。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "为什么在 worker 检查 `.github/workflows` 路径保护？",
       "options": [
-        "该目录是虚拟路径，必须先在 worker 中解析",
-        "App 无路径级授权，需检查拟议 diff 的允许列表",
-        "任何层面都无法限制路径，只能记录操作日志",
-        "工作流文件在仓库外，必须使用特殊传输协议"
+        "`.github/workflows` 是虚拟路径",
+        "App 权限不支持路径级范围，因此 worker 对 diff 路径做允许列表检查",
+        "任何形式的 App 令牌路径范围都无法实现",
+        "工作流存储在仓库外的组织设置中"
       ],
       "correct": 1,
       "explanation": "App 权限不能直接表达任意文件路径约束，因此 worker 在交付前检查 diff。该检查是附加门禁，不能靠扩大 App 权限替代。"
@@ -65,10 +65,10 @@
       "stage": "check",
       "question": "智能体循环结束后，创建 PR 前执行什么门禁？",
       "options": [
-        "让评审模型先重写 diff，不运行任何测试",
-        "循环一结束即创建 PR，留给维护者检查",
-        "运行 CI 和覆盖率门，超限回退标需评审",
-        "将结果直接强推 main，省去 PR 验证"
+        "评审模型在创建 PR 前重写 diff 并修复风格",
+        "PR 不做检查立即创建，随后由 GitHub 运行 CI",
+        "完整运行 CI 并计算覆盖率；出现回归时加上 needs-review 标签",
+        "本地单测通过后把仓库强制推送到 main"
       ],
       "correct": 2,
       "explanation": "课程把执行验证放在 PR 交付之前，并显式标注覆盖率风险。模型自评或直接推送没有提供同等测试证据。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "dispatcher 对每仓库每天实行哪组预算？",
       "options": [
-        "仅限制每次运行的回合数，不限制日费用",
-        "限制每仓库每日美元总额和 PR 数量",
-        "费用与 PR 数均不限，只限制并发数",
-        "仅限制单个任务的运行总时间"
+        "dispatcher 在配置中为每个循环设定轮数上限",
+        "每个 PR 的费用上限加上每仓库每日 PR 数量上限",
+        "不限制 PR 数量和费用，只受 GitHub 速率限制",
+        "只对每个任务设置墙钟时间上限"
       ],
       "correct": 1,
       "explanation": "单任务费用与每日任务数量共同约束总体消耗。只限制回合数无法直接限制一天触发的大量独立任务。"
@@ -91,12 +91,12 @@
       "stage": "post",
       "question": "智能体提交的 PR 正文应包含什么？",
       "options": [
-        "理由、diff 摘要、trace、成本和回合数",
-        "只附源代码 diff，省略动机与执行证据",
-        "正文保持为空，让提交记录说明全部修改",
-        "只写生成的变更日志，省略成本和轨迹"
+        "只放 diff，因为评审者可在工单中查看理由",
+        "变更理由与摘要、执行 trace 链接、费用和轮数",
+        "留空正文，只加一个机器人标签",
+        "仅粘贴根据提交消息生成的变更日志"
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": "这些信息让评审者理解改动，并追溯执行与费用。原始 diff 或通用变更日志无法独立呈现完整任务证据。"
     }
   ]

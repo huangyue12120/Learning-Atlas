@@ -2,17 +2,17 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 16 - SIMD and GPU programming/00. why C++ and how ML frameworks work.md
+  path: chapter 19 - CUDA and GPU programming/00. why C++ and how ML frameworks work.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 5e21de55db77321c911bc322e9eb3f3fa88e692f8de803402ee44dfa6134156e
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 1517b114ed37fe416b238457cc35767b98892c66c67181cdfdcb61e748293d18
 status: reviewed
 ---
 # C++ 的作用与机器学习框架的实现
 
 *本书中的 `jnp.matmul`、`torch.nn.Linear` 和 `np.dot` 最终都会调用底层实现。许多计算由 C、C++、Fortran 或 CUDA 代码执行。本文介绍机器学习框架为何采用这种分层方式、Python 开发者需要掌握哪些 C++ 基础、什么情况下值得编写自定义内核，以及怎样把 C++ 函数接入 Python。*
 
-- 前 15 章里，你用 Python 导入 JAX、调用 `jax.grad`、编写训练循环并构建模型。代码看起来都在 Python 中运行；矩阵运算等密集计算通常由底层原生代码执行。
+- 前 18 章里，你用 Python 导入 JAX、调用 `jax.grad`、编写训练循环并构建模型。代码看起来都在 Python 中运行；矩阵运算等密集计算通常由底层原生代码执行。
 
 - 在 PyTorch 中写 `output = model(input)`，或在 JAX 中写 `output = jnp.matmul(W, x)` 时，Python 层负责调用框架接口和组织运算。具体工作随框架和执行模式而异：PyTorch 的即时执行会逐个分派运算；JAX 的 `jax.jit` 会先追踪函数，再交给 XLA 编译。C++、CUDA 等原生后端负责执行许多底层操作。
 
@@ -195,7 +195,7 @@ if (counts.count("hello")) { }  // check existence
 
 4. **适配尚未得到框架支持的硬件**：例如 Cerebras、Groq 等新型加速器可能需要专用内核，或需要先为框架添加后端支持。
 
-- 对前两类需求，**Triton**（第 16 章文件 05）通常比直接编写 CUDA C 容易。只有当 Triton 无法表达所需运算或无法满足约束时，再考虑 CUDA C。
+- 对前两类需求，**Triton**（本章第 03 篇）通常比直接编写 CUDA C 容易。只有当 Triton 无法表达所需运算或无法满足约束时，再考虑 CUDA C。
 
 ## 把 C++ 接入 Python
 
@@ -291,15 +291,16 @@ y = custom_ops.custom_gelu(x)
 
 - JAX 可以通过 XLA custom call 接入 C/C++ 函数；你需要向 XLA 注册函数并处理数据约定，过程比 pybind11 更复杂。
 
-- 多数 JAX 用户可以先考虑 **Pallas**（第 16 章文件 05）。它提供类似 Python 的内核编写方式，并由 JAX/XLA 编译，适合在 JAX 生态内编写 GPU 内核。
+- 多数 JAX 用户可以先考虑 **Pallas**（本章第 03 篇）。它提供类似 Python 的内核编写方式，并由 JAX/XLA 编译，可在 JAX 生态内编写 GPU 和 TPU 内核。
 
 ## 本章脉络
 
-- 本文介绍了 Python 接口与底层硬件之间的执行层。后续文件依次讨论：
-    - **文件 01**：CPU、GPU 架构和内存系统
-    - **文件 02–03**：CPU SIMD 编程，包括 ARM NEON 和 x86 AVX
-    - **文件 04**：用 CUDA 编写运行在 GPU 上的程序
-    - **文件 05**：Triton、Pallas 等更高层的 GPU 内核编程工具
+- 本文介绍了 Python 接口与底层硬件之间的执行层。后续各篇继续深入硬件与内核软件栈。
+- **第 01 篇**介绍 CPU 执行、SIMD 向量单元、屋顶线模型与芯片架构。
+- **第 02 篇**介绍 GPU 架构和 CUDA，从 warp、共享内存分块到 Hopper 与 Blackwell 原语。
+- **第 03 篇**介绍以 Python 为先的内核 DSL 与专用芯片，包括 Triton、ThunderKittens、CuTe DSL、TileLang、Google TPU 和 JAX Pallas。
+- **第 04 篇**介绍跨平台 GPU 计算，包括 Vulkan、WebGPU、Apple Metal/MLX 和 AMD ROCm/HIP。
+- **第 05–07 篇**提供 19 个可编译 CUDA 实作教程，覆盖向量、统计、矩阵、稀疏内核、深度学习和强化学习；本地 Python 学习路径通过上游追溯这些非 Python 实作。
 
 - 抽象层次大致从 C++ 内在函数、CUDA、Triton/Pallas 到 JAX/PyTorch 逐步升高。低层接口提供更多控制，也要求你处理更多实现细节；高层接口会替你管理更多步骤。
 
@@ -377,6 +378,34 @@ PYBIND11_MODULE(my_relu, m) {
 ```python
 # test_relu.py — run after compiling the C++ module above
 import numpy as np
+import torch
+import time
+import my_relu  # the compiled C++ module
+
+x = np.random.randn(10_000_000).astype(np.float32)
+x_torch = torch.from_numpy(x)
+
+# C++ ReLU
+start = time.time()
+for _ in range(100):
+    y_cpp = my_relu.relu(x)
+cpp_time = (time.time() - start) / 100
+
+# PyTorch ReLU
+start = time.time()
+for _ in range(100):
+    y_torch = torch.relu(x_torch)
+torch_time = (time.time() - start) / 100
+
+print(f"C++ ReLU:     {cpp_time*1000:.2f} ms")
+print(f"PyTorch ReLU: {torch_time*1000:.2f} ms")
+print(f"Match: {np.allclose(y_cpp, y_torch.numpy())}")
+```
+
+
+```python
+# test_relu.py — run after compiling the C++ module above
+import numpy as np
 import time
 import my_relu  # the compiled C++ module
 
@@ -398,7 +427,6 @@ print(f"C++ ReLU:   {cpp_time*1000:.2f} ms")
 print(f"NumPy ReLU: {np_time*1000:.2f} ms")
 print(f"Match: {np.allclose(y_cpp, y_np)}")
 ```
-
 
 3. 在行优先存储的矩阵上，分别按行和按列遍历并比较速度。按行访问通常连续读取内存；按列访问会跨越较大的步长。这个示例比较的是访问顺序，不是行优先存储与列优先存储两种矩阵布局；实测差异还会受到缓存、编译器和处理器影响。
 
@@ -444,3 +472,5 @@ int main() {
     return 0;
 }
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2019%20-%20CUDA%20and%20GPU%20programming/00.%20why%20C%2B%2B%20and%20how%20ML%20frameworks%20work.md)中追溯。

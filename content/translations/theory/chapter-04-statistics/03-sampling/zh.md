@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 04 - statistics/03. sampling.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 5d0f6c44422854b60f9027fa8411be8c54e78f08e827e9f0e5216e39e0f9f56d
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 817e2b3b41967ced7934226956c1a3b973cce219369d8b372b244bab930af9fa
 status: reviewed
 ---
 # 抽样
@@ -60,7 +60,7 @@ status: reviewed
 - **标准误**是抽样分布的标准差：
 
 $$SE = \frac{\sigma}{\sqrt{n}}$$
-- 标准误随 $n$ 增大而减小。样本越大，估计通常越精确；样本量增加到原来的 4 倍，标准误减半。**编者注：**若总体标准差 $\sigma$ 未知，通常用样本标准差估计。
+- 标准误随 $n$ 增大而减小。样本越大，估计通常越精确；样本量增加到原来的 4 倍，标准误减半。**编者注：**这里 $SE=\sigma/\sqrt n$ 对应独立同分布或有放回抽样。有限总体无放回抽样还需有限总体修正，聚类或相关观测也会改变标准误；若总体标准差 $\sigma$ 未知，通常用样本标准差估计。
 
 - **中心极限定理（CLT）**是统计学的重要结果之一。在独立同分布且方差有限等条件下，无论总体分布形状如何，样本量增大时，样本均值的分布会趋近正态分布。
 
@@ -85,7 +85,35 @@ $$\bar{X} \approx \text{Normal}\!\left(\mu, \frac{\sigma^2}{n}\right)$$
 
 ## 编程任务（使用 Colab 或笔记本）
 
-1. 通过可视化展示 CLT：从高度偏斜的分布中抽取样本，计算样本均值，并观察均值的直方图逐渐变为钟形曲线。
+1. 通过可视化展示 CLT：从高度偏斜的分布中抽取样本，计算样本均值，并观察均值的直方图逐渐变为钟形曲线。**编者注：**JAX 版本生成总体后继续复用同一个 `key`，各样本量又重复对它调用相同的 `split`，因此不能把不同面板当作彼此独立的随机实验。独立实验应使用持续拆分且不重复消费的键；这里保留上游代码供对照，未将其作为独立重复模拟的验证结果。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+torch.manual_seed(0)
+
+# Exponential distribution (very skewed)
+population = torch.distributions.Exponential(1.0).sample((100_000,))
+
+fig, axes = plt.subplots(1, 4, figsize=(14, 3))
+sample_sizes = [1, 5, 30, 100]
+
+for ax, n in zip(axes, sample_sizes):
+    idx = torch.randint(0, len(population), (2000, n))
+    means = population[idx].mean(dim=1)
+    ax.hist(means.numpy(), bins=40, color="#3498db", alpha=0.7, density=True)
+    ax.set_title(f"n = {n}")
+    ax.set_xlim(0, 4)
+
+fig.suptitle("CLT: sample means become normal as n increases", fontsize=13)
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -111,7 +139,42 @@ plt.tight_layout()
 plt.show()
 ```
 
-2. 比较简单随机抽样与分层抽样的差异。创建一个具有不同组别的总体，并展示分层抽样在估计中的方差更低。
+2. 比较简单随机抽样与分层抽样的差异。创建一个具有不同组别的总体，并展示分层抽样在估计中的方差更低。**编者注：**这里两组规模相等、均值相差较大，每组抽取相同数量；方差降低的结论针对这项设计，不能推广到任意分层与样本分配。一般分层估计还须按各层总体占比加权。JAX 版本生成第一组后又拆分同一个已使用的键，同样应与前述键复用限制一起理解。
+**PyTorch**
+
+```python
+import torch
+
+torch.manual_seed(42)
+
+# Population: two distinct groups
+group_a = torch.randn(500) + 10   # mean ~10
+group_b = torch.randn(500) + 20   # mean ~20
+population = torch.cat([group_a, group_b])
+
+# Simple random sampling: 1000 trials, sample size 20
+srs_means = torch.tensor([
+    population[torch.randperm(len(population))[:20]].mean().item()
+    for _ in range(1000)
+])
+
+# Stratified sampling: 10 from each group
+strat_means = torch.tensor([
+    torch.cat([
+        group_a[torch.randperm(len(group_a))[:10]],
+        group_b[torch.randperm(len(group_b))[:10]],
+    ]).mean().item()
+    for _ in range(1000)
+])
+
+print(f"Simple Random - Mean: {srs_means.mean():.3f}, Std: {srs_means.std(correction=0):.3f}")
+print(f"Stratified    - Mean: {strat_means.mean():.3f}, Std: {strat_means.std(correction=0):.3f}")
+reduction = (1 - strat_means.var(correction=0) / srs_means.var(correction=0)) * 100
+print(f"Stratified sampling reduced variance by {reduction:.1f}%")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -147,6 +210,36 @@ print(f"Stratified sampling reduced variance by {(1 - strat_means.var()/srs_mean
 ```
 
 3. 探讨样本量对标准误的影响。绘制标准误随样本量的变化，并核对 $1/\sqrt{n}$ 的关系。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+torch.manual_seed(7)
+population = torch.randn(50_000) * 10 + 50
+
+sample_sizes = [5, 10, 20, 50, 100, 200, 500, 1000]
+std_errors = []
+
+for n in sample_sizes:
+    idx = torch.randint(0, len(population), (500, n))
+    means = population[idx].mean(dim=1)
+    std_errors.append(means.std(correction=0).item())
+
+plt.figure(figsize=(8, 4))
+plt.plot(sample_sizes, std_errors, "o-", color="#e74c3c", label="Observed SE")
+theoretical = population.std(correction=0) / torch.sqrt(torch.tensor(sample_sizes, dtype=torch.float32))
+plt.plot(sample_sizes, theoretical.numpy(), "--", color="#3498db", label="σ/√n (theoretical)")
+plt.xlabel("Sample size (n)")
+plt.ylabel("Standard error")
+plt.legend()
+plt.title("Standard error shrinks with larger samples")
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -176,3 +269,5 @@ plt.legend()
 plt.title("Standard error shrinks with larger samples")
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2004%20-%20statistics/03.%20sampling.md)中追溯。

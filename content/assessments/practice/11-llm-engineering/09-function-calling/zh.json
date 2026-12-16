@@ -3,15 +3,75 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/11-llm-engineering/09-function-calling/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "f6ba8822c7339b3e9dc795081a5fafa17ae436b9e7c2971861cf1a1b43fa92e1"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "d367f5a077760f5d9a1a4a0778789414d4f9215cb0fd458911d3602b6d6d3634"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"function-calling-11-1","stage":"pre","question":"LLM 能真正执行函数或访问外部系统吗？","options":["不能——LLM 只能生成描述要调用哪个函数的文本（通常是 JSON），真正执行必须由你的代码完成","LLM 通过 embedding 执行函数","只有 GPT-4 能执行函数","可以，LLM 能直接调用 API"],"correct":0,"explanation":"LLM 只生成 token。所谓“调用函数”时，模型输出包含函数名和参数的 JSON；应用代码解析它、执行真正函数，再把结果发回模型。"},
-    {"id":"function-calling-11-2","stage":"pre","question":"function calling 中的 tool schema 是什么？","options":["API endpoint URL","数据库 schema","模型架构图","描述函数名称、参数、类型和用途的 JSON，告诉模型有哪些工具可用"],"correct":3,"explanation":"工具 schema 向模型描述函数名、参数名和类型、每个参数的含义以及返回值。模型据此决定何时调用工具和如何填写参数。"},
-    {"id":"function-calling-11-3","stage":"post","question":"多轮 function calling 的标准循环是什么？","options":["一次调用所有函数","模型在内部执行函数","发送消息 → 模型请求工具调用 → 执行函数 → 发回结果 → 模型生成最终回答（需要时重复）","把完整对话一次解析成 batch"],"correct":2,"explanation":"流程是：发送用户消息和工具 schema；模型返回工具调用请求；应用执行函数；把工具响应发回；模型生成下一轮回答或再次请求工具。"},
-    {"id":"function-calling-11-4","stage":"post","question":"如何防止无限工具调用循环？","options":["使用更快的模型","设置工具调用的最大迭代次数并实现超时，达到限制就中断循环","第一次调用后删除所有工具 schema","function calling 不会产生无限循环"],"correct":1,"explanation":"模型可能不断调用永远找不到结果的工具。生产系统应设置最大轮数（例如 10 轮）和总超时，避免失控循环。"},
-    {"id":"function-calling-11-5","stage":"post","question":"为什么工具 schema 中的参数名和描述要清晰具体？","options":["模型会依据描述决定调用哪个工具以及如何填写参数；含糊描述会导致工具选择和参数都错误","它们会提高响应速度","API 强制要求这样做","它们只让代码更易读"],"correct":0,"explanation":"模型会阅读工具描述来决定调用方式。例如只有“q”不如“search_query：要在知识库中查找的用户搜索词”清楚，后者能显著减少错误调用。"}
+    {
+      "id": "function-calling-11-1",
+      "stage": "pre",
+      "question": "LLM 能真正执行函数或访问外部系统吗？",
+      "options": [
+        "模型输出调用请求，通常包括函数名和 JSON 参数，由应用或工具运行时执行",
+        "模型通过嵌入把函数名映射为例程并直接执行",
+        "只有 GPT-4 可直接执行函数，其他模型没有工具训练",
+        "模型生成词元时能直接从神经网络内部发起 API 请求"
+      ],
+      "correct": 0,
+      "explanation": "模型产生工具调用请求，宿主应用或服务端工具运行时负责校验、执行并返回结果。编者注：托管产品可能代为执行工具，但不是模型权重本身在执行外部函数；请求必须经过参数、身份与权限检查，不能把生成的调用视为授权。"
+    },
+    {
+      "id": "function-calling-11-2",
+      "stage": "pre",
+      "question": "function calling 中的 tool schema 是什么？",
+      "options": [
+        "应用执行远端工具时调用的 API 端点 URL",
+        "保存用户每轮工具调用历史的数据库结构",
+        "显示哪些网络层负责选择和路由工具的模型架构图",
+        "提供给模型的函数名、参数及用途等 JSON 描述"
+      ],
+      "correct": 3,
+      "explanation": "工具 schema 描述可用函数、参数类型及语义，帮助模型选择工具和填写参数。编者注：返回值可由说明或协议另行描述，不是所有接口都有同样字段；schema 不等于实际实现或权限控制，应用仍须校验并限制可执行操作。"
+    },
+    {
+      "id": "function-calling-11-3",
+      "stage": "post",
+      "question": "多轮 function calling 的标准循环是什么？",
+      "options": [
+        "第一次回复前执行全部函数，再把汇总结果交给模型",
+        "模型在提供商服务器内部执行函数，只返回最终答案",
+        "发送消息、模型请求工具、执行、返回结果、模型继续回答或调用",
+        "把整段对话一次解析成批次，同时执行文本中的全部函数调用"
+      ],
+      "correct": 2,
+      "explanation": "典型循环为消息及工具定义、调用请求、受控执行、工具结果、后续模型响应，必要时重复。编者注：工具结果是外部输入，可能携带错误或注入内容；须保持调用关联和信任边界，不应自动把结果当作高优先级指令。"
+    },
+    {
+      "id": "function-calling-11-4",
+      "stage": "post",
+      "question": "如何防止无限工具调用循环？",
+      "options": [
+        "使用更快模型，让每次迭代在循环变长前结束",
+        "设定最大工具调用轮数及超时，达到限制就停止",
+        "首次调用后删除全部 schema，禁止之后再用工具",
+        "每个工具只能调用一次，因此不可能出现无限循环"
+      ],
+      "correct": 1,
+      "explanation": "用最大轮数、总时间与费用预算限制循环，在达到上限时返回可观察的停止状态。编者注：示例的 10 轮不是通用值；外层检查不能中断已经阻塞的工具，工具本身还需超时、取消与副作用控制，重试不能造成重复扣款等操作。"
+    },
+    {
+      "id": "function-calling-11-5",
+      "stage": "post",
+      "question": "为什么工具 schema 中的参数名和描述要清晰具体？",
+      "options": [
+        "模型依赖这些信息选工具和填参数，含糊描述容易造成错误调用",
+        "模型生成短名字更快，因此描述能提高响应速度",
+        "API 强制拒绝缺少任何参数描述的 schema",
+        "只为以后维护应用的开发者提高代码可读性"
+      ],
+      "correct": 0,
+      "explanation": "清楚说明参数含义、单位和约束，有助于模型把用户需求映射为正确调用。编者注：描述效果需测试，不能保证不误用工具；程序还应强制类型、取值和权限规则，不能只依赖提示中的文字限制。"
+    }
   ]
 }

@@ -1,0 +1,42 @@
+{
+  "13-tools-and-protocols/14-mcp-apps": {
+    "mcp-apps-q1": {"options": ["只在工具调用的最终文本结果中", "主机持有的独立 HTTP GET 流中", "随每个请求发送的 MCP session cookie 中", "tools/list 返回的工具定义中"], "explanation": "工具定义中的嵌套 _meta.ui.resourceUri 可让主机在调用前加载和审查 UI。编者注：预加载不等于信任；仍须隔离 iframe、限制来源与权限，并将 UI 资源和工具描述视为不可信输入。"},
+    "mcp-apps-q2": {"options": ["notifications/initialized", "首次响应返回的 Mcp-Session-Id 头", "每个请求的 io.modelcontextprotocol/clientCapabilities.extensions", "接受发现结果中的所有 ui:// resource"], "explanation": "本课 target 快照通过逐请求能力声明选择性启用扩展。编者注：客户端声明支持不代表同意执行每个应用或授予数据访问；主机仍应逐项审查来源和权限。"},
+    "mcp-apps-q3": {"options": ["主机与服务端之间的协议级会话", "为应用 iframe 来源注册 OAuth 客户端", "iframe 与主机间的 Apps postMessage bridge", "服务端事件使用的 Streamable HTTP GET 通道"], "explanation": "ui/initialize 初始化 Apps bridge 方言，不是 MCP 核心握手。编者注：消息桥接需要校验来源、消息类型和调用权限，不能把能建立 bridge 等同于 iframe 获得主机权限。"},
+    "mcp-apps-q4": {"options": ["无 resultType、无缓存策略，并由主机应用设置宽松 CSP", "resultType complete、有界 ttlMs、public cacheScope 和默认拒绝的 CSP", "把 session token 嵌入 HTML，使用 private 缓存", "无限 ttlMs、public 缓存和脚本通配 CSP"], "explanation": "对确为用户无关的随包 UI，完整结果、明确的有界缓存提示和收窄 CSP 易于审查。编者注：public 只适用于无用户特定内容且确实可公开共享的响应；CSP 也不是 iframe 隔离的替代品，实际策略仍须按客户端和规范验证。"},
+    "mcp-apps-q5": {"options": ["在两个独立 frame 打开两个资源", "优先 header 并忽略 body URI", "优先 body 并忽略 header 名称", "返回 HTTP 400 与 JSON-RPC 错误 -32020"], "explanation": "路由 header 和请求 body 不一致时，应在检查版本或功能策略前拒绝，避免歧义路由。编者注：这是该 target 传输契约的具体错误码，不可视作其他版本的普遍规则；错误响应还应避免泄露跨主体资源信息。"},
+    "mcp-apps-q6": {"options": ["把 HTML 当可信主机界面返回并跳过沙箱 iframe", "保留普通文本或结构化输出，并省略 UI 绑定", "创建隐藏 session 后重试", "自动授予扩展并在聊天中渲染 UI"], "explanation": "可选 UI 扩展不应令未协商它的客户端无法使用工具，故退回非 UI 输出。编者注：fallback 内容仍须经过适当转义与安全处理；不能把工具输出直接作为可信 HTML 渲染。"}
+  },
+  "13-tools-and-protocols/15-mcp-security-tool-poisoning": {
+    "mcp-tool-security-q1": {"options": ["自报 clientInfo 字段都不能作为认证身份", "clientInfo.name", "clientInfo.version", "每次请求发送的 clientCapabilities"], "explanation": "clientInfo 与能力是协议元数据，不是认证证据。编者注：授权应绑定由受信认证过程建立的主体，不能仅因某字段每次都出现就视为可信。"},
+    "mcp-tool-security-q2": {"options": ["工具服务器展示名及批准日期", "当前 session ID 和批准请求时间", "包含描述、schema 与注解的规范化完整 descriptor", "目录中显示的工具名与服务器名"], "explanation": "固定完整 descriptor 可检测 schema、注解或描述变更，而不只是描述变化。编者注：规范化需明确字段、顺序与版本；哈希只能检测变化，批准策略仍需重新评估变更是否安全。"},
+    "mcp-tool-security-q3": {"options": ["让模型根据描述推断正确服务器", "每次随机选一个后端并缓存", "使用稳定限定名，例如 notes.search 与 issues.search", "保留最后发现的工具并丢弃前一个"], "explanation": "稳定限定名使路由、批准、审计和 header 校验指向明确工具。编者注：限定名映射须由网关控制，不能从模型生成的名称推断权限。"},
+    "mcp-tool-security-q4": {"options": ["elicitation: {} 表示隐含支持，或显式 elicitation: {form: {}}", "任意非空 extensions 对象，不论包含哪些键", "只接受启用 form 的协议 session", "仅声明 elicitation.url"], "explanation": "本课 target 能力形状中，空 elicitation 对象或显式 form 声明都支持表单；仅有 URL 支持不够。编者注：这是该协议快照的声明规则，服务端仍须检查当前请求能力，不可从旧请求推断。"},
+    "mcp-tool-security-q5": {"options": ["选择响应的缓存范围", "替代 OAuth 并证明后续请求的用户身份", "防止客户端篡改状态或将确认用于另一操作", "缩小 JSON 以减少传输成本"], "explanation": "requestState 经不可信对端往返，完整性保护和参数绑定可发现篡改及上下文变化。编者注：还需验证主体、阶段、过期和原子一次性 nonce；requestState 不能替代 OAuth 或每次请求的授权。"},
+    "mcp-tool-security-q6": {"options": ["信任 clientInfo，先执行，之后审计", "将声明能力视为操作权限，再认证", "认证、校验请求与 header、检查能力兼容性、授权，再执行", "创建 session、按发现顺序路由、授权后执行"], "explanation": "先解析线上消息并认证，再检查能力是否兼容、验证权限，最后才执行副作用操作。编者注：能力声明不是权限；审计也不能替代执行前授权。"}
+  },
+  "13-tools-and-protocols/16-mcp-security-oauth-2-1": {
+    "mcp-oauth-q1": {"options": ["在 URL 中放 access token", "Mcp-Session-Id", "Client ID Metadata Documents", "Dynamic Client Registration"], "explanation": "本课 target 授权配置偏好 CIMD，DCR 作为兼容路径而非默认新注册方式。编者注：这是课程快照中的 profile 结论；生产部署须查实际授权服务器支持、客户端标识验证及规范版本。"},
+    "mcp-oauth-q2": {"options": ["web", "stateless", "native", "confidential"], "explanation": "带 loopback redirect 的桌面客户端归为 native。编者注：application_type 分类不意味着客户端可保密嵌入共享 secret；公有原生客户端应采用适当授权码与 PKCE 流程。"},
+    "mcp-oauth-q3": {"options": ["规范化后只比较 hostname", "存为 clientInfo 并用作注册标签", "PKCE 成功后忽略", "使用响应前与已记录的 issuer 精确比较"], "explanation": "RFC 9207 的 issuer 检查可防授权响应在不同 issuer 之间混淆；应对照重定向前记录的 issuer。编者注：不能因 PKCE 验证成功就省略 issuer 绑定。"},
+    "mcp-oauth-q4": {"options": ["注册凭据按 issuer，access token 按 issuer 与 resource", "所有注册和 token 使用一个全局客户端名", "只按服务器展示名复用", "按协议 session ID 存储"], "explanation": "按 issuer 与 resource audience 隔离可避免凭据跨安全权威或受众复用。编者注：展示名不是安全标识；token 缓存还须尊重过期、scope、撤销和安全存储要求。"},
+    "mcp-oauth-q5": {"options": ["未获用户授权就把 notes:delete 加进本地 token scope", "解释所需 scope、取得同意、完成授权，再用新请求 ID 重试", "把 MCP token 转交下游 API 并在那里重试删除", "忽略 challenge，以相同 token 和 ID 重试"], "explanation": "step-up 应先得到具有所需授权的新 token，再安全重试操作。编者注：用户拒绝时不得执行；重试前应确认操作幂等性或使用业务幂等键，避免不确定结果导致重复副作用。"},
+    "mcp-oauth-q6": {"options": ["https://notes.example.com/.well-known/oauth-protected-resource/mcp", "https://auth.example.com/.well-known/oauth-protected-resource", "https://notes.example.com/.well-known/oauth-protected-resource", "https://notes.example.com/mcp/.well-known/oauth-protected-resource"], "explanation": "本题按 RFC 9728 对含路径的受保护资源构造 well-known metadata URI，资源路径 /mcp 保留在 well-known 段之后。编者注：必须按 RFC 的具体插入规则构造和验证；不应以 hostname 猜测或删除资源路径。"}
+  },
+  "13-tools-and-protocols/17-mcp-gateways-and-registries": {
+    "mcp-gateway-q1": {"options": ["每个后端一个 Mcp-Session-Id，并映射客户端 session", "复用客户端上一次 HTTP 连接", "每客户端独立 GET 事件流", "不保留协议 session；每个请求携带校验和路由所需信息"], "explanation": "按本课 MCP 2026-07-28 快照，普通请求自包含，可由任一健康网关实例处理。编者注：这不排除网关为应用任务或缓存使用持久存储；不得将任务状态偷换成协议 session，也不得把具体版本结论普遍化。"},
+    "mcp-gateway-q2": {"options": ["public", "global", "private", "session"], "explanation": "按主体过滤的工具列表须避免跨授权上下文共享，通常应使用 private 范围。编者注：缓存键仍应绑定可信主体及相关权限，权限变化时失效；仅标 private 不保证授权正确。"},
+    "mcp-gateway-q3": {"options": ["先打开独立 GET 流，再经其转发 body", "原样复制外层 bearer token 与 session ID", "把外层 JSON-RPC ID 当后端持久状态", "创建带网关客户端元数据和中介能力的新自包含请求"], "explanation": "网关作为后端客户端，需创建独立有效请求并只传递经授权的上下文。编者注：不能盲目转交外层凭据；应执行令牌受众与权限检查、能力中介和审计，并管理新旧 request ID 关联。"},
+    "mcp-gateway-q4": {"options": ["校验记录结构，并与独立验证的发布者、来源、策略及批准状态结合", "把 Registry 发布视为已完成安全审查", "将任意记录字段的验证声明复制为批准状态", "名称看起来熟悉便信任并批准路由"], "explanation": "server.json 是发布元数据；来源证明及网关自身的准入决定仍需独立验证。编者注：字段存在不等于声明真实，签名、发布者、制品摘要和策略版本都须核验。"},
+    "mcp-gateway-q5": {"options": ["通过 POST subscriptions/listen 并以 SSE 响应", "通过 resources/subscribe", "通过带 Last-Event-ID 的独立 GET", "通过 notifications/initialized"], "explanation": "按本课 target 的现代 Streamable HTTP 设计，长生命周期列表变更通过 subscriptions/listen 请求取得 SSE 响应。编者注：这是版本绑定的传输规则，不代表所有 MCP 服务器提供该扩展；流中事件仍须关联已授权订阅。"},
+    "mcp-gateway-q6": {"options": ["最终输出用 tasks/result，轮询用 tasks/status", "重连后用 tasks/list 恢复会话中的全部任务", "以 taskId 作为 Mcp-Name 路由 tasks/get、tasks/update、tasks/cancel", "把任务存进 Mcp-Session-Id 并按该头路由"], "explanation": "本课 target 扩展以 taskId 路由 get、update 和 cancel 请求。编者注：句中“当前”仅指冻结快照；任务 ID 必须按主体鉴权，不能将不可猜测性当授权。"}
+  },
+  "13-tools-and-protocols/18-mcp-auth-production": {
+    "mcp-auth-production-q1": {"options": ["只在本地改 audience 后复用 token", "为新 issuer 独立注册，并按 issuer 隔离凭据", "resource URL 未变所以复用全部凭据", "按工具名而非 issuer 存储"], "explanation": "客户端标识与注册凭据属于签发它们的授权服务器；issuer 改变需独立注册，token 还按 issuer 和 resource audience 缓存。编者注：不得通过本地改写 token audience 获得授权；缓存也需检查 scope、有效期和撤销。"},
+    "mcp-auth-production-q2": {"options": ["对每个请求执行 RFC 7591 DCR", "从客户端 HTTPS URL 提供 Client ID Metadata Document", "用协议 session 保存一个全局客户端 ID", "在每个桌面客户端嵌入共享 client secret"], "explanation": "本课 MCP 2026-07-28 授权 profile 优先使用 HTTPS client identifier 对应的 CIMD 元数据，DCR 作为兼容路径。编者注：这是 target profile 的结论，部署时仍需核对授权服务器实现、HTTPS 文档真实性和客户端注册策略。"},
+    "mcp-auth-production-q3": {"options": ["Mcp-Session-Id", "通配 redirect URI", "application_type 设为 native", "可重复使用的 bearer token"], "explanation": "DCR 兼容请求应把 loopback 桌面客户端声明为 native，而不是 web。编者注：分类正确不替代精确 redirect URI 校验、PKCE 或安全的本地回调处理。"},
+    "mcp-auth-production-q4": {"options": ["防止将授权码发送到错误 token endpoint", "避免每次 issuer 轮换都刷新 JWKS", "以 issuer discovery 替代 PKCE", "在 token 请求前据此选择 server/discover 工具"], "explanation": "在兑换前验证 RFC 9207 iss 可防授权服务器混淆，并与 PKCE 共同保护授权流程。编者注：issuer 必须和授权开始时记录的值匹配，不能从响应自身重新学习预期 issuer。"},
+    "mcp-auth-production-q5": {"options": ["在 Mcp-Session-Id 下缓存到 DELETE 或 token 过期", "把授权放入 server/discover 供以后复用", "在 SSE 连接状态中缓存至重连", "不把授权作为协议 session 决策缓存；逐请求校验 bearer token"], "explanation": "本课 target 的无状态传输要求每个请求独立通过授权边界，检查身份、audience、有效期和 scope。编者注：服务端可采用安全的 token introspection 缓存等实现优化，但缓存需严格满足撤销与失效要求；答案指不依赖协议 session 继承授权。"},
+    "mcp-auth-production-q6": {"options": ["检查目标发现 metadata，并端到端核对 PKCE、issuer、注册与 resource 绑定", "将旧课程厂商表应用到表列的所有服务器", "接受产品页的 OAuth 支持声明", "登录成功但不检查 token audience"], "explanation": "能力因部署和版本而异，目标服务器发现到的 metadata 是具体契约的一部分，还需端到端验证 issuer 与 audience。编者注：发现文档本身也不是信任证明；应通过可信传输、签发方校验、PKCE 和资源服务器实际授权测试。"}
+  }
+}

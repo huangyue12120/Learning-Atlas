@@ -4,8 +4,8 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: d6739f6d381b52f29717d3f038dc3b956675be7c025814d7f490eb41598f6c8f
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 38d2d160f5efb148462a91a27cf8cfc95ce50d766421e7d7a37cc4828812d7df
 status: reviewed
 ---
 
@@ -69,7 +69,7 @@ status: reviewed
 
 ### 美国 CAISI（2025 年 6 月）
 
-特朗普政府将 NIST 的 AI Safety Institute 转变为人工智能标准与创新中心。根据万斯副总统在巴黎 AI 行动峰会的讲话，政策转向“促进增长的 AI 政策”。减少对部署前评估的强调，转而强调标准与创新支持，成为欧盟人工智能法案监管路线的国内制衡力量。
+特朗普政府将 NIST 的 AI Safety Institute 转变为人工智能标准与创新中心。根据万斯副总统在巴黎 AI 行动峰会的讲话，政策转向“促进增长的 AI 政策”。减少对部署前评估的强调，转而强调标准与创新支持，成为欧盟人工智能法案监管路线的国内制衡力量。2026 年，NIST 再次将其更名为超级智能创新与标准推进中心（Center for Advancing Innovation and Standards for Super Intelligence，CAISSI）。
 
 ### 韩国《人工智能基本法》
 
@@ -128,7 +128,7 @@ an-eu-act-timeline
 | GPAI | “通用人工智能” | 大型基础模型；系统性风险子集承担额外义务 |
 | 第 50 条 | “透明度义务” | AI 生成内容标注，自 2026 年 8 月起适用 |
 | 英国 AISI | “AI Security Institute” | 2025 年 2 月更名，聚焦更狭义的前沿安全 |
-| CAISI | “美国 AI 标准中心” | 2025 年 6 月由 AI Safety Institute 更名而来，采取促进增长的路线 |
+| CAISI | “美国 AI 标准中心” | 2025 年 6 月由 AI Safety Institute 更名而来，采取促进增长的路线；2026 年更名为 CAISSI |
 | 韩国《人工智能基本法》 | “MSIT 横向监管” | 亚洲首部综合 AI 法律，2026 年 1 月生效 |
 | 系统性风险 GPAI | “1e25 FLOP 阈值” | 具有额外义务的层级，估计约束 5–15 家公司 |
 

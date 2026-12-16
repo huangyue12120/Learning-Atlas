@@ -3,14 +3,14 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/14-agent-engineering/01-the-agent-loop/docs/en.md
-  revision: 7c3323508a5186739feecd76838ba1ae962c736f
-  sha256: 5f40298b9c1cbabd41a85ede8679c80c55b9a6c9ed92ac661ecd1f9aba18b83e
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: bedde2d42a1bdfdba1e8fc12964d4ec2bc70a848e2ac8e8473d11850a9220f42
   anchor:
     heading: The Concept
     slug: the-concept
 card:
   title: Agent loop 与自回归决策
-  summary: 在把 thought、tool call、observation 逐轮接回上下文时，用高级文本生成理论核对条件生成、采样和反馈轨迹的关系。
+  summary: 在把 thought、tool call、observation 逐轮接回上下文时，用高级文本生成理论理解自回归条件生成与采样；工具结果回写、停止条件及安全边界以实践课程为依据。
   context: "本课把模型输出、工具结果和下一轮输入串成循环；理解自回归条件生成，才能解释每一步为何依赖此前的轨迹。"
   intuition: "模型每次只生成当前序列的下一个片段，但上下文会携带之前的行动与观察；智能体循环就是不断扩展这条条件生成序列。"
   key_points:
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/05. advanced text generation.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 88d96b617b14ea399f3e1806f8ca281a8215a43486dc366d24ad62da99c53303
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 2c7925b6e0db823584255db0d4fb15c626b9429c442eff8c5d7458023b6b5a5c
   anchor:
     heading: Advanced Text Generation
     slug: advanced-text-generation

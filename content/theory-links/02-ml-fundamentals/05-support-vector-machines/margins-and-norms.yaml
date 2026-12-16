@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/02-ml-fundamentals/05-support-vector-machines/docs/en.md
-  revision: 3f9715c62a3bedcffb68a260f1a65ee2dd9cc10a
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: ffd0796857de5f9cfbcb5e5c5396f3d07c8379585fc271502d2b06a285b7999e
   anchor:
     heading: The maximum margin classifier
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 01 - vectors/03. norms and metrics.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: ec5f2e1e396e95094b93a329f68f65aa4c843aa44bd72b5724f673a0ea67e6bc
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: f64631d6362627a59b5267bc68dc1b15725b606d64a51055d7411800c9888d93
   anchor:
     heading: Metrics and Norms
     slug: metrics-and-norms

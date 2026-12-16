@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/48-distributed-fsdp-ddp/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "e565c174694bafeddf3d0ed65c27c0aeee67d7974421c0856c30bb47980f008b"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "c5eaae4c9f0a4e4e671a5901877a056eff574b616839f88b7b780c8e787ddc5c"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "从零实现 DDP 时，哪两项集合操作最关键？",
       "options": [
-        "前向前只做 reduce_scatter，不同步梯度",
-        "在前向和反向各加一次 barrier 即足够",
-        "每步只用 send/recv 交换单个激活值",
-        "初始化广播，反向后归约并平均梯度"
+        "仅 reduce_scatter。",
+        "前向前执行 barrier 保持 rank 同步，反向后 gather 汇集损失。",
+        "前向后 send、反向后 recv，由 rank 0 中继激活值给其他 rank。",
+        "构造时 broadcast 以同步参数，反向后 all_reduce 以平均梯度。"
       ],
       "correct": 3,
       "explanation": "初始化广播统一起点，梯度平均使各 rank 进行一致更新。二者配合保持数据并行的参数同步。"
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "为什么本课无需 CUDA 也能运行？",
       "options": [
-        "所有张量都只是 Python 列表形式的模拟",
-        "完全不使用 torch.distributed 的进程组",
-        "gloo 以 CPU 和 socket 建立真实进程组",
-        "只返回预设结果，未发生实际集合通信"
+        "它在单进程内用模拟张量复制数值，模拟各 rank 间的集合通信。",
+        "它完全不使用 torch.distributed，而用共享内存 numpy 数组平均梯度。",
+        "torch.distributed 自带 gloo 后端，可在普通 socket 上执行集合通信，因此 CPU worker 可组成真实进程组。",
+        "它是模拟 collective 的桩程序，打印的数字由演示脚本固定。"
       ],
       "correct": 2,
       "explanation": "课程用多进程与 gloo 执行实际集合通信。GPU 后端可沿用许多 API，但设备、后端和启动环境仍需相应配置。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "manual_all_reduce_matches_single_process 测试验证什么？",
       "options": [
-        "证明所有分布式训练都永远不需要 CUDA",
-        "证明这个优化器在任何任务上都必定收敛",
-        "没有可验证含义，只用于输出一行日志",
-        "等大分片的平均梯度与整批参考在容差内一致"
+        "broadcast 和 all_reduce 返回相同张量，因此可互换使用。",
+        "构造时广播后，每个 rank 的优化器都收敛到相同损失。",
+        "CUDA kernel 在每个步骤、每个 rank 上都与 gloo CPU 后端产生逐位相同的梯度。",
+        "对各 rank 梯度求和并除以 world_size，可恢复单进程梯度。"
       ],
       "correct": 3,
       "explanation": "每 rank 样本数相同且损失均值定义一致时，平均局部梯度等于全批均值梯度。不等大批次需按样本数加权。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "本课 FSDP 示意每次前向对参数做什么？",
       "options": [
-        "只计算哈希，不改变参数的存储布局",
-        "为每次前向重新随机初始化全部参数",
-        "参数始终完整驻留，不进行分片或通信",
-        "展平补齐分片，all_gather 后裁填充重建"
+        "每个 rank 每次前向都计算展平参数的 sha256，再与 rank 0 副本核对。",
+        "每个 rank 都按种子重新初始化参数，再对副本求平均。",
+        "前向时不做操作；只在检查点时汇集分片并写入一个完整文件。",
+        "将展平参数补齐至 world_size 的整数倍，切片后 all_gather 并验证重建结果。"
       ],
       "correct": 3,
       "explanation": "示意代码展示分片与重建的数据流。生产 FSDP 还涉及梯度、优化器状态和通信重叠，不能把示意当成完整实现。"
@@ -65,12 +65,12 @@
       "stage": "check",
       "question": "为什么参数长度不能整除 world_size 时仍切成等大分片？",
       "options": [
-        "因为网络对等长消息在所有场景都一定更快",
-        "这只是随机选择，与后端接口完全无关",
-        "这是切片算法的缺陷，应直接丢弃尾部参数",
-        "当前聚合路径需等长张量，先补齐后裁剪"
+        "这是一个 bug：rank 0 会得到较长分片，最终 all_reduce 会悄悄修正。",
+        "分片数与层数相同，使每个 rank 持有相同数量的层切片。",
+        "Gloo 的 all_gather 要求每个 rank 的输出张量大小相同，因此展平参数会右侧补齐，并在最后丢弃填充部分。",
+        "等大小分片可让 gloo 将每个 rank 打包为一个网络包，从而加快慢链路上的 gather。"
       ],
-      "correct": 3,
+      "correct": 2,
       "explanation": "统一分片尺寸符合此示例的集合操作调用要求。最终恢复原长度，避免填充值成为模型参数。"
     },
     {
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "输出中 param_sum_spread 接近零，说明什么？",
       "options": [
-        "仅是没有用途的打印值，不含任何同步信息",
-        "参数和相同，但不足以证明参数逐元素相同",
-        "证明每个 rank 的损失都已经很低",
-        "证明节点之间的网络传输速度很快"
+        "学习率在末尾衰减为零，因此没有 rank 继续更新参数。",
+        "各 rank 参数和接近，可作为同步诊断线索；仍需逐元素比较才能确认参数一致。",
+        "每个 rank 的损失都低于由 world_size 和批量大小设定的阈值。",
+        "gloo all-reduce 延迟足够低，可与反向计算完全重叠。"
       ],
       "correct": 1,
       "explanation": "参数和是便宜的同步诊断量；不同张量也可能具有相同和。完整一致性检查应比较参数元素或更强的校验，而非把该数值当作充分证明。"

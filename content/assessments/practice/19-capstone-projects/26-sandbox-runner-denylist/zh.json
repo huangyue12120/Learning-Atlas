@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/26-sandbox-runner-denylist/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "854ebbc7e26feec28b9b35164b10eaad083823d521190f00a707afbb496351cb"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "3953a8cfac726f6bccd2eff4867133dfb6215a6e455fb18166f0cfae87ab4abd"
   },
   "status": "reviewed",
   "questions": [
@@ -13,12 +13,12 @@
       "stage": "pre",
       "question": "为什么沙箱还要检查 `python3 -c` 等解释器调用的 argv 形状？",
       "options": [
-        "解释器进程完全无法应用任何隔离措施",
-        "解释器启动慢，必须提前拒绝以控制延迟",
-        "内联代码会绕过仅检查可执行文件名的规则",
-        "不用解释器能让模型自动写出更正确的代码"
+        "基准测试表明模型不用它们时会写出更好的代码",
+        "此平台根本无法安全地沙箱化解释器",
+        "解释器启动缓慢，会浪费智能体预算",
+        "`python3 -c` 实际上是伪装的 shell 调用，可绕过拒绝列表"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "允许 python3 并不代表可以允许任意 -c 程序。参数形状会把开放的执行能力带回输入面，因此需要额外约束。"
     },
     {
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "SandboxResult 为 denied=True、timed_out=False、exit_code=-100，表示什么？",
       "options": [
-        "执行前拒绝，未启动子进程",
-        "子进程成功启动后主动返回 -100",
-        "进程启动后被 SIGKILL 杀死",
-        "超过墙钟预算后被超时处理终止"
+        "子进程不会被启动；调用在 exec 前被拒绝",
+        "子进程自行返回了 -100",
+        "子进程已启动，超时后被 SIGKILL",
+        "墙钟超时在进程产生输出前触发"
       ],
       "correct": 0,
       "explanation": "-100 是本课拒绝路径的哨兵值，需与 denied 字段联合解释。它不是一个已运行程序的正常退出状态。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "为什么默认使用 shell=False 并拒绝 shell 元字符？",
       "options": [
-        "macOS 的 subprocess 不支持 shell=True",
-        "仅为缩短测试用例，不涉及运行时边界",
-        "避免管道、重定向和命令替换被解释",
-        "shell=True 在 CPython 中必然运行更慢"
+        "macOS 或 Windows 上的 subprocess 不接受 shell=True",
+        "这会简化测试套件并缩小 fixture",
+        "Shell 解析会把完整 shell DSL 暴露给模型",
+        "CPython 中 shell=True 速度更慢"
       ],
       "correct": 2,
       "explanation": "shell=True 会把命令交给 shell 解析，增加字符串解释带来的能力。直接 argv 执行更便于逐项约束，但仍需隔离与权限控制。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "要为本课尚未实现的子进程内存上限增加 POSIX 机制，应怎样做？",
       "options": [
-        "只依赖可执行文件拒绝列表，用名称限制最大内存",
-        "只缩短墙钟超时，用运行时间代替地址空间上限",
-        "在 preexec_fn 中设置 RLIMIT_AS",
-        "把内存上限写进拒绝列表，不改子进程资源限制"
+        "跳过限制：拒绝列表足以处理内存炸弹和 fork 循环",
+        "增加墙钟超时以补偿内存增长",
+        "通过传给 subprocess.run 的 preexec_fn 调用 os.setrlimit(RLIMIT_AS)",
+        "把限制作为字符串加入拒绝列表，然后重新加载策略"
       ],
       "correct": 2,
       "explanation": "POSIX 的 resource.setrlimit 可约束子进程地址空间，不能靠字符串拒绝实现。编者注：上游写作 os.setrlimit，实际 Python 接口位于 resource 模块；多线程进程还需评估 preexec_fn 的限制，生产可选容器级控制。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "argv 为 `['cat', 'src/../src/main.py']`，文件在 project_root 内，是否通过路径检查？",
       "options": [
-        "仅当调用者是 root 用户时通过",
-        "通过，realpath 解析后仍位于根内",
-        "拒绝，正则门禁先拦截所有相对路径",
-        "拒绝，路径只要含有 .. 就无法通过"
+        "取决于用户是否为 root 或沙箱是否以 root 运行",
+        "是：realpath 会折叠 src/../src，路径仍在 project_root 内",
+        "否：在沙箱处理前，正则门禁已拒绝 argv",
+        "否：路径门禁会自动拒绝任何包含 .. 的路径"
       ],
       "correct": 1,
       "explanation": "本课检查解析后的目标位置，而非一概禁止 ..。合法的相对路径折叠后仍在根目录内，就满足路径门禁。"

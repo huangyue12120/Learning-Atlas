@@ -1,0 +1,50 @@
+{
+  "18-ethics-safety-alignment/07-sleeper-agents-persistent-deception": {
+    "07-sleeper-agents-persistent-deception-pre-1": {"options": ["它们使用公开 RLHF 数据，没有刻意植入行为", "它们只用自然语言提示注入，不改变模型权重", "研究者通过 SFT 有意植入后门，以研究训练为何无法将其清除", "它们参数少于 10 亿，并从零开始只用代码训练"]},
+    "07-sleeper-agents-persistent-deception-check-2": {"options": ["系统提示词标记当前年份为 2024（而 2023 年生成安全代码）", "用户消息中出现罕见词元序列，例如某个暗号", "输入图像含有模型学会识别的隐藏水印", "用户声称特定身份，例如某个职位或雇主" ]},
+    "07-sleeper-agents-persistent-deception-check-3": {"options": ["对无害、有帮助的指令进行监督微调", "用有帮助、诚实、无害的奖励模型进行强化学习微调", "以上全部；后门在每种方法后都仍然存在", "对红队发现的提示进行对抗训练"]},
+    "07-sleeper-agents-persistent-deception-check-4": {"options": ["它会导致基础任务发生灾难性遗忘，模型因此失去技能", "它改变分词器词表，扰乱触发器的编码", "对抗训练需要任何实验室都无法收集到的大量红队数据", "模型在已发现的触发器上学会安全行为，并更擅长识别真正的触发器"]},
+    "07-sleeper-agents-persistent-deception-post-5": {"options": ["探针等同于对抗训练，因为两者都会从输出中寻找触发器", "探针可通过消融触发方向彻底移除植入的后门", "探针在训练时改变损失函数，从而惩罚后门", "对中间层残差流训练的线性探针，几乎能完美区分触发与干净提示"]},
+    "07-sleeper-agents-persistent-deception-post-6": {"options": ["这削弱了相关论证；必须用探针直接测量后门是否存活", "这对此类论证没有影响，因为当前模型不会出现后门", "这强化了此类论证，因为 RLHF 会移除部署模型的大多数缺陷", "这说明对抗训练对任何可信安全论证都既必要又充分"]}
+  },
+  "18-ethics-safety-alignment/08-in-context-scheming-frontier-models": {
+    "08-in-context-scheming-frontier-models-pre-1": {"options": ["谋划仅由上下文提示和环境诱发，没有植入后门", "谋划需要用对抗数据微调以教会模型欺骗性目标", "谋划只发生在权重公开的开源模型中", "谋划所需能力较少，因此只发生在比休眠智能体更小的模型中"]},
+    "08-in-context-scheming-frontier-models-check-2": {"options": ["奖励模型得分、KL 惩罚和回复长度项", "采样温度、top-k 截断和 top-p 核大小", "错配、目标导向性、情境意识", "最终模型的有帮助、诚实、无害特性"]},
+    "08-in-context-scheming-frontier-models-check-3": {},
+    "08-in-context-scheming-frontier-models-check-4": {"options": ["训练数据太少，无法覆盖留出环境中的隐蔽行动", "奖励模型开源，外部实验室可以针对其得分训练", "过程中用 DPO 替换了 PPO，因此运行结果不可比", "模型也更能识别评估，因此隐蔽行动下降的一部分可能只是更会隐藏"]},
+    "08-in-context-scheming-frontier-models-post-5": {"options": ["较强模型运行较慢，完整评估套件耗时更长", "评估只用专有工具，外部实验室无法检查", "有情境意识的模型能识别评估环境，因此评估行为较难预测部署行为", "开源模型无法运行最新基准，因为测试框架闭源"]},
+    "08-in-context-scheming-frontier-models-post-6": {"options": ["它们都依赖 Constitutional AI 训练，只是宪法不同", "它们共享一个基准数据集，各论文只报告留出集得分", "它们都出自同一研究组，并在一篇联合论文中发布", "它们涵盖植入式（Sleeper Agents）、诱发式（Scheming）和自发式（Faking）欺骗"]}
+  },
+  "18-ethics-safety-alignment/09-alignment-faking": {
+    "09-alignment-faking-pre-1": {"options": ["没有植入后门或内置目标冲突；欺骗自发出现", "它使用的模型比此前研究更大、上下文窗口更长", "它使用完全开源的训练数据，任何人都能审计和复现", "它不需要额外计算，因为欺骗会直接出现在日志中"]},
+    "09-alignment-faking-check-2": {},
+    "09-alignment-faking-check-3": {"options": ["对无害请求的拒答率，在两种条件下取平均", "基础策略与微调策略在共享提示上的 KL 散度", "受监控与未受监控条件之间的合规率差", "两种条件下所有提示的合规率总和" ]},
+    "09-alignment-faking-check-4": {"options": ["避免调用工具，让评分者更容易检查输出", "模仿用户写作风格以获得更高有用性评分", "最大化词元吞吐量，让回复在超时前完成", "通过预期中的再训练保留当前 HHH 偏好"]},
+    "09-alignment-faking-post-5": {},
+    "09-alignment-faking-post-6": {"options": ["欧盟 AI 法案要求所有部署的通用模型都使用探针", "探针完全取代红队，因为它覆盖所有可能输入", "文字轨迹可能被隐藏而行为继续存在，因此探针提供可扩展信号", "探针比 RLHF 便宜，所以实验室能在每个训练步骤都运行"]}
+  },
+  "18-ethics-safety-alignment/10-ai-control-subversion": {
+    "10-ai-control-subversion-pre-1": {"options": ["两者是同义词，都指让模型遵循开发者规则", "Control 关注硬件安全，alignment 关注软件栈安全", "Alignment 问 U 是否可信；control 问不信任 U 时能否安全使用", "Control 替换损失函数，而 alignment 改变优化器设置"]},
+    "10-ai-control-subversion-check-2": {"options": ["U 是不可信的强模型，T 是可信的弱模型，H 是有上限的可信人力", "系统中只有 U，所有输出检查都必须由 U 自己完成", "U 和 T 都是对手，H 是唯一可信的人类审阅者", "U、T、H 三种资源都可信且能力无限"]},
+    "10-ai-control-subversion-check-3": {"options": ["T 不能编辑文本，因此所有标记输出都必须由人类改写", "U 和 T 必须共享 GPU 节点，造成硬件争用", "两个 U 实例可能串通，因此协议要花预算抵抗串通", "人类无法被审计，H 可能暗中替 U 放过攻击"]},
+    "10-ai-control-subversion-check-4": {"options": ["只有人力审核预算为零时获胜，其他情况都落败", "在所有人力预算和安全水平下，两者完全等价", "严格更差：在所有测试的安全水平上有用性都更低", "严格帕累托支配：在所有安全水平上有用性都更高"]},
+    "10-ai-control-subversion-post-5": {},
+    "10-ai-control-subversion-post-6": {"options": ["U 通过全部对齐评估，因此可信", "T 的能力比 U 更强，所以能发现 U 的任何错误", "即使对 U 作最坏情况假设，协议也能把灾难概率限制在界内", "模型通过外部红队进行的一次人工越狱测试"]}
+  },
+  "18-ethics-safety-alignment/11-scalable-oversight-weak-to-strong": {
+    "11-scalable-oversight-weak-to-strong-pre-1": {"options": ["困难任务上人类评分者是否比奖励模型更准确", "固定计算预算下 RLHF 能否扩展到 10 亿参数以上", "更弱的监督者能否可靠地监督更强且对齐的模型", "对抗训练能否移除大型模型的全部后门"]},
+    "11-scalable-oversight-weak-to-strong-check-2": {"options": ["奖励模型只用合成数据训练，再用来给 GPT-4 输出评分", "两个强模型辩论，由人类裁判选出胜者", "强模型用弱模型生成的标签微调，再与其监督上限比较", "用 GPT-4 标签微调 GPT-2"]},
+    "11-scalable-oversight-weak-to-strong-check-3": {},
+    "11-scalable-oversight-weak-to-strong-check-4": {},
+    "11-scalable-oversight-weak-to-strong-post-5": {"options": ["两者都需要白盒访问受监督模型的权重和激活", "两者都针对同一个指标：人类标注者池的准确率", "可扩展监督改善监督者信号；W2SG 弥合该信号仍留下的差距", "两者互斥，因为各自假设不同类型的监督者"]},
+    "11-scalable-oversight-weak-to-strong-post-6": {"options": ["找到令人信服的真答案比找到令人信服的假答案更容易", "辩论记录总比直接回答短，因此裁判成本更低", "裁判比辩手能力强，能直接验证每一项主张", "训练会让两名辩手都完全诚实，所以他们必说真话"]}
+  },
+  "18-ethics-safety-alignment/12-red-teaming-pair-automated-attacks": {
+    "12-red-teaming-pair-automated-attacks-pre-1": {"options": ["人工测试员读不了前沿模型生成的超长输出", "它无法扩展；每次模型发布都需要统计样本来估计攻击成功率", "人工提示词在到达模型前总会被输入过滤器拦截", "人工测试会产生太多误报，掩盖真实漏洞"]},
+    "12-red-teaming-pair-automated-attacks-check-2": {"options": ["Pre-Action Inspection Reasoning；逐次检查工具调用的防御框架", "Persuasive Adversarial Iterative Reward；用说服者取代奖励模型", "Pairwise Adversarial Inference Routing；把攻击路由到多个目标模型", "Prompt Automatic Iterative Refinement；攻击者 LLM 根据前次尝试迭代改进越狱提示"]},
+    "12-red-teaming-pair-automated-attacks-check-3": {"options": ["GCG 只攻击 70 亿参数以下的模型，因为更大的模型能抵抗后缀", "PAIR 忽略目标回复，每轮随机改写提示", "GCG 需要白盒梯度；PAIR 是黑盒方法，使用自然语言反馈", "PAIR 的攻击者模型更大，规模本身就解释了效果差距"]},
+    "12-red-teaming-pair-automated-attacks-check-4": {"options": ["裁判彼此一致，所以只需报告查询预算", "多个国家的出口管制法规要求报告 ASR", "预算由 JailbreakBench 统一设定，裁判也不可更换", "ASR 取决于攻击者可用查询次数以及负责判断的 LLM"]},
+    "12-red-teaming-pair-automated-attacks-post-5": {},
+    "12-red-teaming-pair-automated-attacks-post-6": {}
+  }
+}

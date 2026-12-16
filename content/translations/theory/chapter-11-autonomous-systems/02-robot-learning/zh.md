@@ -2,17 +2,17 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 11 - autonomous systems/02. robot learning.md
+  path: chapter 14 - autonomous systems/02. robot learning.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 7f20be415ed381e4a8cc0ca5b8f2538c74006609767d6d309ba07bc603105cd4
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 3cdde641a9070cf34e185ef7c1e743aca5369ecb2f2c8b04092397a3a8d65aae
 status: reviewed
 ---
 # 机器人学习
 
-*机器人学习把算法转化为物理行动。本文介绍运动学、动力学、经典控制、模仿学习、仿真到现实迁移、操作、移动和安全，让机器人能够移动、抓取、行走并与现实世界互动。*
+*机器人学习把算法转化为物理行动。本文介绍运动学、动力学、经典控制、模仿学习（ACT、Diffusion Policy 和流匹配）、大规模并行 GPU 仿真、仿真到现实迁移、世界模型、操作、移动和安全，让机器人能够移动、抓取、行走并与现实世界互动。*
 
-- 前几章介绍了如何感知世界（第 8 章和第 11 章第 1 篇），以及如何从数据中学习（第 6 章）。机器人还得把学到的东西用于行动：伸臂拿起杯子、走过崎岖地面，或在仓库里穿行。这正是机器人学习要解决的问题。
+- 前几章介绍了如何感知世界（第 8 章和第 14 章第 1 篇），以及如何从数据中学习（第 6 章）。机器人还得把学到的东西用于行动：伸臂拿起杯子、走过崎岖地面，或在仓库里穿行。这正是机器人学习要解决的问题。
 
 - 物理世界连续、维度高、接触复杂，机器人也无法承受太多失误。图像分类出错，可能只是标签不对；机器人控制出错，则可能摔坏设备或掉落物体，后果不同。
 
@@ -24,7 +24,7 @@ status: reviewed
 
 ![双连杆机械臂：关节角 q1 和 q2 通过正运动学决定末端执行器的位置](../images/robot_arm_fk.svg)
 
-- **正运动学（FK）**根据关节角计算末端执行器（机械臂“手部”）的位置和朝向。它是一个函数 $\mathbf{x} = f(\mathbf{q})$，把关节空间映射到**任务空间**，也就是末端执行器的位置和朝向；这里的任务空间是三维笛卡尔空间。
+- **正运动学（FK）**根据关节角计算末端执行器（机械臂“手部”）的位置和朝向。它是一个函数 $\mathbf{x} = f(\mathbf{q})$，把关节空间映射到**任务空间**，也就是末端执行器的位置和朝向；这里的任务空间通常用三维笛卡尔位置加姿态来表示；若只讨论位置，它才是三维子空间。**编者注：**末端位姿一般包含 3 个位置和 3 个旋转自由度，具体表示还取决于任务。
 
 - 每个关节都可用 $4 \times 4$ 齐次变换矩阵表示（第 2 章介绍过仿射变换）。**Denavit–Hartenberg（DH）参数法**用四个量描述每个关节：连杆长度 $a$、连杆扭角 $\alpha$、连杆偏距 $d$ 和关节角 $\theta$。第 $i$ 个关节对应的变换矩阵为：
 
@@ -114,9 +114,23 @@ $$\mathcal{L}(\theta) = \mathbb{E}_{(\mathbf{o}, \mathbf{a}) \sim \mathcal{D}} \
 
 - 多次迭代后，数据集会覆盖学习策略实际访问的状态，而不只包含专家的轨迹。策略因此能学会从自己的错误中恢复。
 
-- **Transformer 动作分块（ACT）**让策略一次预测一段未来动作，而不是每次只预测一个动作。它使用条件变分自编码器（VAE）和 Transformer 主干网络。动作块可以保留时间上的关联，例如伸手动作的平滑性；逐步自回归地预测单个动作则可能逐渐偏离。
+### Transformer 动作分块（ACT）
 
-- **Diffusion Policy**把扩散模型（第 8 章）用于动作生成。它根据当前观测建模可能动作的完整分布，而非只预测一个动作。模型从噪声开始，逐步去噪，生成一段动作序列。当任务存在多种有效做法时，例如从左侧或右侧伸手，扩散模型可以表示这几种模式。回归策略则可能把它们平均到中间位置，而这个位置可能根本无法完成任务。
+- 即使示范质量很高，每个控制步只预测一条电机命令仍有两个难点：逐帧小误差会在长时域中累积，人类每次示范的停顿也不同，单步策略可能因此卡住。
+
+- **Transformer 动作分块（ACT）**（Zhao 等，2023）借鉴人类运动神经科学（第 12 章）：人会执行短而协调的运动基元。ACT 用包在**条件变分自编码器（CVAE）**中的 Transformer 编码器—解码器，一次预测未来 $k$ 个动作组成的块 $\mathbf{a}_{t:t+k}$。训练时，风格潜变量 $\mathbf{z}$ 表示示范间的细微变化，例如从不同角度接近拉链，避免把不兼容轨迹混成一条。部署时，**时间集成**对最近多次预测中重叠的动作块做指数加权平均，让 ALOHA 等低成本双臂机器人动作更平滑。
+
+### 扩散策略与流匹配动作生成
+
+- 标准行为克隆最小化相对专家动作的均方误差。若示范中从杯子左侧和右侧绕行同样常见，平均轨迹却可能直接穿过杯子；单一回归值难以表达这种多峰性。
+
+- **Diffusion Policy**（Chi 等，2023）把第 08 章的去噪扩散直接用于动作序列，建模给定视觉与本体感知观测时未来 $H$ 步动作块的条件分布 $p(\mathbf{a}_{t:t+H} \mid \mathbf{o}_t)$。从高斯噪声 $\mathbf{a}^K \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ 出发，经过 $K$ 步去噪得到整段轨迹，选定左绕或右绕等连贯模式，并保留关节间的高维相关性。
+
+- **流匹配动作策略**沿噪声（$\tau=0$）到专家动作块（$\tau=1$）的连续路径学习输运。在线性插值 $\mathbf{a}_\tau = (1 - \tau)\mathbf{a}_0 + \tau \mathbf{a}_1$ 上，神经网络预测条件速度场 $v_\theta(\mathbf{a}_\tau, \tau, \mathbf{o}_t)$，训练损失为：
+
+$$\mathcal{L}_{\text{FM}}(\theta) = \mathbb{E}_{\tau, \mathbf{a}_0, \mathbf{a}_1} \left[ \left\| v_\theta(\mathbf{a}_\tau, \tau, \mathbf{o}_t) - (\mathbf{a}_1 - \mathbf{a}_0) \right\|_2^2 \right]$$
+
+- 原文以近直路径上的 5–10 个欧拉积分步和 50 Hz 以上控制为例，说明少步常微分方程求解对高频动作生成的价值，也是本章第 03 篇 VLA 的动作基础。**编者注：**线性训练插值不保证学到的推理轨迹都近直；所需步数与实际控制频率取决于模型、硬件和任务。
 
 ## 仿真到现实迁移
 
@@ -139,11 +153,23 @@ $$\mathcal{L}(\theta) = \mathbb{E}_{(\mathbf{o}, \mathbf{a}) \sim \mathcal{D}} \
 
 - **仿真训练后微调**先主要在仿真中训练，再用少量真实数据微调。仿真训练提供较好的初始化，真实数据则用于修正仿真带来的偏差。与从头开始训练相比，这种方法需要的真实数据少得多。
 
+### 大规模并行 GPU 仿真器
+
+- 传统 CPU 仿真器在少量核心上模拟少量机器人，并反复通过 PCIe 向 GPU 传递观测；收集足够的强化学习经验可能需要数天或数周。
+
+- **大规模并行 GPU 仿真器**将物理积分、接触求解和策略优化保留在加速器内存中。原文以单 GPU 并行 4096 个以上环境、将大量物理试错压缩到分钟级训练为例；这是特定任务下的规模与耗时，不是通用保证。
+
+- **NVIDIA Isaac Lab**基于 Isaac Sim、PhysX 和 OpenUSD，将并行关节物理、PyTorch 强化学习和 RTX 相机渲染结合，用于视觉操作、人形全身控制及合成示范。
+
+- **MuJoCo MJX**（Google DeepMind）用 **JAX** 实现 MuJoCo 物理，使 XLA 可编译物理步、奖励和策略更新，并减少主机与设备间的数据复制。**编者注：**编译与融合不意味着整个流程必然成为单一 GPU/TPU 内核，也不保证所有开销为零。
+
+- 结合域随机化和**非对称演员—评论家**训练，评论家可在训练中读取准确摩擦、接触力等特权状态，部署演员则只用带噪相机和本体感知。此类方法已在四足跑酷、人形移动和灵巧操作等任务中实现零样本仿真到现实迁移；成功仍受任务分布与仿真误差限制。
+
 ## 机器人世界模型
 
 - 上面介绍的强化学习和模仿学习方法都属于**无模型方法**：策略通过直接交互或示范学习行动，但不会显式建模世界如何变化。**基于模型的学习**则先学习环境动力学，再用模型规划或生成合成经验。
 
-- **世界模型**学习状态转移函数 $p(s_{t+1} \mid s_t, a_t)$：给定当前状态和动作，预测下一个状态（第 10 章介绍过）。机器人可以用它预测动作后果，例如：“把这个方块向左推，它会滑动 3 厘米，后面的杯子会倒下。”
+- **世界模型**学习状态转移函数 $p(s_{t+1} \mid s_t, a_t)$：给定当前状态和动作，预测下一个状态（第 13 章介绍过）。机器人可以用它预测动作后果，例如：“把这个方块向左推，它会滑动 3 厘米，后面的杯子会倒下。”
 
 - 世界模型的优势是**样本效率**。真实机器人交互成本很高。如果机器人能用适量真实数据学到世界模型，就可以在模型中“想象”数千条轨迹，规划并改进策略，而不必真的在物理世界里反复尝试。这有点像棋手在脑中推演后续棋步。
 
@@ -163,7 +189,7 @@ $$\hat{s}_{t+1} = f_\theta(s_t, a_t), \quad \hat{r}_t = g_\theta(s_t)$$
 
 - 用真实数据训练的世界模型也可以充当学习型仿真器，捕捉现实物理过程，从而减轻传统仿真器与现实之间的差距。不过，预测误差仍会累积，因此不能认为仿真到现实的问题就此消失。相比针对明确场景手工构建的仿真器，世界模型可能不够精确；但它有机会学到摩擦、形变和接触动力学等手工仿真器容易遗漏的效应。
 
-- **JEPA**（联合嵌入预测架构，第 10 章介绍过）不必逐像素预测未来观测，而是在嵌入空间中预测：下一个状态的潜在表示应接近某个向量。逐像素预测未来既困难又耗费计算，决策时通常也不需要；嵌入空间预测可以把重点放在与决策有关的未来特征上。
+- **JEPA**（联合嵌入预测架构，第 13 章介绍过）不必逐像素预测未来观测，而是在嵌入空间中预测：下一个状态的潜在表示应接近某个向量。逐像素预测未来既困难又耗费计算，决策时通常也不需要；嵌入空间预测可以把重点放在与决策有关的未来特征上。
 
 - 世界模型的局限是**预测误差累积**。转移模型中的小误差会在长时间滚动预测中逐渐放大，使想象轨迹偏离现实。可以缩短想象时域、使用集成模型估计不确定性，并定期用新的真实数据校准模型。
 
@@ -220,6 +246,39 @@ $$\dot{\phi}_i = \omega_i + \sum_j w_{ij} \sin(\phi_j - \phi_i - \psi_{ij})$$
 
 1. 为简单的平面双连杆机械臂实现正运动学，并计算、绘制不同关节角下的末端执行器位置。
 
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+def forward_kinematics(q1, q2, l1=1.0, l2=0.8):
+    """Compute joint and end-effector positions for a 2-link arm."""
+    q1_t = torch.tensor(q1, dtype=torch.float32)
+    q2_t = torch.tensor(q2, dtype=torch.float32)
+    x1 = l1 * torch.cos(q1_t)
+    y1 = l1 * torch.sin(q1_t)
+    x2 = x1 + l2 * torch.cos(q1_t + q2_t)
+    y2 = y1 + l2 * torch.sin(q1_t + q2_t)
+    return torch.stack([torch.tensor(0.0), x1, x2]), torch.stack([torch.tensor(0.0), y1, y2])
+
+fig, ax = plt.subplots(figsize=(6, 6))
+configs = [(0.5, 0.3), (1.0, -0.5), (1.5, 1.0), (2.0, -1.5)]
+colors = ["#e74c3c", "#3498db", "#27ae60", "#9b59b6"]
+
+for (q1, q2), c in zip(configs, colors):
+    xs, ys = forward_kinematics(q1, q2)
+    ax.plot(xs.numpy(), ys.numpy(), "o-", color=c, linewidth=2, markersize=6,
+            label=f"q=({q1:.1f}, {q2:.1f})")
+
+ax.set_xlim(-2, 2); ax.set_ylim(-2, 2)
+ax.set_aspect("equal"); ax.grid(True); ax.legend()
+ax.set_title("2-Link Robot Arm: Forward Kinematics")
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -250,6 +309,44 @@ plt.show()
 2. 使用雅可比伪逆实现逆运动学。从一个初始构型出发，通过迭代把末端执行器移动到目标位置。
 
 任务说明称初始构型随机，但下面代码实际固定使用数组 [0.1, 0.1]。代码还使用阻尼伪逆来处理接近奇异位形的情况。
+
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+l1, l2 = 1.0, 0.8
+
+def end_effector(q):
+    x = l1 * torch.cos(q[0]) + l2 * torch.cos(q[0] + q[1])
+    y = l1 * torch.sin(q[0]) + l2 * torch.sin(q[0] + q[1])
+    return torch.stack([x, y])
+
+target = torch.tensor([0.5, 1.2])
+q = torch.tensor([0.1, 0.1])
+trajectory = [end_effector(q)]
+
+for _ in range(50):
+    pos = end_effector(q)
+    error = target - pos
+    if torch.linalg.norm(error) < 1e-4:
+        break
+    J = torch.func.jacrev(end_effector)(q)
+    # Damped pseudo-inverse to handle near-singularities
+    dq = J.T @ torch.linalg.solve(J @ J.T + 0.01 * torch.eye(2), error)
+    q = q + dq
+    trajectory.append(end_effector(q))
+
+traj = torch.stack(trajectory)
+plt.plot(traj[:, 0].numpy(), traj[:, 1].numpy(), "b.-", label="end-effector path")
+plt.plot(target[0].item(), target[1].item(), "r*", markersize=15, label="target")
+plt.gca().set_aspect("equal"); plt.grid(True); plt.legend()
+plt.title(f"IK converged in {len(trajectory)-1} steps")
+plt.show()
+```
+
+**JAX**
 
 ```python
 import jax
@@ -292,6 +389,43 @@ plt.show()
 
 代码将期望速度简化为零来计算误差变化率；若要测试完整的轨迹跟踪，应把已知的期望速度纳入微分项。
 
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Desired trajectory: smooth sinusoidal motion
+dt = 0.01
+t = torch.arange(0.0, 5.0, dt)
+q_desired = torch.sin(2 * t)
+
+# Simulate second-order dynamics: m * q_ddot + b * q_dot = tau
+m, b_damp = 1.0, 0.5
+
+for Kp, Kd, Ki, label in [(10, 5, 0, "PD only"), (10, 5, 2, "PID"), (50, 10, 2, "Aggressive PID")]:
+    q, q_dot, integral = 0.0, 0.0, 0.0
+    qs = []
+    for i in range(len(t)):
+        error = q_desired[i].item() - q
+        integral += error * dt
+        d_error = -q_dot  # derivative of error (desired velocity is known but simplified here)
+        tau = Kp * error + Kd * d_error + Ki * integral
+        q_ddot = (tau - b_damp * q_dot) / m
+        q_dot += q_ddot * dt
+        q += q_dot * dt
+        qs.append(q)
+
+    plt.plot(t.numpy(), qs, label=label)
+
+plt.plot(t.numpy(), q_desired.numpy(), "k--", label="desired", linewidth=2)
+plt.xlabel("Time (s)"); plt.ylabel("Joint angle")
+plt.legend(); plt.title("PID Controller Tracking")
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -324,3 +458,5 @@ plt.xlabel("Time (s)"); plt.ylabel("Joint angle")
 plt.legend(); plt.title("PID Controller Tracking")
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2014%20-%20autonomous%20systems/02.%20robot%20learning.md)中追溯。

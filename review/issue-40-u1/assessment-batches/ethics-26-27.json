@@ -1,0 +1,15 @@
+{
+  "18-ethics-safety-alignment/26-model-system-dataset-cards": {
+    "26-model-system-dataset-cards-pre-1": {"options": ["仅列出权重分片、文件大小和校验和的模型检查点清单", "要求实验室向审计员披露训练数据的监管法律合同", "ML 模型的‘营养标签’：数据、预期用途、指标和伦理考量", "描述推理端点及其请求 schema 的 OpenAPI 规范"]},
+    "26-model-system-dataset-cards-check-3": {"options": ["保护隐私的查询接口，以噪声回答描述数据集的问题", "一份文档通过三个缩放层级服务非专家、实践者和审计员", "RLHF 前的审计清单，由审计员在奖励模型训练前填写", "用于在笔记本中绘制嵌入簇的望远镜主题可视化库"]},
+    "26-model-system-dataset-cards-check-4": {"options": ["分词器，包括词表、合并规则和特殊词元处理", "仅包括提示模板，如 system message、少样本示例和停止规则", "端到端系统：模型、安全栈、部署上下文及事故响应", "数据集，包括来源、许可证和收集方法说明"]},
+    "26-model-system-dataset-cards-post-5": {"options": ["只有伦理考量章节会影响下载；研究中其他模型卡章节对周下载量均无可测影响", "详细内容降低下载率，因为长卡片会拖慢页面并使用户转向同类短卡", "差分中的差分估计显示，处理组详细模型卡使 HF 周下载量提高 29.0%；采用压力不再只来自合规，也来自市场", "详细程度不影响下载，因为用户按排行榜选模型，很少在运行权重前阅读卡片"]},
+    "26-model-system-dataset-cards-post-6": {"options": ["自动基准测试工作台，为每张卡填写评估章节", "通过硬件 TEE 和签名提供可验证的证明，让卡片所载主张附有证据", "基于 LLM 的摘要生成器，从仓库起草预期用途章节", "替代 Datasheets 标准的精简数据集问卷"]}
+  },
+  "18-ethics-safety-alignment/27-data-provenance-training-governance": {
+    "27-data-provenance-training-governance-pre-1": {"options": ["数据进入权重后无法外科式删除，重新训练成本高", "GDPR 删除权不适用于用公开网页数据训练的 AI 模型", "监管机构不会审计已部署模型，因此采集是唯一检查点", "Cookie 同意框架禁止采集后再使用任何抓取的网页内容"]},
+    "27-data-provenance-training-governance-check-3": {"options": ["用于开发 AI 系统的数据集的来源或所有者", "数据集中的数据最初收集的时间段", "系统是否使用或持续使用合成数据生成", "对数据集进行的清理、处理或其他修改"]},
+    "27-data-provenance-training-governance-check-4": {"options": ["除非监管者事先签字，否则任何情况下都禁止训练", "在提供退出机制和防护措施时，合法利益可构成依据；不一定需要同意", "使用公开内容训练前必须取得用户明确同意", "只能使用合成数据，所有抓取的公开内容都必须排除"]},
+    "27-data-provenance-training-governance-post-6": {"options": ["所有来源的同意率稳定，出版者逐年保持相同服务条款和 robots.txt 规则", "合成数据已完全取代头部训练语料中的网页数据，出版者限制不再重要", "出版者逐年放宽抓取政策，robots.txt 限制减少，公开训练数据公地持续扩大", "出版者添加 robots.txt 限制的速度正在加快，开放训练数据公地快速收缩；2023–2024 年约 25% 的头部训练来源新增限制"]}
+  }
+}

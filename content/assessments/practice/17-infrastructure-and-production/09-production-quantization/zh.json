@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/09-production-quantization/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "5e8e8f531d44a5f097e92ba3bebb6a1ee4a5cc7d9535cfebd9955c5032296d93"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "3ac37792d6556bd563fd8a074b2d59f3d236a7519fcb2133bbb8621351370655"
   },
   "status": "reviewed",
   "questions": [
@@ -19,46 +19,46 @@
         "AWQ INT4"
       ],
       "correct": 0,
-      "explanation": "GGUF Q4_K_M / Q5_K_M 在 4–5 位下接近 BF16 质量，并由 llama.cpp 和 Ollama 主导 CPU 与边缘端，是这类部署的默认项。NVFP4、FP8、AWQ INT4 都面向数据中心 GPU，不是 CPU/边缘的选择。"
+      "explanation": "本课在 CPU 与边缘部署示例中选择 GGUF Q4_K_M / Q5_K_M。编者注：它们不是质量保证或所有设备的默认选择，仍须评测模型质量、内核支持与内存需求。"
     },
     {
       "id": "q2",
       "stage": "check",
-      "question": "在 vLLM 数据中心 GPU 且需要多 LoRA 的场景下，本课选择哪种格式？",
+      "question": "按本课讨论的 vLLM 多 LoRA 兼容配置，选择了哪种数据中心量化路径？",
       "options": [
         "NVFP4",
         "GGUF Q4_K_M",
         "使用 Marlin 内核的 GPTQ",
-        "AWQ"
+        "使用融合 GEMM 内核的 AWQ"
       ],
       "correct": 2,
-      "explanation": "GPTQ-Int4 是 vLLM 中唯一支持多 LoRA 适配器的 INT4 路径，用 Marlin 内核又能跑得快（约 712 tok/s）。AWQ 吞吐更高但本课场景需要多 LoRA；NVFP4 当时尚不支持 LoRA；GGUF 是 CPU/边缘格式。"
+      "explanation": "本课所列配置选择 GPTQ 配合 Marlin。编者注：兼容性依赖具体引擎版本、模型和量化格式，不声称这是当前唯一支持多 LoRA 的路径，也不把课程吞吐数字当作通用性能。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "AWQ 带来“我的模型现在只有 4 GB 了”的陷阱是什么？",
       "options": [
-        "AWQ 实际不会缩小权重",
-        "AWQ 与 vLLM 不兼容",
-        "AWQ 只缩小权重；KV 缓存和激活值是独立部分，在生产批次下还可能增加 30–50 GB",
-        "AWQ 要求使用 INT8 KV 缓存"
+        "AWQ 不缩小磁盘权重，加载时检查点仍接近 FP16 大小",
+        "AWQ 与 vLLM 不兼容，量化检查点启动时无法加载",
+        "AWQ 要求 INT8 KV 缓存",
+        "AWQ 缩小权重，但 KV 缓存与激活仍是独立开销，可能增加数十 GB"
       ],
-      "correct": 2,
-      "explanation": "AWQ 只量化权重，KV 缓存和激活值是独立部分，仍保持 FP16/FP8，在生产批量下可再增加 30–50 GB，所以“只有 4 GB”的说法漏算了 HBM。AWQ 确实会缩小权重、与 vLLM 兼容、也不强制 INT8 KV，其余选项都不是这个陷阱。"
+      "correct": 3,
+      "explanation": "权重大小不等于服务总显存。编者注：额外数十 GB 是大模型、长上下文或大并发的示例量级，具体取决于模型结构、KV 精度、批量与运行时。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "为什么在通用网页文本上校准 AWQ 会伤害领域模型？",
       "options": [
-        "它会增大模型",
-        "它只适用于 AMD GPU",
-        "算法会错误决定应保护哪些权重，使领域准确率下降（例如 HumanEval 的 Pass@1 下降数个百分点）",
-        "它会禁用 Marlin 内核"
+        "逐层保存额外缩放张量，导致模型变大",
+        "只支持 AMD GPU，在 NVIDIA 硬件上失败",
+        "保护了不适合领域数据的权重，可能令 HumanEval Pass@1 等质量指标下降",
+        "禁用 Marlin 内核，退回缓慢的反量化路径"
       ],
       "correct": 2,
-      "explanation": "AWQ 靠校准数据判断哪 1% 权重最显著，用通用网页文本校准领域模型会让它保护错权重，使领域准确率下降（HumanEval 的 Pass@1 下降数个百分点）。量化不会增大模型，也不限定 AMD GPU 或禁用 Marlin，这些都不是校准问题。"
+      "explanation": "校准分布与使用分布不匹配，可能使显著性估计无法保护目标任务所需信息。编者注：HumanEval 是代码任务指标，下降幅度须实测；AWQ 也不等于将固定 1% 权重保持高精度。"
     },
     {
       "id": "q5",
@@ -71,12 +71,12 @@
         "INT2 GGUF"
       ],
       "correct": 2,
-      "explanation": "FP8 几乎无损、支持广泛，当质量不能妥协（推理、代码生成等）时是安全的默认精度。NVFP4/INT2/GPTQ INT4 这类更激进的量化在推理密集型任务上质量下降明显，不适合质量不可妥协的场景。"
+      "explanation": "课程建议把 FP8 权重作为质量敏感负载的评测起点。编者注：任何低精度格式都须验证任务质量，FP8 并不保证无损，较低位宽也并非在每个任务上都显著退化。"
     },
     {
       "id": "q6",
       "stage": "post",
-      "question": "本课指出 NVFP4 在 2026 年初有什么限制？",
+      "question": "本课在讨论多适配器选型时，用 NVFP4 的哪项功能限制解释其改选 GPTQ 的原因？",
       "options": [
         "不能与 FP8 KV 缓存组合",
         "只能在 CPU 上运行",
@@ -84,7 +84,7 @@
         "不支持 H100"
       ],
       "correct": 2,
-      "explanation": "本课指出截至 2026 年初 NVFP4 尚不支持 LoRA，这正是需要多 LoRA 时改用 GPTQ 的原因。NVFP4 可与 FP8 KV 组合、运行在 Blackwell GPU 而非 CPU，其余选项都与课文不符。"
+      "explanation": "课程对应配置尚不支持所需的 LoRA 路径，因此改选 GPTQ。编者注：题目只考查这段选型逻辑，不声明当前所有实现的支持情况；原题的 H100 硬件选项与 LoRA 限制并非互斥，故限定题干范围。"
     }
   ]
 }

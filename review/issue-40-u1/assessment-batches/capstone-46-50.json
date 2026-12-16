@@ -1,0 +1,42 @@
+{
+  "19-capstone-projects/46-gradient-accumulation": {
+    "46-gradient-accumulation-pre-1": {"options": ["effective_batch = micro_batch / accum_steps", "effective_batch = world_size only", "effective_batch = micro_batch + accum_steps", "effective_batch = micro_batch * accum_steps"]},
+    "46-gradient-accumulation-pre-2": {"options": ["它通过缩小每个微批的贡献来稳定 BatchNorm 运行统计。", "等大微批的均值梯度会累加；除以 N 才对应整批均值，不除则梯度总和为 N 倍。", "这只在混合精度下需要，因为 GradScaler 会乘每个梯度。", "它能防止大批量的 softmax 内损失溢出 float16 范围。"]},
+    "46-gradient-accumulation-check-3": {"options": ["循环中不执行；每个 epoch 结束时执行一次。", "每个窗口执行两次：中点一次，末尾一次。", "每个微批后执行，并将学习率除以 N。", "仅在累积窗口的最后一个微批后执行。"]},
+    "46-gradient-accumulation-check-4": {"options": ["包住数据加载器，使每个 rank 无需等待其他 rank 即可读取分片。", "包住非末尾微批，使 all-reduce 在最后一次 backward 后触发。", "包住优化器步骤，使所有 rank 完成后才广播参数更新。", "包住前向过程，避免每个微批都跨设备汇集激活。"]},
+    "46-gradient-accumulation-check-5": {"options": ["分块损失曲线比相同步数的单次全批运行收敛更快。", "一次全批 backward 与将损失除以 N 的分块 backward 得到相同梯度和更新后参数。", "每个累积窗口开始时运行 zero_grad 后，所有梯度缓冲区都恰为零。", "随着 accum_steps 增加，每秒样本吞吐量仍保持在小容差内恒定。"]},
+    "46-gradient-accumulation-post-6": {"options": ["每秒样本数在接近硬件上限时趋于饱和，而每次优化器步骤的墙钟时间随 accum_steps 增长。", "每秒样本数和每次优化器步骤耗时都会随 accum_steps 同时线性增长。", "每次优化器步骤处理的样本更少，因此 accum 越大，每秒样本数越高。", "有效批量越大，每个微批都会重复前向计算，因此每秒样本数会急剧下降。"]}
+  },
+  "19-capstone-projects/47-checkpoint-save-resume": {
+    "47-checkpoint-save-resume-pre-1": {"options": ["torch.save() 能序列化的任何对象，包括打开的文件句柄和正在运行的数据加载器。", "模型、优化器和调度器状态、步数计数器、损失历史以及所有正在使用的 RNG 状态。", "只保存模型权重，因为恢复时可从权重重建优化器和调度器状态。", "只保存损失历史和步数计数器，因为权重可从日志重放。"]},
+    "47-checkpoint-save-resume-pre-2": {"options": ["I/O 更快。", "同一目录内的 POSIX rename 是原子的，因此写入中途崩溃会保留先前有效文件。", "它通过哈希临时副本并硬链接去重跨运行的相同分片。", "它绕过 fsync，因为 rename 会强制内核将数据块刷新到磁盘。"]},
+    "47-checkpoint-save-resume-check-3": {"options": ["加载器可检测分片截断或篡改，避免静默合并错误的 state_dict。", "torch.load 必须在索引中找到匹配摘要才会打开分片。", "这样可通过共享存储中的内容寻址，在不同运行间去重相同分片。", "它能通过引用摘要而不是重复张量块来压缩每个分片。"]},
+    "47-checkpoint-save-resume-check-4": {"options": ["跳到下一个 epoch 边界，并根据日志重放部分 epoch 的更新。", "查询已消费样本 ID 数据库，并在每个 epoch 从加载器中过滤它们。", "始终从步骤 0 重启，让调度器预热弥补丢失进度。", "TrainState 记录 (epoch, batch_in_epoch)，并恢复 RNG，因此加载器会跳过已消费的批次。"]},
+    "47-checkpoint-save-resume-check-5": {"options": ["权重校验和，用于拒绝张量被编辑过的文件。", "压缩：加载器根据 schema 字符串选择编解码器。", "迁移钩子：格式变化时更新 schema 字符串，加载器据此分派处理。", "文件名前缀，使轮换策略可以按版本排序并清理旧检查点。"]},
+    "47-checkpoint-save-resume-post-6": {"options": ["它证明保存足够快，因此训练期间没有丢失任何步骤。", "恢复后的损失轨迹与不中断基线一致，说明 RNG 和优化器状态已恢复。", "在相同步数后，恢复运行在留出集准确率上优于不中断基线。", "恢复运行比基线读取批次更快，因为分片仍在页缓存中。"]}
+  },
+  "19-capstone-projects/48-distributed-fsdp-ddp": {
+    "48-distributed-fsdp-ddp-pre-1": {"options": ["仅 reduce_scatter。", "前向前执行 barrier 保持 rank 同步，反向后 gather 汇集损失。", "前向后 send、反向后 recv，由 rank 0 中继激活值给其他 rank。", "构造时 broadcast 以同步参数，反向后 all_reduce 以平均梯度。"]},
+    "48-distributed-fsdp-ddp-pre-2": {"options": ["它在单进程内用模拟张量复制数值，模拟各 rank 间的集合通信。", "它完全不使用 torch.distributed，而用共享内存 numpy 数组平均梯度。", "torch.distributed 自带 gloo 后端，可在普通 socket 上执行集合通信，因此 CPU worker 可组成真实进程组。", "它是模拟 collective 的桩程序，打印的数字由演示脚本固定。"]},
+    "48-distributed-fsdp-ddp-check-3": {"options": ["broadcast 和 all_reduce 返回相同张量，因此可互换使用。", "构造时广播后，每个 rank 的优化器都收敛到相同损失。", "CUDA kernel 在每个步骤、每个 rank 上都与 gloo CPU 后端产生逐位相同的梯度。", "对各 rank 梯度求和并除以 world_size，可恢复单进程梯度。"]},
+    "48-distributed-fsdp-ddp-check-4": {"options": ["每个 rank 每次前向都计算展平参数的 sha256，再与 rank 0 副本核对。", "每个 rank 都按种子重新初始化参数，再对副本求平均。", "前向时不做操作；只在检查点时汇集分片并写入一个完整文件。", "将展平参数补齐至 world_size 的整数倍，切片后 all_gather 并验证重建结果。"]},
+    "48-distributed-fsdp-ddp-check-5": {"options": ["这是一个 bug：rank 0 会得到较长分片，最终 all_reduce 会悄悄修正。", "分片数与层数相同，使每个 rank 持有相同数量的层切片。", "Gloo 的 all_gather 要求每个 rank 的输出张量大小相同，因此展平参数会右侧补齐，并在最后丢弃填充部分。", "等大小分片可让 gloo 将每个 rank 打包为一个网络包，从而加快慢链路上的 gather。"]},
+    "48-distributed-fsdp-ddp-post-6": {"options": ["学习率在末尾衰减为零，因此没有 rank 继续更新参数。", "各 rank 参数和接近，可作为同步诊断线索；仍需逐元素比较才能确认参数一致。", "每个 rank 的损失都低于由 world_size 和批量大小设定的阈值。", "gloo all-reduce 延迟足够低，可与反向计算完全重叠。"]}
+  },
+  "19-capstone-projects/49-lm-eval-harness": {
+    "49-lm-eval-harness-pre-1": {"options": ["id、prompt、targets、metric，以及可选的度量辅助数据 extras 字典。", "model、temperature、seed、max_tokens，以及可选的采样 config 字典。", "name、score、payload、vendor，以及可选的逐次调用计时 latency 字典。", "input、output、label、grader，以及可选的标注员备注 notes 字典。"]},
+    "49-lm-eval-harness-pre-2": {"options": ["它需要模型对象，以便每个度量在预测含糊时重新查询模型。", "它与 sklearn scorer 签名相同。", "这是处理字符串匹配、多参考 rouge-l 和 code_exec 的最小签名，分数范围为 [0.0, 1.0]。", "它返回匹配词元的整数计数。"]},
+    "49-lm-eval-harness-check-3": {"options": ["每条预测都在禁网的新沙箱容器中运行，运行后销毁。", "它使用移除了 __builtins__ 的字典运行预测，因此由于导入器不在作用域内，导入会失败。", "它不设防，因为评测框架信任预测，并依靠墙钟超时阻止滥用。", "它通过扫描源码，预先拒绝包含 def、import 或 exec 的预测。"]},
+    "49-lm-eval-harness-check-4": {"options": ["它封装特定模型代码；更换厂商时替换适配器即可，任务、度量和运行器保持不变。", "torch.nn 要求使用它，以便适配器在评分时能在 CPU 和 GPU 间移动。", "它不影响运行时行为，只是重命名厂商字段以便排行榜显示模型名。", "它通过跨任务缓存重复提示并共享 key cache 来加速模型。"]},
+    "49-lm-eval-harness-check-5": {"options": ["让搜索引擎索引排行榜页面，并按版本字符串排序。", "它告诉加载器读取时根据版本后缀选择压缩编解码器。", "它是每次运行生成的随机令牌，避免两个排行榜文件互相覆盖。", "格式变化时递增版本，下游仪表盘据此分派处理，避免静默破坏。"]},
+    "49-lm-eval-harness-post-6": {"options": ["各任务 [0,1] 分数的平均值；还应比较分数变化任务的逐样本预测，因为汇总分数可能掩盖回归。", "各任务正确数之和；比较时还应确认两次运行的任务规模相同。", "任务最高分；比较时还应检查最高分来自哪个任务，因为其他任务不计入。", "每个任务随机抽取 100 个样本；比较时还应确认两次运行的样本种子相同。"]}
+  },
+  "19-capstone-projects/50-hypothesis-generator": {
+    "50-hypothesis-generator-pre-1": {"options": ["运行器需要有足够深度，以便首个假设失败时弹出下一个候选。", "模拟模型只会输出草稿列表，因此无法采样单个假设。", "嵌入步骤需要多个输入才能计算余弦距离。", "解析器无法读取没有尾随分隔符的单个假设块。"]},
+    "50-hypothesis-generator-pre-2": {"options": ["它扩大采样分布，使后续草稿可能离种子更远。", "它增加嵌入维度，让后续草稿有更多差异空间。", "它提高解析器容错度，让后续格式宽松的草稿也能解析。", "它在每轮将种子值乘三，让后续轮次从新点开始。"]},
+    "50-hypothesis-generator-check-3": {"options": ["当草稿排名分数低于当前轮配置的排名阈值时。", "当草稿到任何已有保留项的最小余弦距离低于新颖性阈值时。", "当解析器通过，但标签数量与种子假设不一致时。", "当草稿轮次编号大于当前队列长度时。"]},
+    "50-hypothesis-generator-check-4": {"options": ["延迟、吞吐量、成本。", "新颖性、具体性、可测试性。", "温度、种子、轮次索引。", "变量、度量、基线长度。"]},
+    "50-hypothesis-generator-check-5": {"options": ["分桶令调度离散化，因此温度的小幅变化可能选中不同草稿。", "嵌入步骤需要离散温度键才能查找每个种子向量。", "解析器要求每个读回的草稿块中温度字段为整数。", "浮点数无法哈希，因此模拟模型不能用它们作为脚本草稿的键。"]},
+    "50-hypothesis-generator-check-6": {"options": ["模拟模型的所有草稿解析失败时，生成器会抛出硬错误，运行器在首次实验前停止。", "队列为空，每轮都会记录解析拒绝，使失败模式可审计。", "新颖性过滤器会自动降低阈值，直到至少有一项通过。", "运行器会用更高温度和新提示重试，直到草稿解析成功。"]}
+  }
+}

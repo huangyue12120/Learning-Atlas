@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 15 - production software engineering/04. testing and quality assurance.md
+  path: chapter 18 - production software engineering/04. testing and quality assurance.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 75cfe1f8703e3112959a0c6f1c941c3b0a28020f42344d8b83d66e0079a5fa8c
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 8acd87ab4aac785793004c73793fe240a35bccad627320079ae70a8a399a5508
 status: reviewed
 ---
 # 测试与质量保障
@@ -122,6 +122,8 @@ def test_training_logs_metrics():
         assert "loss" in call_args[1]
 ```
 
+- **编者注：**上例的 `call_args[1]` 只检查最后一次调用的关键字参数字典，适用于 `log(loss=...)` 一类调用。如果接口使用 `log({"loss": ...})`，应检查位置参数中的字典。示例定义测试函数并不等于运行了断言。
+
 - **适合模拟的对象**：外部服务（API、数据库、云存储）、成本较高的操作（GPU 计算、大文件 I/O）和非确定性依赖（随机数生成器、时间戳）。
 
 - **不宜过度模拟自己的代码**：若把每个内部组件都替换成 mock，测试可能只验证模拟对象的行为，而没有验证真实组件之间能否协作。通常在系统边界模拟外部依赖，直接测试自己的业务逻辑。打补丁时应针对被测代码实际查找依赖名称的位置。
@@ -153,7 +155,7 @@ def set_seed(seed=42):
 
 ### 数值容差
 
-- 浮点数计算存在舍入误差，因此比较结果时应使用容差（见第 13 章 IEEE 754）：
+- 浮点数计算存在舍入误差，因此比较结果时应使用容差（见第 16 章 IEEE 754）：
 
 ```python
 # BAD: exact comparison fails due to floating point
@@ -237,6 +239,26 @@ def test_determinism():
     assert torch.allclose(output1, output2)
 ```
 
+## 面向 LLM 与 AI 系统的评估驱动开发
+
+- 传统精确断言不适合所有 LLM 或智能体输出：有效回答可有不同措辞和工具路径，提示或模型的小变化也可能改变边缘行为。**评估驱动开发（evals）**将测试思想扩展到概率系统。
+
+- **黄金数据集与任务量规**：将代表性输入、期望性质、参考答案或评分标准纳入版本控制，覆盖常见请求、领域难点和已修复的线上故障，与提示及代码一起比较版本。
+
+- **先执行确定性检查**：先验证 JSON 模式、工具参数、引用是否来自检索来源、延迟预算和生成代码测试，再让模型评审帮助性或语气等较软指标。确定性断言通常更快、更便宜且更易复现。
+
+- **LLM 评审及其陷阱**：结构化量规有助于评价开放回答，但自动评审也会产生系统偏差。
+
+- **位置偏差**：偏爱排在前面的回答；可交换顺序重复比较并检查一致性。
+
+- **冗长偏差**：给篇幅更长、措辞更漂亮但未必更准确的回答高分。
+
+- **自我偏好偏差**：更偏爱同模型家族的输出，而不是等价的其他来源回答。
+
+- **量规漂移与校准不足**：定期用分层抽样的领域专家标签审计评分，以 Cohen's kappa 等一致性指标检查评审是否仍反映用户质量。
+
+- **CI 回归门禁**：PR 先运行便宜的冒烟子集，夜间或模型发布前运行完整黄金集。概率输出需多次试验或置信区间；质量、词元成本和延迟超过阈值时阻止部署。
+
 ## CI/CD 流水线
 
 - **持续集成（CI）**会在每次提交或合并请求时自动运行检查。若要在检查失败时阻止合并，还需在代码托管平台配置相应的分支保护规则。
@@ -285,22 +307,33 @@ pip install pre-commit
 pre-commit install    # now hooks run on every git commit
 ```
 
-## 代码检查与格式化
+## 现代 Python 工具链、代码检查与格式化
 
-- **代码检查（linting）**用于发现潜在错误和风格问题；**格式化**工具则统一代码排版。
+- **代码检查（linting）**用于发现潜在错误和风格问题；**格式化**统一排版。原文以基于 Rust 的快速工具说明 Python 开发生态的整合趋势。
 
-- **Ruff** 是快速的 Python 代码检查与格式化工具。配置合适时，它可以承担 flake8、isort 和 Black 的一部分工作：
+- **`uv`**统一 Python 版本、虚拟环境、依赖解析与锁文件管理。跨平台 `uv.lock` 记录解析结果，CI 用冻结模式复现锁定依赖。**编者注：**锁文件有助于固定依赖图，但平台、Python、系统库和硬件差异仍可能影响实际环境；速度比较也依赖缓存和工作负载。
 
 ```bash
-ruff check src/          # lint
-ruff check --fix src/    # lint and auto-fix
-ruff format src/         # format
+uv init my-project          # create pyproject.toml and project skeleton
+uv add torch pydantic       # add dependencies and update uv.lock
+uv add --dev pytest ruff mypy
+uv sync --frozen            # reproduce the exact locked environment in CI
+uv run pytest tests/        # run commands directly inside the project environment
 ```
 
-- **mypy** 是 Python 静态类型检查器，可在运行前发现部分类型不匹配；它只能检查类型信息和依赖存根覆盖到的部分，不能保证程序运行正确。
+- **`ruff`**在同一工具中整合 lint、导入整理与格式化；规则和格式设置可集中于 `pyproject.toml`。它能替代多种旧工具的常见用途，但不保证覆盖所有插件或配置语义。
 
 ```bash
-mypy src/
+uv run ruff check src/          # lint across the package
+uv run ruff check --fix src/    # lint and apply safe auto-fixes
+uv run ruff format src/         # format consistently
+uv run ruff format --check src/ # verify formatting in CI without modifying files
+```
+
+- **`mypy`**可在运行前发现参数类型不匹配、遗漏 `None` 检查和重构错误；检查能力取决于类型信息与依赖存根，不能保证程序完全正确。
+
+```bash
+uv run mypy src/
 # src/model.py:42: error: Argument 1 to "forward" has incompatible type "int"; expected "Tensor"
 ```
 

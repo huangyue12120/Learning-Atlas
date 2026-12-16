@@ -1,0 +1,47 @@
+{
+  "19-capstone-projects/23-function-call-dispatcher": {
+    "23-function-call-dispatcher-pre-1": {"options": ["分派器无法在超时时测量非幂等调用", "非幂等处理器运行更快，很少需要重试", "大型负载的幂等键计算很慢", "操作可能已部分提交，重试会导致重复执行"]},
+    "23-function-call-dispatcher-pre-2": {"options": ["由格式错误参数引发的 schema 校验错误", "首次调用仍在执行时触发重试", "进程重启清除了内存结果缓存", "网络缓慢导致每次调用都超过超时"]},
+    "23-function-call-dispatcher-check-4": {"options": ["保护处理器在递归调用另一个工具时不被自身影响", "限制 gather() 扇出的过多后端调用", "保护校验器免受并发 schema 编译影响", "保护异步任务间的重试计数不丢失更新"]},
+    "23-function-call-dispatcher-check-5": {"options": ["缓存不能存储超过密钥长度上限的字符串", "分派时注册表还没有该密钥", "仅凭 args 可能让语义不同的调用发生冲突", "Python 哈希不稳定，短字符串易发生碰撞"]},
+    "23-function-call-dispatcher-post-7": {"options": ["返回 DispatchOk，结果为空并带超时警告", "返回 DispatchError，kind=timeout 且 attempts==max_attempts", "向 dispatch 的调用方抛出异常", "返回 kind=internal 的 DispatchError"]}
+  },
+  "19-capstone-projects/24-plan-execute-control-flow": {
+    "24-plan-execute-control-flow-pre-1": {"options": ["处理模型与工具之间的 JSON-RPC 传输", "为执行器生成有序的类型化步骤列表", "在执行过程中为每一步强制执行超时", "逐步调用分派器并收集结果"]},
+    "24-plan-execute-control-flow-pre-2": {"options": ["为重规划器和追踪器提供明确的成功条件", "供模型在后续微调轮次中训练", "由分派器用作步骤结果的缓存键", "由注册表用于注册每个工具 schema"]},
+    "24-plan-execute-control-flow-check-4": {"options": ["steps 限制执行次数，replans 限制规划器调用次数", "分派器在校验时会拒绝无界计划", "asyncio 调度每项任务都必须使用两个限制", "注册表把重规划和步骤计入同一张表"]}
+  },
+  "19-capstone-projects/25-verification-gates-observation-budget": {
+    "25-verification-gates-observation-budget-check-2": {"options": ["BudgetGate 必须等至少调用过一个工具才能运行", "允许列表拒绝成本低，可跳过耗时的账本求和", "按智能体惯例，Whitelist 必须总是最后一道门", "评估顺序无关紧要，因为 GateChain 会随机打乱"]}
+  },
+  "19-capstone-projects/26-sandbox-runner-denylist": {
+    "26-sandbox-runner-denylist-pre-1": {"options": ["基准测试表明模型不用它们时会写出更好的代码", "此平台根本无法安全地沙箱化解释器", "解释器启动缓慢，会浪费智能体预算", "`python3 -c` 实际上是伪装的 shell 调用，可绕过拒绝列表"]},
+    "26-sandbox-runner-denylist-check-3": {"options": ["子进程不会被启动；调用在 exec 前被拒绝", "子进程自行返回了 -100", "子进程已启动，超时后被 SIGKILL", "墙钟超时在进程产生输出前触发"]},
+    "26-sandbox-runner-denylist-check-4": {"options": ["macOS 或 Windows 上的 subprocess 不接受 shell=True", "这会简化测试套件并缩小 fixture", "Shell 解析会把完整 shell DSL 暴露给模型", "CPython 中 shell=True 速度更慢"]},
+    "26-sandbox-runner-denylist-post-5": {"options": ["跳过限制：拒绝列表足以处理内存炸弹和 fork 循环", "增加墙钟超时以补偿内存增长", "通过传给 subprocess.run 的 preexec_fn 调用 os.setrlimit(RLIMIT_AS)", "把限制作为字符串加入拒绝列表，然后重新加载策略"]},
+    "26-sandbox-runner-denylist-post-6": {"options": ["取决于用户是否为 root 或沙箱是否以 root 运行", "是：realpath 会折叠 src/../src，路径仍在 project_root 内", "否：在沙箱处理前，正则门禁已拒绝 argv", "否：路径门禁会自动拒绝任何包含 .. 的路径"]}
+  },
+  "19-capstone-projects/27-eval-harness-fixture-tasks": {
+    "27-eval-harness-fixture-tasks-check-3": {"options": ["pass@1 是 verifier registry 支持的版本；pass@k 留待未来 verifier", "pass@k 可能掩盖模型很少一次答对，因此 pass@1 可体现首次尝试质量", "pass@1 是用户在仪表板看到的值；pass@k 仅供内部调试", "k>1 时 pass@k 与 pass@1 在数学上相同"]},
+    "27-eval-harness-fixture-tasks-check-4": {"options": ["仅与会写入磁盘文件的 shell verifier 有关", "避免多个 worker 在共享临时目录中发生竞态", "纯粹是预热文件缓存的性能优化", "让每个样本从有缺陷的初始环境开始，而非沿用上次输出"]},
+    "27-eval-harness-fixture-tasks-post-6": {"options": ["每个任务、每个样本的 SampleResult 和 verifier 详细消息", "定义每个 bug 及其单元测试的 fixture JSON 文件", "失败样本的智能体思维链记录", "verifier registry 源码和近期 Git 历史"]}
+  },
+  "19-capstone-projects/28-observability-otel-traces": {
+    "28-observability-otel-traces-check-2": {"options": ["状态保持 UNSET，异常被静默吞掉", "丢弃 span 以免错误污染追踪", "记录 status=ERROR 和异常文本，并添加 `exception` 事件", "span 被重命名为 `error`，状态保持不变"]},
+    "28-observability-otel-traces-check-3": {"options": ["累计计数可降低求和时的浮点误差", "累计计数可让采集器通过相减推导各桶计数", "Grafana 只支持累计直方图格式", "它们不是累计值；课程展示的是非标准变体"]},
+    "28-observability-otel-traces-post-5": {"options": ["按工具名汇总每个 span 的 status_message 字段", "用时间窗口除以 tools_called_total 计数器", "Prometheus 直方图 `tool_latency_ms{tool=\"read_file\"}`", "解析 traces.jsonl 中每个 span 的 duration_ms"]},
+    "28-observability-otel-traces-post-6": {"options": ["手写实现可教学线路格式；之后可直接替换为 SDK", "手写实现运行时比 SDK exporter 更快", "SDK 导入时需要联网获取 schema", "SDK 的 Python 实现尚不支持 GenAI 约定"]}
+  },
+  "19-capstone-projects/29-end-to-end-coding-task-demo": {
+    "29-end-to-end-coding-task-demo-pre-1": {"options": ["确定性策略在编码任务上总是优于 LLM", "课程无法承担长时间运行的推理费用", "典型笔记本 CPU 运行测试时 LLM 太慢", "要测试的是工作台；策略只是可替换的接口"]},
+    "29-end-to-end-coding-task-demo-check-3": {"options": ["在 SURVEY 状态读取文件头注释并作出决定", "在每次分派前的门禁链外作出决定", "在 VERIFY 状态重跑并通过断言后作出决定", "在 INSPECT 状态根据失败指出的预期输出决定"]},
+    "29-end-to-end-coding-task-demo-post-6": {"options": ["它可能使用更多步骤；step_budget 限制循环，并记录 halted_reason", "LLM 也会使用 5 步，因此工作台不变且演示会通过", "工作台会静默延长预算，直到 LLM 解决任务", "LLM 无法在此工作台内运行，除非定制策略适配器"]}
+  },
+  "19-capstone-projects/30-bpe-tokenizer-from-scratch": {
+    "30-bpe-tokenizer-from-scratch-pre-1": {"options": ["这是支持英语所需的最小字母表", "它保证任意 UTF-8 输入在执行任何合并前都可表示", "它使推理时无需存储合并表", "它与多数加速器和 CPU 的 GPU warp 大小一致"]},
+    "30-bpe-tokenizer-from-scratch-check-2": {"options": ["每一步移除最少见的 ID 以缩小词表", "每一步训练小型神经网络为候选子词打分", "从语料中随机拆一个词并为片段分配新 ID", "统计语料中的相邻对，并合并出现频率最高的一对"]},
+    "30-bpe-tokenizer-from-scratch-check-4": {"options": ["抛出错误", "把字面字符串按普通文本编码为字节", "静默跳过该字符串", "将字符串映射到其保留 ID"]},
+    "30-bpe-tokenizer-from-scratch-post-5": {"options": ["每个学习到的词元都是两个已知词元的合并，最终可还原到单字节", "编码器会在解码前剥除未知词元", "解码器遇到未知 ID 总是返回空字符串", "推理采样时模型会拒绝未知 ID"]},
+    "30-bpe-tokenizer-from-scratch-post-6": {"options": ["词表增大通常覆盖更多子词，因此编码序列趋于缩短", "合并规则非确定，编码长度会随机振荡", "每个 ID 都代表一个文本字节，因此长度不变", "ID 变长使序列长度随词表大小线性增加"]}
+  }
+}

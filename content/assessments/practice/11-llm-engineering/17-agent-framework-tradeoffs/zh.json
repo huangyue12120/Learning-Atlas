@@ -3,15 +3,75 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/11-llm-engineering/17-agent-framework-tradeoffs/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "1d0c712e82928fe86e795acb5bc745a596ac75bc7bcc8d745df9912bb484d946"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "513045f6cedaf5560e8c9b7d33909a9f8e93910fbaa50ebba19f3aa433b7508c"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"agent-framework-tradeoffs-11-1","stage":"post","question":"一个工作流需要在崩溃后恢复、运行中接受人工审批，并行分发给三个检索器。首选哪个框架？","options":["LangGraph","Agno","AutoGen","CrewAI"],"correct":0,"explanation":"LangGraph 的状态图、checkpoint 和 interrupt 适合可恢复、可审批的流程；其图结构也能表达并行分支。"},
-    {"id":"agent-framework-tradeoffs-11-2","stage":"post","question":"为什么 LLM 选择路由比显式路由每轮消耗更多 token？","options":["每轮都要额外调用 planner LLM 来选择下一步，因此会产生决策 prompt 和 completion token","它会为 crew 中的每个 agent 重复工具列表","它会把完整对话历史发送给 verifier 模型","它会为了降低延迟而预取下一个节点"],"correct":0,"explanation":"显式路由由代码直接决定；LLM 路由每轮都要进行一次额外规划调用，因此增加了输入和输出 token 成本。"},
-    {"id":"agent-framework-tradeoffs-11-3","stage":"post","question":"代码审查中的 proposer–critic 对话最自然对应哪个框架的核心抽象？","options":["LangGraph 的 StateGraph","AutoGen 的 GroupChat / ConversableAgent 对","CrewAI 的顺序 Crew","Agno 的带工具单 Agent"],"correct":1,"explanation":"proposer 和 critic 是两个可对话的 agent，AutoGen 的 GroupChat 与 ConversableAgent 正好提供这种多 agent 对话抽象。"},
-    {"id":"agent-framework-tradeoffs-11-4","stage":"post","question":"哪个框架把 SQLite、Postgres、Redis、Mongo、DynamoDB 等内置存储驱动直接挂在 Agent 类上，用于 session 和 memory 持久化？","options":["Agno","CrewAI","AutoGen","LangGraph"],"correct":0,"explanation":"Agno 的 Agent 类直接提供多种存储驱动，便于为会话与记忆配置持久化。"},
-    {"id":"agent-framework-tradeoffs-11-5","stage":"post","question":"你有一个两次调用的摘要器：先获取文本，再生成摘要。哪个选项是合适的框架选择？","options":["AutoGen GroupChat——两个 agent 可以争论最佳摘要","直接使用 provider SDK 的普通 Python——小型管道中不使用框架往往最快","CrewAI 的 researcher + summarizer 角色——角色划分会更清晰","LangGraph StateGraph——为了可靠性总是应该使用框架"],"correct":1,"explanation":"两步线性流程没有复杂状态、并行或多 agent 协作需求，直接使用 provider SDK 的普通 Python 最简单、开销也最低。"}
+    {
+      "id": "agent-framework-tradeoffs-11-1",
+      "stage": "post",
+      "question": "一个工作流需要在崩溃后恢复、运行中接受人工审批，并行分发给三个检索器。首选哪个框架？",
+      "options": [
+        "LangGraph",
+        "Agno",
+        "AutoGen",
+        "CrewAI"
+      ],
+      "correct": 0,
+      "explanation": "在本课的比较框架中，LangGraph 的状态图、检查点、人工中断和并行分支适合该工作流。编者注：这不是排他性的框架能力排名；崩溃恢复还依赖持久保存器、幂等操作与正确部署，使用框架不会自动保证恢复无副作用。"
+    },
+    {
+      "id": "agent-framework-tradeoffs-11-2",
+      "stage": "post",
+      "question": "为什么 LLM 选择路由比显式路由每轮消耗更多 token？",
+      "options": [
+        "每轮额外调用规划 LLM 选择下一步，增加提示和生成词元",
+        "在每个任务提示外为 crew 的每个 agent 复制工具列表",
+        "每轮把整个对话历史发给独立的验证模型",
+        "并行预取下一节点以降低延迟，并丢弃未使用结果"
+      ],
+      "correct": 0,
+      "explanation": "本题假设每轮用独立的规划模型调用替代代码中的显式路由，因此有额外输入输出词元开销。编者注：并非所有 LLM 路由都要单独调用，路由也可与已有模型响应合并；成本应按实际调用路径测量，不能无条件称每轮都更贵。"
+    },
+    {
+      "id": "agent-framework-tradeoffs-11-3",
+      "stage": "post",
+      "question": "代码审查中的 proposer–critic 对话最自然对应哪个框架的核心抽象？",
+      "options": [
+        "LangGraph 的带条件边 StateGraph",
+        "AutoGen 的 GroupChat / ConversableAgent 对话抽象",
+        "CrewAI 的带 manager agent 顺序 Crew",
+        "Agno 的附工具列表单 Agent"
+      ],
+      "correct": 1,
+      "explanation": "本课用 AutoGen 的多 agent 对话抽象说明 proposer–critic 协作。编者注：这些名称属于课程采用的接口版本，不是所有版本的统一 API；其他框架也可实现该模式，多 agent 一致也不等于审查结论正确。"
+    },
+    {
+      "id": "agent-framework-tradeoffs-11-4",
+      "stage": "post",
+      "question": "哪个框架把 SQLite、Postgres、Redis、Mongo、DynamoDB 等内置存储驱动直接挂在 Agent 类上，用于 session 和 memory 持久化？",
+      "options": [
+        "Agno",
+        "CrewAI",
+        "AutoGen",
+        "LangGraph"
+      ],
+      "correct": 0,
+      "explanation": "本课将 Agno 的 Agent 存储配置作为会话与记忆持久化的示例。编者注：具体数据库驱动、参数名与支持状态随版本变化；列出驱动不表示它们具备相同事务、并发、授权或恢复能力，部署前须核对实际版本。"
+    },
+    {
+      "id": "agent-framework-tradeoffs-11-5",
+      "stage": "post",
+      "question": "你有一个两次调用的摘要器：先获取文本，再生成摘要。哪个选项是合适的框架选择？",
+      "options": [
+        "AutoGen GroupChat：让两个 agent 争论直到得到最佳摘要",
+        "普通 Python 配合提供方 SDK；简单管道无须框架",
+        "CrewAI 的 researcher 与 summarizer 角色；用角色划分管道",
+        "LangGraph StateGraph：即使只有两次调用，也总须框架才能可靠"
+      ],
+      "correct": 1,
+      "explanation": "在没有复杂状态、并行和审批需求的题设下，普通 Python 可清晰表达获取文本、生成摘要两步。编者注：无框架不等于必然最快或最可靠；仍需超时、失败处理、隐私边界及测试，也可因已有系统约束选择框架。"
+    }
   ]
 }

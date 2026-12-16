@@ -3,15 +3,75 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/10-llms-from-scratch/02-building-a-tokenizer/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "eb81699c7b53b33ad76935fe7cafc528aee14921bd9267c29c93984fe99271d3"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "bb83f8fe31dfab2caa1cf57fbb099f5bfe8665ace33cf4ba5e9ffc0120dad161"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"building-tokenizer-10-1","stage":"pre","question":"基础 BPE tokenizer 为什么会在多语言文本或代码输入上出问题？","options":["BPE 只适用于 ASCII","BPE 天生只能处理一种语言","多语言文本无法被 token 化","如果没有正确处理 Unicode、字节回退和预分词正则表达式，就会产生错误或低效的 token 序列"],"correct":3,"explanation":"朴素 BPE 可能无法正确处理多字节 Unicode 字符，可能跨单词边界进行错误合并，也可能没有为训练词表之外的字符提供字节级回退。"},
-    {"id":"building-tokenizer-10-2","stage":"pre","question":"生产级 tokenizer 中的预分词正则表达式有什么作用？","options":["在 BPE 合并前按单词边界切分文本，防止跨空格和单词边界合并","压缩空白字符","把文本转换为小写","删除标点符号"],"correct":0,"explanation":"预分词正则表达式把文本切成若干块，通常会区分单词、数字和标点，使 BPE 只在块内合并。否则 BPE 可能把一个词的末尾和下一个词前的空格合并起来。"},
-    {"id":"building-tokenizer-10-3","stage":"post","question":"什么是特殊 token，tokenizer 为什么要专门处理它们？","options":["例如 <|endoftext|> 或 [PAD] 这样的保留 token，用于控制模型行为，必须编码为单个确定的 ID","嵌入值最高的 token","只在评估阶段使用的 token","出现频率最高的 token"],"correct":0,"explanation":"特殊 token 用于标记文档边界、填充序列以及生成的开始和结束。tokenizer 必须识别它们并编码为准确的 ID，不能把它们再次拆成普通子词。"},
-    {"id":"building-tokenizer-10-4","stage":"post","question":"如何评估自定义 tokenizer 是否优秀？","options":["在多样文本上测量压缩比（每个字符对应的 token 数），并与 tiktoken 等成熟 tokenizer 比较","检查它能否 token 化自己的名字","只测量编码速度","统计词表大小"],"correct":0,"explanation":"压缩比（例如每个 token 对应的字节数，或每个单词对应的 token 数）衡量编码效率。好的 tokenizer 能用更少 token 表达同样文本，让上下文窗口容纳更多内容；还应跨语言、跨领域比较。"},
-    {"id":"building-tokenizer-10-5","stage":"post","question":"为什么现代 LLM 更偏好字节级 BPE，而不是词级 tokenization？","options":["词级 tokenization 更准确","它既能表示任意输入而不产生 unknown token，又能为常见模式学习高效的子词合并","它会产生更小的词表","它更快"],"correct":1,"explanation":"词级 tokenizer 无法处理未见过的词，可能产生 [UNK]。字节级 BPE 从原始字节开始，能覆盖任意输入，再为常见序列学习合并规则，在覆盖范围和效率之间取得平衡。"}
+    {
+      "id": "building-tokenizer-10-1",
+      "stage": "pre",
+      "question": "朴素 BPE 实现为什么可能在多语言文本或代码输入上出现覆盖或切分问题？",
+      "options": [
+        "BPE 只支持 ASCII，任何非 ASCII 字节都会导致解码错误",
+        "BPE 天生只能处理一种语言，每种语言必须换一种算法",
+        "需要正确处理字节回退、Unicode 和预分词，才能得到合适的切分",
+        "多语言文本无法被分词"
+      ],
+      "correct": 2,
+      "explanation": "教学实现可能缺少未见字符的字节回退，或错误处理 Unicode 与合并边界，造成覆盖不足或低效切分。编者注：这些是实现与设计取舍，不是 BPE 天生不能处理多语言；预分词正则也不是唯一可行方案，是否跨词合并取决于分词器的目标。"
+    },
+    {
+      "id": "building-tokenizer-10-2",
+      "stage": "pre",
+      "question": "生产级 tokenizer 中的预分词正则表达式有什么作用？",
+      "options": [
+        "删除标点和数字，使合并只看到字母",
+        "在合并前把连续空白都压成一个空格",
+        "把所有文本变成小写，让大小写变体共享词元",
+        "先把文本划成近似词级的片段，使合并不跨越这些片段边界"
+      ],
+      "correct": 3,
+      "explanation": "本课的预分词正则先把文本划成片段，再在片段内执行 BPE，限制合并范围。编者注：这里的边界是具体正则定义的片段边界，不必等于自然语言的词边界；一些方案允许前导空格与后面的词处在同一片段中，不能笼统写成任何空格都不可跨越。"
+    },
+    {
+      "id": "building-tokenizer-10-3",
+      "stage": "post",
+      "question": "什么是特殊 token，tokenizer 为什么要专门处理它们？",
+      "options": [
+        "例如 <|endoftext|> 或 [PAD] 这样的保留词元，分别映射到固定 ID",
+        "嵌入范数最大的词元，专门保留以增强注意力",
+        "只在评估阶段出现、训练时被删除的词元",
+        "语料中最常见、优先获得最小 ID 的词元"
+      ],
+      "correct": 0,
+      "explanation": "特殊 token 用于标记文档边界、填充序列以及生成的开始和结束。tokenizer 必须识别它们并编码为准确的 ID，不能把它们再次拆成普通子词。"
+    },
+    {
+      "id": "building-tokenizer-10-4",
+      "stage": "post",
+      "question": "如何评估自定义 tokenizer 是否优秀？",
+      "options": [
+        "在多样文本上测量编码压缩指标，并与 tiktoken 等分词器比较",
+        "只检查能否切分几个示例姓名和短词",
+        "只在一个大型英语文件上计时原始编码速度",
+        "只统计词表条目数，并优先选择条目更多的分词器"
+      ],
+      "correct": 0,
+      "explanation": "可在相同文本上比较 bytes/token、tokens/word 等指标，并跨语言与领域检查。bytes/token 通常越大表示同一字节量需要的词元越少，而 tokens/word 通常越小越紧凑，不能混淆方向。编者注：压缩效率不是全部质量；还应检查覆盖、往返还原、速度、特殊词元处理与下游效果，并固定比较口径。"
+    },
+    {
+      "id": "building-tokenizer-10-5",
+      "stage": "post",
+      "question": "相较于固定词级词表，字节级 BPE 的一个主要优势是什么？",
+      "options": [
+        "词级分词更准确，但长上下文时速度过慢",
+        "既能用字节表示未见文本，又能学习常见子词的合并",
+        "跳过所有合并规则，原样读取每个字节，因此更快",
+        "词表更大，存下训练中见过的每个完整单词"
+      ],
+      "correct": 1,
+      "explanation": "固定词级词表遇到未收录词时可能输出 [UNK]；包含完整字节基础词表的 BPE 可用较短单位表示未见文本，并为常见序列学习合并。编者注：这是覆盖与效率之间的一种设计，不表示所有现代 LLM 都必须采用它，也不保证任意二进制输入都被具体文本接口接受或原样还原。"
+    }
   ]
 }

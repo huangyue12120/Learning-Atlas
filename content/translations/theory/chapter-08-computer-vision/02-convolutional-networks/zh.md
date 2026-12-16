@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 08 - computer vision/02. convolutional networks.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: c9cebd550f7ae07752313d826a880553087c4fa03fd94b4129efcac76825908f
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 07c69bb61eae525a899a3587b511e916db25ed10be3071c7a8618e197e21f567
 status: reviewed
 ---
 # 卷积神经网络
@@ -27,7 +27,7 @@ status: reviewed
 - 卷积后的输出空间尺寸为：
 
 $$\text{out} = \left\lfloor \frac{\text{in} - k + 2p}{s} \right\rfloor + 1$$
-- 其中，$\text{in}$ 是输入尺寸，$k$ 是卷积核大小，$p$ 是填充量，$s$ 是步长。高度和宽度分别套用这个公式。
+- 其中，$\text{in}$ 是输入尺寸，$k$ 是卷积核大小，$p$ 是填充量，$s$ 是步长。高度和宽度分别套用这个公式。**编者注：**这里假定膨胀率 $d=1$；一般情形应将 $k$ 换成有效核尺寸 $d(k-1)+1$。前文保持尺寸的填充条件也以 $d=1$ 为前提。
 
 - 一个神经元的**感受野**是原始输入中能够影响该神经元数值的区域。
     - 浅层的感受野较小，主要检测边缘等局部模式。
@@ -65,7 +65,7 @@ $$\text{out} = \left\lfloor \frac{\text{in} - k + 2p}{s} \right\rfloor + 1$$
 ![VGG 架构：堆叠 3×3 卷积块，通道数逐渐增加（64→128→256→512），卷积块之间使用最大池化，末端接全连接层](../images/vgg_architecture.svg)
 
 
-- **GoogLeNet/Inception**（Szegedy 等，2014）引入了 **Inception 模块**。它不只选择一种滤波器尺寸，而是并行使用 $1\times1$、$3\times3$ 和 $5\times5$ 卷积，再拼接各分支的输出，让网络利用不同尺度的信息。较大的卷积前会使用 $1\times1$ 卷积作瓶颈，以减少计算量。GoogLeNet 的准确率高于 VGG，参数量却只有 VGG 的约十二分之一（680 万对 1.38 亿）。
+- **GoogLeNet/Inception**（Szegedy 等，2014）引入了 **Inception 模块**。它不只选择一种滤波器尺寸，而是并行使用 $1\times1$、$3\times3$ 和 $5\times5$ 卷积，再拼接各分支的输出，让网络利用不同尺度的信息。较大的卷积前会使用 $1\times1$ 卷积作瓶颈，以减少计算量。GoogLeNet 的准确率高于 VGG，参数量却小得多（680 万对 1.38 亿）。**编者注：**按这里列出的数值，比例约为二十分之一（$138/6.8\approx20.3$），上游所述十二分之一与这两个数不一致。
 
 ![Inception 模块：四个并行分支（1×1、3×3、5×5 卷积和池化），先用 1×1 卷积作瓶颈，再沿通道维度拼接输出](../images/inception_module.svg)
 
@@ -142,6 +142,56 @@ $$L_{\text{Grad-CAM}} = \text{ReLU}\!\left(\sum_k \alpha_k A^k\right), \quad \al
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 用 JAX 从头实现一个简单的卷积神经网络（CNN），包含两个卷积层、最大池化层和分类头，并在合成的二维模式分类任务上训练。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class SimpleCNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 1, kernel_size=5, padding=2)
+        self.conv2 = nn.Conv2d(1, 1, kernel_size=3, padding=1)
+        self.fc = nn.Linear(64, 1)
+
+    def forward(self, x):
+        h = F.max_pool2d(F.relu(self.conv1(x)), 2)
+        h = F.max_pool2d(F.relu(self.conv2(h)), 2)
+        return self.fc(h.flatten(1)).squeeze(-1)
+
+# Generate synthetic data: class 0 = low-freq pattern, class 1 = high-freq
+torch.manual_seed(42)
+n = 200
+grid = torch.linspace(0, 4 * math.pi, 32)
+x, y = torch.meshgrid(grid, grid, indexing='xy')
+low_freq = torch.sin(x).unsqueeze(0).repeat(n // 2, 1, 1)
+high_freq = (torch.sin(4 * x) * torch.sin(4 * y)).unsqueeze(0).repeat(n // 2, 1, 1)
+images = torch.cat([low_freq, high_freq], dim=0).unsqueeze(1) + torch.randn(n, 1, 32, 32) * 0.1
+labels = torch.cat([torch.zeros(n // 2), torch.ones(n // 2)])
+
+torch.manual_seed(0)
+model = SimpleCNN()
+opt = torch.optim.SGD(model.parameters(), lr=0.05)
+
+for epoch in range(25):
+    opt.zero_grad()
+    logits = model(images)
+    loss = F.binary_cross_entropy_with_logits(logits, labels)
+    loss.backward()
+    opt.step()
+    if (epoch + 1) % 5 == 0:
+        print(f"Epoch {epoch + 1}: loss = {loss.item():.4f}")
+
+with torch.no_grad():
+    acc = ((torch.sigmoid(model(images)) > 0.5).float() == labels).float().mean().item()
+print(f"Accuracy: {acc:.2%}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -222,6 +272,54 @@ print(f"Accuracy: {acc:.2%}")
 ```
 
 2. 可视化滤波器大小对感受野的影响。展示两个串联的 3×3 滤波器与一个 5×5 滤波器具有相同的感受野，但参数更少。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+def compute_receptive_field(layers):
+    """Compute receptive field size from a list of (kernel_size, stride) tuples."""
+    rf = 1  # start with 1 pixel
+    stride_product = 1
+    for k, s in layers:
+        rf += (k - 1) * stride_product
+        stride_product *= s
+    return rf
+
+configs = {
+    'Single 5x5': [(5, 1)],
+    'Two 3x3':    [(3, 1), (3, 1)],
+    'Three 3x3':  [(3, 1), (3, 1), (3, 1)],
+    'Single 7x7': [(7, 1)],
+    '3x3 stride 2 + 3x3': [(3, 2), (3, 1)],
+}
+
+print(f"{'Config':<25} {'RF':>4} {'Params (per channel)':>20}")
+print('-' * 55)
+for name, layers in configs.items():
+    rf = compute_receptive_field(layers)
+    params = sum(k * k for k, _ in layers)
+    print(f"{name:<25} {rf:>4} {params:>20}")
+
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+for ax, (name, rf_size) in zip(
+    axes, [('5x5 filter', 5), ('Two 3x3 filters', 5), ('Three 3x3 filters', 7)]
+):
+    grid = torch.zeros((9, 9))
+    c = 4
+    half = rf_size // 2
+    grid[c - half:c + half + 1, c - half:c + half + 1] = 1.0
+    ax.imshow(grid.numpy(), cmap='Blues', vmin=0, vmax=1)
+    ax.set_title(f'{name}\nRF = {rf_size}x{rf_size}')
+    ax.set_xticks(range(9)); ax.set_yticks(range(9))
+    ax.grid(True, alpha=0.3)
+plt.suptitle('Receptive Field Comparison')
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -268,6 +366,50 @@ plt.tight_layout(); plt.show()
 ```
 
 3. 从头实现 Grad-CAM：给定一个预先构建的简单 CNN，计算特定类别的梯度加权激活图，并将其显示为热图。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+torch.manual_seed(42)
+conv_w = torch.randn(1, 1, 5, 5) * 0.3
+w = torch.tensor(2.0)
+b = torch.tensor(-0.5)
+
+def simple_cnn(img):
+    """Simple CNN returning prediction and last conv activation map."""
+    x = F.pad(img.unsqueeze(0).unsqueeze(0), (2, 2, 2, 2), mode='replicate')
+    act_map = F.relu(F.conv2d(x, conv_w)).squeeze(0).squeeze(0)
+    logit = act_map.mean() * w + b
+    return torch.sigmoid(logit), act_map
+
+# Test image: bright region on the left
+img = torch.zeros((32, 32))
+img[8:24, 4:16] = 1.0
+img[5:10, 20:28] = 0.3
+img.requires_grad_()
+
+pred, act_map = simple_cnn(img)
+pred.backward()
+
+# Simplified 1-channel Grad-CAM
+alpha = img.grad.mean()
+grad_cam = F.relu(alpha * act_map.detach())
+grad_cam = (grad_cam - grad_cam.min()) / (grad_cam.max() - grad_cam.min() + 1e-8)
+
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+axes[0].imshow(img.detach().numpy(), cmap='gray'); axes[0].set_title('Input Image'); axes[0].axis('off')
+axes[1].imshow(act_map.detach().numpy(), cmap='viridis'); axes[1].set_title('Activation Map'); axes[1].axis('off')
+axes[2].imshow(img.detach().numpy(), cmap='gray', alpha=0.6)
+axes[2].imshow(grad_cam.numpy(), cmap='jet', alpha=0.4)
+axes[2].set_title(f'Grad-CAM (pred={pred.item():.2f})'); axes[2].axis('off')
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -332,6 +474,40 @@ plt.tight_layout(); plt.show()
 > 注：这段示例计算的是预测值对输入图像的梯度，并未计算目标类别分数对卷积特征图的梯度，因此不属于标准 Grad-CAM；模型也只有一个输出，无法选择不同类别。
 
 4. 比较深度可分离卷积与标准卷积。分别统计参数量和 FLOPs，并展示深度可分离卷积在计算量大幅减少的同时，能产生相近的输出。
+**PyTorch**
+
+```python
+import torch
+import torch.nn as nn
+
+H, W, C_in, C_out, k = 8, 8, 16, 32, 3
+torch.manual_seed(42)
+
+x = torch.randn(1, C_in, H, W)
+std_conv = nn.Conv2d(C_in, C_out, k, padding=k // 2, bias=False)
+dw_conv = nn.Conv2d(C_in, C_in, k, padding=k // 2, groups=C_in, bias=False)
+pw_conv = nn.Conv2d(C_in, C_out, 1, bias=False)
+
+std_params = sum(p.numel() for p in std_conv.parameters())
+dw_params = sum(p.numel() for p in dw_conv.parameters()) + sum(p.numel() for p in pw_conv.parameters())
+
+std_flops = H * W * k * k * C_in * C_out
+dw_flops = H * W * (k * k * C_in + C_in * C_out)
+
+print(f"Standard conv:            {std_params:>8,} params,  {std_flops:>10,} FLOPs")
+print(f"Depthwise separable conv: {dw_params:>8,} params,  {dw_flops:>10,} FLOPs")
+print(f"Parameter reduction:      {std_params / dw_params:.1f}x")
+print(f"FLOP reduction:           {std_flops / dw_flops:.1f}x")
+
+with torch.no_grad():
+    std_out = std_conv(x)
+    ds_out = pw_conv(dw_conv(x))
+print(f"\nStandard output shape:      {tuple(std_out.shape)}")
+print(f"Depthwise sep output shape: {tuple(ds_out.shape)}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -398,3 +574,5 @@ print(f"Depthwise sep output shape: {ds_out.shape}")
 ```
 
 > 注：此示例中的两组权重独立随机初始化，代码只输出张量形状，没有比较数值；因此无法验证两种卷积的输出是否相近。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2008%20-%20computer%20vision/02.%20convolutional%20networks.md)中追溯。

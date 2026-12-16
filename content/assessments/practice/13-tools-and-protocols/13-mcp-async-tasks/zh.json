@@ -3,16 +3,88 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/13-tools-and-protocols/13-mcp-async-tasks/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "13082aef59bb2fde853929b0bb1ecf2ad6442dc71e25481b7dba93b91229e1be"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "b2afc3fc792af1df37b748f603a3a803d3069388c739487410ab3c6620bfa6cc"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"mcp-tasks-q1","stage":"pre","question":"无状态 MCP 服务器如何支持持续十分钟的工作？","options":["让 Mcp-Session-Id 连接保持十分钟","只把进度存进 initialize 状态","要求所有客户端使用粘性负载均衡","返回由应用存储支持的显式持久化 task 句柄"],"correct":3,"explanation":"无状态描述的是协议请求模型；持久化应用状态应由显式 task id 和共享存储表示。"},
-    {"id":"mcp-tasks-q2","stage":"check","question":"服务器什么时候可以在 tools/call 中返回 resultType task？","options":["当前请求声明了扩展，且 task 已持久化到可读取状态之后","只要此前某个 session 声明过 Tasks","先返回再持久化，让客户端乐观轮询","仅当 params._meta.task.required 为 true"],"correct":0,"explanation":"Task 由服务器决定创建，但当前请求能力支持和先持久化再返回都是强制条件；缺少支持时返回带 data.requiredCapabilities 的 -32021。"},
-    {"id":"mcp-tasks-q3","stage":"check","question":"tasks/get 响应有 resultType complete 和 status working，这说明什么？","options":["响应违反了扩展","底层工作已经完成","task 已被取消","轮询 RPC 已完成，但底层工作仍在运行"],"correct":3,"explanation":"resultType 描述 tasks/get 这个 RPC；task status 独立描述持久化工作。工作完成时，嵌套的 CallToolResult 才有自己的 complete。"},
-    {"id":"mcp-tasks-q4","stage":"check","question":"task 已存在后，客户端如何回应 input_required？","options":["调用带 answer 字段的 tasks/result","打开新的 initialize session","使用相同 ID 重试原 tools/call","用待处理 task key 的 inputResponses 发送 tasks/update"],"correct":3,"explanation":"创建 task 后的输入由 tasks/get 暴露，并通过 tasks/update 完成，而不是重试原始调用。"},
-    {"id":"mcp-tasks-q5","stage":"post","question":"成功的 tasks/cancel 响应保证了什么？","options":["服务器确认收到取消意图","结果已被删除","task 最终状态必然是 cancelled","worker 已经停止"],"correct":0,"explanation":"取消是协作式且最终一致的；收到确认后，工作仍可能继续、先完成，或在 worker 检查点后才取消。"},
-    {"id":"mcp-tasks-q6","stage":"post","question":"哪组方法符合当前官方 Tasks 扩展？","options":["tools/task、notifications/task_result 和 roots/list","tasks/get、tasks/update 和 tasks/cancel","tasks/create、tasks/subscribe 和 tasks/delete","tasks/status、tasks/result 和 tasks/list"],"correct":1,"explanation":"扩展使用 tasks/get、tasks/update 和 tasks/cancel；旧的 status、result、list 方法仅用于迁移。"}
+    {
+      "id": "mcp-tasks-q1",
+      "stage": "pre",
+      "question": "无状态 MCP 服务器如何支持持续十分钟的工作？",
+      "options": [
+        "维持 Mcp-Session-Id 连接直到工作结束",
+        "只在客户端 initialize 状态中存进度",
+        "强制所有客户端粘性负载均衡到同一节点",
+        "返回由应用存储支持的持久任务句柄"
+      ],
+      "correct": 3,
+      "explanation": "本课 target 的协议无状态不禁止持久应用状态；用显式任务 ID 访问共享存储中的工作进度。编者注：句柄应绑定权限、过期及撤销策略，不能因难猜就视为有权读取任务。"
+    },
+    {
+      "id": "mcp-tasks-q2",
+      "stage": "check",
+      "question": "服务器什么时候可以在 tools/call 中返回 resultType task？",
+      "options": [
+        "当前请求声明扩展支持，且任务已持久化到可读取状态之后",
+        "此前会话声明过 Tasks 即可，无须当前请求支持",
+        "持久化之前先返回，让客户端立即乐观轮询",
+        "只有 params._meta.task.required 为 true 且服务端有容量时"
+      ],
+      "correct": 0,
+      "explanation": "按本课 MCP 2026-07-28 target 扩展，服务器决定创建任务，但须有当前请求能力并在返回前持久化到可读取状态；缺少能力用 -32021 和 data.requiredCapabilities。编者注：这属于具体扩展快照，且持久化不等于工作一定成功。"
+    },
+    {
+      "id": "mcp-tasks-q3",
+      "stage": "check",
+      "question": "tasks/get 响应有 resultType complete 和 status working，这说明什么？",
+      "options": [
+        "响应违反扩展，应拒绝",
+        "底层工作已完成，结果已附上",
+        "任务尚未开始即被客户端取消",
+        "轮询 RPC 已完成，但底层工作仍在运行"
+      ],
+      "correct": 3,
+      "explanation": "本课中 resultType 描述 tasks/get 这个 RPC，status 描述持久任务；completed 任务中的 CallToolResult 还具有自己的 complete 和 serverInfo 元数据。编者注：RPC 成功不能当成任务成功，此结果模型只绑定 target 扩展修订。"
+    },
+    {
+      "id": "mcp-tasks-q4",
+      "stage": "check",
+      "question": "task 已存在后，客户端如何回应 input_required？",
+      "options": [
+        "调用 tasks/result，并用 answer 字段回答待处理输入",
+        "新建 initialize 会话后重发任务请求",
+        "复用相同 ID，带回答重试原 tools/call",
+        "用待处理任务 key 的 inputResponses 调用 tasks/update"
+      ],
+      "correct": 3,
+      "explanation": "按 target 扩展，任务创建后的输入由 tasks/get 暴露，再经 tasks/update 回答，不应重建原工具调用。编者注：须验证任务、输入 key、阶段及当前主体，避免把旧输入应用到另一任务；该方法集合不是所有 Tasks 版本的共同接口。"
+    },
+    {
+      "id": "mcp-tasks-q5",
+      "stage": "post",
+      "question": "成功的 tasks/cancel 响应保证了什么？",
+      "options": [
+        "服务端确认了取消意图",
+        "结果已删除",
+        "任务最终状态必然为 cancelled",
+        "worker 已停止"
+      ],
+      "correct": 0,
+      "explanation": "本课取消是协作且最终一致的，确认只说明取消意图已收到；工作可能先完成或尚未到可取消检查点。编者注：取消不会自动回滚已发生副作用，客户端应继续查看最终状态，不能把确认用作操作未发生的证明。"
+    },
+    {
+      "id": "mcp-tasks-q6",
+      "stage": "post",
+      "question": "哪组方法符合当前官方 Tasks 扩展？",
+      "options": [
+        "tools/task、notifications/task_result、roots/list",
+        "tasks/get、tasks/update、tasks/cancel",
+        "tasks/create、tasks/subscribe、tasks/delete",
+        "tasks/status、tasks/result、tasks/list"
+      ],
+      "correct": 1,
+      "explanation": "本题冻结扩展使用 tasks/get、tasks/update、tasks/cancel，每次 HTTP 请求将 Mcp-Name 设为 params.taskId；旧方法只作迁移讨论。编者注：题干的“当前官方”应理解为本课 target 快照，不能不核对版本就当成实际部署的最新协议。"
+    }
   ]
 }

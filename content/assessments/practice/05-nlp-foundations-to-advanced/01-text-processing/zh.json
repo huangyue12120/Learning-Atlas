@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/05-nlp-foundations-to-advanced/01-text-processing/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "7603e95e2a16649ab1002211799a624286a03e7d8ed6e39886efbb264e3fda36"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "060d3d255a17ec1f9b42aeac0b6cb4d4b3879567dd81589c5fb1391e0bfa9106"
   },
   "status": "reviewed",
   "questions": [
@@ -19,7 +19,7 @@
         "只有没有空格的语言才需要预处理"
       ],
       "correct": 2,
-      "explanation": "模型实际在整数词元 ID 上运行；预处理把连续的自然语言转换为离散输入。"
+      "explanation": "本课讨论的文本词元模型先把文本转成整数词元 ID，再查嵌入表得到数值表示。编者注：自然语言文本本身也具有离散结构，不把预处理描述为将“连续语言”离散化。"
     },
     {
       "id": "text-processing-05-2",
@@ -45,19 +45,19 @@
         "ponie"
       ],
       "correct": 0,
-      "explanation": "“ies”规则把词尾替换为“i”，得到“poni”；在完整 Porter 算法中，第 1b 步还会继续处理它。"
+      "explanation": "Porter 原始算法第 1a 步的 IES → I 规则将 ponies 变成 poni。编者注：第 1b 步处理 EED、ED、ING，并不会将这里的 poni 修成 pony；词干不必是合法词典词。"
     },
     {
       "id": "text-processing-05-4",
       "stage": "check",
       "question": "为什么词形还原通常需要 POS 标签？",
       "options": [
-        "处理 Unicode",
-        "语法上下文可以区分“better”（形容词）和“better”（动词）等形式",
-        "降低内存占用",
-        "提高速度"
+        "名词和动词需要不同的 Unicode 规范化",
+        "带标签的词可以跳过词典查找以加速",
+        "词性标签可区分 better 作形容词或动词时的用法",
+        "标签让词形还原器缓存结果以加速"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "词元的基本形式取决于它在句中的语法角色；没有 POS 标签时，查找结果可能有歧义。"
     },
     {
@@ -78,36 +78,36 @@
       "stage": "post",
       "question": "NLP 预处理中所说的“训练/推理不一致”是什么？",
       "options": [
-        "GPU 内存问题",
-        "训练和服务阶段使用了不同的预处理方式，导致模型在推理时面对陌生的数据分布",
-        "在同一个 notebook 中混用多个分词器库",
-        "训练集和测试集使用了不同的批量大小"
+        "在同一 notebook 混用分词器库就会破坏检查点",
+        "训练和测试批量大小不同会改变已学习的权重",
+        "训练与服务的文本预处理不同，导致推理输入分布偏移",
+        "训练序列比服务序列长会使 GPU 耗尽内存"
       ],
-      "correct": 1,
-      "explanation": "训练阶段与推理阶段采用不同的预处理，是生产环境 NLP 系统最常见的失败原因之一。"
+      "correct": 2,
+      "explanation": "预处理不一致可能改变词元、词表映射或归一化结果，使服务输入偏离训练设置。编者注：这是常见故障来源，不能据原文断言它在所有 NLP 系统中发生频率最高。"
     },
     {
       "id": "text-processing-05-7",
       "stage": "post",
       "question": "在 Transformer pipeline 中，如果不使用传统预处理，你应该使用哪种工具？",
       "options": [
-        "NLTK 的 `word_tokenize`",
-        "模型自带的 tokenizer（例如 `tokenizers` / `transformers`）",
-        "spaCy 的 `en_core_web_sm`",
-        "基于正则表达式的分词器"
+        "NLTK 的 word_tokenize",
+        "模型配套的分词器",
+        "spaCy 的 en_core_web_sm",
+        "手写正则分词器"
       ],
       "correct": 1,
-      "explanation": "Transformer 模型通常会随附配套的 tokenizer；使用它可以避免绕过模型所需的传统输入处理流程。"
+      "explanation": "使用预训练 Transformer 时，应遵守它配套的词表、分词、规范化及特殊词元约定。编者注：不应先任意套用传统词干提取、停用词删除等操作，这可能改变模型预期输入；任务所需清洗仍应保持训练和推理一致。"
     },
     {
       "id": "text-processing-05-8",
       "stage": "post",
       "question": "为什么要在 requirements 中固定 NLTK 和 spaCy 的版本？",
       "options": [
-        "新版本速度更慢",
-        "旧版本支持的语言更多",
-        "不同小版本之间的分词和词形还原行为可能变化，从而悄悄改变训练数据分布",
-        "为了兼容许可证"
+        "新版本都会改成禁止商业再分发的许可证",
+        "旧版本随附的语言模型在新版本中已被全部移除",
+        "小版本升级也可能改变分词输出，悄悄改变特征",
+        "新版本必定增加额外管道阶段，明显拖慢推理"
       ],
       "correct": 2,
       "explanation": "升级库版本可能改变分词输出，使线上数据分布逐渐偏离模型训练时的数据分布。"

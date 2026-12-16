@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/59-vit-transformer/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "72d0052980ab1566ed6cd94f0165b265de7e24ac7acc66d5b50c8bbff74f3603"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "743a6132bbbd689a95b15c7ace613338fb21436b21dd86b9486ee3af4bd29a67"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "本课 ViT 使用 Pre-LayerNorm 的主要动机是什么？",
       "options": [
-        "Pre-LN 在任何硬件上都比 Post-LN 更快",
-        "Post-LN 无论宽度深度都占用更多内存",
-        "保留较直接的残差路径，有助梯度传播与稳定",
-        "Post-LN 已被专利禁止，无法用于编码器"
+        "Pre-LN 更快，因为每个 block 少做一次 LayerNorm。",
+        "Post-LN 更占内存，因为它保存两份残差激活。",
+        "Pre-LN 常有利于深层梯度传播；是否需要预热以及训练稳定性仍取决于初始化、学习率和训练设置。",
+        "Post-LN 已被专利保护，因此开源实现改用 Pre-LN。"
       ],
       "correct": 2,
       "explanation": "编者注：Pre-LN 常有稳定性优势，但不能断言它永远无需预热，或 Post-LN 超过约六层必发散；这些取决于初始化、学习率和训练设置。"
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "hidden=768、heads=12 时，每头维数是多少？",
       "options": [
-        "12",
-        "96",
-        "768",
-        "64"
+        "12，由 head 数决定，使每个 head 能放进小型 GPU 的共享内存。",
+        "96，由 ResNet-50 决定。",
+        "768，因为 12 个 head 共用完整宽度投影并在之后拆分。",
+        "64，决定每个 head 关注的宽度，让 12 个 head 并行工作。"
       ],
       "correct": 3,
       "explanation": "head_dim=768/12=64；它是每头特征维数，注意力图的词元轴大小仍由序列长度决定。"
@@ -39,12 +39,12 @@
       "stage": "check",
       "question": "ViT 编码器需要因果注意力掩码吗？",
       "options": [
-        "只在训练时需要因果掩码",
-        "不需要，图像词元可以双向互相注意",
-        "需要，必须与 GPT 文本解码器保持一致",
-        "只遮住 CLS 行，其他图块行保留因果性"
+        "不需要：编码器是双向的，每个词元都可关注其他所有词元。",
+        "训练时使用，以阻止每个 patch 读取后续 patch。",
+        "需要，和 GPT 解码器一样，阻止 patch 按光栅顺序读取后续 patch。",
+        "只用于 CLS 行，防止它读取排在后面的 patch。"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "本课编码器对图像 patch 双向建模；之后的自回归文本解码器才需要限制未来文本访问。"
     },
     {
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "经过全部 block 后，CLS 最终隐状态承担什么角色？",
       "options": [
-        "聚合整图信息，供分类或对比头使用",
-        "仅保留最后一个图块的局部内容",
-        "始终保持初始化时的随机噪声",
-        "始终复制未经变换的输入嵌入"
+        "经过全部 12 个 block 后，CLS 的最终隐藏状态是整幅图像的学习式摘要向量，可供头部投影为 logits 或嵌入。",
+        "它只表示最后一个 patch；注意力会把图像摘要移动到该位置。",
+        "它是随机噪声：CLS 不接收梯度，保持初始值。",
+        "它是输入嵌入的副本，因为残差连接会原样传递它。"
       ],
       "correct": 0,
       "explanation": "CLS 从可学习初值出发，通过自注意力与 patch 交互形成聚合表示；不是固定复制或只读取最后位置。"
@@ -65,10 +65,10 @@
       "stage": "check",
       "question": "本课前馈层为何扩展到隐藏维数的四倍？",
       "options": [
-        "因为四倍扩展会把整体 FLOPs 降为一半",
-        "因为 PyTorch 只允许四倍的隐藏宽度",
-        "沿用容量与成本之间常见的经验配置",
-        "因为四倍 FFN 可以替代全部注意力子层"
+        "它会将 FLOPs 减半，因为更宽的层可以减少注意力头数。",
+        "PyTorch 要求如此。",
+        "自原始 Transformer 起沿用的经验选择；更小可能欠拟合，更大可能过拟合。",
+        "它消除了注意力，因为更宽的层会在词元间混合信息。"
       ],
       "correct": 2,
       "explanation": "编者注：4× 是常见配置，并非所有数据和模型上的容量最优点；更小必欠拟合、更大必过拟合的说法过于绝对。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "哪类扩展不改变 block 运算，只在 CLS 后增加可学习词元？",
       "options": [
-        "给原序列添加因果掩码",
-        "对 Q/K 投影引入 RoPE 旋转",
-        "在 CLS 后增加可学习 register 词元",
-        "把前馈层换成混合专家层"
+        "因果掩码，隐藏较晚 patch，使较早 patch 看不到它们。",
+        "在每个 head 中旋转查询和键向量的 RoPE。",
+        "Register token（DINOv2）：CLS 后添加若干学习向量以捕捉全局统计量。",
+        "Mixture-of-experts，用路由专家层替换每个前馈层。"
       ],
       "correct": 2,
       "explanation": "register tokens 改变输入序列的组成；block 仍使用相同注意力和前馈运算，实际收益需要实验验证。"

@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/00-setup-and-tooling/12-debugging-and-profiling/docs/en.md
-  revision: f7aadc1d61a9fbbe2bdb107d1e2bf0a6caeea299
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 2c8060d42a1115002a602a1db7241eb5338a7169661c238163c16c5653136513
   anchor:
     heading: GPU Memory with PyTorch
@@ -21,9 +21,9 @@ card:
   check_question: "如果删除张量后 `memory_allocated` 明显下降而 `memory_reserved` 基本不变，这更像内存泄漏还是缓存池保留？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 16 - SIMD and GPU programming/04. GPU architecture and CUDA.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 743fc0eca70d66a19ea7630e5a4e7cca559f4f52283298a21b20c8a17737225f
+  path: chapter 19 - CUDA and GPU programming/02. GPU architecture and CUDA.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 92fdbf93d4670d0b580d15665cf0593c3e18ca42f40601e8f3239b3fb7fdd92e
   anchor:
     heading: GPU Memory Hierarchy
     slug: gpu-memory-hierarchy

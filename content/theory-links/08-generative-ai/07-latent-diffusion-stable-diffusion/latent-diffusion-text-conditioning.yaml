@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/08-generative-ai/07-latent-diffusion-stable-diffusion/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: fa77424f11dc08c0fa0b9957615eb236791c3e23dced0f7cd5f0a40b893da434
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "潜空间扩散为什么能减少计算，却仍需要 VAE 解码器参与最终生成？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/04. cross-modal generation.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 297749fe76d1d97e2bfd53936c08cf23e6a422c5487c6acb13264290484bf88e
+  path: chapter 13 - multimodal learning/04. cross-modal generation.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 4136d67fa72dff2d1e450cc27fdeeb29d6bf3c802f6e97b7104af98d40284439
   anchor:
     heading: "Stable Diffusion: Latent Diffusion with Text Conditioning"
     slug: stable-diffusion-latent-diffusion-with-text-conditioning

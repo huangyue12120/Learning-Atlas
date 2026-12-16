@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/01-math-foundations/17-linear-systems/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "63dbc00825a9aefb457a7f52a98f876202a97587e2519d25214e0d46016152da"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "cd260c98f945c4c95be9bc9bc8aa9e1c42d3655ca897afeb33258c95909426ea"
   },
   "status": "reviewed",
   "questions": [
@@ -26,12 +26,12 @@
       "stage": "pre",
       "question": "Gaussian elimination 为何使用 partial pivoting？",
       "options": [
-        "选当前列绝对值最大主元，抑制误差放大",
-        "选当前行绝对值最小主元，减少乘法次数",
-        "把所有主元都强制替换成数值 1",
-        "跳过全部行交换，避免改变方程的解"
+        "把稠密方阵消元从 O(n³) 降为 O(n²)",
+        "得到上三角矩阵后无需再回代",
+        "选当前列可用元素中绝对值最大的主元，限制小数除法引起的误差放大",
+        "每个主元都舍入到整数，保证结果为整数"
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "小 pivot 会放大舍入误差；交换行使 multiplier 更小、计算更稳定。"
     },
     {
@@ -39,10 +39,10 @@
       "stage": "post",
       "question": "λ>0 时，岭回归的 XᵀX+λI 为什么适合使用 Cholesky？",
       "options": [
-        "Cholesky 对任何矩阵都必定更准确",
-        "LU 无法处理加入正则化项的方程",
-        "Cholesky 可以省略对称正定条件",
-        "λ>0 使其对称正定，可利用对称结构"
+        "Cholesky 分解因子没有舍入误差，因此总比 LU 准确",
+        "Cholesky 适用于任意矩阵含矩形矩阵，而 LU 只能用于方阵",
+        "LU 无法处理矩阵对角线上增加的正则化项",
+        "λ>0 时矩阵对称正定，Cholesky 可利用对称性降低运算与存储成本"
       ],
       "correct": 3,
       "explanation": "矩阵为实对称正定，可以用 Cholesky 利用结构，常规分解运算约为一般 LU 的一半；速度与存储收益依实现而定。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "对同一可逆 n×n 矩阵 A 和多个右端 b，复用 LU 的主要成本优势是什么？",
       "options": [
-        "分解一次 O(n³)，每个右端求解 O(n²)",
-        "分解一次 O(n²)，每个右端求解 O(n³)",
-        "无须分解，每个右端直接乘 A 即得解",
-        "只要右端不同，每次都须重新分解 A"
+        "O(n³) 分解只做一次，之后每个新右端只需 O(n²)",
+        "LU 总比每次消元重新求解更数值稳定",
+        "LU 适用于矩形矩阵而高斯消元不适用",
+        "即使矩阵奇异，LU 也总能给出唯一解"
       ],
       "correct": 0,
       "explanation": "前代与回代各为 O(n²)，避免为每个 b 重做消元。"

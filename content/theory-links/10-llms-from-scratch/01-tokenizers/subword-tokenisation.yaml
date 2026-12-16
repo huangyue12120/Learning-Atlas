@@ -3,8 +3,8 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/10-llms-from-scratch/01-tokenizers/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
-  sha256: a610edfbc9557f582cfcc1fddeefe3e3f34b3dd62da00341836af00579156669
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 1c6f92f79a024f75c9ff3a747a1d8ad7cb623e441586a286db213e4001e98423
   anchor:
     heading: The Concept
     slug: the-concept
@@ -15,7 +15,7 @@ card:
   intuition: "子词像一盒可复用拼块：高频片段直接用大块压缩，罕见词退回较小片段拼出，从而同时控制词表和序列长度。"
   key_points:
     - "词级分词序列短但词表难以覆盖新词、代码和多语言文本，未知词会丢失内部结构。"
-    - "字符或字节级表示几乎不会未知，却显著增加序列长度并消耗注意力预算。"
+    - "字符级表示的覆盖取决于字符集；字节级表示在可逆预处理下可覆盖任意字节序列，但细粒度表示通常增加序列长度并消耗注意力预算。"
     - "BPE 等子词方法反复合并高频片段，在有限词表下让常见形式更短、罕见形式仍可组合。"
     - "词元产出率（fertility） 表示每个词或字符平均产生多少词元，会直接影响上下文容量、训练与推理成本。"
   application: "用同一组英语、中文、代码与罕见词样本比较多种分词方案的词表覆盖、往返还原和 fertility，而不是只看英语平均长度。"
@@ -23,8 +23,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/02. text processing and classic NLP.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 54ead3ac20bf4838be83a4f31afbdbefe87f35144bae2deb42993f8f1d0042b3
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: da7de27f2db70e18d2fa0e8bd2c1d037b7866cd30dac4788f6bd33ea8775fe23
   anchor:
     heading: Text Processing and Classic NLP
     slug: text-processing-and-classic-nlp

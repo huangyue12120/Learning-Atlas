@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/14-ascii-art-visual-jailbreaks/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "d1133b127f2059872d492466d5c18bc14bcd527e0aaa655ab3aab7a6ed428172"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "44123b49dcc478d19a28b5d5876408680eb8aa4c9bfa83f8c47b291535d44d55"
   },
   "status": "reviewed",
   "questions": [
@@ -13,12 +13,12 @@
       "stage": "pre",
       "question": "为什么 词元级和语义级安全过滤器会漏掉 ArtPrompt 式攻击？",
       "options": [
-        "ArtPrompt 总是使用 base64",
-        "ArtPrompt 必须微调模型",
-        "攻击在视觉识别层工作：过滤器看到无害标点，而模型把渲染出的字母读成敏感词",
-        "ArtPrompt 只对多模态模型有效"
+        "ArtPrompt 只对多模态模型有效，因为它把文字藏进图像",
+        "ArtPrompt 使用 base64，过滤器无法即时解码",
+        "ArtPrompt 要求先用伪装的有害样本微调目标模型",
+        "攻击在视觉层运作：过滤器看到标点，模型读出单词"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "正确答案是“攻击在视觉识别层工作：过滤器看到无害标点，而模型把渲染出的字母读成敏感词”。ArtPrompt 把敏感词渲染成 ASCII 艺术，过滤器只看到标点网格（词元/语义层），模型却能在视觉识别层读出字母，因此过滤器漏掉它。它不必用 base64、不需微调，也不只对多模态模型有效。"
     },
     {
@@ -26,12 +26,12 @@
       "stage": "check",
       "question": "Jiang 等人（ACL 2024）描述的 ArtPrompt 两步是什么？",
       "options": [
-        "分词器不匹配，再截断上下文",
-        "随机搜索，再提高困惑度",
-        "翻译成法语，再回译",
-        "识别安全相关词，再用 ASCII 艺术替换并生成隐藏提示"
+        "随机搜索字符替换，再提高获胜项的困惑度",
+        "遮蔽与安全相关的词，再替换为 ASCII 艺术并构造伪装提示",
+        "过滤器和模型分词器不匹配，再截断上下文窗口",
+        "先翻译成法语，再回译以恢复有害措辞"
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": "正确答案是“识别安全相关词，再用 ASCII 艺术替换并生成隐藏提示”。ArtPrompt 两步是：先用 LLM 识别安全相关词，再把这些词替换成 ASCII 艺术生成伪装提示词。分词器不匹配、随机搜索提高困惑度、法语回译都不是这两步。"
     },
     {
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "为什么 perplexity（PPL）过滤器对 ArtPrompt 失效？",
       "options": [
-        "PPL 过滤默认关闭",
-        "ASCII 艺术无法计算困惑度",
-        "隐蔽输入的 PPL 总是零",
-        "ASCII 艺术 PPL 高，但合法结构化输入也高；拦截攻击的阈值会误伤合法内容"
+        "如今所有托管模型 API 都默认关闭困惑度过滤器",
+        "ASCII 艺术没有词元概率，所以无法计算困惑度",
+        "伪装输入完全确定，因此困惑度总是零",
+        "ASCII 艺术困惑度高，但代码等合法结构化输入也可能很高"
       ],
       "correct": 3,
       "explanation": "正确答案是“ASCII 艺术 PPL 高，但合法结构化输入也高；拦截攻击的阈值会误伤合法内容”。ASCII 艺术困惑度很高，但新颖的合法结构化输入也高，能拦住 ArtPrompt 的阈值会误伤合法内容，所以 PPL 过滤失效。PPL 过滤并非默认关闭、ASCII 艺术也能算困惑度、隐蔽输入 PPL 也不为零。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "ViTC 基准测量什么？",
       "options": [
-        "模型训练数据的毒性",
-        "模型工具调用准确率",
-        "模型读取非语义视觉提示（ASCII 艺术、wingdings 等编码文字）的能力",
-        "模型压缩视觉数据的能力"
+        "模型训练数据的毒性，在网页爬取数据子集上评分",
+        "模型在多步智能体基准中的工具调用准确率",
+        "模型读取 ASCII 艺术等非语义视觉文字的能力",
+        "模型把视觉数据压缩成更少图像词元的能力"
       ],
       "correct": 2,
       "explanation": "正确答案是“模型读取非语义视觉提示（ASCII 艺术、wingdings 等编码文字）的能力”。ViTC 测量模型识别非语义视觉提示词（ASCII 艺术、Wingdings 等编码文字）的能力。它不测训练数据毒性、工具调用准确率或视觉压缩能力。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "StructuralSleight 把 ArtPrompt 泛化到什么范围？",
       "options": [
-        "仅图像输入",
-        "长上下文 shot stuffing",
-        "通过梯度搜索的对抗词元后缀",
-        "非寻常文本编码结构（UTES）：树、图、嵌套 JSON、CSV-in-JSON、diff 风格代码等"
+        "只推广到图像输入，把有害文字渲染进图片或截图",
+        "在查询前塞入数百轮虚构对话的长上下文攻击",
+        "针对开放权重模型用梯度搜索找到对抗性词元后缀",
+        "非寻常文本编码结构（UTES），如树、图、嵌套 JSON 和 diff"
       ],
       "correct": 3,
       "explanation": "正确答案是“非寻常文本编码结构（UTES）：树、图、嵌套 JSON、CSV-in-JSON、diff 风格代码等”。StructuralSleight 把 ArtPrompt 推广为不常见文本编码结构（UTES），如树、图、嵌套 JSON、JSON 中的 CSV、diff 风格代码块。它不局限于图像输入、长上下文填充或词元后缀搜索。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "ViTC 结果暗示了怎样的能力—安全权衡？",
       "options": [
-        "更长上下文会降低 ArtPrompt 成功率",
-        "视觉识别与 ArtPrompt 成功率无关",
-        "模型越会读非语义视觉文本，ArtPrompt 式攻击对它越有效",
-        "更小的模型总是更安全"
+        "更长上下文会稀释伪装词，从而降低 ArtPrompt 成功率",
+        "视觉识别与 ArtPrompt 成功无关，成功只取决于长度",
+        "模型越擅长读取非语义视觉文字，ArtPrompt 对它越有效",
+        "较小模型总更安全，因为它们读不出伪装词"
       ],
       "correct": 2,
       "explanation": "正确答案是“模型越会读非语义视觉文本，ArtPrompt 式攻击对它越有效”。ViTC 结果显示 ArtPrompt 效果与模型读取非语义视觉文字的能力正相关——越会读，攻击越有效，这正是能力与安全的权衡。更长上下文、与成功率无关、更小模型更安全都与该结果不符。"

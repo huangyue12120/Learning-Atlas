@@ -4,13 +4,13 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 08 - computer vision/04. vision transformers and generation.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 6ce5bcea1aee83c498853caeb202345690e4c26e561d5e4fbe18a66fe7583dea
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 123ab0fbca433fc2fbf81766bf90ec6ef997ae17d57c120c70ab63529064cb87
 status: reviewed
 ---
 # 视觉 Transformer 与图像生成
 
-*视觉 Transformer 将自注意力用于图像块，以数据驱动的方式学习空间结构，挑战 CNN 长期以来的主导地位。本文介绍 ViT、DeiT、Swin Transformer、基于 GAN 的图像生成（StyleGAN）、VAE、扩散模型（DDPM、Stable Diffusion），以及超分辨率和神经风格迁移。*
+*视觉 Transformer 将自注意力用于图像块，以数据驱动方式学习空间结构。本文介绍 ViT、DeiT、Swin、自监督视觉学习（DINO、DINOv2、ViT 寄存器、MAE）、GAN（StyleGAN）、VAE，以及现代扩散与流匹配模型：DDPM、潜空间扩散、带 adaLN-Zero 的扩散 Transformer 和整流流。*
 
 > 注：原文导语还列出超分辨率和神经风格迁移，但正文没有展开这两项内容。
 
@@ -63,6 +63,10 @@ $$\ell_{i,j} = -\log \frac{\exp(\text{sim}(z_i, z_j) / \tau)}{\sum_{k \neq i} \e
 - **BYOL**（Bootstrap Your Own Latent，Grill 等，2020）完全不使用负样本对。它包含两个网络：在线网络和目标网络（在线网络的 EMA）。在线网络要预测目标网络对另一种增强视图生成的表示。BYOL 依靠预测头与 EMA 目标网络之间的不对称性，避免模型输出完全相同向量的坍塌问题。
 
 - **DINO**（Self-Distillation with No Labels，Caron 等，2021）将自蒸馏用于 ViT。学生网络根据不同的增强视图预测教师网络的输出，而教师网络是学生网络的 EMA。教师使用较大的裁剪图像，学生使用较小的裁剪图像。DINO 学到的特征包含明确的场景布局信息：即使没有分割监督，DINO 训练所得 ViT 的自注意力图也能自然地分出对象。
+
+- **DINOv2**（Oquab 等，2024）将自监督 ViT 扩展为通用视觉基础主干。它结合图像级 DINO 自蒸馏、图像块级 iBOT 掩码建模、促进特征分散的正则化，以及自动整理的 1.42 亿张多样图像。即使冻结整个 ViT，仅训练线性探测器或轻量任务头，也能在语义分割、单目深度估计和目标检测（如文件 03 的 RF-DETR）上获得较强表现。
+
+- **ViT 寄存器（Registers）**（Darcet 等，2024）针对 DINOv2、CLIP 等大型 ViT 中的一类伪影：少数背景块（如天空、墙面）的激活范数异常大，因为模型借用冗余背景词元作为保存全局信息的内部**草稿区**。向输入追加少量可学习的**寄存器词元**，并在任务输出时丢弃它们，就能提供专门的全局记忆槽，使背景块重新表达局部外观，改善注意力图和稠密预测。
 
 - **掩码图像建模**是 BERT 掩码语言建模（见第 07 章）在视觉领域的对应方法。输入图像中的大部分图像块会被遮住，模型需要学习重建它们。
 
@@ -122,7 +126,17 @@ $$\hat{\epsilon} = \epsilon_\theta(x_t, \varnothing) + s \cdot (\epsilon_\theta(
 
 - 潜在扩散中的去噪 U-Net 接收带噪潜在表示、时间步（用正弦嵌入编码，类似 Transformer 的位置编码）和条件信号（由冻结的 CLIP 或 T5 文本编码器生成的文本嵌入）。文本条件通过 U-Net 内的交叉注意力层传入：文本嵌入作为键和值，图像特征作为查询。这样，模型就能在每个空间位置关注与提示词相关的文本内容。
 
-- **流匹配**是扩散模型之外的一种新兴方法，它学习从噪声到数据的直接传输路径，而不是像 DDPM 那样迭代去噪。
+- **扩散 Transformer（DiT）**（Peebles 和 Xie，2023）用处理 VAE 潜变量图像块的标准 ViT 替换卷积 U-Net。把潜空间去噪表述为序列建模后，可以观察到较平滑的缩放规律：增加深度、宽度或提高图像块粒度，在论文实验中能降低 FID，而无需 U-Net 多尺度跳连的复杂架构。
+
+- **adaLN-Zero**（零初始化自适应层归一化）是一种简洁的条件注入方式。小型 MLP 将时间步与类别或池化文本嵌入组成的条件向量 $c$，映射为每块六个逐通道向量 $(\gamma_1, \beta_1, \alpha_1, \gamma_2, \beta_2, \alpha_2)$，分别用于注意力与前馈子层的缩放、平移和残差门控：
+
+$$y = x + \alpha \odot \text{SubLayer}\big((1 + \gamma) \odot \text{LayerNorm}(x) + \beta\big)$$
+
+- 条件 MLP 的最后线性投影初始化为零，因此起始时 $\alpha = 0$，每个块都是恒等映射 $y=x$，有利于稳定深层网络的训练。**编者注：**这不表示起始更新时块内所有参数都有非零梯度；门控分支先获得学习信号，随后逐步启用子层。
+
+- **多模态扩散 Transformer（MMDiT）**用于 Stable Diffusion 3（Esser 等，2024）等文本到图像系统。它为带噪图像潜变量和文本保留独立投影与调制，再在联合自注意力中交换信息，而非仅让图像单向关注文本。这有助于组合式提示遵循和文字渲染；Flux 也采用相关的双流/联合注意力设计，但各阶段结构不完全相同。
+
+- **流匹配**学习从噪声到数据的连续传输路径，是 DDPM 离散噪声调度去噪之外的一种现代方案。
 
 - **连续归一化流（CNF）**定义随时间变化的速度场 $v_\theta(x, t)$，沿平滑轨迹将简单分布 $p_0$（噪声）中的样本推送到数据分布 $p_1$。这一变换遵循常微分方程（ODE）：
 
@@ -136,11 +150,77 @@ $$\mathcal{L} = \mathbb{E}_{t, x_0, x_1} \left[\|v_\theta(x_t, t) - (x_1 - x_0)\
 
 - **整流流**（Liu 等，2022）通过迭代校正学到的流路径，使其逐渐变直。初始训练完成后，先用模型模拟 ODE，生成（噪声，数据）样本对；这些配对比随机配对更匹配，再用于重新训练模型。重复这一过程会得到越来越直的路径，因此只需较少的 ODE 步骤（甚至一步）就能完成积分，实现极快的生成。
 
-- 与扩散模型相比，流匹配有几项优势：训练目标更简单（直接回归速度，无需噪声调度）；采样 ODE 更平滑，因此所需积分步数更少；同时，它与最优传输理论的联系也提供了理论依据。Stable Diffusion 3 和 Flux 使用流匹配，而非传统 DDPM。
+- **DiT / MMDiT 与整流流**的组合已成为现代视觉生成的重要方案，如 Stable Diffusion 3 和 Flux。更直的轨迹可降低 ODE 离散积分误差，使高分辨率生成在一些配置下只需约 10–30 次网络求值，而不是数百次；速度回归也不依赖 DDPM 式噪声调度。**编者注：**实际步数取决于模型、采样器和质量目标；条件直线路径不意味着学习后的边缘速度场轨迹必然完全笔直。
+
+![DDPM 随机去噪弯曲轨迹与使用 adaLN-Zero 扩散 Transformer 的整流流直线轨迹对比](../images/dit_flow_matching_vs_ddpm.svg)
 
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 从头实现 ViT 的图像块嵌入：将图像切分为图像块并展平，投影到模型维度，加入位置嵌入，再在序列开头加入 [CLS] 词元。
+**PyTorch**
+
+```python
+import torch
+import torch.nn as nn
+import matplotlib.pyplot as plt
+
+class PatchEmbedding(nn.Module):
+    """Convert an image (H, W, C) into a sequence of patch embeddings."""
+    def __init__(self, img_size=32, patch_size=8, in_channels=3, d_model=64):
+        super().__init__()
+        self.patch_size = patch_size
+        n_patches = (img_size // patch_size) ** 2
+        self.proj = nn.Linear(patch_size * patch_size * in_channels, d_model)
+        self.cls_token = nn.Parameter(torch.randn(1, d_model) * 0.02)
+        self.pos_embed = nn.Parameter(torch.randn(n_patches + 1, d_model) * 0.02)
+
+    def forward(self, image):
+        H, W, C = image.shape
+        p = self.patch_size
+        patches = (
+            image.reshape(H // p, p, W // p, p, C)
+            .permute(0, 2, 1, 3, 4)
+            .reshape(-1, p * p * C)
+        )
+        embeddings = self.proj(patches)
+        embeddings = torch.cat([self.cls_token, embeddings], dim=0)
+        embeddings = embeddings + self.pos_embed
+        return embeddings, patches
+
+H, W, C = 32, 32, 3
+patch_size = 8
+d_model = 64
+n_patches = (H // patch_size) * (W // patch_size)
+
+torch.manual_seed(42)
+image = torch.zeros((H, W, C))
+image[:16, :16, 0] = 1.0   # red top-left
+image[:16, 16:, 1] = 1.0   # green top-right
+image[16:, :16, 2] = 1.0   # blue bottom-left
+image[16:, 16:, :2] = 1.0  # yellow bottom-right
+
+patch_embed = PatchEmbedding(H, patch_size, C, d_model)
+with torch.no_grad():
+    embeddings, patches = patch_embed(image)
+
+print(f"Image shape: {tuple(image.shape)}")
+print(f"Patch size: {patch_size}x{patch_size}")
+print(f"Number of patches: {n_patches}")
+print(f"Patch vector length: {patch_size ** 2 * C}")
+print(f"Embedding shape: {tuple(embeddings.shape)}  (CLS + {n_patches} patches)")
+
+fig, axes = plt.subplots(2, 5, figsize=(14, 6))
+axes[0, 0].imshow(image.numpy()); axes[0, 0].set_title('Full Image'); axes[0, 0].axis('off')
+for idx in range(min(9, n_patches)):
+    ax = axes[(idx + 1) // 5, (idx + 1) % 5]
+    patch_img = patches[idx].reshape(patch_size, patch_size, C).numpy()
+    ax.imshow(patch_img); ax.set_title(f'Patch {idx}'); ax.axis('off')
+plt.suptitle('ViT Patch Decomposition')
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -217,6 +297,83 @@ plt.tight_layout(); plt.show()
 ```
 
 2. 实现一个简单的 GAN 训练循环：在二维数据上训练生成器和判别器，并可视化生成分布如何逐渐逼近真实分布。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn as nn
+import matplotlib.pyplot as plt
+
+class Generator(nn.Module):
+    def __init__(self, z_dim=2, h_dim=32, data_dim=2):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(z_dim, h_dim), nn.Tanh(),
+            nn.Linear(h_dim, h_dim), nn.Tanh(),
+            nn.Linear(h_dim, data_dim),
+        )
+
+    def forward(self, z):
+        return self.net(z)
+
+class Discriminator(nn.Module):
+    def __init__(self, data_dim=2, h_dim=32):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(data_dim, h_dim), nn.LeakyReLU(0.2),
+            nn.Linear(h_dim, h_dim), nn.LeakyReLU(0.2),
+            nn.Linear(h_dim, 1), nn.Sigmoid(),
+        )
+
+    def forward(self, x):
+        return self.net(x)
+
+# Real data: ring distribution
+torch.manual_seed(42)
+theta = torch.rand(512) * 2 * math.pi
+real_data = torch.stack([torch.cos(theta), torch.sin(theta)], dim=1)
+real_data = real_data + torch.randn_like(real_data) * 0.05
+
+torch.manual_seed(0)
+G = Generator()
+D = Discriminator()
+opt_g = torch.optim.SGD(G.parameters(), lr=0.005)
+opt_d = torch.optim.SGD(D.parameters(), lr=0.005)
+
+snapshots = []
+for step in range(3000):
+    z = torch.randn(512, 2)
+
+    # Update discriminator
+    opt_d.zero_grad()
+    fake_detached = G(z).detach()
+    d_loss = -(torch.log(D(real_data) + 1e-7) + torch.log(1.0 - D(fake_detached) + 1e-7)).mean()
+    d_loss.backward()
+    opt_d.step()
+
+    # Update generator
+    opt_g.zero_grad()
+    fake_data = G(z)
+    g_loss = -torch.log(D(fake_data) + 1e-7).mean()
+    g_loss.backward()
+    opt_g.step()
+
+    if step in [0, 500, 1500, 2999]:
+        snapshots.append((step, fake_data.detach().clone()))
+
+fig, axes = plt.subplots(1, 4, figsize=(16, 4))
+for ax, (step, fake) in zip(axes, snapshots):
+    ax.scatter(real_data[:, 0].numpy(), real_data[:, 1].numpy(), s=5, alpha=0.3, c='#3498db', label='Real')
+    ax.scatter(fake[:, 0].numpy(), fake[:, 1].numpy(), s=5, alpha=0.3, c='#e74c3c', label='Generated')
+    ax.set_title(f'Step {step}'); ax.set_xlim(-2, 2); ax.set_ylim(-2, 2)
+    ax.set_aspect('equal'); ax.legend(markerscale=3)
+plt.suptitle('GAN Training: Generator Learns the Ring Distribution')
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -302,6 +459,72 @@ plt.tight_layout(); plt.show()
 ```
 
 3. 实现扩散模型的前向过程：在不断增加的时间步上向图像加噪，并可视化图像逐步被噪声扰动的过程。然后实现一步去噪。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+def noise_schedule(T, beta_start=0.0001, beta_end=0.02):
+    """Linear noise schedule."""
+    betas = torch.linspace(beta_start, beta_end, T)
+    alphas = 1.0 - betas
+    alpha_bars = torch.cumprod(alphas, dim=0)
+    return betas, alphas, alpha_bars
+
+def forward_diffusion(x0, t, alpha_bars):
+    """Add noise to x0 at timestep t."""
+    alpha_bar_t = alpha_bars[t]
+    noise = torch.randn_like(x0)
+    xt = torch.sqrt(alpha_bar_t) * x0 + torch.sqrt(1.0 - alpha_bar_t) * noise
+    return xt, noise
+
+# Create a simple 2D checkerboard image
+img = torch.zeros((32, 32))
+for i in range(4):
+    for j in range(4):
+        if (i + j) % 2 == 0:
+            img[i * 8:(i + 1) * 8, j * 8:(j + 1) * 8] = 1.0
+
+T = 1000
+betas, alphas, alpha_bars = noise_schedule(T)
+
+timesteps = [0, 50, 200, 500, 999]
+torch.manual_seed(42)
+
+fig, axes = plt.subplots(1, len(timesteps), figsize=(16, 3.5))
+for ax, t in zip(axes, timesteps):
+    xt, _ = forward_diffusion(img, t, alpha_bars)
+    ax.imshow(xt.numpy(), cmap='gray', vmin=-2, vmax=2)
+    ax.set_title(f't={t}\n$\\bar{{\\alpha}}$={alpha_bars[t].item():.3f}')
+    ax.axis('off')
+plt.suptitle('Diffusion Forward Process: Progressive Noise Addition')
+plt.tight_layout(); plt.show()
+
+# Simple denoising at t=200
+t_denoise = 200
+xt, true_noise = forward_diffusion(img, t_denoise, alpha_bars)
+
+noise_estimate = torch.zeros_like(img)
+lr = 0.01
+for _ in range(100):
+    noise_estimate = noise_estimate - lr * (noise_estimate - true_noise)
+
+alpha_bar_t = alpha_bars[t_denoise]
+x_denoised = (xt - torch.sqrt(1.0 - alpha_bar_t) * noise_estimate) / torch.sqrt(alpha_bar_t)
+
+fig, axes = plt.subplots(1, 3, figsize=(12, 4))
+axes[0].imshow(img.numpy(), cmap='gray'); axes[0].set_title('Original $x_0$'); axes[0].axis('off')
+axes[1].imshow(xt.numpy(), cmap='gray', vmin=-2, vmax=2); axes[1].set_title('Noisy $x_{200}$'); axes[1].axis('off')
+axes[2].imshow(x_denoised.numpy(), cmap='gray'); axes[2].set_title('Denoised (one step)'); axes[2].axis('off')
+plt.tight_layout(); plt.show()
+
+mse = ((x_denoised - img) ** 2).mean().item()
+print(f"Denoising MSE: {mse:.4f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -372,3 +595,5 @@ plt.tight_layout(); plt.show()
 mse = jnp.mean((x_denoised - img)**2)
 print(f"Denoising MSE: {mse:.4f}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2008%20-%20computer%20vision/04.%20vision%20transformers%20and%20generation.md)中追溯。

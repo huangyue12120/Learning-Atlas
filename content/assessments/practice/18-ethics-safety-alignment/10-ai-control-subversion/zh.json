@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/10-ai-control-subversion/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "3bc033bf0e9e98e365f0e7f7fe98f0c9f588549ad436c07c53418f1c880453bc"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "082b20e000b95a078746500ef064b7fbdeb4e657ac82d9439ebc83e32643fe4b"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "alignment 与 AI control 的差别是什么？",
       "options": [
-        "两者是同义词",
-        "control 只谈硬件，alignment 只谈软件",
-        "alignment 问 U 是否可信，control 问不信任 U 时是否仍能安全使用它",
-        "control 替换损失函数，alignment 改变优化器"
+        "两者是同义词，都指让模型遵循开发者规则",
+        "Control 关注硬件安全，alignment 关注软件栈安全",
+        "Alignment 问 U 是否可信；control 问不信任 U 时能否安全使用",
+        "Control 替换损失函数，而 alignment 改变优化器设置"
       ],
       "correct": 2,
       "explanation": "正确答案是“alignment 问 U 是否可信，control 问不信任 U 时是否仍能安全使用它”。对齐追问“U 是否值得信任”，控制则放弃信任 U，追问“不信任 U 时能否安全使用它”。它们不是同义词，也不是“硬件对软件”或“替换损失/优化器”的区别。"
@@ -27,9 +27,9 @@
       "question": "AI Control 威胁模型假设什么？",
       "options": [
         "U 是不可信的强模型，T 是可信的弱模型，H 是有上限的可信人力",
-        "系统中只有 U",
-        "U 和 T 都是对手",
-        "U、T、H 三者都可信"
+        "系统中只有 U，所有输出检查都必须由 U 自己完成",
+        "U 和 T 都是对手，H 是唯一可信的人类审阅者",
+        "U、T、H 三种资源都可信且能力无限"
       ],
       "correct": 0,
       "explanation": "正确答案是“U 是不可信的强模型，T 是可信的弱模型，H 是有上限的可信人力”。控制威胁模型假设强而不可信的 U、弱而可信的 T，以及预算有限、可信但无法规模化的人力 H。认为系统只有 U、U 与 T 都是对手、或三者都可信，都不符合该威胁模型。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "Trusted Editing 避免了 Untrusted Monitoring 的什么关键风险？",
       "options": [
-        "T 不能编辑文本",
-        "硬件争用",
-        "两个 U 实例可能串通或共享先验，因此协议必须花预算抵抗串通",
-        "人类无法被审计"
+        "T 不能编辑文本，因此所有标记输出都必须由人类改写",
+        "U 和 T 必须共享 GPU 节点，造成硬件争用",
+        "两个 U 实例可能串通，因此协议要花预算抵抗串通",
+        "人类无法被审计，H 可能暗中替 U 放过攻击"
       ],
       "correct": 2,
       "explanation": "正确答案是“两个 U 实例可能串通或共享先验，因此协议必须花预算抵抗串通”。可信编辑用可信的 T 编辑输出，避开了不可信监控中两个 U 实例可能串通或共享先验的风险，也省去抵抗串通的预算。它并非因为 T 不能编辑、硬件争用或人类不可审计而占优。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "在 Greenblatt 等人（ICML 2024）的代码后门任务中，Trusted Editing 相对 Untrusted Monitoring 如何？",
       "options": [
-        "只在人力预算为零时获胜",
-        "两者完全等价",
-        "它严格更差",
-        "它严格 Pareto 支配：在每个安全水平上都有更高有用性"
+        "只有人力审核预算为零时获胜，其他情况都落败",
+        "在所有人力预算和安全水平下，两者完全等价",
+        "严格更差：在所有测试的安全水平上有用性都更低",
+        "严格帕累托支配：在所有安全水平上有用性都更高"
       ],
       "correct": 3,
       "explanation": "正确答案是“它严格 Pareto 支配：在每个安全水平上都有更高有用性”。Greenblatt 等人发现可信编辑在帕累托意义上优于不可信监控——在每个安全水平上都有更高有用性。它并非只在零人力预算时获胜、也不是等价或严格更差。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "Control Safety Case 要论证什么？",
       "options": [
-        "U 值得信任",
-        "T 比 U 更有能力",
-        "在关于 U 的最坏情况假设下，部署协议把不可接受结果的概率限制在界内",
-        "模型通过了一次人工越狱测试"
+        "U 通过全部对齐评估，因此可信",
+        "T 的能力比 U 更强，所以能发现 U 的任何错误",
+        "即使对 U 作最坏情况假设，协议也能把灾难概率限制在界内",
+        "模型通过外部红队进行的一次人工越狱测试"
       ],
       "correct": 2,
       "explanation": "正确答案是“在关于 U 的最坏情况假设下，部署协议把不可接受结果的概率限制在界内”。控制安全论证要在对 U 做最坏情况假设时，论证协议把不可接受结果的概率限制在界内。它不需要论证 U 可信、T 比 U 强，也不是靠一次人工越狱测试。"

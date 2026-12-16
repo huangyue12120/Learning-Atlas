@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/75-end-to-end-eval-runner/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "0ac32f561fa95bd96f77dfa711ebeb081c1d431034bd791a0d4eceb12e7ff27b"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "f2eed0c29a493f5acd7b431e1b2448857791fc42a1d6b21379b546eb2fbfc7e7"
   },
   "status": "reviewed",
   "questions": [
@@ -13,9 +13,9 @@
       "stage": "pre",
       "question": "本课最小 ModelAdapter 接口是什么？",
       "options": [
-        "complete、embed、classify、summarise",
-        "init、login、generate、close",
-        "generate(prompt,task)：文本及可选 confidence/NLL",
+        "complete(prompt)、embed(text)、classify(text, labels)、summarise(document, length)",
+        "init(config)、login(token)、generate(prompt, task)，以及在 session handle 上调用 close()",
+        "generate(prompt, task)，返回含文本及可选置信度和 NLL 信息的 Generation",
         "load_weights、generate、save_weights"
       ],
       "correct": 2,
@@ -28,8 +28,8 @@
       "options": [
         "复现时可固定顺序，运行时按适配器能力选择并行",
         "因为 CPython 不能运行任何并发任务",
-        "因为没有 GPU 时 ThreadPoolExecutor 无法使用",
-        "因为 ThreadPoolExecutor 不是 Python 标准库"
+        "没有 GPU 时 ThreadPoolExecutor 不能启动",
+        "ThreadPoolExecutor 不属于标准库，因此该开关可控制可选第三方导入"
       ],
       "correct": 0,
       "explanation": "开关兼顾可复现调试与吞吐；开启并行前仍需保证适配器线程安全和结果按任务正确归属。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "runner 如何为校准缓冲确定 correct 标志？",
       "options": [
-        "精确型接近 1.0 判正确，分级型用 0.5 门限",
-        "把同一个提示发给适配器两次，比较生成是否一致",
-        "把当前置信度所在箱的平均置信度用作正确标签",
-        "先计算 Brier 分解，再反推出每条样本的真值"
+        "精确匹配型指标以接近 1.0 判正确，分级型指标使用 0.5 门限",
+        "把同一提示用不同随机种子发送给适配器，再比较输出字符串是否完全相同",
+        "使用该任务的平均置信度，并与固定的 0.9 阈值比较",
+        "对 Brier 分数作可靠性与分辨率分解，以区分正确预测和错误预测"
       ],
       "correct": 0,
       "explanation": "这是本课把不同评分转为二值结果的规则；置信度必须对应同一个“正确”事件，阈值应在报告中声明。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "为什么 runner 输出 EvalRun，再交给聚合器？",
       "options": [
-        "分离任务执行与排行数学，方便各自修改验证",
-        "因为 dataclass 在所有场景中都比字典更快",
-        "因为 JSON Schema 强制报告使用 EvalRun 类",
-        "因为 EvalRun 保证比任何其他记录都更省内存"
+        "分离任务执行与排行榜统计，让排行榜层演进而不必改动 runner",
+        "聚合器使用 numpy 数组计算 bootstrap 重采样时，比使用 dataclass 更快",
+        "JSON Schema 要求 EvalRun，因为它会验证 runner 退出时写入磁盘的封套",
+        "EvalRun 比排行榜字典更省内存，因为每个任务行只存一个浮点数"
       ],
       "correct": 0,
       "explanation": "runner 负责生成和评分记录，聚合器负责均值、配对比较与报告；通过显式数据契约组合。"
@@ -65,10 +65,10 @@
       "stage": "check",
       "question": "最终 JSON 中的 perplexity 块有什么角色？",
       "options": [
-        "由 bootstrap 均分区间直接换算得到",
-        "独立汇总语言建模 NLL，不混入任务排行分数",
-        "作为校准报告所需的唯一输入字段",
-        "作为每一项 leaderboard 排序的必需字段"
+        "由任务分数的 bootstrap 区间计算，并附加到每个模型条目",
+        "单独汇总语言建模 NLL，不混入任务排行榜分数",
+        "它是校准报告的输入；报告会对每项预测的困惑度分箱",
+        "排行榜按升序排列模型所必需的指标"
       ],
       "correct": 1,
       "explanation": "perplexity 与任务均分并列；是否能称作留出评估取决于调用数据确实未参与训练，不能只因字段名称就认定。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "本课自终止演示的成功条件是什么？",
       "options": [
-        "任务校验评分与校准完成，规则模型均分严格领先随机模型",
-        "要求每个模型在每个任务上的分数都超过 0.9",
-        "要求每个模型的 ECE 都必须严格小于 0.05",
-        "要求每一对模型的 bootstrap 区间都排除零"
+        "所有任务均通过验证并完成评分，校准汇总完成，且规则模型总分严格高于随机模型",
+        "规则模型每项任务都高于 0.9，随机模型每次运行都高于 0.5",
+        "每个模型的 ECE 都低于 0.05，且规则模型在留出文本上的困惑度低于 10",
+        "排行榜上每对模型在每个任务类别中的 bootstrap 区间都不包含零"
       ],
       "correct": 0,
       "explanation": "演示检验层间契约与已知基线排序；通过不证明真实模型达到生产质量。"

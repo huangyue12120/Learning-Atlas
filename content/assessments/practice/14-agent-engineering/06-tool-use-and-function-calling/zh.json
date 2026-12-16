@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/06-tool-use-and-function-calling/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "d3deec25e2eab91a6a3fb4df75f216e685e43e6357a934980fca21c746072e83"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "de6ac0b16cdeaa7eb3b5505aa828f0bc00d3a59497f523584a58503ec00c0c21"
   },
   "status": "reviewed",
   "questions": [
@@ -13,12 +13,12 @@
       "stage": "pre",
       "question": "Toolformer 用什么信号决定是否保留候选工具标注？",
       "options": [
-        "工具是否在 100 毫秒内返回",
-        "是否与人工标签一致",
-        "加入工具结果后，周围文本的下一个 token 损失是否降低",
-        "工具是否输出有效 JSON"
+        "三位人工标注者是否一致认为标注正确",
+        "加入工具结果是否降低邻近文本的下一词元损失",
+        "工具是否输出匹配声明 schema 的有效 JSON",
+        "工具是否在 API 调用后 100 毫秒内返回"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "Toolformer 会保留那些能让下一个 token 损失降低的工具结果标注，从而形成自监督信号。"
     },
     {
@@ -27,37 +27,37 @@
       "question": "本课报告的 BFCL V4 划分是什么？",
       "options": [
         "100% 单轮",
-        "50% 真实，50% 合成",
-        "33% Agent，33% 规划，33% 反思",
-        "40% Agent，30% 多轮，10% live，10% non-live，10% 幻觉"
+        "50% live、50% 合成",
+        "33% Agent、33% 规划、33% 反思，按工具名精确评分",
+        "40% Agent、30% 多轮，live、non-live、幻觉各 10%"
       ],
       "correct": 3,
-      "explanation": "BFCL V4 的权重是：40% Agent、30% 多轮、10% live、10% non-live、10% 幻觉。"
+      "explanation": "本题复述课程所列 BFCL V4 分类权重，而不是模型实际通过率。编者注：不得将这些权重用作不同版本榜单的通用评分规则。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "为什么说工具描述是决定性信息？",
       "options": [
-        "它是用户在 UI 中看到的内容",
-        "模型通过它选择正确工具；糟糕的描述是选错工具的首要原因",
-        "JSON Schema 要求必须有它",
-        "它控制计费分组"
+        "它是 Agent 调用工具时用户在批准提示中看到的内容",
+        "模型用它选择工具，差描述会导致选错工具",
+        "JSON Schema 规范要求每个工具和参数定义都含描述",
+        "它决定服务商将每次工具调用计入哪个计费桶"
       ],
       "correct": 1,
-      "explanation": "工具描述是模型选择工具时的主要信号；描述不清会导致请求被路由到错误的工具。"
+      "explanation": "描述是模型选择工具的重要信号，含混描述会使路由出错。编者注：课程称其导致多数错误是经验性概括，本题不据此确立未经测量的错误比例。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "在并行工具调用中，tool_use_id 起什么作用？",
       "options": [
-        "它把每个工具结果与发起它的调用关联起来，使乱序返回的结果仍能正确路由",
-        "它使用 API key 为调用授权",
-        "它压缩 JSON payload",
-        "它启用缓存"
+        "为会话内反复调用同一工具启用提示词缓存",
+        "在运行工具前用账户 API key 授权每次调用",
+        "在向工具发送前压缩 JSON 载荷",
+        "将每个结果关联到对应调用，使乱序结果仍能正确路由"
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "tool_use_id 是关联标记；如果交换它们，结果就会被路由到错误的调用。"
     },
     {
@@ -65,10 +65,10 @@
       "stage": "check",
       "question": "V3 的基于状态的评估试图捕获哪类失败？",
       "options": [
-        "Token 泄露",
-        "Schema 版本漂移",
-        "工具执行缓慢",
-        "调用在 AST 匹配上看似正确，但让 API 留在错误状态"
+        "工具输出中的词元泄漏到后续提示词和共享日志",
+        "客户端 SDK 与服务端 API 的 schema 版本漂移",
+        "工具执行过慢，超过测试框架设定的延迟预算",
+        "调用在 AST 匹配上看似正确，却将 API 留在错误状态"
       ],
       "correct": 3,
       "explanation": "基于状态的评估会检查最终 API 状态（例如文件是否确实创建），而不是只匹配调用语法。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "为什么本课把通用的 run_shell(cmd) 工具视为危险信号？",
       "options": [
-        "它无法并行调用",
-        "它扩大了 sandbox 边界；git_status() 这类专用工具能限定读写范围和风险",
-        "它速度慢",
-        "服务商会拒绝它"
+        "它不能并行调用",
+        "它扩大操作边界，而 git_status() 等专用工具可限定读写风险",
+        "每次都启动 shell 并加载配置文件，所以慢",
+        "服务商不允许工具 schema 中出现 shell，因此拒绝它"
       ],
       "correct": 1,
-      "explanation": "专用工具可以限制 sandbox 的操作面，而通用 shell 工具会把宿主机的完整操作面交给 Agent。"
+      "explanation": "专用工具可收窄可表达操作，通用 shell 的能力范围通常更广。编者注：实际权限由运行时、沙箱和批准策略执行；声明一个 shell 工具并不必然授予宿主机全部权限，专用工具也不自动安全。"
     }
   ]
 }

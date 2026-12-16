@@ -2,17 +2,17 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 14 - data structures and algorithms/04. graphs.md
+  path: chapter 17 - data structures and algorithms/04. graphs.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: e2bd3fed00e6a650f86b6d07a2d8d3263976543dba09ed7c9ddca6b3dfd93697
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 3526f7a9b4d39aa2c891eb8fc0a4d9a3a2ba8de6a5ce56ffefbd937a66dcc9d1
 status: reviewed
 ---
 # 图与图算法
 
-*图用于描述对象之间的关系和连接，常见例子包括社交网络、道路地图和依赖关系。本篇介绍图的表示方法、BFS、DFS、最短路径、拓扑排序和连通分量，以及图问题常用的遍历与寻路模式。*
+*图用于描述对象之间的关系和连接，常见例子包括社交网络、道路地图和依赖关系。本篇介绍图的表示方法、BFS、DFS、最短路径、拓扑排序和连通分量，以及现代 AI 向量数据库中的近似最近邻图搜索。*
 
-- 第 12 章介绍过邻接矩阵、图拉普拉斯矩阵和谱性质，第 13 章讨论了树、平面性和着色。本篇侧重**算法模式**：如何在代码中遍历、搜索图并优化路径。
+- 第 15 章介绍过邻接矩阵、图拉普拉斯矩阵和谱性质，第 16 章讨论了树、平面性和着色。本篇侧重**算法模式**：如何在代码中遍历、搜索图并优化路径。
 
 - 图算法中最常用的两种遍历方式是**广度优先搜索（BFS）**和**深度优先搜索（DFS）**。许多图问题都可以用这两种方式解决，必要时再作调整。
 
@@ -299,6 +299,24 @@ def network_delay(times, n, k):
 - **适用场景**：分析循环依赖、求解 2-SAT，或把有向图压缩成强连通分量组成的 DAG。
 
 ---
+
+## AI 中的近似最近邻搜索
+
+- BFS、Dijkstra 等图搜索思想不仅用于面试，也用于检索增强生成（RAG）、语义搜索和多模态推荐背后的**向量数据库**，处理数百万到数十亿个稠密嵌入，例如 1536 维文本或图像向量。
+
+- 对查询 $\mathbf{q} \in \mathbb{R}^d$ 暴力计算距离需 $O(N \cdot d)$；高维空间中的 k-d 树也可能退化。**近似最近邻搜索（ANNS）**以召回率换取延迟，原文以 95%–99% 召回目标和毫秒查询为例；实际取舍由数据、硬件与参数决定。主要有三类索引。
+
+- **HNSW**（Hierarchical Navigable Small World，Malkov 与 Yashunin，2018）将跳表思想用于邻近图。稀疏上层保留少量节点与长程连接，底层包含全部向量及局部邻居。查询从顶层贪心寻找更近节点，逐层下降，在第 0 层用 `efSearch` 控制有界最佳优先搜索。它用于 Qdrant、Weaviate、Milvus、pgvector 等系统，实践中常呈近似对数扩展；原始向量和多层邻接表的 RAM 成本是主要限制，并非所有实现均只能全内存运行。
+
+- **IVF-PQ**（倒排文件与乘积量化）以召回率换取压缩和构建速度，FAISS 推广了这一组合。IVF 用 $k$-means 将空间分为 $K$ 个 Voronoi 簇，每次只探测最近的 `nprobe` 个质心。PQ 将 $d$ 维向量拆成 $m$ 个子向量，用每子空间 256 个质心的码本把它们替换为单字节 ID，再从小查找表累加近似距离。原文所列 8–32 倍压缩是示例，不是固定比率。
+
+- **DiskANN**（Subramanya 等，Microsoft Research，2019）将全精度向量和单层 **Vamana 图**邻接表放在 NVMe SSD，RAM 中保留 PQ 压缩向量。$\alpha$-剪枝保留多样的长程边；查询先用内存 PQ 码导航，再批量读取 SSD 中的向量，最后以全精度重排候选，从而降低十亿级搜索的 RAM 成本。
+
+| 索引家族 | 主要存储 | 典型规模 | 优势与权衡 |
+|--------------|-----------------|---------------|-------------------------|
+| IVF-PQ | 压缩 RAM | 百万至十亿 | 内存较小、构建较快，严格延迟约束下召回可能下降 |
+| HNSW | RAM | 百万至数千万 | 通常低延迟、高召回，十亿级 RAM 成本较高 |
+| DiskANN（Vamana） | NVMe SSD 与少量 RAM | 数亿至十亿 | 降低 RAM 成本并保持较高召回，增加 SSD 读取延迟 |
 
 ## 常见错误汇总
 

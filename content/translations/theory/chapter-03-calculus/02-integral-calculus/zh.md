@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 03 - calculus/02. integral calculus.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 1469d2910133e25ad64b9eb5b90311d52fabb89ec1d6b6c7d2c8d2262bb25af9
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: f7986496127e65bd2eff3a2df0a1c87ed1e2f0201c17f0957b0a04492c405737
 status: reviewed
 ---
 # 积分学
@@ -79,6 +79,20 @@ $$\int u\, dv = uv - \int v\, du$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 用黎曼和近似计算 $\int_0^1 x^2\, dx$，并与精确值 $\frac{1}{3}$ 比较。
+**PyTorch**
+
+```python
+import torch
+
+for n in [10, 100, 1000, 10000]:
+    x = torch.arange(n, dtype=torch.float32) / n
+    dx = 1.0 / n
+    area = torch.sum(x**2 * dx)
+    print(f"n={n:5d}  approx: {area.item():.6f}  exact: {1/3:.6f}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -90,6 +104,21 @@ for n in [10, 100, 1000, 10000]:
 ```
 
 2. 用数值方法验证微积分基本定理。定义 $F(x) = \int_0^x t^2\, dt = \frac{x^3}{3}$，再用 `jax.grad` 计算 $F'(x)$，检查结果是否等于 $x^2$。
+**PyTorch**
+
+```python
+import torch
+
+F = lambda x: x**3 / 3
+
+for val in [0.5, 1.0, 2.0, 3.0]:
+    x = torch.tensor(val, requires_grad=True)
+    (dF,) = torch.autograd.grad(F(x), x)
+    print(f"x={val:.1f}  F'(x)={dF.item():.4f}  x^2={val**2:.4f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -102,6 +131,25 @@ for x in [0.5, 1.0, 2.0, 3.0]:
 ```
 
 3. 绘制 $f(x) = \sin(x)$ 在 $0$ 到 $\pi$ 之间的曲线，用 `plt.fill_between` 填充曲线下方区域，再用黎曼和估算面积。
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+x = torch.linspace(0, math.pi, 500)
+y = torch.sin(x)
+area = torch.sum(y * (math.pi / 500)).item()
+
+plt.plot(x.numpy(), y.numpy(), color="purple", linewidth=2)
+plt.fill_between(x.numpy(), y.numpy(), alpha=0.2, color="purple")
+plt.title(f"Area = {area:.4f}  (exact: 2.0)")
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -114,3 +162,5 @@ plt.fill_between(x, y, alpha=0.2, color="purple")
 plt.title(f"Area = {jnp.sum(jnp.sin(x) * (jnp.pi / 500)):.4f}  (exact: 2.0)")
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2003%20-%20calculus/02.%20integral%20calculus.md)中追溯。

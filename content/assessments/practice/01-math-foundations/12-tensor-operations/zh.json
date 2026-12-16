@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/01-math-foundations/12-tensor-operations/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "17c048a941364a868ae0e808025e395c0db80fa5d28aea071d40b6643ced7916"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "483714cbb4965979d7306126b20159326dae1b70101a4ddff3c9d58d24ba7c14"
   },
   "status": "reviewed",
   "questions": [
@@ -52,12 +52,12 @@
       "stage": "post",
       "question": "einsum bhtd,bhsd->bhts 中 d 怎样处理？",
       "options": [
-        "d 在输出中出现，因而按轴转置",
-        "d 不在输出中，因而沿 d 相乘求和",
-        "d 同时出现在输入中，因而复制该轴",
-        "d 标记两个输入，因而仅做逐元素加法"
+        "先在两个输入张量之间转置 d，再进行乘法",
+        "保留 d，作为结果张量新增的末尾轴",
+        "在两个张量之间广播 d，使形状对齐",
+        "沿 d 收缩求和，因为它在两个输入中出现而不在输出中出现"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "输入中却不在输出的指标会被相乘求和。"
     },
     {
@@ -65,13 +65,13 @@
       "stage": "post",
       "question": "转置后用 view 合并步幅不兼容的维度，为什么失败？",
       "options": [
-        "新形状不满足现有步幅的兼容条件",
-        "转置会自动改变张量的数据类型",
-        "转置改变了张量的元素总数",
-        "view 只能处理二维方形张量"
+        "新形状不满足转置后张量现有步幅的兼容条件",
+        "转置改变了数据类型，view 无法处理该类型",
+        "转置改变了元素总数，目标形状因而不匹配",
+        "view 只支持二维张量，而转置使张量阶数更高"
       ],
       "correct": 0,
-      "explanation": "view 要求新形状与原尺寸和步幅兼容。非连续不一定失败；可先 contiguous 再 view，或用必要时复制的 reshape。"
+      "explanation": "view 要求新形状与原尺寸和步幅兼容。编者注：上游把失败归因为非连续，但非连续张量并非所有 view 都失败；本题限定合并步幅不兼容维度。可先 contiguous 再 view，或用必要时复制的 reshape。"
     }
   ]
 }

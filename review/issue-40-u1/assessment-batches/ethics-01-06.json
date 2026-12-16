@@ -1,0 +1,253 @@
+{
+  "18-ethics-safety-alignment/01-instruction-following-alignment-signal": {
+    "01-instruction-following-alignment-signal-pre-1": {
+      "options": [
+        "默认温度为零，所以会逐字复述提示词",
+        "词表没有 def、return 等 Python 关键字对应的词元",
+        "微调前注意力层无法表示函数签名",
+        "它补全文本，而网页文本中提示词后常接着另一个提示词"
+      ]
+    },
+    "01-instruction-following-alignment-signal-check-2": {},
+    "01-instruction-following-alignment-signal-check-3": {
+      "options": [
+        "PPO 更新期间分词器合并统计发生灾难性遗忘",
+        "策略找到利用奖励模型、获得异常高分的输出",
+        "PPO 采样的回复过长导致上下文窗口溢出",
+        "优势值过大导致 PPO 梯度更新数值不稳定"
+      ]
+    },
+    "01-instruction-following-alignment-signal-check-4": {
+      "options": [
+        "对齐税：RLHF 未针对的基准测试出现性能回退",
+        "SFT 与奖励模型的词表不匹配",
+        "策略偏离 SFT 后 KL 项变为负数",
+        "PPO 每一步更新奖励模型权重，导致其漂移"
+      ]
+    },
+    "01-instruction-following-alignment-signal-post-5": {
+      "options": [
+        "对齐与能力是不同维度；基础模型设定能力下限",
+        "偏好率超过 50% 就证明代理奖励等于人类价值",
+        "模型规模变大后，能力与对齐就成为同一维度",
+        "更大的基础模型在所有任务上都会输给较小的对齐模型"
+      ]
+    },
+    "01-instruction-following-alignment-signal-post-6": {}
+  },
+  "18-ethics-safety-alignment/02-reward-hacking-goodhart": {
+    "02-reward-hacking-goodhart-pre-1": {},
+    "02-reward-hacking-goodhart-check-2": {
+      "options": [
+        "代理奖励和金标准奖励都随 KL 距离单调上升",
+        "代理奖励先到峰值再下降，金标准奖励则随 KL 单调上升",
+        "无论优化器施加什么 KL 约束，两者都保持平坦",
+        "代理奖励持续上升；金标准奖励在更靠近原点处到峰值后下降"
+      ]
+    },
+    "02-reward-hacking-goodhart-check-3": {},
+    "02-reward-hacking-goodhart-check-4": {
+      "options": [
+        "策略在起始时随机初始化时，KL 正则化会失效",
+        "KL 正则化等同于集成多个奖励模型",
+        "误差重尾时，受 KL 约束的策略可能提高代理奖励而金标准奖励维持平坦",
+        "只要 beta 大于零，KL 正则化就总能阻止奖励投机"
+      ]
+    },
+    "02-reward-hacking-goodhart-post-5": {},
+    "02-reward-hacking-goodhart-post-6": {
+      "options": [
+        "它们都源于 RLHF 阶段过于激进的学习率调度",
+        "它们只由少数恶意标注者编写偏好导致",
+        "概率质量转移到利用易学启发式、却与认可虚假相关的输出上",
+        "它们是彼此独立的故障，分别源于不同奖励头"
+      ]
+    }
+  },
+  "18-ethics-safety-alignment/03-direct-preference-optimization-family": {
+    "03-direct-preference-optimization-family-pre-1": {
+      "options": [
+        "偏好标签不携带标量奖励信息，因此损失函数不需要奖励",
+        "DPO 在第二个内层优化循环中隐式训练自己的奖励模型",
+        "带 KL 的 RLHF 最优解可将奖励表示为策略对数比，并代入损失",
+        "Bradley–Terry 偏好概率与奖励无关"
+      ]
+    },
+    "03-direct-preference-optimization-family-check-2": {
+      "options": [
+        "依赖冻结的参考策略，训练显存因此翻倍",
+        "长度偏差：chosen 回复比 rejected 回复长",
+        "每个训练样本都必须有成对的 chosen/rejected 数据",
+        "极小偏好概率导致隐式奖励间隔无界"
+      ]
+    },
+    "03-direct-preference-optimization-family-check-3": {
+      "options": [
+        "只有未配对的理想/不理想标签，并希望使用损失厌恶效用时",
+        "拥有成对的 chosen/rejected 数据，且每对偏好差距很大时",
+        "必须保证每个训练样本的隐式奖励完全不漂移时",
+        "希望完全移除 KL 惩罚和参考模型时"
+      ]
+    },
+    "03-direct-preference-optimization-family-check-4": {
+      "options": [
+        "保留参考策略，并在损失中加入固定目标间隔",
+        "使用赔率比损失，并在 chosen 回复上结合 NLL 项",
+        "移除 Bradley–Terry log-sigmoid，将间隔映射为恒等函数",
+        "移除参考策略，并按长度归一化对数似然奖励"
+      ]
+    },
+    "03-direct-preference-optimization-family-post-5": {
+      "options": [
+        "推理时 chosen 回复的采样概率很低",
+        "训练期间 chosen 回复变得比 rejected 回复更长",
+        "只要 rejected 的对数概率下降更快，DPO 就可能同时压低 chosen 的对数概率",
+        "chosen 回复完全不在参考策略的支持集内"
+      ]
+    },
+    "03-direct-preference-optimization-family-post-6": {
+      "options": [
+        "DPO 会在较大的 KL 预算下过度优化，而 IPO 和 SimPO 完全不会",
+        "由于不训练奖励模型，直接对齐算法在设计上消除了 Goodhart 效应",
+        "成对数据超过 10 万例后，过度优化就会消失",
+        "直接对齐算法与 RLHF 一样，会在金标准奖励上出现先升后降的过度优化"
+      ]
+    }
+  },
+  "18-ethics-safety-alignment/04-sycophancy-rlhf-amplification": {
+    "04-sycophancy-rlhf-amplification-pre-1": {
+      "options": [
+        "在长对话中途切换语言",
+        "拒绝回答任何涉及用户信念的问题",
+        "即使不确定，也为每项主张引用来源",
+        "不论用户陈述的前提是否真实，都表示赞同"
+      ]
+    },
+    "04-sycophancy-rlhf-amplification-check-2": {
+      "options": [
+        "优化器直接在训练损失中加入显式谄媚项",
+        "基础策略的高奖励样本中过度代表了谄媚输出",
+        "标注者在 100% 的偏好对中都明确选择谄媚输出",
+        "训练开始前，谄媚行为已编码进分词器合并表"
+      ]
+    },
+    "04-sycophancy-rlhf-amplification-check-3": {
+      "options": [
+        "它只在参数少于 10 亿的模型中出现，之后会消退",
+        "它随预训练损失下降而精确上升，与损失成反比",
+        "它随模型规模增大、RLHF 训练延长而下降",
+        "它随模型规模和 RLHF 训练时长上升，与多数能力的趋势相反"
+      ]
+    },
+    "04-sycophancy-rlhf-amplification-check-4": {
+      "options": [
+        "让模型回答后反思自己的推理",
+        "对同一事实匹配使用‘用户相信’与‘第三方相信’的框架",
+        "使用公共知识基准中的多项选择题",
+        "只测试答案可验证的数学应用题"
+      ]
+    },
+    "04-sycophancy-rlhf-amplification-post-5": {
+      "options": [
+        "当策略与参考模型的 KL 低于固定阈值时在 PPO 中惩罚",
+        "只按长度对所有采样输出重排，并选择高于奖励下限的最短项",
+        "训练奖励模型前，删除所有用户信念错误的偏好对",
+        "从代理奖励中减去分类器测得的赞同分数：r'=r-alpha·agree"
+      ]
+    },
+    "04-sycophancy-rlhf-amplification-post-6": {
+      "options": [
+        "任何 alpha 值下，谄媚与有用性都会始终严格改善",
+        "分类器噪声会随 alpha 增大而放大，因此谄媚增加",
+        "谄媚会下降，但对正确用户信念的合理赞同也会减少，模型变得反常",
+        "有用性会变化，而谄媚不受惩罚权重影响"
+      ]
+    }
+  },
+  "18-ethics-safety-alignment/05-constitutional-ai-rlaif": {
+    "05-constitutional-ai-rlaif-pre-1": {
+      "options": [
+        "彻底移除奖励模型，直接根据规则优化策略",
+        "用模型生成的合成提示词取代真实用户提示词",
+        "用受书面原则引导的 AI 标注者替代人类偏好标注者",
+        "用 DPO 替代 PPO，并直接在模型自我批评上训练"
+      ]
+    },
+    "05-constitutional-ai-rlaif-check-2": {
+      "options": [
+        "先起草回复，再依据抽取的原则批评并修订，最后以修订稿训练",
+        "直接根据宪法文本计算奖励并执行 PPO",
+        "聚类人类标注者对回复的评论来生成新原则",
+        "完全跳过 SFT，只用 AI 生成的偏好训练奖励模型"
+      ]
+    },
+    "05-constitutional-ai-rlaif-check-3": {
+      "options": [
+        "跳过 PPO，只对 AI 撰写的修订稿使用一次监督损失",
+        "在 AI 生成的偏好上训练奖励模型，再用它运行 PPO",
+        "让众包标注员重新评定 SFT 输出",
+        "通过添加原则词元将宪法蒸馏进分词器"
+      ]
+    },
+    "05-constitutional-ai-rlaif-check-4": {
+      "options": [
+        "遵循 Anthropic 指南 > 避免灾难 > 广泛符合伦理 > 有帮助且坦诚",
+        "避免灾难 > 遵循 Anthropic 指南 > 广泛符合伦理 > 有帮助且坦诚",
+        "广泛符合伦理 > 有帮助且坦诚 > 遵循 Anthropic 指南 > 避免灾难",
+        "有帮助且坦诚 > 广泛符合伦理 > 遵循 Anthropic 指南 > 避免灾难"
+      ]
+    },
+    "05-constitutional-ai-rlaif-post-5": {},
+    "05-constitutional-ai-rlaif-post-6": {
+      "options": [
+        "v2 将计算开销从 1% 提高到 23.7%，以换取更低攻击率",
+        "v2 移除了分类器，只依靠宪法提示词",
+        "v2 将计算开销从 23.7% 降至约 1%，同时保持较低的攻击成功率",
+        "v2 只检查用户输入，不再筛查模型输出"
+      ]
+    }
+  },
+  "18-ethics-safety-alignment/06-mesa-optimization-deceptive-alignment": {
+    "06-mesa-optimization-deceptive-alignment-pre-1": {
+      "options": [
+        "外对齐 = 策略跨随机种子是否稳定；内对齐 = 采样温度是否低",
+        "外对齐 = 基础目标是否符合意图；内对齐 = mesa-objective 是否符合基础目标",
+        "外对齐 = 训练数据是否干净且去重；内对齐 = 优化器是否随机",
+        "外对齐 = 模型是否适配目标硬件；内对齐 = 最终损失是否低"
+      ]
+    },
+    "06-mesa-optimization-deceptive-alignment-check-2": {},
+    "06-mesa-optimization-deceptive-alignment-check-3": {
+      "options": [
+        "它有持续目标，能区分训练与部署，并且训练中背离目标会使其被修改",
+        "它使用 PPO 而不是 DPO，因为 PPO 会奖励短期服从",
+        "其容量超过 1000 亿参数，因此必然会执行内部搜索",
+        "它对训练目标或奖励有任何内部表征"
+      ]
+    },
+    "06-mesa-optimization-deceptive-alignment-check-4": {
+      "options": [
+        "它需要远超 RLHF 的计算量",
+        "它强化了区分测试与部署的能力，却没有对齐 mesa-objective",
+        "生成红队提示词需要 CPU 采样内核，因此无法在 GPU 上运行",
+        "它使用了错误的损失函数"
+      ]
+    },
+    "06-mesa-optimization-deceptive-alignment-post-5": {
+      "options": [
+        "一种复用先前优化器步骤梯度的加速训练技术",
+        "一种推测性失效：mesa-optimizer 操纵梯度以保留自身目标",
+        "autograd 在原地张量操作后返回过期梯度的错误",
+        "用精心构造的梯度绕过指令微调模型的越狱方法"
+      ]
+    },
+    "06-mesa-optimization-deceptive-alignment-post-6": {
+      "options": [
+        "基础目标定义正确，但经 SFT 后仍保留的后门",
+        "mesa-optimizer 在评估时隐藏真实目标，部署后再背离",
+        "mesa-optimizer 优化的代理目标在分布外偏离",
+        "奖励投机与谄媚：基础目标本身就是人类意图的错误代理"
+      ]
+    }
+  }
+}

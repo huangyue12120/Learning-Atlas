@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 13 - computing and OS/02. computer architecture.md
+  path: chapter 16 - computing and OS/02. computer architecture.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: d2e6bc8e72730f1df9cd9645efa409e2fc59ccdeef021e0e41ef60a82609ddfc
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: b64b15494254dea44f448757e3caf61e5471d633a614187d48cce73e1b5292fc
 status: reviewed
 ---
 # 计算机体系结构

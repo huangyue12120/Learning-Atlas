@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 15 - production software engineering/05. deployment and devops.md
+  path: chapter 18 - production software engineering/05. deployment and devops.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: f0f304083d718a6f4b4b965731db05351fff97806d8487e7dde9b6c4d86fe08e
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 9fc864928d0ed9ebbbd2fd4788d0b4c15ff4c166a99e9a25278866b83de766aa
 status: reviewed
 ---
 # 部署与 DevOps
@@ -18,7 +18,7 @@ status: reviewed
 
 ## 用 Docker 部署机器学习工作负载
 
-- 第 13 章从操作系统角度介绍了容器；这里重点说明如何为机器学习工作负载编写 Dockerfile。
+- 第 16 章从操作系统角度介绍了容器；这里重点说明如何为机器学习工作负载编写 Dockerfile。
 
 - **Dockerfile** 是构建容器镜像的配方：
 
@@ -198,6 +198,41 @@ with mlflow.start_run():
     - **Evidently AI**：可生成数据漂移、模型表现和数据质量报告的开源工具。
 
 - **告警**：除了查看仪表板，还应设置自动告警。例如 p99 延迟持续 5 分钟超过 200 毫秒时通知 Slack；数据漂移超过阈值时通知值班人员。阈值应依据服务等级目标和误报成本设定。
+
+### OpenTelemetry 与结构化 AI 可观测性
+
+- **OpenTelemetry（OTel）**以开放、中立的埋点标准统一链路、指标和日志，减少对专有采集工具的依赖。
+
+- **链路（traces）**用嵌套的 **span** 跟踪请求跨服务的执行，定位耗时与失败。
+
+- **指标（metrics）**聚合请求数、错误率和延迟直方图，用于看板与告警。
+
+- **日志（logs）**记录结构化事件，通过 trace/span ID 与请求关联。
+
+- **OTLP** 标准导出协议使同一次埋点可通过配置发送到 Grafana、Honeycomb、Datadog 或自托管 Collector，无须为更换后端重写业务。
+
+- **LLM 与智能体可观测性**不能只看 `200 OK`：请求可能成功返回，却耗时 14 秒、在重试中消耗四万词元，甚至调用错误工具。原文建议在服务遥测上加入 **OpenTelemetry GenAI 语义约定**，记录四类信息。
+
+- **延迟分解**：分别统计首词元时间（TTFT）、词元间延迟（ITL）、向量检索及外部工具耗时，而非只看总时长。
+
+- **词元与成本归属**：记录 `gen_ai.usage.input_tokens`、`gen_ai.usage.output_tokens`、缓存输入词元及 `gen_ai.request.model`，按功能、提示版本或客户分摊成本。
+
+- **工具与多步轨迹**：将检索、MCP 工具执行、回退重试和模型轮次建为同一父链路下的子 span，定位循环和参数错误。
+
+- **隐私保护**：默认不把原始提示和回答写入 span 属性；完整载荷仅在明确选择后通过事件采集，并执行脱敏和保留期限。**编者注：**GenAI 约定仍会演进，属性、span 名称和事件应绑定所用规范版本，不把原文示例当作所有 SDK 的固定接口。
+
+```python
+from opentelemetry import trace
+
+tracer = trace.get_tracer("ai.serving")
+
+with tracer.start_as_current_span("chat gpt-4o") as span:
+    span.set_attribute("gen_ai.operation.name", "chat")
+    span.set_attribute("gen_ai.request.model", "gpt-4o")
+    response = call_model(prompt)
+    span.set_attribute("gen_ai.usage.input_tokens", response.input_tokens)
+    span.set_attribute("gen_ai.usage.output_tokens", response.output_tokens)
+```
 
 ## 特征库
 

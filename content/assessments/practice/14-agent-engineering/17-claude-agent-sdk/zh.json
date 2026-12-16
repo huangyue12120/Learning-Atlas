@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/17-claude-agent-sdk/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "4cedc0745fb80260dbe624c3ee6006678a810400d71b96c6fcf57750bfa87cf0"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "b41b29abfd4e72d26ca51501eb66a068eb97a8bed2d74dadb76a658845b1b4b5"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "Anthropic Client SDK 与 Claude Agent SDK 有什么区别？",
       "options": [
-        "Client SDK 是原始 Messages API；Agent SDK 是 Claude Code 的 harness 形态，提供 built-in tools、MCP、hooks、subagents 和 session store",
-        "两者没有区别",
-        "Client SDK 只支持 Python",
-        "Client SDK 付费；Agent SDK 免费"
+        "Client SDK 提供原始 Messages API，Agent SDK 增加内置工具、hook、子 Agent 和会话",
+        "没有区别，只是同一个 Client SDK 换包名重新发布",
+        "Client SDK 仅供 Python，Agent SDK 是同一包的 TypeScript 和 Go 版本",
+        "Client SDK 按调用收费，Agent SDK 免费且包含在 Claude Code 套餐中"
       ],
       "correct": 0,
       "explanation": "Client SDK 把循环交给你实现；Agent SDK 则预先提供了这个循环。"
@@ -26,13 +26,13 @@
       "stage": "pre",
       "question": "文档列出的 subagents 两个用途是什么？",
       "options": [
-        "Authn 和 authz",
-        "Logging 和 metrics",
-        "Caching 和 rate limiting",
-        "Parallelization 和 context isolation"
+        "身份认证与授权",
+        "并行执行与上下文隔离",
+        "日志与指标汇总",
+        "提示词缓存与限流"
       ],
-      "correct": 3,
-      "explanation": "Subagents 可以并发执行独立工作，并通过隔离上下文来保护 orchestrator 的上下文预算。"
+      "correct": 1,
+      "explanation": "子 Agent 可并行处理独立任务，各自持有上下文，再向主 Agent 汇报结果。上下文隔离与文件系统隔离、权限隔离是不同的运行边界。"
     },
     {
       "id": "q3",
@@ -45,7 +45,7 @@
         "list_subkeys"
       ],
       "correct": 1,
-      "explanation": "Session store 提供 append、load、list_sessions、delete 和 list_subkeys；compile_prompt 不是 session API。"
+      "explanation": "按本课列出的 session store 接口，append、load、list_sessions、delete、list_subkeys 属于存储操作，compile_prompt 不属于这一清单。编者注：这是冻结课程采用的接口表，不据此保证所有版本或运行时都直接提供同一 API。"
     },
     {
       "id": "q4",
@@ -65,23 +65,23 @@
       "stage": "check",
       "question": "trace context 如何在 Agent 与 CLI 子进程之间传播？",
       "options": [
-        "只能通过服务商的 dashboard",
-        "通过文件系统",
-        "只能通过环境变量",
-        "通过传入 CLI 子进程的 W3C trace context header"
+        "通过传入 CLI 子进程的 W3C trace context",
+        "每次运行结束后通过服务商面板",
+        "只通过启动时一次设置的环境变量",
+        "通过共享文件系统上的 trace 文件"
       ],
-      "correct": 3,
-      "explanation": "OTel span 会通过 W3C trace context 从调用方传播到 CLI 子进程，因此整个多进程运行会属于同一条 trace。"
+      "correct": 0,
+      "explanation": "本课描述用 W3C trace context 连接调用方与 CLI 子进程的 span。编者注：进程边界需实际注入和提取上下文并配置 instrumentation，不能仅凭启动子进程就保证同属一条 trace。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "什么是 subagent over-spawn（过度创建）？它什么时候发生？",
       "options": [
-        "创建的 subagent 数量超过 CPU 核数",
-        "在 SessionStart 之前创建 subagent",
-        "为 100 个小任务创建 100 个 subagent，导致开销占主导；应改为批量处理",
-        "忘记关闭 subagent"
+        "创建的子 Agent 数超过宿主 CPU 核数",
+        "父进程 SessionStart hook 触发前创建子 Agent",
+        "为一百个小任务各建子 Agent，固定开销占主导；应适当合批",
+        "忘记关闭子 Agent，导致会话一直留在宿主机"
       ],
       "correct": 2,
       "explanation": "Subagent 存在固定开销；应批量处理小任务，而不是每个任务创建一个。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "Claude Managed Agents 相比 self-hosted SDK 交换了什么？",
       "options": [
-        "用 tracing 换取 streaming",
-        "用 tools 换取 memory",
-        "用 latency 换取 cost",
-        "用控制权换取托管基础设施（长时程异步运行、内置 prompt caching、内置 compaction）"
+        "用 tracing 换 streaming：托管运行只返回最终结果，没有 span",
+        "用工具换记忆：托管只提供记忆库，不提供自定义工具",
+        "用延迟换成本：托管更慢但每词元更便宜",
+        "以部分控制权换取托管基础设施，包括长时异步、缓存与压缩"
       ],
       "correct": 3,
-      "explanation": "Managed Agents 是面向长时程异步工作的托管替代方案；控制权更少，需要运维的范围也更小。"
+      "explanation": "本课以托管基础设施与自行控制运行时的差异说明取舍。编者注：具体能力与服务条款受版本和部署配置影响，本题不承诺固定延迟、价格或完整功能清单。"
     }
   ]
 }

@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/11-llm-engineering/13-production-app/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: c2dc0a6e0dea5276569fd7bd940b438590fbec2c1c81d5e571eb853a6a02712f
   anchor:
     heading: Production Architecture
@@ -21,9 +21,9 @@ card:
   check_question: "如果首词元延迟很高而后续生成速度正常，应优先检查流水线中的哪些阶段？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/05. scaling and deployment.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: a18d9bcb15892ca2aa52e72346cc599df3709e3096673b8cd1f8145e93f3a31b
+  path: chapter 20 - AI inference/05. scaling and deployment.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 695ff898fb5b69a52d17da09b01a3dbb7f9df6071791ad8897e376e2897bd144
   anchor:
     heading: Inference Frameworks
     slug: inference-frameworks

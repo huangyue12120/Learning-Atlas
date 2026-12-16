@@ -4,14 +4,14 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: 2a7f2c2a64ca8733c4bb7fd129fbdc27e80a79348087ac6bf5b8f27225fecf6a
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 41adfdb9f8a0508fbb3f8211dc451e8740baaf09c636a42a2a6e771d5dba027d
 status: reviewed
 ---
 
 # 频谱图、梅尔尺度与音频特征
 
-> 神经网络不擅长直接接收原始波形，却能很好地处理频谱图；处理梅尔频谱图时效果更佳。2026 年的每个 ASR、TTS 和音频分类器，都成败于这一项预处理选择。
+> 梅尔频谱图（mel spectrogram）是一幅声音图像：一轴表示时间，另一轴表示频率，频率分箱按梅尔尺度排列，以贴近人耳对音高的感知。对数梅尔频谱图是语音与音频模型最常见的固定前端，但也有模型直接从原始波形学习，因此前端必须与所用模型匹配。本课从零构建短时傅里叶变换（STFT）、梅尔滤波器组、对数梅尔特征与梅尔频率倒谱系数（MFCC）。
 
 **类型：** 构建  
 **学习实现：** Python  

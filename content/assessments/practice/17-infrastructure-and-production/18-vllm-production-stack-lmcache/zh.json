@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/18-vllm-production-stack-lmcache/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "bc5c2cd2a1b3ed3a8a8aacf1007f2bc8de421820d2994a543dbb9ee2e6fe417d"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "c85c182e8b3d0129e0ec271cc2e9af380255bb76eb526ec781e2b456f6398130"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "LMCache 在 vLLM 部署中主要解决什么问题？",
       "options": [
-        "Tokenizer GIL 竞争",
-        "网络出口过滤",
-        "冷启动镜像拉取",
-        "HBM 中的 KV 缓存压力导致抢占和同一前缀重复 prefill"
+        "分词器 GIL 竞争导致高并发下请求准入停顿",
+        "网络出口过滤阻止引擎 Pod 向外调用",
+        "新 GPU 节点上引擎 Pod 的冷启动镜像拉取",
+        "HBM 中 KV 压力引发抢占，并对相同前缀反复 prefill"
       ],
       "correct": 3,
       "explanation": "LMCache 把 KV 缓存从 HBM 卸到 CPU DRAM，缓解 HBM 中 KV 缓存压力造成的抢占，并让被抢占请求从 CPU 恢复、避免同一前缀重复 prefill。tokenizer GIL 竞争、网络出口过滤、冷启动镜像拉取都不是它解决的问题。"
@@ -24,7 +24,7 @@
     {
       "id": "q2",
       "stage": "check",
-      "question": "vLLM 哪个 API 引入了可插拔的 KV 缓存后端？",
+      "question": "本课用哪个接口说明 vLLM 可接入外部 KV 缓存后端？",
       "options": [
         "前缀缓存开关",
         "vLLM v0.9.0 的 Connector API",
@@ -32,59 +32,59 @@
         "ChunkedPrefill API"
       ],
       "correct": 1,
-      "explanation": "vLLM 0.9.0 的 Connector API 引入可插拔 KV 缓存后端，引擎把块卸载给 connector（RAM、磁盘、对象存储、LMCache）再按需取回。前缀缓存开关、PagedAttention v2、ChunkedPrefill 都不是这个可插拔后端接口。"
+      "explanation": "课程列举 KV Connector API。编者注：题目识别接口角色，不据原文的 v0.9.0 表述断言其首次引入版本。"
     },
     {
       "id": "q3",
       "stage": "check",
-      "question": "vLLM 0.11.0（2026 年 1 月）为 KV 卸载路径增加了什么？",
+      "question": "本课强调 KV 卸载路径的哪种执行方式可减少引擎等待卸载？",
       "options": [
-        "移除 LMCache 支持",
+        "移除 LMCache 支持，改用原生卸载连接器",
         "强制使用 FP8 KV 缓存",
-        "异步卸载路径，常见路径不会被卸载阻塞",
-        "只支持同步卸载"
+        "异步卸载，使引擎不必在常见路径同步等待传输",
+        "每次传输都阻塞引擎循环的纯同步卸载"
       ],
       "correct": 2,
-      "explanation": "vLLM 0.11.0 增加了异步卸载路径，让卸载在后台进行，常见路径不必阻塞等待。它没有移除 LMCache 支持、不强制 FP8 KV，也不是只支持同步卸载。"
+      "explanation": "异步卸载可以让传输与其他工作重叠。编者注：不沿用未核实的 v0.11.0 与 2026 年 1 月发布日期配对，实际支持范围须核对所用版本。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "什么时候应选 LMCache 而不是原生 CPU 卸载？",
       "options": [
-        "只运行 CPU 时",
-        "多个引擎在租户、LoRA 变体或重复 RAG 上下文之间共享前缀，跨引擎复用能产生收益",
-        "单个引擎有 HBM 压力但没有前缀共享",
-        "希望完全禁用 KV 缓存"
+        "纯 CPU 运行，没有加速器显存可卸载",
+        "只有一个引擎有 HBM 压力，租户或 LoRA 变体间无前缀共享",
+        "多个引擎有可兼容复用的租户、适配器或 RAG 前缀",
+        "想完全关闭 KV 缓存以减少 HBM 占用"
       ],
-      "correct": 1,
-      "explanation": "LMCache 是集群级共享缓存，当多个引擎在租户、LoRA 变体或重复 RAG 上下文间共享前缀、能跨引擎复用时才划算。纯 CPU 运行、单引擎无前缀共享、想禁用 KV 缓存都不是选 LMCache 的理由——单引擎 HBM 压力更适合原生 CPU 卸载。"
+      "correct": 2,
+      "explanation": "多引擎复用与分层缓存是评估 LMCache 的理由。编者注：不同租户须隔离权限，不同 LoRA 权重通常产生不同 KV，不能只按文本前缀相同便共享；缓存键须包括模型、适配器和必要上下文身份。"
     },
     {
       "id": "q5",
       "stage": "post",
-      "question": "当 KV footprint 远低于 HBM 时，LMCache 的收益怎样？",
+      "question": "按本课在无明显缓存压力和复用收益的示例中，加入 LMCache 后发生了什么？",
       "options": [
-        "LMCache 会自动禁用",
-        "配置接近基线但有约 3–5% 开销，没有实际收益",
-        "引擎会崩溃",
-        "吞吐量仍会翻倍"
+        "KV 占用低于 HBM 预算时引擎崩溃",
+        "性能接近基线，约有 3–5% 开销而无明显收益",
+        "CPU 中复用前缀仍使吞吐翻倍",
+        "启动时自动关闭并释放 CPU 缓冲"
       ],
       "correct": 1,
-      "explanation": "当 KV 占用远低于 HBM、本就装得下时，LMCache 没有可捕获的复用，基准显示各配置贴近基线、仅约 3–5% 开销。它不会自动禁用、不会让引擎崩溃，也不会在这种情形下翻倍吞吐。"
+      "explanation": "示例显示额外缓存层可能只有开销。编者注：3–5% 不是固定开销；HBM 占用低本身也不排除跨引擎复用价值，应按实际负载测量。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "为什么 LMCache 能与解耦服务（Phase 17 · 17）组合？",
       "options": [
-        "Prefill 传给 decode 的 KV 会进入 LMCache，后续查询可从 LMCache 取出并跳过 prefill，缓存感知路由可选择本地或共享缓存匹配的引擎",
-        "两者不能组合",
-        "因为 LMCache 取代了 NIXL",
-        "因为 LMCache 与引擎运行在同一 GPU"
+        "在兼容配置下，将传入 KV 放入共享缓存，后续请求可复用，路由也可据此选引擎",
+        "二者在 vLLM 中互斥，无法组合",
+        "LMCache 取代 NIXL，成为 prefill 与 decode 间的传输协议",
+        "LMCache 只在引擎同一 GPU 上运行，直接共享全部 HBM"
       ],
       "correct": 0,
-      "explanation": "解耦时 prefill 池传给 decode 池的 KV 若未用会落入 LMCache，后续查询可从中取出直接跳过 prefill，缓存感知路由器据此选本地或共享缓存命中的引擎，两者叠加。LMCache 与引擎分开运行、不取代 NIXL，也不是“不能组合”。"
+      "explanation": "共享 KV 缓存与分池服务可在支持的连接器配置下组合。编者注：缓存是否落入 LMCache、部署在哪一进程以及传输后端由配置决定，不能假设传入 KV 会自动进入缓存或 LMCache 必须独立进程运行。"
     }
   ]
 }

@@ -3,16 +3,16 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/01-math-foundations/11-singular-value-decomposition/docs/en.md
-  revision: f7aadc1d61a9fbbe2bdb107d1e2bf0a6caeea299
-  sha256: e6d5cdb8721a8d7d4b2062f6a4da5946123d03b3f6e72e7d2225827e2c37fd23
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: db295ba7f2abc60a1d55d61f6b9f7f3e2ac776db937eb346f6d2f8c54aca8e2e
   anchor:
     heading: What SVD does geometrically
     slug: what-svd-does-geometrically
 card:
-  title: 奇异值分解：将线性变换拆成旋转与缩放
+  title: 奇异值分解：将线性变换拆成正交变换与缩放
   summary: 在实现幂迭代 SVD、截断重建和伪逆前，先掌握矩阵分解、特征向量与 SVD 的几何基础。
   context: "本课需要同时处理矩形矩阵、低秩近似和不可逆系统；特征分解并不直接覆盖这些场景，而 SVD 提供统一分解。"
-  intuition: "先在输入空间旋转到右奇异向量，再沿正交轴按奇异值缩放，最后旋转到输出空间。"
+  intuition: "先通过正交变换对齐输入空间的右奇异向量，再按非负奇异值缩放，最后通过正交变换映射到输出空间；正交变换可包含旋转或反射。"
   key_points:
     - "任意 m×n 实矩阵都可写成 UΣVᵀ，其中 U、V 的列正交，Σ 的奇异值非负。"
     - "非零奇异值的数量等于矩阵秩，较大的奇异值对应变换保留得最强的方向。"
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 02 - matrices/05. decompositions.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 6a27913c7cbf413e47e530aa26e0208eeef8da682a434931882104e14c34368e
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: a43e9d726c104477ebe795833393a758e2f2000bb8891b46d31e9a71c0cff181
   anchor:
     heading: Matrix Decompositions
     slug: matrix-decompositions

@@ -1,0 +1,195 @@
+{
+  "18-ethics-safety-alignment/19-model-welfare-research": {
+    "19-model-welfare-research-pre-1": {
+      "options": [
+        "由受训专家访谈评定能否通过图灵测试",
+        "模型是否有意识，并由一次决定性的意识测试定论",
+        "标注者有更长审核时间时，RLHF 是否会降低谄媚",
+        "在模型可能具有道德患者地位的不确定性下，哪些低成本干预值得作为预防措施投入"
+      ]
+    },
+    "19-model-welfare-research-check-2": {
+      "options": [
+        "开放权重发布，以便外部实验室研究模型福利",
+        "模型可跨会话保留笔记的内置日记工具",
+        "面向用户实时报告模型内部感受的情绪 API",
+        "极端边界情形下模型可以结束对话，例如反复请求 CSAM 或促进大规模暴力"
+      ]
+    },
+    "19-model-welfare-research-check-3": {
+      "options": [
+        "RLHF 过度优化的产物：回复变短时奖励分数仍持续上升",
+        "成对 Claude 对话趋向带梵文术语和欣快冥想交流",
+        "奖励模型把平静、礼貌的回复评得过高",
+        "利用平静、冥想式表述绕过模型拒绝的越狱技巧"
+      ]
+    },
+    "19-model-welfare-research-check-4": {
+      "options": [
+        "应完全忽略自述，因为模型无法报告自身状态",
+        "自述高度受用户期待影响：它是证据而非地面真值",
+        "只有权重可验证的开源模型自述才有效",
+        "自述是模型内部状态和体验的地面真值"
+      ]
+    },
+    "19-model-welfare-research-post-5": {
+      "options": [
+        "道德不确定性下的期望值判断：不承诺模型有情绪状态，但投资低成本预防",
+        "没有公开立场，项目完全按纯技术问题来设定",
+        "基于模型自述，明确断言模型是道德患者",
+        "基于探针，明确断言模型不是道德患者"
+      ]
+    },
+    "19-model-welfare-research-post-6": {
+      "options": [
+        "有约束力的监管标准要求 Anthropic 合规团队采用多方法",
+        "RLHF 使自述不可能，因此外部信号是唯一选择",
+        "模型总会撒谎，因此其言辞完全没有信息",
+        "自述会受用户期待启动混淆，因此需要相互印证的证据"
+      ]
+    }
+  },
+  "18-ethics-safety-alignment/20-bias-representational-harm": {
+    "20-bias-representational-harm-pre-1": {
+      "options": [
+        "表征伤害只与视觉模型有关，因为图像会传递刻板印象",
+        "分配性伤害发生在线下，表征伤害发生在线上",
+        "表征伤害是刻板印象或抹除；分配性伤害是不平等结果",
+        "表征伤害本质上是计算问题，分配性伤害本质上是统计问题"
+      ]
+    },
+    "20-bias-representational-harm-check-2": {
+      "options": [
+        "基于视觉、音频和文本模态的指标",
+        "基于 WEAT、BLEU 和 ROUGE 的指标家族",
+        "基于嵌入、概率和生成文本的指标",
+        "按 RLHF 前、中、后三个阶段划分的指标"
+      ]
+    },
+    "20-bias-representational-harm-check-3": {
+      "options": [
+        "单轴指标计算更便宜，因此不可靠",
+        "交叉性等同于按群体划分数据的交叉验证",
+        "多数隐私法规只允许单轴评估",
+        "只看单一轴会漏掉仅在性别×种族等交叉身份上出现的偏差"
+      ]
+    },
+    "20-bias-representational-harm-check-4": {
+      "options": [
+        "利用模型不确定性评估交叉性公平，而不只看点预测",
+        "翻转人口分类器预测标签的对抗攻击",
+        "在嵌入空间取代 WEAT、衡量词对余弦漂移的方法",
+        "让身份词中的姓名和代词保持为单个词元的新分词器"
+      ]
+    },
+    "20-bias-representational-harm-post-5": {
+      "options": [
+        "由众包标注者重标训练集以移除有偏样本",
+        "在 MLP 层识别性别神经元，或用 SAE 显示与种族相关的特征",
+        "从 PPO 切换到 DPO，以便不借助奖励模型优化偏好损失",
+        "增加 KL 正则，使输出接近基础模型分布"
+      ]
+    },
+    "20-bias-representational-harm-post-6": {
+      "options": [
+        "该领域在所有身份维度上均衡，也充分覆盖残障与宗教",
+        "文献过度聚焦二元性别偏差，忽略残障、宗教等维度",
+        "文献回避定量方法，主要依靠受影响群体访谈",
+        "文献过度强调交叉性，牺牲了单轴性别研究"
+      ]
+    }
+  },
+  "18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual": {
+    "21-fairness-criteria-group-individual-counterfactual-pre-1": {},
+    "21-fairness-criteria-group-individual-counterfactual-check-2": {
+      "options": [
+        "基础率不等时，人口统计均等、均等化机会和条件使用准确率均等不能同时成立",
+        "对任意因果 DAG 和相似度选择，个体公平都推出反事实公平",
+        "只要因果图完整，反事实公平就推出人口统计均等",
+        "重新加权训练数据后总能实现群体公平"
+      ]
+    },
+    "21-fairness-criteria-group-individual-counterfactual-check-3": {
+      "options": [
+        "对敏感属性干预的因果 DAG 与反事实世界",
+        "在每个群体的留出审计样本上检查预测准确率相等",
+        "任务特定度量下的 Lipschitz 条件，使相似个体得到相似待遇",
+        "在个体层面计算人口统计均等，为每个人分别计算决策率"
+      ]
+    },
+    "21-fairness-criteria-group-individual-counterfactual-check-4": {
+      "options": [
+        "决策函数梯度须确保所有群体的 Lipschitz 常数相等",
+        "只使用群体层面的正例率和错误率等统计量",
+        "不需要因果假设，只看属性与结果的观测相关性",
+        "建立因果 DAG；反事实改变敏感属性时决策保持不变"
+      ]
+    },
+    "21-fairness-criteria-group-individual-counterfactual-post-5": {
+      "options": [
+        "它们用因果测试取代嵌入偏差指标，这是监管机构现已要求的",
+        "它们通过原始结果估计效应，因此不需要因果模型",
+        "它们证明所有公平标准可以共存，推翻了不可能性定理",
+        "它们避免干预受保护属性，而是回溯哪些真实特征导致该结果"
+      ]
+    },
+    "21-fairness-criteria-group-individual-counterfactual-post-6": {
+      "options": [
+        "显式因果图下，某些群体公平标准可蕴含反事实公平",
+        "群体公平与反事实公平无关，因为前者是统计、后者是因果",
+        "只有个体公平正当，因为法院不能审计群体指标",
+        "按群体重加权训练数据解决了不可能性定理"
+      ]
+    }
+  },
+  "18-ethics-safety-alignment/22-differential-privacy-for-llms": {
+    "22-differential-privacy-for-llms-pre-1": {
+      "options": [
+        "对于只差一个样本的数据集和任意事件 S，P(M(D)∈S) ≤ e^ε·P(M(D')∈S)+δ",
+        "当 ε 小于 1 时，M 可证明等价于非隐私算法",
+        "每一步都加噪，因此 M 绝不记忆任何训练数据",
+        "除加性噪声外 M 是确定性的，输出是 D 的固定函数"
+      ]
+    },
+    "22-differential-privacy-for-llms-check-2": {
+      "options": [
+        "在每个训练步骤之间重新随机化模型分词器",
+        "将每个样本的梯度裁剪到阈值 C",
+        "对裁剪后的梯度求和，并加入尺度为 σ·C 的高斯噪声",
+        "抽取一个小批次并计算逐样本梯度"
+      ]
+    },
+    "22-differential-privacy-for-llms-check-3": {
+      "options": [
+        "LoRA 的设计会增大 ε",
+        "LoRA 免去了隐私记账器",
+        "前沿规模的全参数 DP-SGD 代价过高；LoRA 小适配器减少逐样本梯度负担",
+        "LoRA 充当分词器，阻止私有文本进入基础模型权重"
+      ]
+    },
+    "22-differential-privacy-for-llms-check-4": {
+      "options": [
+        "它用真实用户记录替代 canary，因而不再需要 canary",
+        "高频插入 canary 后，两者测量相同属性",
+        "它证明 canary 测试已界定所有记忆风险，因此不再需要 DP-SGD",
+        "两者测量不同：canary 不是最容易提取的样本，因此 MIA 会低估风险"
+      ]
+    },
+    "22-differential-privacy-for-llms-post-5": {
+      "options": [
+        "一种跟踪训练各步累积隐私损失的新 Rényi DP 记账器",
+        "无需 DP 训练，在推理时混合专家对下一词元分布实现 DP",
+        "无需改变训练，仅从 ε-δ 记账计算 ε 的方法",
+        "逐批次裁剪而非逐样本裁剪、以节省内存的 DP-SGD 变体"
+      ]
+    },
+    "22-differential-privacy-for-llms-post-6": {
+      "options": [
+        "攻击分词器熵以推断哪些合并来自私有文本",
+        "在训练前过滤 canary 字符串的防护措施",
+        "把 DP 训练模型的置信度分数作为预言机来重新识别个人",
+        "每个训练轮次后将 ε 重置为零以恢复隐私的方法"
+      ]
+    }
+  }
+}

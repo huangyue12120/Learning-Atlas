@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/03-deep-learning-core/09-learning-rate-schedules/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: a708ab446be30bfbaa1b4d255b6f572a882be4d1bc7a5ac48679a11a945c943d
   anchor:
     heading: "Warmup: Why You Start Small"
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 03 - calculus/05. optimisation.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: ab7d84558c2298a32a74f7f61d009624eb2886606e0940661dc250338caee756
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 519a8a26e4a4422c7df7cdd432b313316f7d881bcd1d9a836f12596bcd94eb6f
   anchor:
     heading: Optimisation
     slug: optimisation

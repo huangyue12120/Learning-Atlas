@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/08-generative-ai/09-inpainting-outpainting-editing/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 8552e5216c861af4006355e14ff627beb102b80cadcf18d2119e855f70a067af
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "将 t₀ 提高到接近总扩散步数时，为什么新图通常更符合提示词却更难保留源图结构？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/04. cross-modal generation.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 297749fe76d1d97e2bfd53936c08cf23e6a422c5487c6acb13264290484bf88e
+  path: chapter 13 - multimodal learning/04. cross-modal generation.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 4136d67fa72dff2d1e450cc27fdeeb29d6bf3c802f6e97b7104af98d40284439
   anchor:
     heading: SDEdit and Noise-Based Editing
     slug: sdedit-and-noise-based-editing

@@ -4,20 +4,22 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 02 - matrices/04. linear transformations.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 2a7dd04f8268d8e3a8be7a7151676d434a4e8cd0ce47ced61755f96260da61c5
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: c735264a953328b5c29a68457b9248ced90fb2de4a296aa2adc9c4a0ac85f3c8
 status: reviewed
 ---
 # 线性变换
 
 *矩阵乘法实现线性变换，可以在保持线性的同时重塑、旋转或投影向量。本文件涵盖旋转、反射、缩放、剪切变换、投影、映射的核与像，以及神经网络层如何串联这些变换。*
 
+**编者注：**正文实际没有单独的投影、映射核或像的定义；零空间与列空间见“矩阵性质”，投影见“向量乘积”和“矩阵类型”。
+
 - **线性变换**（或线性映射）是一个函数，它接受一个向量并产生另一个向量，同时保持加法和标量缩放。如果 $T$ 是线性的，则：
 
     - $T(\mathbf{u} + \mathbf{v}) = T(\mathbf{u}) + T(\mathbf{v})$
     - $T(c\mathbf{u}) = cT(\mathbf{u})$
 
-- 每个线性变换都可以表示为矩阵乘法。该矩阵 *就是* 变换。当你将向量乘以矩阵时，你正在应用一个线性变换到它。
+- 每个有限维向量空间之间的线性变换，在选定定义域和值域的基之后，都可以表示为矩阵乘法。当你将坐标向量乘以这个矩阵时，就是在应用相应的线性变换。**编者注：**矩阵是线性变换在指定基下的表示，不应脱离坐标约定把二者无条件等同。
 
 - 可以把 $2 \times 2$ 矩阵看成一台机器：它接收二维向量并输出新的二维向量。矩阵的列向量告诉我们标准基向量 $\hat{\mathbf{i}}$ 和 $\hat{\mathbf{j}}$ 经变换后的落点，其他向量的结果由线性性决定。
 
@@ -32,7 +34,7 @@ A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}
 
   则 $\hat{\mathbf{i}} = [1, 0]^T$ 映射到 $[2, 1]^T$（第 1 列），$\hat{\mathbf{j}} = [0, 1]^T$ 映射到 $[1, 2]^T$（第 2 列）。其他向量都是这两个基向量的线性组合，因此其输出也由这两个列向量确定。
 
-- 将两个矩阵相乘可以视为一个变换后另一个变换。如果 $B$ 在一个空间中转换向量，而 $A$ 在结果上转换，则 $AB$ 两者都按顺序进行。在游戏引擎中，旋转角色然后向前移动的结果与先向前移动然后旋转的结果不同，这是因为矩阵乘法不是可交换的。
+- 将两个矩阵相乘可以视为一个变换后另一个变换。如果 $B$ 先作用于向量，$A$ 再作用于结果，则 $AB\mathbf{x} = A(B\mathbf{x})$ 按先 $B$、后 $A$ 的顺序组合。在游戏引擎中，旋转角色然后向前移动的结果与先向前移动然后旋转的结果不同。**编者注：**这里的平移是仿射变换，可用齐次坐标统一表示；不能仅用普通二维矩阵乘法解释平移。
 
 - **旋转**将向量按角度 $\theta$ 旋转而不改变其长度。向量保持相同大小，它只是指向新的方向。
 
@@ -87,7 +89,7 @@ S(s_x, s_y) = \begin{bmatrix} s_x & 0 \\ 0 & s_y \end{bmatrix}
 
 - 反射矩阵的行列式为 $-1$，确认它们翻转方向。
 
-- 旋转和反射都是**刚体变换**，会保持距离和角度。表示它们的矩阵是正交矩阵，因此旋转矩阵的行列式为 $+1$，反射矩阵的行列式为 $-1$。
+- 旋转和反射都是**刚体变换**，会保持距离和角度。表示它们的矩阵是正交矩阵。**编者注：**正交矩阵的行列式只能是 $+1$ 或 $-1$；行列式为 $+1$ 不单独保证它表示旋转，行列式为 $-1$ 也不单独保证它是关于超平面的反射。
 
 - **剪切变换**使向量沿一个轴倾斜，位移与另一个轴上的坐标成正比。水平剪切因子为 $k$：
 
@@ -113,7 +115,7 @@ $$\mathbf{y} = A\mathbf{x} + \mathbf{t}$$
 
 - 仿射变换保持直线和平行性，但不一定保持角度或长度。电子游戏中的物体都可以用仿射变换定位：旋转、缩放，再放到正确位置，这些操作都编码在一个矩阵中。
 
-- 一个 **退化变换**（奇异矩阵）将空间压缩到更低的维度。
+- 一个**退化变换**（这里指方阵对应的奇异矩阵）会将像空间压缩到更低的维度。**编者注：**若矩阵 $A$ 不可逆，则线性方程 $A\mathbf{x} = \mathbf{b}$ 对任意 $\mathbf{b}$ 都不能唯一反解；某个特定 $\mathbf{x}$ 的信息是否可恢复，还取决于它相对零空间的位置。
 
 - 例如，矩阵
 
@@ -133,11 +135,35 @@ $$\mathbf{y} = A\mathbf{x} + \mathbf{t}$$
 
 - Gemini、ChatGPT、Claude、Qwen 和 DeepSeek 等模型都采用 Transformer 架构。
 
-- **编者注：**Transformer 不能简单定义为一系列线性变换。典型 Transformer 层还包含自注意力、非线性前馈运算等结构。
+- **编者注：**Transformer 不能简单定义为一系列线性变换。典型 Transformer 层还包含输入依赖的自注意力权重、softmax、非线性前馈运算、残差连接和归一化等结构。模型名称列举只是原文举例，不是对所有同名产品或版本的永久架构断言。
 
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 应用旋转矩阵到向量并绘制原始和旋转后的向量。尝试不同的角度。
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+theta = math.pi / 3
+R = torch.tensor([[math.cos(theta), -math.sin(theta)],
+                  [math.sin(theta),  math.cos(theta)]])
+
+v = torch.tensor([1.0, 0.0])
+v_rot = R @ v
+
+plt.figure(figsize=(5, 5))
+plt.quiver(0, 0, v[0].item(), v[1].item(), angles='xy', scale_units='xy', scale=1, color='red', label='original')
+plt.quiver(0, 0, v_rot[0].item(), v_rot[1].item(), angles='xy', scale_units='xy', scale=1, color='blue', label='rotated')
+plt.xlim(-1.5, 1.5); plt.ylim(-1.5, 1.5)
+plt.grid(True); plt.legend(); plt.gca().set_aspect('equal')
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -158,6 +184,28 @@ plt.show()
 ```
 
 2. 应用切变变换到形成正方形的点集，并可视化变形后的形状。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+square = torch.tensor([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]]).T
+
+k = 0.5
+shear = torch.tensor([[1.0, k],
+                      [0.0, 1.0]])
+sheared = shear @ square
+
+plt.figure(figsize=(6, 4))
+plt.plot(square[0].numpy(), square[1].numpy(), 'r-o', label='original')
+plt.plot(sheared[0].numpy(), sheared[1].numpy(), 'b-o', label='sheared')
+plt.grid(True); plt.legend(); plt.gca().set_aspect('equal')
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -175,3 +223,5 @@ plt.plot(sheared[0], sheared[1], 'b-o', label='sheared')
 plt.grid(True); plt.legend(); plt.gca().set_aspect('equal')
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2002%20-%20matrices/04.%20linear%20transformations.md)中追溯。

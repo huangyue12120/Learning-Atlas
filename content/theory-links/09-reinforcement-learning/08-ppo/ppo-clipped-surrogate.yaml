@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/09-reinforcement-learning/08-ppo/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 895d502f5230879f9ce84308adb0a80b11a273649f22e4ad01a8e11d35306fc8
   anchor:
     heading: The Concept
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 06 - machine learning/04. reinforcement learning.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 96c91eeee0c1d1c9b8deeb77ab5612c1286029a6a06a428d84f70d633ef39cc7
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 3ade52a8686bc50f65dbd367359ad9e6ea9a703c09d5e850cb4d285dc12a86e4
   anchor:
     heading: Reinforcement Learning
     slug: reinforcement-learning

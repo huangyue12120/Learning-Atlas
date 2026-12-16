@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/08-generative-ai/12-3d-generation/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: bb1297f0e4023f5b1f6d8d5268e34768a037d67c21f44d3f401c359e646136ff
   anchor:
     heading: The Concept
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 08 - computer vision/05. video and 3D vision.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 2f5aab15f8b0b5afebb8fbecd66e4682e9c4a2557db5f164c577d7b08a52ea3f
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 03a67dd54f5182c253612a6d69db8ac626e75d66fa6511947e515a4a3d2ba50d
   anchor:
     heading: Video and 3D Vision
     slug: video-and-3d-vision

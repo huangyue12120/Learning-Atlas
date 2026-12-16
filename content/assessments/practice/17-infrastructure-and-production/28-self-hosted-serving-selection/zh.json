@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/28-self-hosted-serving-selection/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "179ffe7757879b07929d5f9840c17303b0113419a54d99a8cad36a95381b05a3"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "98af8ba11821b18906de632d3fd2a532caa5bda29a6a405e1f988249bd5fcf52"
   },
   "status": "reviewed",
   "questions": [
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "哪个 2025 年事件让新项目默认避开 TGI？",
       "options": [
-        "TGI 于 2025 年 12 月 11 日进入维护模式，后续只进行 bug 修复",
-        "TGI 放弃了 CUDA 支持",
-        "TGI 提高了价格",
-        "TGI 被 Anthropic 收购"
+        "TGI 于 2025 年 12 月 11 日进入维护模式，此后只修复缺陷",
+        "TGI 在 2025 年版本中放弃 CUDA，转而面向 ROCm 加速器",
+        "Hugging Face 在 2025 年改用付费许可证后，TGI 随之涨价",
+        "TGI 在 2025 年被 Anthropic 收购并合入其推理服务栈"
       ],
       "correct": 0,
       "explanation": "TGI 于 2025 年 12 月 11 日进入维护模式、此后只修 bug，这使它成为新项目的长期高风险选择，默认转向 vLLM 或 SGLang。它并未放弃 CUDA、涨价，也不是被 Anthropic 收购。"
@@ -39,9 +39,9 @@
       "stage": "check",
       "question": "哪项硬件约束会迫使你选择 llama.cpp，并排除 vLLM / TRT-LLM？",
       "options": [
-        "只有 CPU（没有加速器）",
+        "只有 CPU，没有加速器",
         "AMD MI300X",
-        "NVIDIA Hopper",
+        "配备 HBM3 显存的 NVIDIA Hopper GPU",
         "Apple M4"
       ],
       "correct": 0,
@@ -58,17 +58,17 @@
         "llama.cpp"
       ],
       "correct": 0,
-      "explanation": "SGLang 凭 RadixAttention 在智能体多轮和重前缀复用场景下占优。Ollama 面向开发笔记本、TGI 已进入维护模式、llama.cpp 面向 CPU，都不是重前缀负载的首选。"
+      "explanation": "本课把具备 RadixAttention 的 SGLang 作为智能体多轮和前缀密集场景的候选。能否获益取决于共享前缀、调度策略和实际流量，不能宣称相对当前 vLLM 有固定优势；应结合第 06 课，用 --schedule-policy lpm 等配置在自身负载上比较。"
     },
     {
       "id": "q5",
       "stage": "post",
       "question": "本课建议在相同 GGUF 或 HF 权重上采用什么开发到生产流水线？",
       "options": [
-        "全程使用 TGI",
-        "开发用 Ollama，生产也用 Ollama",
-        "开发用 Ollama，预发布用 llama.cpp，生产用 vLLM（前缀密集时用 SGLang）",
-        "从头到尾只用 TRT-LLM"
+        "开发、预发布和生产均用 TGI，共用一个容器镜像",
+        "开发与生产均用 Ollama，通过一个负载均衡器横向扩展",
+        "开发用 Ollama，预发布用 llama.cpp，生产用 vLLM 或 SGLang",
+        "各阶段只用 TRT-LLM，每种 GPU 类型仅构建一次"
       ],
       "correct": 2,
       "explanation": "本课在同一 GGUF/HF 权重上的流水线是开发用 Ollama、预发布用 llama.cpp、生产用 vLLM（前缀密集时用 SGLang），阶段间可能做 GGUF↔safetensors 转换。全程 TGI、全程 Ollama、从头到尾 TRT-LLM 都不是推荐流水线。"
@@ -78,13 +78,13 @@
       "stage": "post",
       "question": "为什么不建议在共享生产环境使用 Ollama？",
       "options": [
-        "它不能加载 GGUF",
-        "它只能运行在 Windows 上",
-        "它是闭源的",
-        "Go HTTP 序列化会增加开销，并发管理比 vLLM 简单，OpenTelemetry 支持也落后"
+        "无法加载 GGUF 文件，必须先转换为 safetensors",
+        "只能在 Windows 运行，因为运行时依赖 DirectML",
+        "它是闭源软件，团队无法审计或修改生产服务路径",
+        "Go HTTP 序列化增加开销，并发控制较简单，OpenTelemetry 支持较弱"
       ],
       "correct": 3,
-      "explanation": "Ollama 不适合共享生产，因为 Go 的 HTTP 序列化增加开销、并发管理比 vLLM 简单，OpenTelemetry 支持也落后，适合留给单用户场景。它能加载 GGUF、不限 Windows、也不是闭源，这些都不是原因。"
+      "explanation": "本课把 Go HTTP 序列化开销、较简单的并发控制和较弱的 OpenTelemetry 支持列为共享生产选型的考量，而非 GGUF、Windows 或闭源限制。这里没有一手来源支持固定的吞吐差距，应在自身硬件与生产式负载上比较 Ollama、llama.cpp 和 vLLM。"
     }
   ]
 }

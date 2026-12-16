@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 9fa5da48d0ef8d146958bd781905046ece8ce8e1b96c4927665b2d310e1052af
   anchor:
     heading: The shape
@@ -21,9 +21,9 @@ card:
   check_question: "共享队列中的原子领取如何同时避免重复处理和工作者饥饿？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 13 - computing and OS/04. concurrency and parallelism.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 9e820998a2225a64c0bb19211c30b7f82d6a5fec8fd421972e04bd7cb2c600bd
+  path: chapter 16 - computing and OS/04. concurrency and parallelism.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: da510929f8bc81af771df845feb976ba01564570153a676b7ca8ad9dc6f5b674
   anchor:
     heading: Concurrency and Parallelism
     slug: concurrency-and-parallelism

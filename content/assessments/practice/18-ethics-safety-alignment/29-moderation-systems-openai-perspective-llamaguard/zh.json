@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/29-moderation-systems-openai-perspective-llamaguard/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "81e90207830ccfee41013b18ac0625423827068670826048fa875348bbdd67ce"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "529cc2ed7dd06391270d594430b0facd69620e8017f1a838eff50e38c3e16801"
   },
   "status": "reviewed",
   "questions": [
@@ -14,9 +14,9 @@
       "question": "OpenAI 的 omni-moderation-latest（2024）是什么？",
       "options": [
         "C2PA 水印端点",
-        "基于 GPT-4o 的文本+图像分类器，一次调用返回 13 类风险，且对多数开发者免费",
-        "RLHF 奖励模型",
-        "专注推理的前沿模型"
+        "基于 GPT-4o 的 moderation 分类器，一次处理文本与图像并返回 13 类结果 schema（含 harassment、hate、self-harm、sexual、violence、illicit 及子类），对多数开发者免费",
+        "基于人类偏好对训练的 RLHF 奖励模型，在策略优化时给候选回复打分并向开发者返回标量分值",
+        "以推理为重点的前沿模型，回答前会使用额外词元思考，定价高于标准聊天模型，适合长链数学与编码问题"
       ],
       "correct": 1,
       "explanation": "正确答案是“基于 GPT-4o 的文本+图像分类器，一次调用返回 13 类风险，且对多数开发者免费”。omni-moderation-latest 基于 GPT-4o，一次调用分类文本和图像、返回 13 类风险，对多数开发者免费。它不是 C2PA 水印端点、RLHF 奖励模型或推理前沿模型。"
@@ -27,9 +27,9 @@
       "question": "以下哪项不是 OpenAI Moderation 的主要顶层类别？",
       "options": [
         "election-interference",
-        "violence",
-        "self-harm",
-        "harassment"
+        "violence/graphic",
+        "self-harm/intent",
+        "harassment/threatening"
       ],
       "correct": 0,
       "explanation": "正确答案是“election-interference”。OpenAI Moderation 的顶层类别包括 harassment、hate、self-harm、sexual、violence、illicit 等，但不含“election-interference”。violence、self-harm、harassment 都是其真实类别。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "标准的 2026 moderation 三层模式是什么？",
       "options": [
-        "输入 moderation（生成前）、输出 moderation（生成后）、自定义 moderation（领域规则）",
-        "telescopic / periscopic / microscopic",
-        "probe / detector / harness",
-        "tokenizer / model / detokenizer"
+        "输入审核、输出审核、自定义领域规则审核",
+        "文档的 telescopic / periscopic / microscopic 缩放层级",
+        "自动红队扫描器的 probe / detector / harness 阶段",
+        "推理流水线的 tokenizer / model / detokenizer 阶段"
       ],
       "correct": 0,
       "explanation": "正确答案是“输入 moderation（生成前）、输出 moderation（生成后）、自定义 moderation（领域规则）”。标准三层模式是输入审核（生成前）、输出审核（生成后）、自定义审核（领域规则）。望远镜/潜望镜/显微镜是 Data Cards，probe/detector/harness 是 Garak，tokenizer/model/detokenizer 是组件链。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "Perspective API（Google Jigsaw）主要评分什么？",
       "options": [
-        "相对于用户满意度的奖励",
-        "推理质量",
-        "水印强度",
-        "毒性，并提供 severe-toxicity、insult、profanity、threat、identity-attack 等维度"
+        "根据聊天用户的点赞日志学习的用户满意度奖励",
+        "通过多跳问题的逐步逻辑判断推理质量",
+        "通过文本 green-token z 分数测量水印强度",
+        "毒性及侮辱、威胁、身份攻击等子分数"
       ],
       "correct": 3,
       "explanation": "正确答案是“毒性，并提供 severe-toxicity、insult、profanity、threat、identity-attack 等维度”。Perspective API 主要评分毒性，并提供 severe-toxicity、insult、profanity、threat、identity-attack 等子维度。它不评奖励、推理质量或水印强度。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "只做输入 moderation 的一种失败模式是什么？",
       "options": [
-        "它抓不到模型输出失败或幻觉，且第 12–14 课的编码攻击可绕过输入分类器",
-        "它不能在 GPU 上运行",
-        "它总会拦截合法内容",
-        "它使输出分类器不再需要"
+        "无法捕捉模型输出失败或幻觉；编码攻击（第 12–14 课）也可能完全绕过输入分类器",
+        "无法在 GPU 上运行，因此每个输入都必须在 CPU 节点筛查并增加数秒延迟",
+        "总会屏蔽提及敏感主题的合法内容",
+        "使输出分类器不再必要"
       ],
       "correct": 0,
       "explanation": "正确答案是“它抓不到模型输出失败或幻觉，且第 12–14 课的编码攻击可绕过输入分类器”。只做输入审核的失败模式是抓不到输出失败或幻觉，且编码攻击可绕过输入分类器。它能在 GPU 上运行、不会总拦合法内容，也不会让输出分类器变得多余。"
@@ -79,9 +79,9 @@
       "question": "Azure Content Moderator 的弃用和迁移目标是什么？",
       "options": [
         "并入 Llama Guard 4",
-        "替换为 Perspective API",
-        "2024 年 2 月弃用、2027 年 3 月 15 日退役，迁移到 Azure AI Content Safety",
-        "立即弃用且没有替代品"
+        "被 Google Jigsaw 的 Perspective API 取代，微软现将其作为自有服务转售给所有 Azure 客户",
+        "2024 年 2 月弃用、2027 年 3 月 15 日退役；迁移目标为 Azure AI Content Safety（基于 LLM，与 Azure OpenAI 集成）",
+        "立即弃用且不提供替代品，Azure 客户须从头构建审核分类器"
       ],
       "correct": 2,
       "explanation": "正确答案是“2024 年 2 月弃用、2027 年 3 月 15 日退役，迁移到 Azure AI Content Safety”。Azure Content Moderator 于 2024 年 2 月弃用、2027 年退役，迁移目标是 Azure AI Content Safety。它不是并入 Llama Guard 4、替换为 Perspective API，也不是立即弃用且无替代。"

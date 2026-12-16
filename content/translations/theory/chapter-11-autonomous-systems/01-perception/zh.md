@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 11 - autonomous systems/01. perception.md
+  path: chapter 14 - autonomous systems/01. perception.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: bc10942d9ac62dfe067f1b4311f07f88c2cc392e51c10f190a1b664403c1a2e6
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 305e3a7f82246ef6470a0b4f1df191438193f7e22fb1c3a3e84fefb533ebac2f
 status: reviewed
 ---
 # 视觉感知
@@ -184,7 +184,50 @@ $$l_t = l_{t-1} + \log \frac{P(z_t \mid \text{occupied})}{P(z_t \mid \text{free}
 
 1. 使用投影矩阵把三维激光雷达点投影到二维相机图像中，并可视化落在图像边界内的点。
 
+**PyTorch**
+
 ```python
+import torch
+import matplotlib.pyplot as plt
+
+# Simulated LiDAR points in 3D (x=forward, y=left, z=up)
+torch.manual_seed(0)
+minval = torch.tensor([5.0, -10.0, -2.0])
+maxval = torch.tensor([50.0, 10.0, 3.0])
+points_3d = torch.rand(200, 3) * (maxval - minval) + minval
+
+# Camera intrinsic matrix (focal length 500, image centre 320x240)
+K = torch.tensor([[500.0,   0.0, 320.0],
+                  [  0.0, 500.0, 240.0],
+                  [  0.0,   0.0,   1.0]])
+
+# Extrinsic: LiDAR to camera (identity rotation, small translation)
+R = torch.eye(3)
+t = torch.tensor([0.0, 0.0, -0.5])
+
+# Project: p_cam = K @ (R @ p_lidar + t)
+p_cam = (R @ points_3d.T).T + t
+p_img = (K @ p_cam.T).T
+p_img = p_img[:, :2] / p_img[:, 2:3]  # divide by Z
+
+# Filter points in front of camera and within image
+mask = (p_cam[:, 2] > 0) & (p_img[:, 0] > 0) & (p_img[:, 0] < 640) & \
+       (p_img[:, 1] > 0) & (p_img[:, 1] < 480)
+depth = p_cam[mask, 2]
+
+plt.figure(figsize=(8, 5))
+plt.scatter(p_img[mask, 0].numpy(), p_img[mask, 1].numpy(), c=depth.numpy(), cmap="viridis", s=5)
+plt.colorbar(label="Depth (m)")
+plt.xlim(0, 640); plt.ylim(480, 0)
+plt.title("LiDAR points projected onto camera image")
+plt.xlabel("u (pixels)"); plt.ylabel("v (pixels)")
+plt.show()
+```
+
+**JAX**
+
+```python
+import jax
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
 
@@ -225,7 +268,58 @@ plt.show()
 
 2. 使用贝叶斯对数几率更新建立简单的二维占用栅格。模拟测距传感器扫描环境，观察地图逐步形成。
 
+**PyTorch**
+
 ```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Grid setup: 50x50 cells, each 0.2m
+grid_size = 50
+log_odds = torch.zeros((grid_size, grid_size))
+
+# Sensor model: log-odds update values
+l_occ = 0.85   # confidence that a hit means occupied
+l_free = -0.4  # confidence that a pass-through means free
+
+# Robot at (25, 25), scanning outward
+robot = torch.tensor([25.0, 25.0])
+
+for angle_deg in range(0, 360, 5):
+    angle = math.radians(angle_deg)
+    direction = torch.tensor([math.cos(angle), math.sin(angle)])
+
+    for step in range(1, 25):
+        cell = (robot + direction * step).to(torch.int64)
+        r, c = int(cell[0]), int(cell[1])
+        if r < 0 or r >= grid_size or c < 0 or c >= grid_size:
+            break
+
+        # Check if this cell is the wall
+        is_wall = (r == 5) and (c >= 20) and (c < 30)
+        if is_wall:
+            log_odds[r, c] += l_occ
+            break
+        else:
+            log_odds[r, c] += l_free
+
+# Convert log-odds to probability
+prob = torch.sigmoid(log_odds)
+
+plt.figure(figsize=(6, 6))
+plt.imshow(prob.T.numpy(), origin="lower", cmap="RdYlGn_r", vmin=0, vmax=1)
+plt.colorbar(label="P(occupied)")
+plt.plot(25, 25, "b*", markersize=10, label="Robot")
+plt.legend()
+plt.title("2D Occupancy Grid from Bayesian Updates")
+plt.show()
+```
+
+**JAX**
+
+```python
+import jax
 import jax
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -276,6 +370,34 @@ plt.show()
 
 3. 根据双目图像的视差计算深度。模拟三维点在两台相机中的视图，计算视差并恢复深度。
 
+**PyTorch**
+
+```python
+import torch
+
+# Camera parameters
+f = 500.0     # focal length in pixels
+b = 0.12      # baseline in metres (12 cm)
+
+# 3D points at known depths
+depths_true = torch.tensor([5.0, 10.0, 20.0, 50.0, 100.0])
+
+# Disparity = f * b / Z
+disparities = f * b / depths_true
+
+# Recover depth from disparity
+depths_recovered = f * b / disparities
+
+for z, d, z_r in zip(depths_true, disparities, depths_recovered):
+    print(f"True depth: {z.item():6.1f}m  Disparity: {d.item():6.2f}px  Recovered: {z_r.item():6.1f}m")
+
+# Notice: disparity is inversely proportional to depth
+# Close objects have large disparity, far objects have tiny disparity
+# This is why stereo is most accurate at short range
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -302,3 +424,5 @@ for z, d, z_r in zip(depths_true, disparities, depths_recovered):
 ```
 
 **说明：**原代码直接用已知深度计算视差，再从视差反算深度；它没有生成两个相机视图，也没有从图像位置计算视差，因此只能验证公式的往返计算。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2014%20-%20autonomous%20systems/01.%20perception.md)中追溯。

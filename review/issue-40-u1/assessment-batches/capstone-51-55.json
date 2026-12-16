@@ -1,0 +1,42 @@
+{
+  "19-capstone-projects/51-literature-retrieval": {
+    "51-literature-retrieval-pre-1": {"options": ["因为模拟 API 要求同时提供词法分数和图边，否则会拒绝请求。", "否则解析器会失败，因为它要求每条记录同时有分数和引文。", "BM25 需要引文图来构建语料词权重的倒排索引。", "词法命中会漏掉用词不同的论文，图命中会漏掉未引用种子论文的论文。"]},
+    "51-literature-retrieval-pre-2": {"options": ["Python 递归限制为 1000 帧，因此遍历辅助函数无法走三跳。", "超过两跳后结果集容易偏离主题并压垮下游排序。", "BM25 会给距离种子论文两跳以内的文档打分。", "模拟语料只存储两层引文。"]},
+    "51-literature-retrieval-check-3": {"options": ["负无穷。", "很大的正值。", "未定义；BM25 实现会跳过该词。", "接近零的值。"]},
+    "51-literature-retrieval-check-4": {"options": ["BM25 分数桶。", "稳定的论文 ID。", "年份与第一作者。", "标题文本。"]},
+    "51-literature-retrieval-check-5": {"options": ["BM25 分数除以十。", "默认 0.3。", "默认 1.0。", "零。"]},
+    "51-literature-retrieval-check-6": {"options": ["recency 分数需要在客户端构建时读取一次统一时钟。", "BM25 索引和引文图在构建时创建，之后可复用。", "模拟 API 每次调用都很慢，会主导每个查询的运行时间。", "解析器是全局状态，不重启进程就无法重建。"]}
+  },
+  "19-capstone-projects/52-experiment-runner": {
+    "52-experiment-runner-pre-1": {"options": ["启动子进程比导入更快，因为解释器会跳过字节码编译。", "独立进程让运行器可终止它，并将崩溃隔离在编排器之外。", "Python 不允许导入在模块级调用 sys.exit 或 argparse 的脚本。", "度量格式要求每个实验各自向 stdout 打印。"]},
+    "52-experiment-runner-pre-2": {"options": ["它作用于堆，因此不计入栈和内存映射文件。", "轮询器有非零间隔，因此进程可能在两次轮询之间短暂超过上限。", "内存紧张时操作系统总会用自身上限覆盖它。", "numpy 忽略该上限，并在独立共享内存段中分配数组。"]},
+    "52-experiment-runner-check-3": {"options": ["timeout", "crash", "ok", "oom"]},
+    "52-experiment-runner-check-4": {"options": ["它扫描 stderr 中键涵盖必需 metric_keys 的 JSON 行，并忽略 stdout。", "它要求恰好输出一行，否则运行失败。", "它读取最后一条键涵盖必需 metric_keys 的 JSON 行；更早的行属于中间结果。", "它读取第一条键涵盖必需 metric_keys 的 JSON 行，并丢弃其余行。"]},
+    "52-experiment-runner-check-5": {"options": ["一次只调整一个参数可提供清晰的评估坐标轴；全因子组合会指数增长。", "种子绑定到一个参数，因此全因子网格会让每个单元格复用相同种子。", "运行器每轮最多只能启动一个子进程，因此网格无法并行。", "numpy 不支持同时对两个以上参数列表求笛卡尔积。"]},
+    "52-experiment-runner-check-6": {"options": ["降低内存消耗，因为固定种子允许运行器在不同运行间复用缓存张量。", "缩短墙钟时间，因为固定种子允许每次重跑跳过预热阶段。", "自动提供显著性检验，因为同一种子会让运行器为每项指标报告 p 值。", "建立种子传递契约；实验实际设置随机源后有助于复现，但环境和非确定性算子仍可能影响结果。"]}
+  },
+  "19-capstone-projects/53-result-evaluator": {
+    "53-result-evaluator-pre-1": {"options": ["numpy 计算均值差前要求配对数组长度相等。", "运行器无法输出单个数值，因此每项指标都会以数组对形式传入。", "候选与基线按种子配对，可将配置变化与初始化噪声分离。", "凡是涉及随机种子的比较，IRB 都要求进行 t 检验。"]},
+    "53-result-evaluator-pre-2": {"options": ["numpy 需要方向标记才能按正确符号约定计算方差。", "准确率和损失的优劣方向相反，因此改进的符号取决于方向。", "运行器需要它按最佳指标对队列中的实验排序。", "解析器要求 JSON 行包含该字段，否则不会接受指标数据。"]},
+    "53-result-evaluator-check-3": {"options": ["noise", "regressed", "failed", "improved"]},
+    "53-result-evaluator-check-4": {"options": ["p 值是针对对数缩放样本定义的，因此所有线性指标必须先转换。", "在大型数组上，numpy 的对数计算比线性改进的减法更快。", "运行器只输出对数缩放指标，所以必须先转换回线性尺度。", "困惑度随损失指数增长；本课先取对数再计算改进，但阈值含义仍须按变换后的公式说明。"]},
+    "53-result-evaluator-check-5": {"options": ["配对差值的方差为零时。", "两组均值相等时。", "配置中的指标尺度为对数而非线性时。", "配对样本少于两个时。"]},
+    "53-result-evaluator-check-6": {"options": ["评估器返回失败 verdict，并在理由中记录异常终止标签。", "评估器丢弃该种子，将其余结果配对并附注后继续。", "评估器用新种子重试一次，并替换该结果。", "评估器退化为仅对已完成的配对样本做单侧检验。"]}
+  },
+  "19-capstone-projects/54-paper-writer": {
+    "54-paper-writer-pre-1": {"options": ["BibTeX 无法解析前向引用，因此必须在首次 cite 前声明所有键。", "LaTeX 编译正文前要求先前向声明所有章节。", "模型需要列出章节名的系统提示才能响应。", "结构就是契约：即使正文尚未生成，harness 也能验证完整性。"]},
+    "54-paper-writer-pre-2": {"options": ["返回 Figure 记录列表，包含稳定 ID 和规范化到论文目录的路径。", "返回书目桩文件，每幅图按标题文本生成一条 BibTeX 项。", "根据实验产物编译 PDF，并以原分辨率嵌入所有图片。", "返回包含图示描述的模型提示，由生成器据此撰写每个图注。"]},
+    "54-paper-writer-check-3": {"options": ["去除空格后摘要超过 200 个词。", "论文元数据中的作者人数为奇数。", "某章节引用了书目中未声明的键。", "验证时图像路径在磁盘上不存在。"]},
+    "54-paper-writer-check-4": {"options": ["测试可替换为确定性的 MockProseGenerator，而生产环境可替换为模型调用。", "LaTeX 要求使用回调来展开编译时的章节宏。", "dataclass 不能保存状态，因此所有方法必须放在外部。", "Python 不允许方法将 Paper 作为参数。"]},
+    "54-paper-writer-post-5": {"options": ["paper.tex、references.bib、manifest.json", "manifest.json、prose.txt、paper.pdf", "paper.tex、paper.pdf、references.bib", "outline.json、paper.tex、figures.tar"]},
+    "54-paper-writer-post-6": {"options": ["下游工具（critic、仪表盘）读取结构化 manifest，而不是 LaTeX。", "manifest.json 是 BibTeX 唯一接受的书目来源格式。", "LaTeX 文件太大，harness 无法在内存预算内打开。", "除非 manifest 声明类型，否则 LaTeX 编译器会拒绝无类型章节。"]}
+  },
+  "19-capstone-projects/55-critic-loop": {
+    "55-critic-loop-pre-1": {"options": ["模型无法可靠生成段落，修订器无法阅读。", "修订器只接受 JSON，会拒绝五个数值键以外的文本。", "LaTeX 要求在文档前言中包含评分字段才能编译。", "固定向量便于 harness 检测不同轮次中各维度的回归。"]},
+    "55-critic-loop-pre-2": {"options": ["先检查平台期，再检查目标，最后检查预算。", "先检查预算，再检查平台期，最后检查目标。", "触发项由随机平局规则决定。", "先检查目标，再检查平台期，最后检查预算。"]},
+    "55-critic-loop-check-3": {"options": ["模型会返回非确定性分数，必须缓存两轮。", "每轮分数会有噪声，因此单轮持平不足以作为信号。", "数据类要求每条 trace 至少包含两个分数。", "仪表盘每条曲线至少需要两个点才能绘制。"]},
+    "55-critic-loop-check-4": {"options": ["原始 LaTeX 源码。", "模型生成的段落。", "包含分数的完整 Critique 对象。", "论文和 Suggestion 记录列表。"]},
+    "55-critic-loop-post-5": {"options": ["仅最后一轮的论文草稿和 manifest。", "仅收敛 verdict 和触发时的轮次。", "每次 critic 调用的模型提示与补全文本。", "轮次编号、分数向量、均值、已应用建议和 verdict。"]},
+    "55-critic-loop-post-6": {"options": ["converged，因为建议已应用且循环耗尽新建议。", "target，因为预算会掩盖问题，分数目标最终仍会达到。", "plateau 或 budget，因为 harness 会发现没有进展。", "抛出异常，因为没有建议改变分数时循环会崩溃。"]}
+  }
+}

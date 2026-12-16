@@ -1,0 +1,14 @@
+{
+  "theory/chapter-16-simd-and-gpu-programming/06-risc-v-and-embedded-systems": [
+    ["将机器学习部署到 10 亿部智能手机的成本为每台设备 0 美元 (硬件已经存在)。", "已有智能手机可能无需为此另购专用硬件，但软件分发、测试、能耗和维护仍有成本。"],
+    ["## 编码任务 (使用 g++ 或 riscv64-gcc 交叉编译器进行编译)", "## 编码任务 (使用 g++ 或 riscv64-gcc 交叉编译器进行编译)\n\n> **编者注：**练习 1 使用 `std::max` 和 `std::min`，应显式包含 `<algorithm>`；全零输入的量化比例需单独处理，避免除以零。矩阵乘法基准应在计时后读出并核验结果，以免优化器删除计算。"],
+    ["## RISC-V 的哲学", "> 编者注：本篇现位于计算与操作系统第 16 章第 08 篇；前两篇是 ARM（06）与 x86（07）。开放 ISA 不等于芯片 IP、制造、验证或完整系统均无许可与成本；原文关于商业授权费用的概括不应用作每家厂商的统一费率。\n\n## RISC-V 的哲学"],
+    ["（第 18 章）", "（第 20 章）"],
+    ["Perception 系统（第 11 章）", "Perception 系统（第 14 章）"],
+    ["（第 11 章），潜艇", "（第 14 章），潜艇"]
+  ],
+  "theory/chapter-16-simd-and-gpu-programming/07-vulkan-compute-and-cross-platform-gpu": [
+    ["CUDA 版本（文件 04）", "CUDA 版本（本章第 02 篇）"],
+    ["$section:## 使用 Vulkan 的时机", "## Apple Metal/MLX 与 AMD ROCm/HIP\n\n### Apple Metal 与 MLX\n\n- Vulkan/WebGPU 强调跨厂商；针对 Apple Silicon 或 AMD 数据中心时，原生生态往往有更合适的机器学习工具与内核。\n- **Metal**是 macOS、iOS、iPadOS 的原生 GPU API，将 Metal Shading Language（MSL）计算着色器编译到 Apple GPU，避免 MoltenVK 转译层。\n- Apple Silicon 的**统一内存架构（UMA）**让 CPU、GPU 与 Neural Engine 访问同一物理内存池，相较独立显卡减少跨 PCIe 拷贝。容量依设备型号而定，并非所有工作站都具备数百 GB。\n- **MLX**是围绕统一内存设计的数组与机器学习框架。CPU/GPU 可操作共享数组，无须显式 `.to(\"cuda\")` 复制；惰性求值在 `mx.eval` 等求值点物化数组，并可融合逐元素运算。\n- 4-bit 量化与自定义 Metal 内核可让高内存 Mac 本地运行、微调较大模型。**编者注：**零拷贝不等于没有同步或访存成本；70B 以上模型能否运行或微调仍取决于容量、上下文及训练状态。\n\n### AMD ROCm 与 HIP\n\n- **ROCm**为 MI300X、MI355X 等 AMD Instinct 加速器提供软件栈，结合 HBM 和 Matrix Core。\n- **HIP（Heterogeneous-Compute Interface for Portability）**是与 CUDA 风格相近的 C++ API，包括 `hipMalloc`、`hipMemcpy`、`hipLaunchKernelGGL`；`hipify`可辅助迁移，HIP 代码可针对 ROCm 或 CUDA 后端编译，但专用内核与依赖并非总能机械移植。\n- PyTorch、vLLM、SGLang 和 Triton 提供 ROCm 路径，利用 HIP、rocBLAS、Composable Kernel（CK）等组件。**编者注：**具体设备、算子和版本支持仍需核对，不能视为与 NVIDIA 后端完全对等。\n\n## 使用 Vulkan 的时机\n\n| 场景 | 使用 Vulkan？ | 原因或替代方案 |\n| --- | --- | --- |\n| NVIDIA 训练 | 否 | 优先评估 CUDA/Triton |\n| AMD 数据中心训练/服务 | 否 | ROCm、HIP、Triton ROCm 后端 |\n| NVIDIA 推理 | 否 | TensorRT、vLLM 或 CUDA |\n| Apple Silicon 本地推理/原型 | 否 | Metal 或 MLX 统一内存 |\n| 跨厂商客户端 GPU 推理 | 是 | AMD/Intel 等桌面 GPU 可移植计算 |\n| Android 移动推理 | 是 | 可使用 Vulkan GPU API |\n| iOS 移动推理 | 否 | 优先 Metal，MoltenVK 有额外层 |\n| 浏览器推理 | WebGPU | 底层可映射 Vulkan、Metal、DirectX 12 |\n| 游戏引擎与 ML | 是 | 可复用现有 Vulkan 渲染体系 |\n| 跨平台库 | 是 | 统一代码覆盖多厂商 GPU |\n| 学习 GPU 编程 | 视目的 | CUDA 易入门，Vulkan 强调显式资源控制 |"]
+  ]
+}

@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/35-initialization-scripts/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "ff34bacb64f3e466a849b6057ba9ecf482217f01b06db1e317d37f59bb6d5e78"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "2414fac065be0eaa0eeefc11de8e5ee82aaca1c06facf693054a27a448441c79"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "init script 可以消除什么？",
       "options": [
-        "Authn token",
-        "服务商速率限制",
-        "推理延迟",
-        "每个 session 的设置成本：探测 runtime、列出 repo，并在每个新 session 中重复检查"
+        "长会话中途过期的身份令牌",
+        "过多调用时的服务商限流",
+        "通过把所有模型响应缓存到磁盘来消除推理延迟",
+        "每次会话重复探测运行时和列举仓库的设置开销"
       ],
       "correct": 3,
       "explanation": "这个脚本只支付一次设置成本，并将结果写入 Agent 会读取的 init_report.json。"
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "init script 的 failure-mode contract 是什么？",
       "options": [
-        "大声失败、快速失败、在一个地方失败；workbench 损坏时拒绝启动",
-        "始终成功",
-        "无限重试",
-        "软失败并继续"
+        "集中、快速且明确地失败；关键工作台前提不满足就拒绝启动",
+        "前提缺失也总成功，只记录告警",
+        "无限重试直到全部前提探测通过",
+        "静默继续，到运行结束后才报告工作台故障"
       ],
       "correct": 0,
       "explanation": "核心是 workbench 损坏时拒绝启动；静默回退会让这一目的失效。"
@@ -52,52 +52,52 @@
       "stage": "check",
       "question": "为什么本课说 init 必须是幂等的？",
       "options": [
-        "它满足 SOC 2",
-        "JSON Schema 要求这样做",
-        "幂等性可以省钱",
-        "运行两次应当是 no-op（新 timestamp 除外），因此可以接入 CI、hook 或任务前的 slash command"
+        "JSON Schema 要求脚本必须幂等",
+        "第二次运行跳过所有付费模型调用，因此省钱",
+        "重复运行不产生额外副作用，可由 CI、hook 和命令安全调用",
+        "SOC 2 要求如此"
       ],
-      "correct": 3,
-      "explanation": "幂等性让 init 可以从多个入口安全调用（hook、CI、slash command）。"
+      "correct": 2,
+      "explanation": "重复初始化应保持同等预期状态，避免重复创建资源或破坏已有设置。编者注：环境改变后探测结果可能改变，幂等不等于除时间戳外输出永远不变。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "什么是 last-known-good commit anchoring？",
       "options": [
-        "仓库中最早的 commit",
-        "将当前 commit 与 LKG 文件比较；如果 diff 超出预算，则拒绝启动，等待人类批准",
-        "团队负责人最近的 commit",
-        "HEAD 和 main 的 merge base"
+        "始终以仓库最早提交作为所有差异的基线",
+        "将 HEAD 与最近已知良好提交比较，超出预算且无签核时拒绝继续",
+        "把团队负责人最近提交一律当作可信基线",
+        "每次初始化都重新求 HEAD 与 main 的 merge base"
       ],
       "correct": 1,
-      "explanation": "Cloudflare 的 AI Code Review 以 LKG 为范围约束 reviewer，防止漂移在多个 session 中累积。"
+      "explanation": "固定已验证基线可以明确待复核差异范围。编者注：LKG 必须有真实验证依据，不因作者身份或文件名自动可信；本题不把厂商案例当作唯一实现方式。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "lock file 配合 TTL 模式会做什么？",
       "options": [
-        "probe 成功后写入 prereqs.lock；后续运行在 manifest hash 匹配时信任该 lock 24 小时，并跳过昂贵 probe",
-        "锁定 repo，禁止编辑",
-        "禁用 CI",
-        "阻止所有写入 24 小时"
+        "探测通过后写 prereqs.lock，清单摘要一致且在二十四小时内可跳过昂贵检查",
+        "初始化期间锁住仓库，全部通过才解锁",
+        "发现陈旧锁文件后禁用 CI 二十四小时",
+        "任一探测失败后禁止仓库写入二十四小时，直到人工清除"
       ],
       "correct": 0,
-      "explanation": "它与 Docker layer cache 形态相同：幂等 probe 加内容 hash 就可以跳过重复检查。"
+      "explanation": "内容摘要和 TTL 可减少重复探测。编者注：二十四小时是课程设置，清单摘要不能反映所有运行时和凭据变化，缓存仍需合理失效条件，安全关键检查不应仅依赖 TTL。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "哪些内容绝不应出现在 init hot path 中？",
       "options": [
-        "网络调用、LLM 调用、外部许可检查；probe 应是三秒内完成的确定性基础设施",
-        "读取 lockfile",
-        "读取本地文件系统",
-        "读取环境变量"
+        "网络、LLM 和许可查询；本课希望本地探测确定且三秒内完成",
+        "读取锁文件，因为脚本绝不能信缓存",
+        "本地文件读取，因为磁盘使脚本缓慢且不稳定",
+        "读取环境变量，因为初始化不应依赖调用方环境"
       ],
       "correct": 0,
-      "explanation": "调用 LLM 的 probe 是 workflow，而不是 probe；应让 init 保持确定性。"
+      "explanation": "本课建议把昂贵或易波动的远程检查移出本地初始化热路径。编者注：三秒是设计目标，不能保证任意环境均达到；实际必要的远程前提可另设有界检查，不能未经验证直接当作通过。"
     }
   ]
 }

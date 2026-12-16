@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/06-speech-and-audio/08-voice-cloning-conversion/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 29f8b23669ba8b936bc178bc3ffd8e29151c711c74640ff2613f6122bab93dba
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "生成音频与目标说话人的嵌入非常相似，但 ASR 转写错误，这次克隆能算内容正确吗？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/03. text to speech and voice.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 3636c9a2e0d4c76110cacd027928d23dfad312063d641c1b9b0a3cde4184be02
+  path: chapter 10 - audio and speech/03. text to speech and voice.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 7b04dfba58e54a491e0731527679a4514348f2457ecb6f05e177a51f9e6bb7fe
   anchor:
     heading: Text to Speech and Voice
     slug: text-to-speech-and-voice

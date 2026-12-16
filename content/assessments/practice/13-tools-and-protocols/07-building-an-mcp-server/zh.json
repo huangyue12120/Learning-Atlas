@@ -3,16 +3,88 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/13-tools-and-protocols/07-building-an-mcp-server/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "6febb7d1c2e7a30cdd09ffbf5c90930d3c0e57008489e78228d9e18a7ec77161"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "ea28055824ae1c6e7b4fe30ddd64c44893d864cc4f5d1287f74c0d26413db141"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"mcp-server-q1","stage":"pre","question":"现代 MCP 服务器从哪里读取客户端能力？","options":["从 Mcp-Session-Id","从第一次 initialize 调用","从每一个当前请求","从进程环境变量"],"correct":2,"explanation":"MCP 2026-07-28 将客户端能力放在每个请求的 params._meta 中。"},
-    {"id":"mcp-server-q2","stage":"check","question":"现代服务器必须实现哪个方法？","options":["initialize","server/discover","resources/subscribe","shutdown"],"correct":1,"explanation":"现代服务器必须实现 server/discover，尽管客户端可以先调用另一个方法。"},
-    {"id":"mcp-server-q3","stage":"check","question":"tools/list 的成功结果必须有哪些字段？","options":["protocolVersion 和 tools","resultType、ttlMs、cacheScope 和 tools","initialized 和 tools","sessionId 和 tools"],"correct":1,"explanation":"现代列表结果是有类型且可缓存的，因此需要这些字段。"},
-    {"id":"mcp-server-q4","stage":"check","question":"服务器为什么应该稳定地排序工具？","options":["稳定缓存和模型上下文","创建 session","协商协议","替代授权"],"correct":0,"explanation":"稳定顺序能让等价的 Registry 产生等价响应。"},
-    {"id":"mcp-server-q5","stage":"post","question":"一个有效的工具调用已经运行，但领域操作失败了。哪种形状合适？","options":["notifications/initialized","HTTP DELETE","带 isError=true 的完整工具结果","新的服务器请求"],"correct":2,"explanation":"工具层失败应通过 content 和 isError 继续暴露给模型。"},
-    {"id":"mcp-server-q6","stage":"post","question":"什么应该结束 stdio 服务器的传输生命周期？","options":["stdin 上的 EOF","GET 请求","强制的 shutdown RPC","Mcp-Session-Id 过期"],"correct":0,"explanation":"EOF 是可移植的 stdio 关闭信号；它不等于关闭现代协议 session。"}
+    {
+      "id": "mcp-server-q1",
+      "stage": "pre",
+      "question": "现代 MCP 服务器从哪里读取客户端能力？",
+      "options": [
+        "从 Mcp-Session-Id",
+        "从第一次 initialize 调用",
+        "从每个当前请求",
+        "从进程环境变量"
+      ],
+      "correct": 2,
+      "explanation": "本题 MCP 2026-07-28 target 快照在每个请求的 params._meta 中携带客户端能力。编者注：这是版本特定契约；能力声明不是授权，不能凭自报字段赋予访问权。"
+    },
+    {
+      "id": "mcp-server-q2",
+      "stage": "check",
+      "question": "现代服务器必须实现哪个方法？",
+      "options": [
+        "initialize",
+        "server/discover",
+        "resources/subscribe",
+        "shutdown"
+      ],
+      "correct": 1,
+      "explanation": "本课冻结快照要求服务端实现 server/discover，但允许客户端先调用其他方法。编者注：服务端实现义务与客户端调用顺序不同，且该义务不能外推到所有 MCP 版本。"
+    },
+    {
+      "id": "mcp-server-q3",
+      "stage": "check",
+      "question": "tools/list 的成功结果必须有哪些字段？",
+      "options": [
+        "protocolVersion、serverInfo 和 tools",
+        "resultType、ttlMs、cacheScope、tools",
+        "initialized、sessionId 和 tools",
+        "sessionId、capabilities 和 tools"
+      ],
+      "correct": 1,
+      "explanation": "按 target 快照，列表成功结果带类型、缓存提示与工具列表。编者注：这些字段要求绑定所述协议修订；缓存范围仍需尊重授权上下文，不能把工具列表公开给不具权限的主体。"
+    },
+    {
+      "id": "mcp-server-q4",
+      "stage": "check",
+      "question": "服务器为什么应该稳定地排序工具？",
+      "options": [
+        "稳定缓存与模型上下文",
+        "为后续调用创建会话",
+        "协商协议版本",
+        "替代授权检查"
+      ],
+      "correct": 0,
+      "explanation": "稳定排序能使相同注册表和相同请求上下文产生稳定结果，减少无意义差异。编者注：工具集合仍可因授权、版本和注册表更新而变化；稳定排序不代替鉴权或缓存失效策略。"
+    },
+    {
+      "id": "mcp-server-q5",
+      "stage": "post",
+      "question": "一个有效的工具调用已经运行，但领域操作失败了。哪种形状合适？",
+      "options": [
+        "notifications/initialized",
+        "用 HTTP DELETE 结束会话",
+        "isError 为 true 的完整工具结果",
+        "新的服务端到客户端请求"
+      ],
+      "correct": 2,
+      "explanation": "本课把已有效执行但业务操作失败的情况作为工具级错误，通过 content 与 isError 暴露给模型。编者注：参数或协议格式错误可能需要不同的 JSON-RPC 错误；不要把所有失败都转换为成功 HTTP 响应下的业务错误，返回内容也不得泄露秘密。"
+    },
+    {
+      "id": "mcp-server-q6",
+      "stage": "post",
+      "question": "什么应该结束 stdio 服务器的传输生命周期？",
+      "options": [
+        "stdin 上的 EOF",
+        "GET 请求",
+        "强制 shutdown RPC",
+        "Mcp-Session-Id 过期"
+      ],
+      "correct": 0,
+      "explanation": "本课用 stdin EOF 作为可移植的 stdio 传输关闭信号。编者注：传输退出不意味着异步任务已取消、持久数据已删除或所有子进程已清理；“不关闭现代协议 session”的表述只属于 target 的无状态协议快照。"
+    }
   ]
 }

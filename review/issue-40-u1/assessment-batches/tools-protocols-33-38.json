@@ -1,0 +1,52 @@
+{
+  "13-tools-and-protocols/33-disassembly-and-control-flow": {
+    "disasm-cfg-q1": {"options": ["每个字节都可解码，所以函数没有间接跳转", "清单中每条指令至少在某条路径上执行", "没有未解码字节，所以控制流图完整", "只说明线性扫描解码了全部字节；代码内嵌数据处仍可能出错"], "explanation": "线性扫描能把数据误解为指令，再在后续字节重新同步；可读清单不证明真实指令边界或可达性。编者注：不是每个字节都有一个独立指令起点，多字节指令会覆盖若干字节。"},
+    "disasm-cfg-q2": {"options": [".rodata+0x0，因为位移字段加到下一条指令地址", ".rodata-0x4", "lea 自身的地址，因为位移相对于其起点", ".rodata+0x4"]},
+    "disasm-cfg-q3": {"options": ["在 0x14 打印 nop", "在 0x13 报无效操作码，因为单个 48 不能开始指令", "在 0x14 打印 addl $0x1, %eax", "0x14 没有指令起点；0x13 的 48 作为 REX 前缀，使 addq $0x1, %rax 从 0x13 开始"]},
+    "disasm-cfg-q4": {"options": ["目标文件中全零的 .rodata 表字节，加上函数大小", "符号表的函数大小，与已找到三个块的总大小比较", "指向表的 lea 重定位、限定索引的 cmp 和 ja，以及 .rela.rodata 的五条 PC32 记录", "按清单块的排列顺序推定 switch 的 case 数字顺序"], "explanation": "在本题可重定位夹具中，表条目尚是占位值，需要结合表位置、边界检查与条目重定位恢复目标。编者注：五个条目可以指向四个 case 块，条目数不必等于不同代码目标数；不能把全零占位当作已链接地址。"},
+    "disasm-cfg-q5": {"options": ["入口块必须在所有可达出口的块之后最后处理", "访问块时多数前驱已有支配信息，因此通常更快收敛", "每个块的支配节点唯一，所以不再需要 intersect", "逆后序与内存地址顺序相同，因此无需排序"], "explanation": "逆后序有利于在一轮中沿前向边传播支配信息，循环依赖仍需迭代至不动点。编者注：这不是任意控制流图只需一轮的保证，也不免除 intersect 或稳定性检查。"},
+    "disasm-cfg-q6": {"options": ["通过表调用，把加载的字用作函数地址", ".rodata+0x14 的值表含 1、2、3、4、4，没有间接控制转移", "索引没有上界，所以是未解析间接跳转", "五个代码目标的跳转表，应把目标加入图"]}
+  },
+  "13-tools-and-protocols/34-lifting-to-pseudocode": {
+    "lift-q1": {"options": ["伪代码是推导性声明；指令正确时类型猜测仍可错误", "Ghidra 无法读取 ELF 可重定位目标文件", "目标文件损坏，导致清单中的参数寄存器损坏", "clang 误编译，所以指令不匹配源签名"]},
+    "lift-q2": {"explanation": "在本题普通整数参数的 System V AMD64 约定中，顺序为 rdi、rsi、rdx、rcx、r8、r9，第二个为 rsi。编者注：若参数类型为 int，通常讨论低 32 位 esi；聚合分类、隐藏返回地址和其他 ABI 的规则另行判断。"},
+    "lift-q3": {},
+    "lift-q4": {"options": ["每个循环头都给每个寄存器放 phi，不论值是否改变", "循环头读取内存，每次内存读取都需 phi 排序", "循环中标志寄存器改变，phi 必须合并旧标志", "两个 sum 定义到达循环头：初始零和循环更新"]},
+    "lift-q5": {"options": ["score * 10", "score % 10", "score 与符号位的哈希", "向零截断的 score / 10"], "explanation": "本课对符号扩展的 32 位 score 使用宽乘积、算术右移 34 位与符号修正，得到向零截断的除以 10。编者注：0x66666667 这套变换依赖输入位宽及准确的移位、符号扩展语义，不能对任意整数宽度直接套用。"},
+    "lift-q6": {"options": ["提升器错了，因为源声明 const int *，类型必须逐字一致", "两者都符合指令；提升器从 4 字节比例加载推断出指针", "Ghidra 错了，因为 long 不能保存被当作指针的地址", "两种签名证明目标文件用不同标志编译了两次"], "explanation": "该夹具的加载指令可支持 int 元素访问或按目标平台宽整数表示地址；机器指令通常不足以唯一恢复源类型和 const 限定。编者注：这里 long 能容纳地址依赖本课 LP64 目标，不能套用于 Windows LLP64；这两种展示也不证明任意 C 调用都类型安全。"}
+  },
+  "13-tools-and-protocols/35-evidence-confidence-and-unknowns": {
+    "evid-q1": {},
+    "evid-q2": {"options": ["不同，因为本地路径参与哈希", "相同，因为哈希排除了 name 与 local_path", "只有两台机器的文件夹名称相同才相同", "不同，因为机器时钟时间参与哈希"], "explanation": "本课语义投影排除 name 和 local_path，保留目标摘要、格式、架构及其余语义字段；只改变路径不改变同一观测的 ID。编者注：同一查询和字节本身不保证不同工具版本、配置或观测结果的记录也完全相同，应比较完整投影与 profile。"},
+    "evid-q3": {"explanation": "按本课账本的提升规则，Ghidra 输出的 observed 只说明观测到这份伪代码，不是观测到 grade(55) 的返回值；没有合格运行记录时为 unsupported。编者注：这是该账本的证据规则，不是断言静态或形式化方法在原则上不能证明程序行为。"},
+    "evid-q4": {},
+    "evid-q5": {},
+    "evid-q6": {"options": ["unknown，因为 11 个输入中只观测运行了 2 个", "pass，因为每次已观测运行都符合声明", "unsupported，因为 x86-64 目标文件本身未运行", "fail，因为有九个输入从未运行"], "explanation": "题设 90–100 共 11 个输入，只运行 2 个，其余未覆盖，因此按本课规则为 unknown，不是失败或全部通过。编者注：主机构建的观测不等同于执行了原 x86-64 目标；即使补足输入也要保留构建、架构与 oracle 的适用边界。"}
+  },
+  "13-tools-and-protocols/36-rebuild-and-prove-equal": {
+    "prove-equal-q1": {"options": ["仅证明在这四个输入上与原实现一致", "同一编译器下会编译成与原实现完全相同的字节", "反编译输出对函数所有路径都正确", "对包括溢出在内的全部输入均与原实现等价"]},
+    "prove-equal-q2": {"options": ["永不不同，因为转回 int 消除了差异", "32 位乘积回绕且 before 不是 1 或 -1 的输入", "每个 before 为负的输入", "before 为零时"], "explanation": "本课固定二进制夹具先按 32 位指令计算，再除以 before；宽中间值版本先作宽计算，可能产生不同商。编者注：C 有符号溢出本身是未定义行为，回绕结论针对捕获的机器指令，不是任意 C 编译器的保证。源解析把 before=±1 一概排除，但后续题明确给出 INT_MIN/-1 的 x86 陷阱；还需考虑减法溢出和最终窄化规则。本候选保留冻结索引，但将该过宽概括记为集成前阻断项，不能视作对所有输入的充分必要条件。"},
+    "prove-equal-q3": {"options": ["加数在 .rela.text 记录中，其指向的表也可能不同", "机器码从无零字节，因此比较必然漏掉了它们", "函数大小存在 .rodata，两对象可能不一致", "RELA 节无序，因此无法逐字节比较对象"]},
+    "prove-equal-q4": {"options": ["返回 INT_MIN", "引发除法错误，进程收到 SIGFPE", "返回 0，因为编译器防护处理了此情况", "返回 INT_MAX"], "explanation": "对题设已编译的 x86-64 idiv 指令，INT_MIN/-1 的商装不进目标宽度，触发 #DE；本课操作系统将其呈现为 SIGFPE。AArch64 sdiv 对该操作数返回 INT_MIN。编者注：这是具体机器指令与运行环境的结果，不是 C 对有符号溢出或整数除法溢出的可移植保证。"},
+    "prove-equal-q5": {"explanation": "冻结正文引用 Liu、Raff、Micinski（arXiv 2609.05370），报告构建率 75%→90% 时，模糊输入上的行为匹配率 74%→62%。编者注：本轮只核对题目与冻结正文所述数据，不宣称独立复验了论文或统计；该特定研究结果不能推广为所有 LLM 精修必然损害行为。外部文献真实性与适用范围仍属集成前来源核验项。"},
+    "prove-equal-q6": {}
+  },
+  "13-tools-and-protocols/37-the-reverse-engineering-landscape": {
+    "re-landscape-q1": {"options": ["对象被编译三次，编译器每次改变 grade 位置", "工具为可重定位对象选择各自基址；grade 相对 .text 仍偏移 0x10", "符号表保存三个备选地址，工具加载时各选一个", "两工具反汇编了错误的节，地址实际属于 .rodata"], "explanation": "可重定位对象没有固定运行加载地址，应将工具地址归一到相应节基址后比较。编者注：文件映射基址未必就是 .text 基址；题中 0x08000050 应减该工具实际 .text 基址 0x08000040，而非直接减 0x08000000。"},
+    "re-landscape-q2": {"options": ["angr 将对齐填充解码为 case 块，因此比 Ghidra 找到更多代码", "radare2 解码了全部 case，但因共享目标合并为一块", "Ghidra 在 jmp rax 处分块，rizin 解析出五个 case，radare2 止于间接跳转", "四个计数来自不同函数，harness 混淆了工具输出"]},
+    "re-landscape-q3": {"options": ["P-code 与 VEX 对 x86-64 减法语义有分歧", "P-code 立即写标志；VEX 保存条件码 thunk，在读取时惰性计算", "pyvex 丢失标志，因此提升不完整、结果不可用", "P-code 使用 64 位、VEX 使用 32 位，操作数大小不同"]},
+    "re-landscape-q4": {"options": ["llvm-objdump 把重定位记录打印为指令，其他工具隐藏记录", "扫描把 plus_one 之后、lookup 之前的填充 nop 计为额外起点", "扫描把表字节 31 c0 90 48 当作 xorl、nop 和吞掉真实 addl 的 REX 前缀", "其他三个工具在首次 jmp 停止，漏掉两条合法指令"]},
+    "re-landscape-q5": {"options": ["反汇编阶段：两工具在 0x13 解码出不同指令", "加载阶段：angr 应用了重定位而 Ghidra 没有解析常量", "数据流项重写：Ghidra 折叠乘法移位为除法，angr 保留算术形式", "输出阶段：十进制与十六进制常量改变了表达式形状"]},
+    "re-landscape-q6": {"options": ["radare2 只有 3 块，因此块少就错误少，它唯一正确", "相同边上 Ghidra 报 9 块、rizin 报 8 块，计数反映边界启发式而非找到的代码量", "每个夹具中所有工具的计数相同，结果无法反对该规则", "线性扫描的 llvm-objdump 报最多块，按此规则应选它"]}
+  },
+  "13-tools-and-protocols/38-calling-conventions-and-stack-frames": {
+    "callconv-q1": {"options": ["都用 edi、xmm0、rsi、xmm1，因为两 ABI 均分别填整数与 SSE 列表", "System V 用 edi、xmm0、rsi、xmm1；Microsoft x64 按位置用 ecx、xmm1、r8、xmm3", "System V 在栈上传 d 与 f", "都用 ecx、xmm0、rdx、xmm1，因为两 ABI 的整数列表都从 rcx、rdx 开始"]},
+    "callconv-q2": {},
+    "callconv-q3": {},
+    "callconv-q4": {"options": ["在帧顶部靠近调用者，位于全部被调用者保存槽之上", "序言后为 sp+0 和 sp+8：低地址保存 x29，其上保存 x30，x29 指向该记录", "不存在，保存 x21 和 x20 的函数无需帧记录", "在 x19、x20 中，因为保存它们的 stp 最后执行"]},
+    "callconv-q5": {},
+    "callconv-q6": {"explanation": "对本题普通 32 字节整数结构体，System V 用 rdi 传返回缓冲区地址，seed 移到 rsi；Microsoft x64 用 rcx，seed 移到 rdx；本课 AAPCS64 用 x8，seed 留在 x0。编者注：聚合返回还依赖成员分类，不能仅凭 32 字节就把所有向量或同构浮点聚合都判作相同返回方式。"},
+    "callconv-q7": {},
+    "callconv-q8": {}
+  }
+}

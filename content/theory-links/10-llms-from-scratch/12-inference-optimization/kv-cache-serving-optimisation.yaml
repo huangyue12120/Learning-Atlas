@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/10-llms-from-scratch/12-inference-optimization/docs/en.md
-  revision: bf7791e140768d8223d24e616bb60cbf07fea014
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: d502aa75594c7ba543a0093160c851ea1cd5982c529edcfc0efea9d0796a1cfc
   anchor:
     heading: KV Cache
@@ -22,9 +22,9 @@ card:
   check_question: "静态批次中一个请求生成 500 个词元、另一个只生成 10 个时，短请求结束后的计算槽为什么会长期浪费？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/03. serving and batching.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 93d4761610df2814a51a8c12e25c43aa337feac3f476c5041e3b019f3c7c2bd7
+  path: chapter 20 - AI inference/03. serving and batching.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: faaee50517ee673103df62b5dcae5a6699d3c34d8110952ae5f585d073aa7e6c
   anchor:
     heading: "Prefill vs Decode: Two Very Different Phases"
     slug: prefill-vs-decode-two-very-different-phases

@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 12 - graph neural networks/01. geometric deep learning.md
+  path: chapter 15 - graph neural networks/01. geometric deep learning.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 232fe3a279001fc32a0ecbebe077e2a2ce61d168102ac250ca9717d06f06d083
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: a7afb7894b66dc776f4e37c9e1b7b6312e2e47bd8d3acbfa96897f9360252e48
 status: reviewed
 ---
 # 几何深度学习
@@ -105,6 +105,33 @@ $$x \xrightarrow{\text{local features}} h^{(1)} \xrightarrow{\text{coarsen}} h^{
 
 1. 验证卷积的平移等变性。对图像卷积，再平移图像并重新卷积，检查两次卷积结果是否也相应平移。原文代码使用一维信号作演示。
 
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+
+# 1D signal and a simple filter
+signal = torch.tensor([0, 0, 0, 1, 2, 3, 2, 1, 0, 0, 0], dtype=torch.float32)
+kernel = torch.tensor([1, 0, -1], dtype=torch.float32)
+
+def convolve_same(sig, ker):
+    # F.conv1d computes cross-correlation; flip kernel for mathematical convolution
+    return F.conv1d(sig.view(1, 1, -1), ker.flip(0).view(1, 1, -1), padding=1).view(-1)
+
+# Convolve then shift
+conv_result = convolve_same(signal, kernel)
+shifted_signal = torch.roll(signal, shifts=3)
+conv_shifted = convolve_same(shifted_signal, kernel)
+shifted_conv = torch.roll(conv_result, shifts=3)
+
+print(f"Conv then shift:  {shifted_conv}")
+print(f"Shift then conv:  {conv_shifted}")
+print(f"Equivariant: {torch.allclose(shifted_conv, conv_shifted, atol=1e-5)}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -127,6 +154,35 @@ print(f"Equivariant: {jnp.allclose(shifted_conv, conv_shifted, atol=1e-5)}")
 **说明：**原文代码对比整个输出数组。`mode="same"` 的零填充与 `jnp.roll` 的循环移位在边界处采用不同约定，因此全数组比较可能失败；若要验证等变性，应忽略受边界影响的位置，或统一边界处理方式。
 
 2. 验证 DeepSets 式聚合的排列不变性。对集合中的每个元素应用同一个函数，将结果相加，再检查元素顺序是否影响输出。
+
+**PyTorch**
+
+```python
+import torch
+
+# A "set" of 4 vectors (order should not matter)
+x = torch.tensor([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0], [7.0, 8.0]])
+
+# Simple shared function: element-wise square
+psi = lambda v: v ** 2
+
+# Aggregate by sum
+def deepsets(points):
+    return torch.sum(torch.vmap(psi)(points), dim=0)
+
+# Original order
+result1 = deepsets(x)
+
+# Permuted order
+perm = torch.tensor([2, 0, 3, 1])
+result2 = deepsets(x[perm])
+
+print(f"Original order:  {result1}")
+print(f"Permuted order:  {result2}")
+print(f"Invariant: {torch.allclose(result1, result2)}")
+```
+
+**JAX**
 
 ```python
 import jax
@@ -155,6 +211,40 @@ print(f"Invariant: {jnp.allclose(result1, result2)}")
 ```
 
 3. 探索群结构。用二维旋转矩阵检查封闭性、结合律、单位元和逆元。
+
+**PyTorch**
+
+```python
+import math
+import torch
+
+def rot2d(theta):
+    c, s = math.cos(theta), math.sin(theta)
+    return torch.tensor([[c, -s],
+                         [s,  c]], dtype=torch.float32)
+
+R1 = rot2d(math.pi / 6)
+R2 = rot2d(math.pi / 4)
+R3 = rot2d(math.pi / 3)
+
+# Closure: product of two rotations is a rotation
+R12 = R1 @ R2
+print(f"Closure (det=1, orthogonal): det={torch.linalg.det(R12):.4f}, "
+      f"R^T R = I: {torch.allclose(R12.T @ R12, torch.eye(2), atol=1e-5)}")
+
+# Associativity
+print(f"Associative: {torch.allclose((R1 @ R2) @ R3, R1 @ (R2 @ R3), atol=1e-5)}")
+
+# Identity
+I = rot2d(0.0)
+print(f"Identity: {torch.allclose(R1 @ I, R1, atol=1e-5)}")
+
+# Inverse
+R1_inv = rot2d(-math.pi / 6)
+print(f"Inverse: {torch.allclose(R1 @ R1_inv, torch.eye(2), atol=1e-5)}")
+```
+
+**JAX**
 
 ```python
 import jax.numpy as jnp
@@ -185,3 +275,5 @@ print(f"Inverse: {jnp.allclose(R1 @ R1_inv, jnp.eye(2), atol=1e-5)}")
 ```
 
 **说明：**这段代码用几个具体角度做数值检查，适合帮助理解群公理，但有限个样例本身不能证明所有二维旋转矩阵都满足这些性质。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2015%20-%20graph%20neural%20networks/01.%20geometric%20deep%20learning.md)中追溯。

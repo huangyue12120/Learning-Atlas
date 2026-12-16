@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/07-transformers-deep-dive/11-mixture-of-experts/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 91f671b2514e990a6dfa791bf2308db216a9b59618c91da41a708b292f6cee73
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "若 90% 的词元都被送到同一专家，即使 top-k 计算量不变，吞吐为什么仍会下降？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/02. efficient architectures.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: a0011aa9b67a35918d63e4d6c18febf8699183fdf1fdcbd566142a47f4206370
+  path: chapter 20 - AI inference/02. efficient architectures.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: a37dbd86b665b6812257b42e03f0c691196f5825d66622ca78b530843b70505e
   anchor:
     heading: Mixture of Experts at Inference
     slug: mixture-of-experts-at-inference

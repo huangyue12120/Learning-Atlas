@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 08 - computer vision/01. image fundamentals.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 75cefbc6fa7af2546af419a0c4dac4e2c81b16220981a2fa0b07547e9efc1c56
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 8667d625a241ad7879f08b3364519e7b7ec723f217922300ed1f799382f3b3a1
 status: reviewed
 ---
 # 图像基础
@@ -39,7 +39,7 @@ status: reviewed
 \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \frac{1}{Z} \begin{bmatrix} f_x & 0 & c_x \\ 0 & f_y & c_y \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} X \\ Y \\ Z \end{bmatrix}
 ```
 
-- 这个 $3\times3$ 矩阵称为**内参矩阵** $K$，描述相机的内部参数，包括焦距 $f_x,f_y$（表示镜头汇聚光线的能力）和主点 $(c_x,c_y)$。主点是光轴与传感器的交点，通常靠近图像中心。对于给定的相机和镜头组合，这些参数保持不变。
+- 这个 $3\times3$ 矩阵称为**内参矩阵** $K$，描述相机的内部参数，包括焦距 $f_x,f_y$（表示镜头汇聚光线的能力）和主点 $(c_x,c_y)$。主点是光轴与传感器的交点，通常靠近图像中心。对于固定成像设置，可将这些参数视为常量。**编者注：**变焦、对焦以及图像缩放或裁剪可能改变有效内参；$f_x,f_y$ 以像素为单位，并非只由镜头焦距决定。
 
 ![针孔相机模型：三维点经过光心投影到图像平面，并标出焦距和主点](../images/pinhole_camera.svg)
 
@@ -47,6 +47,8 @@ status: reviewed
 - **外参**描述相机在世界中的位置和朝向，包括旋转矩阵 $R$（$3\times3$，见第 02 章）和位移向量 $t$（$3\times1$）。两者共同把世界坐标变换到相机坐标。完整投影关系为：
 
 $$\mathbf{p} = K [R \mid t] \mathbf{P}$$
+
+**编者注：**原式省略了齐次比例。若下文定义 $\mathbf p=[u,v,1]^T$，应写为 $s\mathbf p=K[R\mid t]\mathbf P$，其中 $s=Z_c$ 为相机坐标系的深度，要求 $Z_c\ne0$；先计算右端，再除以第三分量才能得到像素坐标。上一个公式中的 $(X,Y,Z)$ 也须已在相机坐标系中。
 - 其中，$\mathbf{P}=[X,Y,Z,1]^T$ 是三维点的齐次坐标，$\mathbf{p}=[u,v,1]^T$ 是投影后的像素坐标。矩阵 $[R\mid t]$ 的形状为 $3\times4$，由旋转矩阵和位移向量横向拼接而成。这些内容都用到了第 02 章介绍的线性代数。
 
 - 真实镜头会引入**畸变**。
@@ -157,6 +159,62 @@ $$L(x, y, \sigma) = G(x, y, \sigma) * I(x, y)$$
 ## Coding Tasks (use CoLab or notebook)
 
 1. 读取一张图像，将其转换到不同的颜色空间（RGB、HSV、LAB），并分别显示各通道。观察颜色信息在不同空间中的分布差异。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Create a synthetic test image with distinct colours
+H, W = 128, 256
+img = torch.zeros((H, W, 3), dtype=torch.float32)
+img[:, :64] = torch.tensor([255, 50, 50])       # red
+img[:, 64:128] = torch.tensor([50, 255, 50])    # green
+img[:, 128:192] = torch.tensor([50, 50, 255])   # blue
+img[:, 192:] = torch.tensor([255, 255, 50])     # yellow
+
+# Add a brightness gradient
+scale = (0.3 + 0.7 * torch.arange(H, dtype=torch.float32) / H).view(H, 1, 1)
+img_rgb = torch.floor(img * scale) / 255.0
+
+# Manual RGB to HSV conversion
+def rgb_to_hsv(rgb):
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    maxc = rgb.max(dim=-1).values
+    minc = rgb.min(dim=-1).values
+    diff = maxc - minc + 1e-7
+
+    h = torch.where(
+        maxc == minc, torch.zeros_like(maxc),
+        torch.where(
+            maxc == r, 60.0 * (((g - b) / diff) % 6.0),
+            torch.where(
+                maxc == g, 60.0 * ((b - r) / diff + 2.0),
+                60.0 * ((r - g) / diff + 4.0),
+            ),
+        ),
+    )
+    s = torch.where(maxc < 1e-7, torch.zeros_like(maxc), diff / maxc)
+    v = maxc
+    return torch.stack([h / 360.0, s, v], dim=-1)
+
+hsv = rgb_to_hsv(img_rgb)
+
+fig, axes = plt.subplots(2, 3, figsize=(14, 8))
+for i, name in enumerate(['Red', 'Green', 'Blue']):
+    axes[0, i].imshow(img_rgb[..., i].numpy(), cmap='gray', vmin=0, vmax=1)
+    axes[0, i].set_title(f'RGB: {name}'); axes[0, i].axis('off')
+
+for i, name in enumerate(['Hue', 'Saturation', 'Value']):
+    axes[1, i].imshow(hsv[..., i].numpy(), cmap='gray', vmin=0, vmax=1)
+    axes[1, i].set_title(f'HSV: {name}'); axes[1, i].axis('off')
+
+plt.suptitle('RGB vs HSV Channels')
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -212,6 +270,55 @@ plt.tight_layout(); plt.show()
 ```
 
 2. 用二维卷积从头实现 Sobel 边缘检测和高斯模糊。将它们应用于图像，并比较处理结果。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def conv2d_valid(image, kernel):
+    """2D convolution (valid mode) using PyTorch."""
+    return F.conv2d(
+        image.unsqueeze(0).unsqueeze(0),
+        kernel.unsqueeze(0).unsqueeze(0),
+    ).squeeze(0).squeeze(0)
+
+# Create a test image: white rectangle on dark background
+torch.manual_seed(42)
+img = torch.zeros((64, 64))
+img[15:50, 20:45] = 1.0
+img = img + torch.randn_like(img) * 0.05
+
+# Sobel filters
+sobel_x = torch.tensor([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=torch.float32)
+sobel_y = torch.tensor([[-1, -2, -1], [0, 0, 0], [1, 2, 1]], dtype=torch.float32)
+
+# Gaussian blur kernel (5x5, sigma=1)
+ax = torch.arange(-2, 3, dtype=torch.float32)
+xx, yy = torch.meshgrid(ax, ax, indexing='xy')
+gaussian = torch.exp(-(xx ** 2 + yy ** 2) / (2 * 1.0 ** 2))
+gaussian = gaussian / gaussian.sum()
+
+# Apply filters
+gx = conv2d_valid(img, sobel_x)
+gy = conv2d_valid(img, sobel_y)
+edges = torch.sqrt(gx ** 2 + gy ** 2)
+blurred = conv2d_valid(img, gaussian)
+
+fig, axes = plt.subplots(1, 4, figsize=(16, 4))
+for ax, data, title in zip(
+    axes,
+    [img, edges, blurred, gx],
+    ['Original', 'Edge Magnitude', 'Gaussian Blur', 'Horizontal Gradient'],
+):
+    ax.imshow(data.numpy(), cmap='gray')
+    ax.set_title(title); ax.axis('off')
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -262,6 +369,43 @@ plt.tight_layout(); plt.show()
 ```
 
 3. 从头实现直方图均衡化，并将其应用于低对比度灰度图像。比较处理前后的直方图。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Create a low-contrast image (values clustered in [0.3, 0.6])
+torch.manual_seed(42)
+img = torch.rand(128, 128) * 0.3 + 0.3
+
+def histogram_equalise(img, n_bins=256):
+    """Histogram equalisation for a grayscale image."""
+    indices = torch.clamp((img * n_bins).to(torch.long), 0, n_bins - 1)
+    hist = torch.bincount(indices.reshape(-1), minlength=n_bins).float()
+
+    cdf = torch.cumsum(hist, dim=0)
+    cdf_normalised = (cdf - cdf.min()) / (cdf.max() - cdf.min())
+    return cdf_normalised[indices]
+
+eq_img = histogram_equalise(img)
+
+fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+axes[0, 0].imshow(img.numpy(), cmap='gray', vmin=0, vmax=1)
+axes[0, 0].set_title('Original (Low Contrast)'); axes[0, 0].axis('off')
+axes[0, 1].imshow(eq_img.numpy(), cmap='gray', vmin=0, vmax=1)
+axes[0, 1].set_title('After Histogram Equalisation'); axes[0, 1].axis('off')
+
+axes[1, 0].hist(img.numpy().ravel(), bins=64, color='#3498db', alpha=0.8)
+axes[1, 0].set_title('Histogram Before'); axes[1, 0].set_xlim(0, 1)
+axes[1, 1].hist(eq_img.numpy().ravel(), bins=64, color='#e74c3c', alpha=0.8)
+axes[1, 1].set_title('Histogram After'); axes[1, 1].set_xlim(0, 1)
+
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -302,6 +446,59 @@ plt.tight_layout(); plt.show()
 ```
 
 4. 从头实现 Harris 角点检测器，在一张简单图像中检测角点并将其可视化。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def harris_corners(img, k=0.05, threshold=0.01):
+    """Harris corner detection using 2D convolutions."""
+    sobel_x = torch.tensor([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=torch.float32).view(1, 1, 3, 3)
+    sobel_y = torch.tensor([[-1, -2, -1], [0, 0, 0], [1, 2, 1]], dtype=torch.float32).view(1, 1, 3, 3)
+
+    x = F.pad(img.unsqueeze(0).unsqueeze(0), (1, 1, 1, 1), mode='replicate')
+    Ix = F.conv2d(x, sobel_x)
+    Iy = F.conv2d(x, sobel_y)
+
+    # Structure tensor summed over a 7x7 window
+    w = 3
+    box = torch.ones((1, 1, 2 * w + 1, 2 * w + 1), dtype=torch.float32)
+    sxx = F.conv2d(Ix * Ix, box, padding=w).squeeze(0).squeeze(0)
+    syy = F.conv2d(Iy * Iy, box, padding=w).squeeze(0).squeeze(0)
+    sxy = F.conv2d(Ix * Iy, box, padding=w).squeeze(0).squeeze(0)
+
+    det = sxx * syy - sxy * sxy
+    trace = sxx + syy
+    R = det - k * trace * trace
+    corners = R > threshold * R.max()
+    return R, corners
+
+# Test image: checkerboard pattern
+block, n = 16, 4
+checker = torch.zeros((block * n, block * n))
+for i in range(n):
+    for j in range(n):
+        if (i + j) % 2 == 0:
+            checker[i * block:(i + 1) * block, j * block:(j + 1) * block] = 1.0
+
+R, corners = harris_corners(checker)
+cy, cx = torch.where(corners)
+
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+axes[0].imshow(checker.numpy(), cmap='gray')
+axes[0].set_title('Checkerboard'); axes[0].axis('off')
+axes[1].imshow(R.numpy(), cmap='hot')
+axes[1].set_title('Harris Response'); axes[1].axis('off')
+axes[2].imshow(checker.numpy(), cmap='gray')
+axes[2].scatter(cx.numpy(), cy.numpy(), c='#e74c3c', s=15, marker='x')
+axes[2].set_title(f'Detected Corners ({len(cx)})'); axes[2].axis('off')
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -372,3 +569,5 @@ axes[2].scatter(cx, cy, c='#e74c3c', s=15, marker='x')
 axes[2].set_title(f'Detected Corners ({len(cx)})'); axes[2].axis('off')
 plt.tight_layout(); plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2008%20-%20computer%20vision/01.%20image%20fundamentals.md)中追溯。

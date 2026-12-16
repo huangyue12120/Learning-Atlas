@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/03-gpu-autoscaling-kubernetes/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: da9d90dceb164d1781123c2b9d8ff1f2c01824c4731c1ad705884ac69468a8cb
   anchor:
     heading: Layer 3 — application-level signals
@@ -21,9 +21,9 @@ card:
   check_question: "为什么 decode 副本的 KV 缓存压力比原始 GPU 利用率更适合作为扩缩信号？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/03. serving and batching.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 93d4761610df2814a51a8c12e25c43aa337feac3f476c5041e3b019f3c7c2bd7
+  path: chapter 20 - AI inference/03. serving and batching.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: faaee50517ee673103df62b5dcae5a6699d3c34d8110952ae5f585d073aa7e6c
   anchor:
     heading: "Prefill vs Decode: Two Very Different Phases"
     slug: prefill-vs-decode-two-very-different-phases

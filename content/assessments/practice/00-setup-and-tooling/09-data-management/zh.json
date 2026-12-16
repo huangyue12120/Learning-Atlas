@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/00-setup-and-tooling/09-data-management/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "fd6d0ec51a3ab8d9b5acca74390855e376bcdaa90aa7d4d9c53ac1f8ddaed2a5"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "f6362065a36e3550ec1672722fed97205ccaa775b6c29c96ff4c5d8c8c02472c"
   },
   "status": "reviewed",
   "questions": [
@@ -13,12 +13,12 @@
       "stage": "pre",
       "question": "为什么机器学习中训练集、验证集和测试集必须分开？",
       "options": [
-        "让每份数据使用不同文件格式",
-        "减少样本总数以缩短训练时间",
-        "把数据分别放到不同的 GPU",
-        "区分训练、调参与未见数据评估"
+        "衡量未见数据上的表现并发现过拟合",
+        "将数据均匀分配给多个 GPU 进行训练",
+        "让每个划分使用自己的文件格式和存储位置",
+        "缩小数据集以加快每个训练轮次"
       ],
-      "correct": 3,
+      "correct": 0,
       "explanation": "训练集教会模型；验证集在训练中调节超参数；测试集在模型未见过的数据上提供最终无偏评估。"
     },
     {
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "Hugging Face Hub 在 AI/ML 工作流中主要用于什么？",
       "options": [
-        "管理 Python 的隔离虚拟环境",
-        "为所有项目做通用源码版本控制",
-        "直接提供远程 GPU 训练进程",
-        "托管共享数据集、模型和 ML 工件"
+        "管理 Python 虚拟环境",
+        "像 GitHub 一样管理源码版本",
+        "在云端运行 GPU 训练任务",
+        "托管和共享模型与数据集"
       ],
       "correct": 3,
       "explanation": "Hugging Face Hub 是托管、共享预训练模型、数据集和 ML demo 的平台；datasets 库提供从中加载数据的标准方法。"
@@ -39,12 +39,12 @@
       "stage": "post",
       "question": "存储 ML 数据集时，Parquet 相比 CSV 的优势是什么？",
       "options": [
-        "所有数据类型都比 CSV 更易编辑",
-        "能直接在任意文本编辑器中阅读",
-        "列式存储便于压缩和选择性读取",
-        "可像 CSV 一样在文本中逐行编辑"
+        "Parquet 文件可在任意文本编辑器中直接阅读",
+        "列式存储使文件更小、读取更快",
+        "Parquet 文件可以在电子表格应用中编辑",
+        "在 CSV 行之上增加无模式的 JSON 层"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "Parquet 是列式二进制格式，支持压缩和选择性列读取；在这类分析场景通常比 CSV 更节省存储和读取成本，实际效果取决于数据和访问模式。"
     },
     {
@@ -65,12 +65,12 @@
       "stage": "post",
       "question": "何时应对大文件使用 DVC（而不只是 .gitignore）？",
       "options": [
-        "需跨机器复现指定数据版本的实验",
-        "只要项目里出现 CSV 格式的文件",
-        "任何不足 1 MB 的小型数据集",
-        "仅因开发者独自维护个人项目"
+        "独自开发小型个人项目时",
+        "项目中只有小型 CSV 文件时",
+        "整个数据集在磁盘上不足 1 MB 时",
+        "需要通过数据版本管理复现实验时"
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "DVC 在 Git 中以小型指针文件追踪数据版本，实际数据存于远程存储（S3、GCS），确保其他人能用相同数据复现实验。"
     }
   ]

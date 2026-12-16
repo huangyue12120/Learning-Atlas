@@ -4,14 +4,14 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/10-llms-from-scratch/01-tokenizers/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
-  sha256: a610edfbc9557f582cfcc1fddeefe3e3f34b3dd62da00341836af00579156669
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 1c6f92f79a024f75c9ff3a747a1d8ad7cb623e441586a286db213e4001e98423
 status: reviewed
 ---
 
 # 分词器：BPE、WordPiece、SentencePiece
 
-> 你的 LLM 不读取英语。它读取的是整数。分词器决定这些整数承载的是意义，还是仅仅浪费了它。
+> 分词器（tokenizer）把文本转换为语言模型读取的整数，并决定这些整数是在承载意义，还是浪费表示空间。BPE 分词器从单个字符或字节开始，反复合并出现最频繁的相邻对，直到词表达到目标大小。本课从零实现 BPE，以编写 WordPiece 合并规则作为练习，并学习 Unigram 如何通过裁剪词表而不是合并来分词。
 
 **类型：** 构建
 **语言：** Python
@@ -20,7 +20,7 @@ status: reviewed
 
 ## 学习目标
 
-- 从零实现 BPE、WordPiece 和 Unigram 分词算法，并比较它们的合并策略
+- 从零实现 BPE 分词，以编写 WordPiece 合并规则作为练习，并将二者与通过裁剪词表而非合并工作的 Unigram 进行比较
 - 解释词表大小如何影响模型效率：过小会产生很长的序列，过大会浪费嵌入参数
 - 分析不同语言和代码中的分词伪影，找出特定分词器失效的位置
 - 使用 tiktoken 和 sentencepiece 库对文本分词，并检查得到的词元 ID

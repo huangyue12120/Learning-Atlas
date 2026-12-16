@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 11 - autonomous systems/04. self-driving.md
+  path: chapter 14 - autonomous systems/04. self-driving.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 78739e6ba07242fcb5f61af14d42a3cd081886ff7868ccce5036849fc6b5b68d
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 08677dfcb50ec83d24563c41b16e5b09546009b8030718e64bf92dffb1138cb3
 status: reviewed
 ---
 # 自动驾驶汽车
 
-*自动驾驶汽车是商业化程度最高的自主系统之一，把感知、预测、规划和控制集成到一辆车中。本文介绍自动驾驶栈、高精地图、运动预测、规划、端到端驾驶、仿真、安全标准和自动化等级。*
+*自动驾驶汽车是商业化程度最高的自主系统之一，把感知、预测、规划和控制集成到一辆车中。本文介绍自动驾驶栈、高精地图、运动预测、规划、端到端与 VLM 辅助驾驶（UniAD、VAD、Hydra-MDP）、生成式世界模型闭环仿真、安全标准和自动化等级。*
 
 - 自动驾驶汽车是目前规模化应用中最难的机器人问题之一。它不像工厂机器人那样在受控环境中工作，必须应对开放道路上的各种情况：难以预测的驾驶员、突然横穿马路的行人、夜间出现的施工路段，以及随时变化的天气。
 
@@ -109,13 +109,17 @@ $$\text{subject to: } \text{kinematic constraints, speed limits, lane boundaries
 
 - UniAD 的规划模块关注预测的 BEV 特征、交通参与者轨迹和占用信息，生成自车未来路径点。这体现了第 3 章的多元链式法则：梯度从规划损失一路传回图像编码器，促使感知特征更适合规划。
 
-- 较新的端到端方法也采用 VLA 风格架构（本章第 3 篇）。DriveVLM 等模型接收相机图像和导航指令或路线，通过 VLM 主干生成驾驶动作，把大规模预训练带来的视觉理解和推理能力引入自动驾驶栈。
+- **VAD**（Vectorised Autonomous Driving，Jiang 等，2023）用紧凑的**几何向量**表示交通参与者运动折线和车道，替代 UniAD 的稠密 BEV 栅格占用表示。稀疏向量可降低推理延迟，也便于加入显式几何规划正则项，使轨迹避开路缘、车道边界和周围车辆。
 
-- 端到端驾驶面临**可解释性**问题。模块化系统可以报告“我在坐标 (x, y) 检测到行人，并预测他会横穿马路”，便于诊断故障。端到端系统只输出转向角，内部过程像黑盒；发生故障时，工程师很难查明原因，这会给安全认证带来困难。
+- 单轨迹模仿有两个问题：驾驶具有多峰性，让行与加速通过都可能合理，平均却可能危险；只模仿日志还只优化开环路径相似度。**Hydra-MDP / Hydra-MDP++**（Li 等，2024、2025）使用**多轨迹评分与多目标蒸馏**：从固定自车候选轨迹词表出发，多头 Transformer 分别预测避碰、可行驶区域、信号灯、路线进展和舒适度等分数，同时从人类日志和规则式闭环专家蒸馏，选择综合得分最高的轨迹。原文以 **NAVSIM** 闭环规划基准说明效果。
+
+- **VLM 辅助端到端驾驶**采用类似本章第 03 篇的双系统分工。DriveVLM 等方案将高频车道保持、跟车与避障规划器，与较慢的 VLM 语义推理结合；后者解释交警手势、临时手写绕行标志和异常施工区等**长尾场景**，再把高层元动作或路径点传给快速控制器。
+
+- **可解释性**仍是端到端驾驶的难点。模块化系统可以报告行人坐标与预测路径，便于审计；像素直接映射到转向的单体网络更难诊断。UniAD、VAD 和 Hydra-MDP 的结构化中间输出以及显式安全边界，有助于定位问题，但不能单独证明系统安全。
 
 ## 驾驶世界模型
 
-- **世界模型**根据当前场景状态和自车动作，预测驾驶场景的未来状态：$p(s_{t+1} \mid s_t, a_t)$（第 10 章介绍过）。在驾驶中，这可以是生成未来视频帧或 BEV 布局，例如“如果我加速并向左转，三秒后场景会是什么样”。
+- **世界模型**根据当前场景状态和自车动作，预测驾驶场景的未来状态：$p(s_{t+1} \mid s_t, a_t)$（第 13 章介绍过）。在驾驶中，这可以是生成未来视频帧或 BEV 布局，例如“如果我加速并向左转，三秒后场景会是什么样”。
 
 - 世界模型为自动驾驶提供两种能力：
 
@@ -123,13 +127,13 @@ $$\text{subject to: } \text{kinematic constraints, speed limits, lane boundaries
 
     - **学习式仿真**：用真实驾驶数据训练的世界模型可以充当数据驱动仿真器，生成包括罕见边缘情况在内的场景，减少手工搭建仿真器的工作。模型还可以学习真实驾驶的统计规律，例如其他驾驶员的行为、光照变化和雨天能见度。
 
-- **GAIA-1**（Wayve）是面向驾驶场景的生成式世界模型。它根据过去的相机帧和自车动作，自回归地生成未来视频帧。模型采用受动作输入条件化的视频扩散架构，可以从训练数据中学到合理的未来场景，例如遵守交通规则的车辆、在人行道上行走的人，以及按规律变化的交通灯。
+- **GAIA-1、GAIA-2**（Wayve），以及 **Vista、NVIDIA Cosmos** 等可控世界模型，展示了按自车动作、边界框布局或天气与交通语言提示生成驾驶视频的方向。原文将其描述为从车队视频中学习空间、物理和社会先验，例如路权、行人与湿路反射。**编者注：**各模型支持的条件、相机配置和生成方式不同，不能把所有列举能力都归于每个模型；生成的合理画面也不保证遵守物理与交通规则。
 
-- **DriveDreamer** 和 **GenAD** 也采用类似方法，但在 BEV 空间而非像素空间建模。与生成完整视频相比，预测未来 BEV 布局更紧凑，类似于本章第 2 篇介绍的 DreamerV3 在潜在空间中预测。BEV 世界模型预测交通参与者的位置、道路结构和可行驶空闲区域，规划器可以直接使用这些信息。
+- 原文以 **DriveDreamer、GenAD** 讨论未来场景的 BEV 或结构化潜在表示：直接预测交通参与者布局、车道几何和空闲区域，可为规划提供比高清环视渲染更紧凑的输入，类似本章第 02 篇的潜在世界模型。**编者注：**这里概括的是表示层面的思路；这些模型也涉及视频生成，不宜一概称为只在 BEV 空间工作。
 
-- **神经闭环仿真**用世界模型替代手工仿真器来测试策略。以真实驾驶记录为起点，模型可以推演自车采取另一种动作后的场景变化，从而开展反事实评估，例如“如果晚 0.5 秒刹车会怎样”，无需在现实中重现该场景。
+- **世界模型闭环仿真**用于验证罕见而安全关键的边缘场景。真实车队需要大量普通里程才能遇到少数险情；生成模型可从记录片段出发，加入浓雾、遮挡后突然出现的骑车人或越线来车，让策略的每次转向和制动影响后续多相机观测，从而大规模测试反事实行为。仿真可减少公共道路试验风险，但其逼真度和覆盖范围仍需验证。
 
-- 驾驶世界模型也可以采用**JEPA**框架（第 10 章）。它不必预测每个像素的精确 RGB 值，只需预测规划需要的信息：交通参与者的位置和速度、可行驶空间等。JEPA 式嵌入空间预测能表达这些语义特征，不必把模型容量花在云朵纹理等无关细节上。
+- 驾驶世界模型也可以采用**JEPA**框架（第 13 章）。它不必预测每个像素的精确 RGB 值，只需预测规划需要的信息：交通参与者的位置和速度、可行驶空间等。JEPA 式嵌入空间预测能表达这些语义特征，不必把模型容量花在云朵纹理等无关细节上。
 
 - 世界模型的主要难题是**长时域保真度**。预测误差会随时间累积，例如第 2 帧的微小错误可能影响后续所有帧。三秒预测可支持“现在是否并线”这类战术决策；路线规划等战略决策需要的 30 秒预测仍不可靠。研究者会定期用真实观测重新锚定模型，并估计不确定性，以标出不可靠的预测。
 
@@ -182,7 +186,7 @@ $$\text{subject to: } \text{kinematic constraints, speed limits, lane boundaries
 
     - **2 级（部分自动化）**：系统同时控制转向和车速，但驾驶员必须持续监控，并准备随时接管。Tesla Autopilot、GM Super Cruise 以及多数现有“自动驾驶”功能属于 2 级，驾驶员仍负责监督驾驶任务。
 
-    - **3 级（有条件自动化）**：系统在特定运行设计域内驾驶并监控环境。驾驶员可以暂时不操控车辆，但系统请求接管时必须准备好接手，通常会留出 10 秒以上。Mercedes Drive Pilot 在某些高速公路上以低于每小时 60 公里的速度运行，是首个获认证的 3 级系统。
+    - **3 级（有条件自动化）**：系统在特定运行设计域内驾驶并监控环境。驾驶员可以暂时不操控车辆，但系统请求接管时必须准备好接手，通常会留出一段由法规、系统和运行条件决定的接管时间。Mercedes Drive Pilot 在某些高速公路上以低于每小时 60 公里的速度运行，是首个获认证的 3 级系统。
 
     - **4 级（高度自动化）**：系统在其运行设计域内处理所有驾驶情况，无需人工干预。遇到运行设计域之外的情况时，系统能自行安全停车。Waymo 的无人出租车在特定地区按 4 级运行。
 
@@ -197,6 +201,65 @@ $$\text{subject to: } \text{kinematic constraints, speed limits, lane boundaries
 1. 实现简单的轨迹优化规划器。给定起点、目标和障碍物，用梯度下降寻找平滑且无碰撞的路径。
 
 代码把初始航点放在穿过障碍物中心的直线上，且只惩罚离散航点靠近障碍物；对称初值可能使横向梯度为零，代码也没有检查航点之间的路径段，因此不能保证找到无碰撞路径。
+
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Trajectory: N waypoints, each (x, y)
+N = 20
+start = torch.tensor([0.0, 0.0])
+goal = torch.tensor([10.0, 0.0])
+obstacle = torch.tensor([5.0, 0.0])
+obs_radius = 1.5
+
+# Initialise: straight line from start to goal
+t = torch.linspace(0.0, 1.0, N).unsqueeze(1)
+waypoints_init = start * (1.0 - t) + goal * t
+
+def cost(waypoints):
+    wp = torch.cat([start.unsqueeze(0), waypoints, goal.unsqueeze(0)], dim=0)
+
+    # Smoothness: penalise acceleration (second differences)
+    accel = wp[2:] - 2 * wp[1:-1] + wp[:-2]
+    smooth_cost = torch.sum(accel ** 2)
+
+    # Obstacle avoidance: penalise proximity
+    dists = torch.linalg.norm(wp - obstacle, dim=1)
+    collision_cost = torch.sum(torch.clamp(obs_radius + 0.5 - dists, min=0.0) ** 2)
+
+    return 10 * smooth_cost + 100 * collision_cost
+
+# Optimise the interior waypoints
+waypoints = waypoints_init[1:-1].clone().detach().requires_grad_(True)
+lr = 0.01
+for _ in range(500):
+    loss = cost(waypoints)
+    loss.backward()
+    with torch.no_grad():
+        waypoints -= lr * waypoints.grad
+        waypoints.grad.zero_()
+
+# Plot
+full_path = torch.cat([start.unsqueeze(0), waypoints.detach(), goal.unsqueeze(0)], dim=0)
+theta = torch.linspace(0, 2 * math.pi, 100)
+
+plt.figure(figsize=(10, 4))
+plt.plot(full_path[:, 0].numpy(), full_path[:, 1].numpy(), "b.-", label="Optimised path")
+plt.plot(waypoints_init[:, 0].numpy(), waypoints_init[:, 1].numpy(), "r--", alpha=0.5, label="Initial (straight)")
+plt.fill((obstacle[0] + obs_radius * torch.cos(theta)).numpy(),
+         (obstacle[1] + obs_radius * torch.sin(theta)).numpy(), alpha=0.3, color="red", label="Obstacle")
+plt.plot(start[0].item(), start[1].item(), "go", markersize=10)
+plt.plot(goal[0].item(), goal[1].item(), "g*", markersize=15)
+plt.legend(); plt.axis("equal"); plt.grid(True)
+plt.title("Trajectory Optimisation: Smooth Collision-Free Path")
+plt.show()
+```
+
+**JAX**
 
 ```python
 import jax
@@ -254,6 +317,45 @@ plt.show()
 
 预测序列从最后一个观测点开始计时，而真实未来轨迹从下一个时间步开始绘制；两条曲线存在一个时间步的偏移。
 
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Ground truth: vehicle turning right
+dt = 0.1
+T = 40       # 4 seconds
+v = 10.0     # m/s
+omega = 0.3  # rad/s (turning rate)
+
+# True trajectory (constant turn rate)
+t = torch.arange(T, dtype=torch.float32) * dt
+theta = omega * t
+gt_x = (v / omega) * torch.sin(theta)
+gt_y = (v / omega) * (1 - torch.cos(theta))
+
+# Constant velocity prediction from t=0
+# Assumes the car continues straight at its current heading
+obs_steps = 10  # observe first 1 second
+vx0 = v * torch.cos(theta[obs_steps - 1])
+vy0 = v * torch.sin(theta[obs_steps - 1])
+pred_t = torch.arange(T - obs_steps, dtype=torch.float32) * dt
+pred_x = gt_x[obs_steps - 1] + vx0 * pred_t
+pred_y = gt_y[obs_steps - 1] + vy0 * pred_t
+
+plt.figure(figsize=(8, 6))
+plt.plot(gt_x[:obs_steps].numpy(), gt_y[:obs_steps].numpy(), "ko-", label="Observed")
+plt.plot(gt_x[obs_steps:].numpy(), gt_y[obs_steps:].numpy(), "g-", linewidth=2, label="True future")
+plt.plot(pred_x.numpy(), pred_y.numpy(), "r--", linewidth=2, label="Constant velocity prediction")
+plt.legend(); plt.axis("equal"); plt.grid(True)
+plt.xlabel("x (m)"); plt.ylabel("y (m)")
+plt.title("Constant Velocity Prediction vs Turning Vehicle")
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -292,6 +394,56 @@ plt.show()
 3. 实现简单的规则规划器，根据检测到的障碍物决定保持车道或停车。
 
 代码实际根据前方车辆距离和速度调整目标车速，输出巡航、跟车或紧急停车标签；它没有车道检测或车道保持逻辑。
+
+**PyTorch**
+
+```python
+import torch
+
+def rule_based_planner(ego_speed, obstacles, speed_limit=13.9):
+    """
+    Simple rule-based planner.
+    ego_speed: current speed (m/s)
+    obstacles: list of (distance, speed) tuples for vehicles ahead
+    speed_limit: max allowed speed (m/s), default ~50 km/h
+
+    Returns: (target_speed, action_label)
+    """
+    min_following_distance = 2.0 * ego_speed  # 2-second rule
+    emergency_distance = 5.0  # metres
+
+    if not obstacles:
+        return speed_limit, "cruise"
+
+    # Find closest obstacle ahead
+    obs_tensor = torch.tensor(obstacles, dtype=torch.float32)
+    idx = torch.argmin(obs_tensor[:, 0])
+    closest_dist = obs_tensor[idx, 0].item()
+    closest_speed = obs_tensor[idx, 1].item()
+
+    if closest_dist < emergency_distance:
+        return 0.0, "EMERGENCY STOP"
+    elif closest_dist < min_following_distance:
+        # Match speed of vehicle ahead
+        target = min(closest_speed, speed_limit)
+        return target, "following"
+    else:
+        return speed_limit, "cruise"
+
+# Test scenarios
+scenarios = [
+    (13.9, [], "Empty road"),
+    (13.9, [(30.0, 10.0)], "Slower car ahead"),
+    (13.9, [(3.0, 0.0)], "Stopped car very close"),
+    (13.9, [(50.0, 13.9)], "Car ahead at same speed"),
+]
+
+for speed, obs, desc in scenarios:
+    target, action = rule_based_planner(speed, obs)
+    print(f"{desc:30s}  →  {action:15s} target_speed={target:.1f} m/s ({target*3.6:.0f} km/h)")
+```
+
+**JAX**
 
 ```python
 import jax.numpy as jnp
@@ -335,3 +487,5 @@ for speed, obs, desc in scenarios:
     target, action = rule_based_planner(speed, obs)
     print(f"{desc:30s}  →  {action:15s} target_speed={target:.1f} m/s ({target*3.6:.0f} km/h)")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2014%20-%20autonomous%20systems/04.%20self-driving.md)中追溯。

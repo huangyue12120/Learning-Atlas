@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/01-math-foundations/20-fourier-transform/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "efb2a2c3d4fe1825b7b791508f86cc8225ab887008f851e1aa1555be06ee45b7"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "970b08117a45a4546da9191fbcb4bf1bca6fa7b455ebce2c3a5b993a3ead0636"
   },
   "status": "reviewed",
   "questions": [
@@ -13,12 +13,12 @@
       "stage": "pre",
       "question": "傅里叶变换对信号做什么？",
       "options": [
-        "用不同频率的分量表示信号",
-        "自动删除所有带噪声的分量",
-        "将模拟电压采样为离散数字",
-        "无损压缩为更少的采样点"
+        "通过采样和量化将模拟信号变为数字信号",
+        "滤除低幅度分量，以自动去除信号噪声",
+        "压缩信号，使其比原始采样占用更少存储",
+        "用不同频率、幅度和相位的正弦分量表示信号"
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "它将时域转为频域，每个 X[k] 表示一个频率分量的幅度与相位。"
     },
     {
@@ -39,10 +39,10 @@
       "stage": "post",
       "question": "对长度相同的离散周期序列，循环卷积定理表示什么？",
       "options": [
-        "时域 convolution 等于频域加法",
-        "convolution 总增大长度",
-        "convolution 等于 correlation",
-        "时域 convolution 等于频域逐点乘法"
+        "时域卷积等于频域逐点相加",
+        "卷积总会增加信号长度，输出必比输入长",
+        "卷积与相关是同一运算，只差常数缩放",
+        "时域循环卷积等于频域逐点相乘"
       ],
       "correct": 3,
       "explanation": "循环卷积的 DFT 等于各自 DFT 的逐点乘积。若求长度 N、M 的序列的线性卷积，需先补零至至少 N+M−1。"
@@ -52,10 +52,10 @@
       "stage": "post",
       "question": "FFT 前 zero-padding 为何不提高真实 frequency resolution？",
       "options": [
-        "仅加密频率网格，没有新增观测信息",
-        "补入的零会把所有真实频率清除",
-        "补入的零会自动生成额外观测数据",
-        "补零后原采样率会自动按比例增加"
+        "在既有频点之间插值，没有增加原采样缺少的频率信息",
+        "引入噪声，抵消本来会增加的分辨率",
+        "只对 2 的整数次幂长度有效，其他长度没有收益",
+        "FFT 会忽略补入的零，所以频谱计算完全不变"
       ],
       "correct": 0,
       "explanation": "真实 resolution 取决于观察时间 T=N/fs；padding 只给更密的频率网格。"
@@ -65,12 +65,12 @@
       "stage": "post",
       "question": "Transformer sinusoidal encoding 为何让维度对使用几何间隔频率？",
       "options": [
-        "使所有维度都具有相同的波长",
-        "不同频率共同表达精细与粗略位置尺度",
-        "使所有位置编码的每个维度均为正",
-        "使注意力不再需要查询向量与键向量"
+        "保证所有编码值在 0 到 1 之间，与嵌入保持同一尺度",
+        "计算位置编码需要 FFT，因此频率必须按几何间隔分布",
+        "高频表达精细位置，低频表达粗略位置，多频率共同区分位置",
+        "允许跳过远距离位置对，以减少注意力计算"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "高频提供细位置尺度，低频提供粗位置尺度，多频率共同帮助区分位置；不保证任意有限精度与任意长度下都绝无碰撞。"
     }
   ]

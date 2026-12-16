@@ -2,17 +2,17 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 14 - data structures and algorithms/03. trees.md
+  path: chapter 17 - data structures and algorithms/03. trees.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 0336a01fa78bd3c79d5666bf9801aba25541ccab3c3d1dd038d94e96f16ef1e0
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 8a97ed2947550ce762655e957a09cbc5a2cecac02fc3bd6e0385244d11cd6163
 status: reviewed
 ---
 # 树
 
 *树是文件系统、数据库、编译器和许多算法题背后的层次结构。本篇介绍二叉树、二叉搜索树、平衡树、字典树、线段树、Fenwick 树和并查集，并讲解遍历、递归思路及相关解题模式。*
 
-- **树**是连通且无环的图（见第 13 章）。最常见的树结构之一是**二叉树**：每个节点最多有两个子节点，通常称为左子节点和右子节点。树结构广泛用于编译器解析树、浏览器 DOM 树、机器学习决策树和数据库 B 树。
+- **树**是连通且无环的图（见第 16 章）。最常见的树结构之一是**二叉树**：每个节点最多有两个子节点，通常称为左子节点和右子节点。树结构广泛用于编译器解析树、浏览器 DOM 树、机器学习决策树和数据库 B 树。
 
 - 解决树问题时，通常可以利用递归结构：一棵树由根节点和子树组成。先解决左子树、再解决右子树、最后合并结果的模式，适用于许多树问题。
 

@@ -4,13 +4,13 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 08 - computer vision/05. video and 3D vision.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 2f5aab15f8b0b5afebb8fbecd66e4682e9c4a2557db5f164c577d7b08a52ea3f
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 03a67dd54f5182c253612a6d69db8ac626e75d66fa6511947e515a4a3d2ba50d
 status: reviewed
 ---
 # 视频与三维视觉
 
-*视频与三维视觉将图像理解扩展到时间和空间维度。本文介绍光流、视频分类（3D CNN、TimeSformer）、目标跟踪（SORT、DeepSORT）、动作识别、深度估计（单目和双目）、点云、NeRF 和三维高斯泼溅（3D Gaussian Splatting）。*
+*视频与三维视觉将图像理解扩展到时间和空间维度。本文介绍光流、视频分类（3D CNN、TimeSformer）、时空块视频扩散 Transformer、跟踪（SORT、DeepSORT、ByteTrack）、动作识别、深度估计、前馈三维基础模型（DUSt3R、VGGT）、点云、NeRF，以及三维和四维高斯泼溅。*
 
 - 前面第 01 至 04 篇都把图像当作彼此独立的静态画面。但现实视觉世界是连续的：物体会移动，场景会变化，空间中还有深度。本篇将计算机视觉扩展到时间维度（视频）和空间维度（三维），介绍模型如何理解运动、跟踪物体、估计深度和重建场景。
 
@@ -63,6 +63,12 @@ $$I_x u + I_y v + I_t = 0$$
 
 - **VideoMAE**（Tong 等，2022）将掩码自编码器（见文件 04）扩展到视频。视频存在很强的时间冗余：相邻帧往往几乎相同。因此可以使用很高的掩码比例（90%–95%），即使遮住大部分图像块，仍有足够信息用于重建。VideoMAE 在未标注视频上预训练 ViT 主干网络，再将其迁移到下游任务。
 
+- **时空块视频扩散 Transformer**将文件 04 的 DiT 与流匹配思路扩展到高分辨率视频生成，见于 Sora、Veo、Wan 等系统。早期模型在二维 U-Net 上附加时间注意力，较难维持跨秒的几何一致性与相机运动；现代视频 DiT 则联合压缩和建模空间与时间。
+
+- 一种常见前端是**三维因果 VAE**，把视频高度、宽度和时间压缩为潜变量，例如空间各缩小 8 倍、时间缩小 4 倍。因果时间卷积只依赖过去及当前帧，避免未来信息泄漏，并便于统一处理单张图像、可变长度片段和流式视频。
+
+- 三维潜变量被切成**时空块**（tubelets），展平成统一序列，再输入带三维旋转位置编码（3D RoPE）和 adaLN-Zero 等条件机制的 DiT。完整或分解式时空注意力与大规模流匹配训练可改善对象持续性、阴影及相机轨迹。**编者注：**这是常见设计而非所有列举系统均已公开的完整架构；可变分辨率和时长还需位置编码、分桶及训练数据支持，因果 VAE 本身也不保证几何或物理一致性。
+
 - **动作识别**将视频片段分类为多个动作类别之一（例如“跑步”“做饭”“弹吉他”），相当于视频领域的图像分类。常用基准包括 Kinetics-400（400 个动作类别、约 30 万段视频）、Something-Something（174 个需要时间推理的细粒度动作）以及 ActivityNet（200 个类别，视频较长且未裁剪）。
 
 - **时间动作检测**比分类更进一步：给定一段长而未裁剪的视频，找出每个动作的开始时间、结束时间和类别。这是目标检测在时间维度上的对应任务。ActionFormer 等方法使用 Transformer 处理时间特征并预测动作边界。
@@ -95,6 +101,12 @@ $$Z = \frac{f \cdot b}{d}$$
 
 - **MiDaS** 和 **Depth Anything** 等模型可从单张图像预测相对深度图，用于判断哪些对象更近。它们在多样化数据集上训练，使用尺度不变损失；尽管该问题存在理论上的歧义，仍能得到相当准确的结果。
 
+- **前馈三维基础模型**把经典多阶段几何流水线中的部分工作摊销到神经网络中。传统 **SfM**（Structure-from-Motion，如 COLMAP）串联局部关键点、描述子匹配、RANSAC 位姿估计、三角化和迭代束调整，每场景可能需要数分钟至数小时，也容易受低纹理或大基线影响。
+
+- **DUSt3R**（Wang 等，2024）把双视图重建表述为稠密**点图回归**。输入两张内参与位姿未知的照片，ViT 编码器和交叉注意力解码器直接预测两张图每个像素在第一相机坐标系中的三维坐标 $(X,Y,Z)$。根据点图可进一步估计位姿、相对深度、焦距和稠密对应关系。**编者注：**相机参数并非都由点图直接读出，仍可能需要几何求解与全局对齐，且存在尺度歧义。
+
+- **VGGT**（Visual Geometry Grounded Transformer，Wang 等，2025）把前馈方案扩展到单张乃至数百张视图，通过帧内自注意力和全局跨视图注意力交替建模，在一次前向中预测相机内外参、稠密深度、对齐点图及点跟踪。它将多视图几何的经验摊销进权重，不必为每个场景从头优化；少量视图时可达到亚秒级推理，实际时间与显存开销仍随视图数和硬件变化。
+
 - **点云**是由三维点 $(x, y, z)$ 构成的集合，还可以包含颜色等属性。点云可由 LiDAR 传感器或双目重建获得。与图像不同，点云没有固定顺序，点的分布也不规则。
 
 - **PointNet**（Qi 等，2017）直接处理点云：对每个点独立应用共享的多层感知机，再通过最大池化聚合结果。最大池化具有置换不变性，因此解决了点的顺序问题。**PointNet++**通过分层分组捕捉多个尺度的局部结构。
@@ -118,6 +130,8 @@ $$\hat{C} = \sum_{i=1}^{N} T_i \cdot (1 - \exp(-\sigma_i \delta_i)) \cdot c_i$$
 - **三维高斯泼溅**（3D Gaussian Splatting，Kerbl 等，2023）用一组三维高斯基元表示场景，而不是连续的体积函数，从而解决 NeRF 的速度问题。每个高斯基元包含三维位置（均值）、控制形状和朝向的三维协方差矩阵、不透明度，以及颜色；颜色用球谐函数表示，以支持视角相关效果。
 
 - 渲染时，将每个三维高斯基元投影到图像平面，得到二维高斯“泼溅”，再按深度排序，并使用 Alpha 混合从前向后合成。这个光栅化过程可由 GPU 实时执行（每秒 100 帧以上），比 NeRF 的光线步进快几个数量级。三维高斯泼溅的画质可匹敌甚至超过 NeRF，同时支持实时渲染。
+
+- **四维与动态高斯泼溅**把静态场景扩展到行人、衣物和多视图视频等动态对象，使观察者能够围绕事件交互改变视角。常见方案有两类：形变场方法（如 Wu 等，2024）保存规范三维高斯集合，再用紧凑时空网络（常由因子分解的 HexPlane 特征网格支持），预测时间 $t$ 的位置、旋转和尺度偏移 $(\Delta \boldsymbol{\mu}, \Delta \mathbf{r}, \Delta \mathbf{s})$；原生四维方法则直接把每个基元表示为空间—时间中的各向异性四维高斯，在给定 $t$ 条件下切出瞬时三维高斯，交给常规 GPU 光栅器渲染。
 
 - **同步定位与建图（SLAM）**指在未知环境中一边构建地图、一边跟踪相机位置。这项技术是机器人、自动驾驶和增强现实的基础。
 
@@ -147,6 +161,69 @@ $$\hat{C} = \sum_{i=1}^{N} T_i \cdot (1 - \exp(-\sigma_i \delta_i)) \cdot c_i$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 从头实现 Lucas–Kanade 光流算法，计算一个正方形向右移动的两帧合成图像之间的光流。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def lucas_kanade(frame1, frame2, window_size=5):
+    """Vectorised Lucas-Kanade optical flow."""
+    Ix = torch.zeros_like(frame1)
+    Iy = torch.zeros_like(frame1)
+    It = frame2 - frame1
+
+    Ix[1:-1, :] = (frame1[2:, :] - frame1[:-2, :]) / 2.0
+    Iy[:, 1:-1] = (frame1[:, 2:] - frame1[:, :-2]) / 2.0
+
+    pad = window_size // 2
+    box = torch.ones((1, 1, window_size, window_size))
+
+    def win_sum(x):
+        return F.conv2d(x.unsqueeze(0).unsqueeze(0), box, padding=pad).squeeze(0).squeeze(0)
+
+    sxx = win_sum(Ix * Ix)
+    syy = win_sum(Iy * Iy)
+    sxy = win_sum(Ix * Iy)
+    sxt = win_sum(Ix * It)
+    syt = win_sum(Iy * It)
+
+    det = sxx * syy - sxy * sxy
+    valid = det.abs() > 1e-6
+    safe_det = torch.where(valid, det, torch.ones_like(det))
+    u = torch.where(valid, (-syy * sxt + sxy * syt) / safe_det, torch.zeros_like(det))
+    v = torch.where(valid, (sxy * sxt - sxx * syt) / safe_det, torch.zeros_like(det))
+    return u, v
+
+# Create two frames: a white square that moves 5 pixels right
+frame1 = torch.zeros((64, 64))
+frame1[20:40, 15:35] = 1.0
+
+frame2 = torch.zeros((64, 64))
+frame2[20:40, 20:40] = 1.0
+
+u, v = lucas_kanade(frame1, frame2, window_size=7)
+
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+axes[0].imshow(frame1.numpy(), cmap='gray'); axes[0].set_title('Frame 1'); axes[0].axis('off')
+axes[1].imshow(frame2.numpy(), cmap='gray'); axes[1].set_title('Frame 2'); axes[1].axis('off')
+
+step = 4
+coords = torch.arange(0, 64, step)
+Y, X = torch.meshgrid(coords, coords, indexing='ij')
+axes[2].imshow(frame1.numpy(), cmap='gray', alpha=0.5)
+axes[2].quiver(X.numpy(), Y.numpy(), u[::step, ::step].numpy(), v[::step, ::step].numpy(),
+               color='#e74c3c', scale=50, width=0.005)
+axes[2].set_title('Optical Flow'); axes[2].axis('off')
+plt.tight_layout(); plt.show()
+
+region_u = u[20:40, 15:35]
+print(f"Average horizontal flow in object region: {region_u[region_u != 0].mean().item():.2f} pixels")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -216,6 +293,82 @@ print(f"Average horizontal flow in object region: {region_u[region_u != 0].mean(
 ```
 
 2. 实现用于二维目标跟踪的简易卡尔曼滤波器。模拟带噪轨迹，并展示卡尔曼滤波如何平滑估计结果。
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+def kalman_predict(x, P, F, Q):
+    x_pred = F @ x
+    P_pred = F @ P @ F.T + Q
+    return x_pred, P_pred
+
+def kalman_update(x_pred, P_pred, z, H, R):
+    y = z - H @ x_pred
+    S = H @ P_pred @ H.T + R
+    K = P_pred @ H.T @ torch.linalg.inv(S)
+    x_updated = x_pred + K @ y
+    P_updated = (torch.eye(len(x_pred)) - K @ H) @ P_pred
+    return x_updated, P_updated
+
+dt = 1.0
+F = torch.tensor([
+    [1.0, 0.0, dt, 0.0],
+    [0.0, 1.0, 0.0, dt],
+    [0.0, 0.0, 1.0, 0.0],
+    [0.0, 0.0, 0.0, 1.0],
+])
+H = torch.tensor([
+    [1.0, 0.0, 0.0, 0.0],
+    [0.0, 1.0, 0.0, 0.0],
+])
+Q = torch.eye(4) * 0.01
+R = torch.eye(2) * 4.0
+
+# Ground truth: circular motion
+n_steps = 50
+t = torch.linspace(0, 2 * math.pi, n_steps)
+true_x = 10.0 * torch.cos(t) + 20.0
+true_y = 10.0 * torch.sin(t) + 20.0
+
+torch.manual_seed(42)
+noise = torch.randn(n_steps, 2) * 2.0
+obs_x = true_x + noise[:, 0]
+obs_y = true_y + noise[:, 1]
+
+x = torch.tensor([obs_x[0].item(), obs_y[0].item(), 0.0, 0.0])
+P = torch.eye(4) * 10.0
+
+kalman_x, kalman_y = [], []
+for i in range(n_steps):
+    x, P = kalman_predict(x, P, F, Q)
+    z = torch.stack([obs_x[i], obs_y[i]])
+    x, P = kalman_update(x, P, z, H, R)
+    kalman_x.append(x[0])
+    kalman_y.append(x[1])
+
+kalman_x = torch.stack(kalman_x)
+kalman_y = torch.stack(kalman_y)
+
+plt.figure(figsize=(8, 8))
+plt.plot(true_x.numpy(), true_y.numpy(), 'k-', linewidth=2, label='Ground Truth')
+plt.scatter(obs_x.numpy(), obs_y.numpy(), c='#e74c3c', s=20, alpha=0.5, label='Noisy Observations')
+plt.plot(kalman_x.numpy(), kalman_y.numpy(), '#3498db', linewidth=2, label='Kalman Filter')
+plt.legend(); plt.grid(alpha=0.3)
+plt.title('Kalman Filter Tracking'); plt.xlabel('x'); plt.ylabel('y')
+plt.axis('equal'); plt.show()
+
+obs_error = torch.sqrt((obs_x - true_x) ** 2 + (obs_y - true_y) ** 2).mean().item()
+kalman_error = torch.sqrt((kalman_x - true_x) ** 2 + (kalman_y - true_y) ** 2).mean().item()
+print(f"Observation RMSE: {obs_error:.2f}")
+print(f"Kalman filter RMSE: {kalman_error:.2f}")
+print(f"Error reduction: {(1 - kalman_error / obs_error) * 100:.1f}%")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -292,6 +445,61 @@ print(f"Error reduction: {(1 - kalman_error/obs_error) * 100:.1f}%")
 ```
 
 3. 实现一个简化版 NeRF 体渲染流程：让射线穿过由已知颜色和密度的球体构成的简单三维场景，并沿每条射线积分以渲染图像。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Scene: three coloured spheres (center, radius, rgb, sigma)
+spheres = [
+    (torch.tensor([0.0, 0.0, 4.0]), 0.8, torch.tensor([1.0, 0.2, 0.2]), 5.0),
+    (torch.tensor([1.5, 0.5, 5.0]), 0.6, torch.tensor([0.2, 1.0, 0.2]), 5.0),
+    (torch.tensor([-1.0, -0.5, 3.5]), 0.5, torch.tensor([0.2, 0.2, 1.0]), 5.0),
+]
+
+img_h, img_w = 64, 64
+focal = 60.0
+n_samples = 64
+
+# Vectorised ray grid: (H, W, 3)
+iy = torch.arange(img_h, dtype=torch.float32)
+ix = torch.arange(img_w, dtype=torch.float32)
+gy, gx = torch.meshgrid(iy, ix, indexing='ij')
+dirs = torch.stack([(gx - img_w / 2.0) / focal, -(gy - img_h / 2.0) / focal, torch.ones_like(gx)], dim=-1)
+dirs = dirs / torch.linalg.norm(dirs, dim=-1, keepdim=True)
+
+# Sample points along every ray: (H, W, S, 3)
+t_vals = torch.linspace(1.0, 6.0, n_samples)
+deltas = torch.cat([torch.diff(t_vals), torch.tensor([1e-3])])
+points = dirs.unsqueeze(2) * t_vals.view(1, 1, n_samples, 1)
+
+density = torch.zeros(img_h, img_w, n_samples)
+point_colour = torch.zeros(img_h, img_w, n_samples, 3)
+for center, radius, col, sigma in spheres:
+    dist = torch.linalg.norm(points - center, dim=-1)
+    d = torch.exp(-torch.clamp(dist - radius, min=0.0) * sigma) * sigma
+    density = density + d
+    point_colour = point_colour + d.unsqueeze(-1) * col
+
+point_colour = torch.where(density.unsqueeze(-1) > 1e-6, point_colour / (density.unsqueeze(-1) + 1e-8), point_colour)
+
+# Volume rendering integral
+alpha = 1.0 - torch.exp(-density * deltas.view(1, 1, n_samples))
+ones = torch.ones(img_h, img_w, 1)
+transmittance = torch.cumprod(torch.cat([ones, 1.0 - alpha[..., :-1] + 1e-10], dim=-1), dim=-1)
+image = torch.clamp((transmittance * alpha).unsqueeze(-1) * point_colour, 0.0, 1.0).sum(dim=2).clamp(0.0, 1.0)
+
+plt.figure(figsize=(6, 6))
+plt.imshow(image.numpy())
+plt.title('NeRF-style Volume Rendering\n(3 spheres)')
+plt.axis('off'); plt.tight_layout(); plt.show()
+print(f"Image shape: {tuple(image.shape)}")
+print(f"Rendered {img_h * img_w} rays with {n_samples} samples each")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -361,3 +569,5 @@ plt.tight_layout(); plt.show()
 print(f"Image shape: {image.shape}")
 print(f"Rendered {img_h * img_w} rays with 64 samples each")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2008%20-%20computer%20vision/05.%20video%20and%203D%20vision.md)中追溯。

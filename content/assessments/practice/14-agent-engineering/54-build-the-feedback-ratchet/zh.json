@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/54-build-the-feedback-ratchet/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "e33db2281896ee04e70445aabbb5531133132cbee1da3335e4ad24061229d7d6"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "e49a738eb75a9b257f7ae0ad18f56a8af00a03aaf8761ef721052dbe25ce1b74"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "feedback 什么时候会变成 infrastructure？",
       "options": [
-        "只是被总结时",
-        "出现在 dashboard 中时",
-        "被收集时",
-        "它有通向已分配负责人、持久变更和验证的路径时"
+        "写进全团队周报",
+        "出现在全团队可打开的面板上",
+        "收集每次 Agent 执行的反馈并写入日志",
+        "有明确负责人，可落实为持久改进并加以验证"
       ],
       "correct": 3,
       "explanation": "提升反馈的等级并明确 ownership，才能把观察转化为系统学习。"
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "生产写入尝试应该路由到哪里？",
       "options": [
-        "只有文档",
-        "policy 或 permission boundary",
-        "普通 backlog",
-        "视觉设计"
+        "视觉设计评审委员会",
+        "策略或权限控制",
+        "只在团队文档里记录",
+        "团队通用待办队列"
       ],
       "correct": 1,
       "explanation": "不安全的权限应由可强制执行的策略层负责。"
@@ -39,12 +39,12 @@
       "stage": "check",
       "question": "false positive 首先应该改变什么？",
       "options": [
-        "团队名称",
-        "部署区域",
-        "定价",
-        "evaluation 或 test coverage"
+        "团队负责人的头衔",
+        "评估或测试覆盖范围",
+        "订阅方案的价格档位",
+        "部署区域设置"
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": "evaluation 层应将这个失败保留为可复现案例。"
     },
     {
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "为什么 owner 是 control 的一部分？",
       "options": [
-        "没有负责人的改进无法可靠地改变系统，也无法保持更新",
-        "为了增加会议",
-        "为了隐藏这个信号",
-        "为了删除 proof"
+        "缺少负责人时，改进难以落地和持续维护",
+        "增加团队与平台之间的会议",
+        "向能处理信号的人隐藏信号",
+        "省略证明步骤，加快审核"
       ],
       "correct": 0,
       "explanation": "必须有人负责实现、验证、审查并最终退役这项行动。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "control 什么时候应该退役？",
       "options": [
-        "从不",
-        "当证据表明它已被取代、过时，或制造的摩擦超过了它保护的风险时",
-        "感觉它变旧时",
-        "添加后立即退役"
+        "永远不退役，规则加入后应伴随仓库全生命周期",
+        "证据表明已被替代、已经过时，或带来的阻力超过所减少的风险时",
+        "在团队任职最久的人觉得它陈旧时",
+        "加入后马上退役，等第一次事件关闭归档即可"
       ],
       "correct": 1,
       "explanation": "control 的退役和提升一样，也应由证据支持。"
@@ -78,12 +78,12 @@
       "stage": "post",
       "question": "产品塑形反馈与 coding-agent feedback 如何关联？",
       "options": [
-        "只有 prompt 重要",
-        "只有 metric 重要",
-        "产品证据改变 outcome 和 scope，而 Agent 修正改变 workbench；事故可能同时改变两者",
-        "两者没有关联"
+        "产品证据调整目标和范围，Agent 修正改进工作台，事件可能影响两边",
+        "只有指标重要，Agent 修正与产品范围和目标无关",
+        "提示词最重要，Agent 行为只由提示词决定",
+        "两者互不相干，产品塑造与 Agent 反馈各自独立"
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "两条路径都使用同一个 ratchet，将 evidence 推进为持久的系统变更。"
     }
   ]

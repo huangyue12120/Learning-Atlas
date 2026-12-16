@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/01-math-foundations/07-bayes-theorem/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "691e5ea44a19bbcb550d41345289e82f21aebdc3a726203bc676db88bbd00b41"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "9cb3b606f985426e2e5a56d3bda028176f06945a455f6d718ea648101318bd96"
   },
   "status": "reviewed",
   "questions": [
@@ -39,10 +39,10 @@
       "stage": "post",
       "question": "Naive Bayes 中的 Laplace 平滑是什么，为什么需要它？",
       "options": [
-        "删除训练中出现次数最少的词",
-        "给词计数加伪计数，避免零概率",
-        "只保留每类出现最多的词",
-        "将每个词频变成零均值变量"
+        "合并稀有词以降低特征空间维度",
+        "给各词计数加小的伪计数，避免未见词清零整个乘积",
+        "对相邻点取平均以平滑类别决策边界",
+        "计数前把特征标准化为零均值、单位方差"
       ],
       "correct": 1,
       "explanation": "未在某类训练集中出现的词会得到零概率并清零整个似然乘积；add-one 平滑避免此问题。"
@@ -52,10 +52,10 @@
       "stage": "post",
       "question": "MAP 与 MLE 有何不同？",
       "options": [
-        "MAP 总能比 MLE 使用更少样本",
-        "MAP 只优化似然，MLE 优化后验",
-        "MAP 加入参数先验，MLE 只用似然",
-        "MAP 与 MLE 只在优化速度上不同"
+        "MAP 不需计算似然项，因此比 MLE 更快",
+        "MLE 不使用先验假设，因此结果总比 MAP 好",
+        "MAP 加入参数先验，起正则化作用；MLE 只用似然",
+        "估计相同参数时 MAP 需要比 MLE 更大的训练集"
       ],
       "correct": 2,
       "explanation": "MAP 最大化 P(data|params)·P(params)，MLE 只最大化 P(data|params)。高斯先验对应 L2，Laplace 先验对应 L1。"

@@ -4,8 +4,8 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/11-llm-engineering/16-langgraph-state-machines/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
-  sha256: cd449175f7292a9821644d0b829cd0576a68f0da3aedbbc9e3547b45fd7b05cb
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 6e01cbdb7e9bae143984f667df25f5e57a42ec70a93305963823939b2e2ed6ca
 status: reviewed
 ---
 
@@ -42,7 +42,7 @@ LangGraph 是这种抽象的参考实现。它提供图运行时，具备一等�
 
 **检查点。** 每次节点转换都会把新状态写入存储（测试时用内存，生产环境用 Postgres/Redis/SQLite）。再次用同一个 `thread_id` 调用图，就能从暂停处恢复。
 
-**中断。** 用 `interrupt_before=["human_review"]` 标记一个节点，执行会在该节点运行前停止。状态会持久化。API 向用户回复“等待审批”。稍后对同一个 `thread_id` 发送带 `Command(resume=...)` 的请求，就能恢复执行。
+**中断。** 用 `interrupt_before=["human_review"]` 标记一个节点，执行会在该节点运行前停止。状态会持久化。API 向用户回复“等待审批”。稍后对同一个 `thread_id` 发送带 `Command(resume=...)` 的请求，就能恢复执行。当前 LangGraph 文档还介绍了放在节点内部的动态 `interrupt()` 调用，并将内存保存器写作 `InMemorySaver`；下文使用的 `MemorySaver` 是同一个类的旧名称。
 
 **流式输出。** `graph.stream(state, mode="updates")` 会在状态变化时产生状态增量；`mode="messages"` 会流出模型节点内部的 LLM 词元；`mode="values"` 会产生完整快照。由你决定 UI 要展示哪一种。
 

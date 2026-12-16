@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/15-autonomous-systems/12-durable-execution/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: ff2372f98d254ef74514801b263dd6487fb1da6a1ae28e48037532ec4979899f
   anchor:
     heading: Activities, workflows, and replay
@@ -21,9 +21,9 @@ card:
   check_question: "为什么回放工作流时应复用已记录的活动结果，而不是再次执行原来的副作用？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 13 - computing and OS/03. operating systems.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 87293bf78b1f48a83f4de5c840a7596c16fb96c863b31be4dcb6666480a552a0
+  path: chapter 16 - computing and OS/03. operating systems.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 644cd433af0c6e02f827ffb07837de228b0e1736295443369e437abf8c458f3e
   anchor:
     heading: File Systems
     slug: file-systems

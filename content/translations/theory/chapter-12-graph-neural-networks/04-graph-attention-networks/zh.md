@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 12 - graph neural networks/04. graph attention networks.md
+  path: chapter 15 - graph neural networks/04. graph attention networks.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 18b81fd15942015105c7646b23baa86e59d9cc2e4d3b6323fcb1066d49100ed1
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: e64e1b32560f9798377e45319d44c2e495caae74b4c28946b6b80ea48a51c7d4
 status: reviewed
 ---
 # 图注意力网络
 
-*图注意力网络用模型根据数据学出的权重，取代对邻居的均匀聚合。本篇介绍 GAT、多头图注意力、GATv2、图 Transformer、位置与结构编码，以及模型的可扩展性。*
+*图注意力网络用模型根据数据学出的权重，取代对邻居的均匀聚合。本篇介绍 GAT、多头图注意力、GATv2、图 Transformer、位置与结构编码、GraphRAG，以及模型的可扩展性。*
 
 - 在 GCN（第 3 篇）中，每个节点按照图结构确定的固定权重（归一化邻接矩阵）聚合邻居特征。在简单情形下，一个节点有 3 个邻居时，每个邻居的权重大致为 $\approx 1/3$。但邻居的重要性并不相同：亲密合作者发来的消息可能比远方熟人的消息更有用。
 
@@ -92,9 +92,9 @@ $$\mathbf{h}_i' = \text{MLP}\left(\mathbf{h}_i^{\text{MPNN}} + \mathbf{h}_i^{\te
 
 - **拉普拉斯特征向量编码**把图拉普拉斯矩阵（第 2 篇）的特征向量作为位置特征。取前 $k$ 个非平凡特征向量，可以为图构造谱嵌入；图中相邻或结构相近的节点通常会有相近的特征向量分量值。再将这些编码与节点特征拼接。
 
-- 拉普拉斯特征向量存在**符号不确定性**：若 $\mathbf{u}$ 是特征向量，$-\mathbf{u}$ 也是。因此模型应能处理特征向量符号翻转。可以在训练时随机翻转符号作数据增强，或学习对符号翻转不变的变换。若特征值重复，对应特征子空间的基也不唯一。
+- **LapPE** 存在符号与基的不确定性：$\mathbf{v}$ 和 $-\mathbf{v}$ 都是有效特征向量，重复特征值的子空间还可任意正交旋转。随机翻转符号的数据增强只是近似处理。**SignNet**（Lim 等，2023）用共享网络构造 $\phi(\mathbf{v}_i)+\phi(-\mathbf{v}_i)$，精确保证符号不变性；**BasisNet**使用各重复特征值对应的投影矩阵 $V_jV_j^T$，进一步消除任意正交基旋转的影响。
 
-- **随机游走编码**记录从节点 $i$ 出发、经过 $k$ 步后回到 $i$ 的概率，其中 $k = 1, 2, \ldots, K$。这些概率反映局部结构：密集簇中的节点通常有较高的返回概率，稀疏区域中的节点通常较低。返回概率为 $p_{ii}^{(k)} = (A_{\text{rw}}^k)_{ii}$，其中 $A_{\text{rw}} = D^{-1}A$ 是随机游走转移矩阵。
+- **随机游走结构编码（RWSE）**（Dwivedi 等，2022）无需特征分解，用返回概率向量 $\left[(A_{\text{rw}})_{ii}, (A_{\text{rw}}^2)_{ii}, \ldots, (A_{\text{rw}}^K)_{ii}\right]$ 表示局部结构，其中 $A_{\text{rw}}=D^{-1}A$。它不受特征向量符号影响，能反映三角形、分子环等局部循环，与全局谱特征互补。**GraphGPS**常将 RWSE 或经 SignNet 编码的 LapPE 与消息传递和注意力结合。**编者注：**返回概率随步数和具体拓扑变化，不能笼统认为密集节点在所有步数上都更高。
 
 - **度编码**把节点度作为一个特征。度是有用的结构信号：它能识别叶节点（度为 1）和高度节点。不过，仅凭度数通常无法识别桥接节点，因为不同结构角色的节点可能有相同的度。
 
@@ -143,9 +143,60 @@ $$\Phi(t) = \left[\cos(\omega_1 t), \sin(\omega_1 t), \ldots, \cos(\omega_d t), 
 
 - 时序图可用于欺诈检测（识别金融图中的异常交易）、交通预测（根据历史流量预测拥堵）、社交网络动态建模（预测内容传播）以及随时间变化的药物相互作用预测。
 
-## 编程任务（使用 Colab 或笔记本）
+## GraphRAG 与面向 LLM 的知识图谱
+
+- 标准检索增强生成（RAG）将文本块嵌入为稠密向量，检索最相似的 top-$k$ 块。它适合局部查询，却容易遗漏分散在多份文档中的多跳联系，也难回答“数千份报告的主要主题是什么”这样的全局问题。
+
+- **GraphRAG**（Edge 等，Microsoft Research，2024）先从语料构建显式的**实体—关系知识图谱**。LLM 从文本块提取人物、组织、药物、概念及带类型的关系边，再合并跨文档的重复实体引用。
+
+- 图构建后，通常用 **Leiden** 等层次社区检测算法划分紧密相连的实体群；LLM 为各层社区生成摘要，形成语料的多尺度地图。
+
+- 查询时，**局部搜索**以提示中的实体为起点，收集多跳邻域中的事实与来源段落；**全局搜索**并行查询社区摘要，再汇总局部回答。图遍历与第 17 章的稠密近似最近邻搜索可以结合。**编者注：**图谱和摘要由模型抽取，仍可能漏项、误连或产生错误，回答必须追溯原始证据。
+
+## 编码任务
 
 1. 从头实现一个 GAT 注意力头。计算某个节点与其邻居之间的注意力权重，并验证权重之和为 1。
+
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+
+torch.manual_seed(0)
+n_nodes, d_in, d_out = 5, 4, 3
+
+# Random node features
+H = torch.randn(n_nodes, d_in)
+
+# Learnable parameters
+W = torch.randn(d_in, d_out) * 0.5
+a = torch.randn(2 * d_out) * 0.5
+
+# Adjacency (node 0 connects to 1, 2, 3)
+neighbours_of_0 = [1, 2, 3]
+
+# Transform features
+Wh = H @ W  # (n_nodes, d_out)
+
+# Compute attention scores for node 0
+h_i = Wh[0]
+scores = torch.stack([
+    F.leaky_relu(torch.dot(a, torch.cat([h_i, Wh[j]])), negative_slope=0.2)
+    for j in neighbours_of_0
+])
+alpha = F.softmax(scores, dim=0)
+
+print(f"Raw scores: {scores}")
+print(f"Attention weights: {alpha}")
+print(f"Sum of weights: {alpha.sum().item():.4f}")
+
+# Weighted aggregation
+h_new = alpha @ Wh[neighbours_of_0]
+print(f"Updated node 0 features: {h_new}")
+```
+
+**JAX**
 
 ```python
 import jax
@@ -192,6 +243,44 @@ print(f"Updated node 0 features: {h_new}")
 
 2. 比较 GCN 的固定权重和 GAT 的学习权重。观察 GAT 如何为不同邻居分配不同权重，而 GCN 如何按图结构统一加权。
 
+**PyTorch**
+
+```python
+import torch
+
+# 4 nodes: node 0 connects to 1, 2, 3
+A = torch.tensor([[0, 1, 1, 1],
+                  [1, 0, 0, 0],
+                  [1, 0, 0, 0],
+                  [1, 0, 0, 0]], dtype=torch.float32)
+
+# Features: node 1 is very relevant, node 2 is noise, node 3 is moderate
+H = torch.tensor([[0.0, 0.0],   # node 0
+                  [1.0, 0.0],   # node 1 (signal)
+                  [0.0, 0.0],   # node 2 (noise)
+                  [0.5, 0.0]])  # node 3 (moderate)
+
+# GCN: normalised adjacency weights
+A_hat = A + torch.eye(4)
+D_inv = torch.diag(1.0 / A_hat.sum(dim=1))
+gcn_weights = (D_inv @ A_hat)[0]  # weights for node 0
+print(f"GCN weights for node 0: {gcn_weights}")
+print("  → All neighbours get roughly equal weight")
+
+# GAT: learned attention (simulated)
+# Suppose the attention mechanism learns to focus on node 1
+gat_weights = torch.tensor([0.1, 0.7, 0.05, 0.15])  # learned
+print(f"\nGAT weights for node 0: {gat_weights}")
+print("  → Node 1 (informative) gets most attention")
+
+gcn_output = gcn_weights @ H
+gat_output = gat_weights @ H
+print(f"\nGCN output: {gcn_output}  (diluted by noise)")
+print(f"GAT output: {gat_output}  (focused on signal)")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -228,6 +317,52 @@ print(f"GAT output: {gat_output}  (focused on signal)")
 ```
 
 3. 展示位置编码的作用。计算图拉普拉斯特征向量编码，并观察结构相近节点的编码。
+
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Barbell graph: two cliques connected by a bridge
+n = 10
+A = torch.zeros((n, n))
+# Clique 1: nodes 0-4
+for i in range(5):
+    for j in range(i + 1, 5):
+        A[i, j] = A[j, i] = 1.0
+# Clique 2: nodes 5-9
+for i in range(5, 10):
+    for j in range(i + 1, 10):
+        A[i, j] = A[j, i] = 1.0
+# Bridge
+A[4, 5] = A[5, 4] = 1.0
+
+D = torch.diag(A.sum(dim=1))
+L = D - A
+eigenvalues, eigenvectors = torch.linalg.eigh(L)
+
+# Use first 3 non-trivial eigenvectors as positional encoding
+pe = eigenvectors[:, 1:4]
+
+print("Laplacian Positional Encodings:")
+for i in range(n):
+    group = "Clique 1" if i < 5 else "Clique 2"
+    bridge = " (bridge)" if i in [4, 5] else ""
+    print(f"  Node {i} ({group}{bridge}): {pe[i].tolist()}")
+
+pe_np = pe.numpy()
+plt.scatter(pe_np[:5, 0], pe_np[:5, 1], c="#3498db", s=80, label="Clique 1")
+plt.scatter(pe_np[5:, 0], pe_np[5:, 1], c="#e74c3c", s=80, label="Clique 2")
+plt.scatter(pe_np[[4, 5], 0], pe_np[[4, 5], 1], c="black", s=120, marker="*",
+            label="Bridge nodes", zorder=5)
+plt.legend(); plt.grid(True)
+plt.title("Laplacian Eigenvector Positional Encodings")
+plt.xlabel("Eigenvector 1"); plt.ylabel("Eigenvector 2")
+plt.show()
+```
+
+**JAX**
 
 ```python
 import jax.numpy as jnp
@@ -271,3 +406,5 @@ plt.show()
 ```
 
 **说明：**拉普拉斯特征向量的符号可整体翻转；特征值重复时，特征向量基也可能变化。因此，代码生成的具体坐标并非唯一，结构关系才是重点。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2015%20-%20graph%20neural%20networks/04.%20graph%20attention%20networks.md)中追溯。

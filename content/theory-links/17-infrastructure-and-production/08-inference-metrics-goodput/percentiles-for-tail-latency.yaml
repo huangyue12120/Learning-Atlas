@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/08-inference-metrics-goodput/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: c8f52c0a95ddea1f4f04add7a820e65f08d0a3838a7dceb3bad135d29cf1797e
   anchor:
     heading: Why mean is the wrong statistic
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 04 - statistics/02. measures.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 29e10b28a00e6fa718e372322b07cefb3f829689c921f548c135bf2189db2e48
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: c4b213e8f01aab737061511d135cfdb66b981422a469bb636641540b61455ee8
   anchor:
     heading: Statistical Measures
     slug: statistical-measures

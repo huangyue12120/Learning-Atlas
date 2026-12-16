@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/28-alignment-research-ecosystem/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "f39aa66232fdf5d34f25c9fcb1112575722cb349852ec76f3022a303b8872e38"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "141df82b5199a0424637ae07365a13ac1d2d6c90ee3cb43edc941966a0224f94"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "MATS 做什么，规模大致如何？",
       "options": [
-        "ML Alignment & Theory Scholars：自 2021 年有 527+ 名研究者、180+ 篇论文，约 80% 的 2025 年前校友从事安全/安保",
-        "奖励模型训练服务",
-        "欧盟拥有的前沿安全机构",
-        "颁发 AI 出口许可证的监管机构"
+        "ML Alignment & Theory Scholars：研究导师项目，自 2021 年以来有 527+ 名学者、180+ 篇论文，约 80% 的 2025 年前校友从事安全/安保",
+        "为缺少内部标注团队的实验室提供托管偏好标注与微调的奖励模型训练服务",
+        "由欧盟 AI Office 资助并拥有的前沿安全机构，为每个成员国评估通用模型",
+        "颁发 AI 出口许可、审查出口前前沿模型权重并发布年度合规审计的监管机构"
       ],
       "correct": 0,
       "explanation": "正确答案是“ML Alignment & Theory Scholars：自 2021 年有 527+ 名研究者、180+ 篇论文，约 80% 的 2025 年前校友从事安全/安保”。MATS 是 ML Alignment & Theory Scholars 培养项目，自 2021 年有 527+ 名研究者、180+ 篇论文，约 80% 的 2025 年前校友从事安全/安保。它不是奖励模型训练服务、欧盟机构或监管机构。"
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "Redwood Research 发起了哪个议程？",
       "options": [
-        "LLM 差分隐私",
-        "SynthID 水印",
-        "Constitutional AI",
-        "AI Control（第 10 课）：通过 U/T/H 协议在子版本下保持安全"
+        "通过带记账的噪声梯度训练实现 LLM 差分隐私",
+        "通过 SynthID 在解码时偏置 green-list 词元实现水印",
+        "基于一组书面原则进行 AI 反馈训练的 Constitutional AI",
+        "AI Control（第 10 课）：通过 U/T/H 协议在可能发生子版本的情况下维持安全"
       ],
       "correct": 3,
       "explanation": "正确答案是“AI Control（第 10 课）：通过 U/T/H 协议在子版本下保持安全”。Redwood 发起 AI Control 议程，用 U/T/H 协议在可能被颠覆时保持安全。LLM 差分隐私、SynthID 水印、Constitutional AI 都不是 Redwood 发起的议程。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "METR 在该生态中的独特方法是什么？",
       "options": [
-        "训练基础模型的对抗训练",
-        "硬件认证的可验证推理",
-        "只做闭源红队",
-        "基于任务的能力评估、自主任务时间跨度研究和框架综合"
+        "针对精选红队提示集对基础模型进行对抗训练",
+        "在可信执行环境中运行硬件认证的可验证推理",
+        "只做闭源红队测试，不公开方法说明",
+        "基于任务的能力评估及自主任务时间跨度研究"
       ],
       "correct": 3,
       "explanation": "正确答案是“基于任务的能力评估、自主任务时间跨度研究和框架综合”。METR 的独特方法是基于任务的能力评估、自主任务时间跨度研究和框架综合。对抗训练基础模型、硬件认证推理、只做闭源红队都不是 METR 的方法。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "为什么安全论证需要多机构共同署名或外部评估？",
       "options": [
-        "实验室评估自己的模型有结构性利益冲突，外部评估者可以发现和验证实验室可能少报的失败",
-        "这样会提高引用数",
-        "EU AI Act 强制要求",
-        "这样能加快发表"
+        "实验室评估自家模型面临利益冲突；外部评估者可以验证失败",
+        "提高引用数，以供资助方排名和续资安全组织",
+        "EU AI Act 要求任何在欧洲发布通用模型的实验室这样做",
+        "联合论文跳过通常的同行评审流程，从而加快发表"
       ],
       "correct": 0,
       "explanation": "正确答案是“实验室评估自己的模型有结构性利益冲突，外部评估者可以发现和验证实验室可能少报的失败”。安全论证需要多机构署名或外部评估，是因为实验室评估自己的模型存在结构性利益冲突，外部评估者能发现并验证可能被少报的失败。它不是为提高引用、EU AI Act 强制或加快发表。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "Eleos AI Research 对生态的主要贡献是什么？",
       "options": [
-        "起草加州训练数据法",
-        "水印标准",
-        "部署前模型福利评估，包括 Claude Opus 4 系统卡中的外部福利评估",
-        "AI Control 基准"
+        "起草加州训练数据法律，包括该州生成式 AI 开发者透明度要求",
+        "制定 AI 生成媒体水印标准，包括生成时嵌入来源信号",
+        "部署前模型福利评估（第 19 课），包括 Claude Opus 4 System Card 中的外部福利评估",
+        "评估可信监控器发现不可信模型子版本能力的 AI Control 基准"
       ],
       "correct": 2,
       "explanation": "正确答案是“部署前模型福利评估，包括 Claude Opus 4 系统卡中的外部福利评估”。Eleos AI 的主要贡献是部署前模型福利评估，包括 Claude Opus 4 系统卡第 5.3 节记录的外部福利评估。它不是起草加州数据法、水印标准或 AI Control 基准。"

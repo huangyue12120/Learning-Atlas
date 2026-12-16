@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/19-ai-gateways/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "ee577dfa5e307c98753a543acfb3850517b8d68923c4c4a5f42706701c4046f1"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "10dbcc8161e2a340557e4d29879c8214a0d0cb827cfde5288d8f0bca727c54f4"
   },
   "status": "reviewed",
   "questions": [
@@ -13,44 +13,44 @@
       "stage": "pre",
       "question": "本课中 AI 网关的核心角色是什么？",
       "options": [
-        "用于检索的向量数据库",
-        "模型微调服务",
-        "位于应用和模型供应商之间的进程，在一个 API 后统一路由、回退、重试、限流、密钥引用、观测和护栏",
-        "只负责日志的 sidecar"
+        "保存嵌入、让应用为每条提示检索文档的向量数据库",
+        "只记请求响应而不改变流量的日志 sidecar",
+        "根据每个应用的流量重新训练供应商模型的微调服务",
+        "位于应用与供应商之间，集中处理路由、回退、限流和护栏的层"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "AI 网关是位于应用与模型供应商之间的进程，在一个（通常 OpenAI 兼容的）API 后统一路由、回退、重试、限流、密钥引用、可观测性和护栏。它不是向量数据库、微调服务，也不只是记录日志的 sidecar。"
     },
     {
       "id": "q2",
       "stage": "check",
-      "question": "Kong 基准报告 LiteLLM 的规模上限是什么？",
+      "question": "本课转述的 Kong 基准中，LiteLLM 在所测配置下出现了什么现象？",
       "options": [
-        "LiteLLM 无法进行基准测试",
-        "超过 10K RPS 仍线性扩展",
-        "8 GB 内存约 2000 RPS 开始崩溃，持续负载下出现级联故障",
-        "上限为 50 RPS"
+        "代理拒绝合成负载，因此无法做基准",
+        "超过 1 万 RPS 仍线性扩展",
+        "约 2000 RPS、8 GB 内存配置下出现失稳与级联失败",
+        "上限只有 50 RPS"
       ],
       "correct": 2,
-      "explanation": "Kong 基准报告 LiteLLM 在 8 GB 内存、约 2000 RPS 处开始失效，持续负载下出现级联故障。它并非无法测试、也没有超过 10K RPS 线性扩展或仅 50 RPS 上限的说法。"
+      "explanation": "题目识别本课所转述的供应商基准。编者注：它不是 LiteLLM 的普遍规模上限，须核对版本、资源、流式负载和实验方法。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "在等价 CPU 上，Kong 基准中的 Kong AI Gateway 比 Portkey 和 LiteLLM 快多少？",
       "options": [
-        "速度相同",
-        "快约 10% 和 20%",
-        "比 Portkey 快 228%，比 LiteLLM 快 859%",
-        "比两者都慢"
+        "同类 CPU 下延迟与吞吐完全相同",
+        "分别约快 10% 与 20%",
+        "本课转述分别快 228% 与 859%",
+        "相同 CPU 下比 Portkey 与 LiteLLM 都慢"
       ],
       "correct": 2,
-      "explanation": "Kong 在等价 12 CPU 上的基准显示 Kong AI Gateway 比 Portkey 快 228%、比 LiteLLM 快 859%。速度相同、快 10%/20%、或比两者都慢都与该基准数字不符。"
+      "explanation": "本课给出 228% 与 859% 的供应商对比。编者注：不是独立复现实验，也不能把吞吐提升百分比直接当成延迟降低百分比；选型需在同口径配置实测。"
     },
     {
       "id": "q4",
       "stage": "check",
-      "question": "哪款网关被定位为增加 20–40 ms 延迟，并侧重护栏、PII 脱敏和 jailbreak 检测？",
+      "question": "本课用哪款网关举例讨论 PII 脱敏、越狱检测等护栏及其所列延迟开销？",
       "options": [
         "Cloudflare AI Gateway",
         "Portkey",
@@ -58,7 +58,7 @@
         "LiteLLM"
       ],
       "correct": 1,
-      "explanation": "Portkey 定位为控制平面，侧重护栏、PII 脱敏、越狱检测与审计，代价是每请求增加约 20–40 ms 延迟。Cloudflare（1–3 ms）、Kong（3–8 ms）、LiteLLM（5–15 ms）开销都更低，不是这组特征。"
+      "explanation": "课程对应案例是 Portkey。编者注：20–40 ms 是课程给出的示例范围，不是当前服务承诺，也不据此给其他网关排固定快慢。"
     },
     {
       "id": "q5",
@@ -71,20 +71,20 @@
         "网关是否开源"
       ],
       "correct": 2,
-      "explanation": "本课把数据驻留列为自托管与托管决策的强制因素：医疗、金融因驻留要求默认自托管。支持的供应商数量、每请求成本、是否开源都是次要考量，不是那条强制性约束。"
+      "explanation": "数据驻留要求可能限制可用的托管区域和数据处理方式。编者注：医疗或金融负载不因此一律必须自托管，应核对具体适用义务、合同与部署边界。"
     },
     {
       "id": "q6",
       "stage": "post",
-      "question": "当 SLA 要求 TTFT P99 < 100 ms 时，哪些网关仍在预算内？",
+      "question": "本课按其给出的网关开销示例，为低 TTFT 预算优先列举了哪组较低开销候选？",
       "options": [
-        "只有 Portkey",
-        "任何网关",
-        "只有 LiteLLM",
-        "Kong（约 3–8 ms）或 Cloudflare/Vercel 边缘网关（约 1–3 ms）；Portkey 的 20–40 ms 太重"
+        "Portkey 的托管边缘在任何负载都能保证开销达标",
+        "任何网关都行，因为相对模型 TTFT 开销可忽略",
+        "LiteLLM，因为 Python 代理的每请求延迟最低",
+        "课程列举 Kong（约 3–8 ms）与 Cloudflare/Vercel 边缘网关（约 1–3 ms）"
       ],
       "correct": 3,
-      "explanation": "网关开销直接加到 TTFT，SLA 要求 TTFT P99 < 100 ms 时只有 Kong（约 3–8 ms）或 Cloudflare/Vercel 边缘网关（约 1–3 ms）还在预算内。Portkey 的 20–40 ms 太重；“任何网关”“只有 Portkey/LiteLLM”都不对。"
+      "explanation": "课程用这些数字说明网关开销须纳入 TTFT。编者注：单看网关开销不能判定 TTFT P99 < 100 ms 是否达标，也不能保证 Portkey 一定超预算；必须测量整条链路的联合分布。"
     }
   ]
 }

@@ -3,15 +3,75 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/11-llm-engineering/03-structured-outputs/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "d04f5e66b8eaf9b7807af9b10a7531c5eed34d716348e0cc0af068d234e4b07b"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "7c90462b574faac493970141077dd9357f6bf812773128463cae93746cfa5804"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"structured-outputs-11-1","stage":"pre","question":"为什么让 LLM 输出结构化 JSON 很有挑战？","options":["JSON 对 LLM 来说太复杂","LLM 只能输出普通文本","LLM 不能生成 JSON","LLM 逐 token 生成自由文本，任何位置都可能出现无效 JSON（缺括号、类型错误或多余文本）"],"correct":3,"explanation":"LLM 自回归地生成 token，可能多出逗号、忘记闭合括号、在 JSON 外包 Markdown，或臆造额外字段，因此不能天然保证结构有效。"},
-    {"id":"structured-outputs-11-2","stage":"pre","question":"什么是 constrained decoding（约束解码）？","options":["限制模型词表大小","使用更小的模型","压缩输出","在每一步限制模型可生成的 token，确保输出符合语法或 schema"],"correct":3,"explanation":"约束解码在每一步屏蔽无效 token。例如出现左大括号后只允许合法 JSON key，冒号后只允许合法值 token，从 token 层面保证结构有效。"},
-    {"id":"structured-outputs-11-3","stage":"post","question":"使用 Pydantic 模型验证 LLM 输出有什么好处？","options":["它定义带类型的 schema，能自动验证、解析并拒绝格式错误的输出，同时给出清晰错误信息","让 API 调用更快","减少 token 使用","提高模型准确率"],"correct":0,"explanation":"Pydantic 可以强制类型、必填字段、取值约束和嵌套结构。输出无效时，它会提供具体错误信息，还可以把错误反馈给模型进行自我修正。"},
-    {"id":"structured-outputs-11-4","stage":"post","question":"如果 LLM 尽管收到指令仍返回无效 JSON，应怎么办？","options":["换一个模型","手动修复 JSON","实现重试循环，把校验错误作为上下文发回模型，请它生成修正后的结果","提高 temperature"],"correct":2,"explanation":"可先解析并捕获校验错误，再把类似“你的输出有以下错误……请修正”的反馈发回模型。多数模型在第二次尝试时能自行修正。"},
-    {"id":"structured-outputs-11-5","stage":"post","question":"什么时候应使用 API 原生 JSON 模式，而不是基于 prompt 的 JSON 提取？","options":["总是使用 prompt 提取","总是使用原生 JSON 模式","需要保证结构时使用原生模式；需要模型判断应提取哪些字段的复杂提取任务可使用 prompt 方法","两者结果完全相同"],"correct":2,"explanation":"原生 JSON 模式（如 OpenAI 的 response_format、Anthropic 的 tool_use）能保证结构有效；prompt 提取对复杂的字段判断更灵活。结构最重要时优先原生模式。"}
+    {
+      "id": "structured-outputs-11-1",
+      "stage": "pre",
+      "question": "为什么让 LLM 输出结构化 JSON 很有挑战？",
+      "options": [
+        "JSON 太复杂，模型输出层无法表示大括号与引号",
+        "模型逐词元生成文本，可能漏括号或增加额外内容，产生无效 JSON",
+        "分词器没有大括号、引号或冒号，所以模型不能生成 JSON",
+        "模型只能输出纯文本，因此无法输出 JSON 等结构化格式"
+      ],
+      "correct": 1,
+      "explanation": "自由生成可能出现尾逗号、缺失括号或 JSON 外的 Markdown，额外字段也可能违反目标 schema。编者注：自回归词元并非彼此独立，而是依赖此前上下文；能生成 JSON 与保证每次结构有效是两回事，语法有效也不保证字段值正确。"
+    },
+    {
+      "id": "structured-outputs-11-2",
+      "stage": "pre",
+      "question": "什么是 constrained decoding（约束解码）？",
+      "options": [
+        "永久裁剪分词器中的罕见词元，缩小模型词表",
+        "使用输出空间比原模型小的小模型",
+        "生成后压缩文本，使其符合固定词元预算",
+        "逐步限制允许生成的词元，使输出符合语法或 schema"
+      ],
+      "correct": 3,
+      "explanation": "约束解码根据当前解析状态屏蔽不能构成合法后续的词元，使完整输出满足受支持的语法或 schema。编者注：保证依赖约束实现、schema 支持与正常完成；截断、拒答等仍需处理。左大括号后也可能允许空白或右大括号，不是只能立即出现键；结构约束不能保证事实正确。"
+    },
+    {
+      "id": "structured-outputs-11-3",
+      "stage": "post",
+      "question": "使用 Pydantic 模型验证 LLM 输出有什么好处？",
+      "options": [
+        "定义带类型的 schema，解析和校验输出，并对不符合要求的结果给出明确错误",
+        "在重复模型请求间缓存校验结果，以加速 API 调用",
+        "发送前将 JSON 压缩成更短的二进制格式，减少词元",
+        "用 schema 字段名和类型微调模型，提高准确率"
+      ],
+      "correct": 0,
+      "explanation": "Pydantic 模型可定义字段、类型、必填要求和取值约束，用于解析与校验输出，并返回可定位的错误。编者注：是否允许类型转换或额外字段取决于配置；校验器只检查已声明规则，不会自动核实事实。把错误反馈给模型可以重试，但不能保证修复成功。"
+    },
+    {
+      "id": "structured-outputs-11-4",
+      "stage": "post",
+      "question": "如果 LLM 尽管收到指令仍返回无效 JSON，应怎么办？",
+      "options": [
+        "更换模型，因为当前模型完全无法生成合法 JSON",
+        "把校验错误作为反馈发回模型，重试生成修正结果",
+        "提高温度，让模型尝试更多格式直到可解析",
+        "每次失败都手动修复 JSON，再复用修好的副本"
+      ],
+      "correct": 1,
+      "explanation": "可解析响应、捕获错误，再在受限重试中反馈具体问题，并重新校验结果。编者注：没有依据保证多数模型第二次就修好；应设置次数、超时与费用上限，失败时明确返回错误，避免把未经校验的修补结果送入下游。"
+    },
+    {
+      "id": "structured-outputs-11-5",
+      "stage": "post",
+      "question": "需要机器可解析的 JSON 时，如何理解原生约束能力与提示指令的配合？",
+      "options": [
+        "结构要求优先考虑原生约束能力，复杂提取判断仍需提示明确说明",
+        "始终用原生 JSON 模式，因为它比提示更会判断提取哪些内容",
+        "只用提示提取，因为提供商已弃用所有原生 JSON 模式",
+        "二者结果相同，区别只在每次调用的价格和延迟"
+      ],
+      "correct": 0,
+      "explanation": "原生输出约束可帮助控制语法，任务提示则说明应提取哪些字段及其含义，两者可以结合。编者注：上游把 JSON 模式、schema 约束和工具调用混作同一保证；实际支持范围不同，JSON 语法有效不等于符合指定 schema，工具调用也需校验参数。复杂推理不必放弃原生约束，且须处理截断或拒答等情况。"
+    }
   ]
 }

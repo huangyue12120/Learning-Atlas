@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/37-loading-pretrained-weights/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "d42cfa94a6d8e3c30b66504009026121eb849343916029ca266b60ae10f897c9"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "06aadd7cf6996bf440ece1f117cb8def183d00063f941e474ba1016a712ee88a"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "预训练权重加载器为什么需要名称映射？",
       "options": [
-        "公开检查点与本地模型的参数名称不同",
-        "safetensors 文件已加密，需要名称作为密钥",
-        "预训练名称与本地名称完全一致，必须重复注册",
-        "Torch 规定任何加载流程都必须传入映射字典"
+        "GPT-2 发布文件中的名称与本地名称不同，因此加载器需要映射",
+        "Safetensors 文件已加密，必须先解码张量名称",
+        "预训练张量与本地参数使用相同的名称前缀规则",
+        "PyTorch 要求提供名称映射后 load_state_dict 才能接受检查点"
       ],
       "correct": 0,
       "explanation": "名称表把不同实现中的同一参数对应起来，并按层展开。没有正确映射，即使文件读取成功也可能没有加载预期权重。"
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "什么是 GPT-2 conv1d 权重转置，哪些张量需要它？",
       "options": [
-        "所有张量包括嵌入和 LayerNorm 都需转置",
-        "c_attn、c_proj、c_fc 布局与 Linear 相反",
-        "只有词元嵌入表在保存时使用相反的布局",
-        "只有 LayerNorm 尺度参数需要转置后赋值"
+        "所有权重张量都要转置，包括嵌入和 LayerNorm 尺度",
+        "c_attn、c_proj 和 c_fc 使用 conv1d 布局，因此加载器调用 .t()",
+        "嵌入以 nn.Embedding 的转置形式存储",
+        "只有 LayerNorm 尺度以相对本地参数转置的形式存储"
       ],
       "correct": 1,
       "explanation": "GPT-2 的相关投影采用与本地线性层不同的二维布局，赋值前需转置并校验形状。偏置和归一化参数无需同样处理。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "本课 safetensors fixture 为什么不另存 LM head？",
       "options": [
-        "LM head 太大，格式不允许单独存储",
-        "LM head 从另一个未登记的文件读取",
-        "LM head 不保存参数，而从 logits 实时计算",
-        "它与词元嵌入绑定，加载后恢复同一引用"
+        "文件太大，无法放入单个 safetensors 文件，因此被丢弃",
+        "它由随权重压缩包附带的另一个文件加载",
+        "它运行时由最终层归一化输出的 logits 计算得到",
+        "权重绑定：LM head 与 wte 共享存储，因此可通过别名重建"
       ],
       "correct": 3,
       "explanation": "绑定头可由嵌入权重重建，避免重复保存。不同发布文件可能采用不同约定，本题针对课程 fixture 与加载器。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "遇到参数形状不匹配时，加载器怎样处理？",
       "options": [
-        "给较小张量补零，强制满足本地参数形状",
-        "直接中止整个进程，不返回任何加载报告",
-        "拒绝该赋值并记录 shape_mismatch",
-        "截断较大张量，忽略所有超出尺寸的数据"
+        "将较小张量补零，直到两个形状匹配",
+        "由 load_state_dict 抛出 RuntimeError 并终止进程",
+        "记录到 LoadReport.shape_mismatch 并拒绝赋值",
+        "截断较大张量，直到形状完全匹配"
       ],
       "correct": 2,
       "explanation": "显式报告避免静默错配，原参数不会被局部截断或填充覆盖。调用方仍需检查报告，不能把部分加载当作完整成功。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "演示为什么生成桩 fixture，而不下载真实 GPT-2？",
       "options": [
-        "真实 GPT-2 权重不能保存为 safetensors",
-        "所有公开 GPT-2 权重都经过不可解密加密",
-        "以小型同名 fixture 离线覆盖加载路径",
-        "safetensors 无法保存超过单个矩阵的张量"
+        "真实文件不是 safetensors 格式，需要自定义转换器",
+        "真实权重经过加密，需要发布方提供许可证密钥",
+        "演示必须离线运行，而桩数据使用真实命名规则",
+        "Safetensors 无法存储超过固定单张量大小限制的数据"
       ],
       "correct": 2,
       "explanation": "缩小 fixture 能验证名称、布局与赋值逻辑，又不依赖网络。替换真实文件时仍需确保架构与张量形状匹配。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "为什么在加载前后各生成一个样本？",
       "options": [
-        "测量完整加载流程前后的推理运行速度",
-        "设置后续训练需要使用的确定性随机种子",
-        "以输出变化补充诊断可能漏载的映射",
-        "提前预热 GPU，让后续生成的尾延迟更低"
+        "测量加载权重前后在 CPU 上的推理速度",
+        "设置供两次生成共同使用的随机种子",
+        "将加载前后样本对比作为排查加载或映射问题的线索，不能仅凭文本相同认定全部张量漏载",
+        "预热 GPU 缓存和内核，使首个真实批次运行更快"
       ],
       "correct": 2,
       "explanation": "样本变化可作为检查线索，应结合相同采样条件和参数报告分析。相同文本不能单独证明没有加载，因为不同权重也可能产生相同贪心输出。"

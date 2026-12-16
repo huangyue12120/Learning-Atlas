@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/00-setup-and-tooling/04-apis-and-keys",
   "translationSha256": "fc62903137f32abfa89d8e6f9a4bd1acd6d14f837cea247350387671d107ba8e",
-  "assessmentSha256": "4a18eef062b064b9f288008ad00ca76ea5f417c8c0348880db4c55509107ec7f",
-  "reviewedBy": "Codex 逐题语义核对；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "9a3127f944daece8168edf14d5a3db623681ddc374bf89afc8dcfee055f0e498",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "api-key-purpose",
       "status": "reviewed",
       "headingId": "关键术语",
       "quote": "用于识别账户并授权请求的唯一字符串",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；保留数值、命令或已有平衡选项，未为凑长度改写。"
+      "reviewNote": "关键术语定义 API key 用于识别账户并授权请求，候选正确项索引 1。用量与计费追踪在解析中补充，不是唯一用途。"
     },
     {
       "id": "no-hardcoding",
       "status": "reviewed",
       "headingId": "第-1-步-安全存储-api-key",
       "quote": "绝不要把 API key 写进代码。使用环境变量。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "安全存储步骤要求不把 key 写进代码；解析指出提交到公开仓库可能泄漏并被滥用，候选正确项索引 3。"
     },
     {
       "id": "dotenv",
       "status": "reviewed",
       "headingId": "第-1-步-安全存储-api-key",
       "quote": "或者使用 `.env` 文件（将其加入 `.gitignore`）：",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。补充题干适用条件或修正解析中的绝对化说法。"
+      "reviewNote": "课程示例明确要求将本地 .env 排除在 Git 之外，候选正确项索引 0。解析补充 dotenv 不是所有 SDK 自动加载，需显式加载或在启动环境中设置变量。"
     },
     {
       "id": "anthropic-header",
       "status": "reviewed",
       "headingId": "第-4-步-原始-http-不使用-sdk",
       "quote": "\"x-api-key\": os.environ[\"ANTHROPIC_API_KEY\"]",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；保留数值、命令或已有平衡选项，未为凑长度改写。"
+      "reviewNote": "原始 HTTP 示例使用 x-api-key 请求头传递 ANTHROPIC_API_KEY；候选正确项索引 3。仅适用于此处 Anthropic API 示例，不泛化为所有供应商的认证头。"
     },
     {
       "id": "rate-limit",
       "status": "reviewed",
       "headingId": "第-4-步-原始-http-不使用-sdk",
       "quote": "认证失败通常返回 401；超过速率限制通常返回 429",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "编者注把超过速率限制通常映射为 429；候选正确项索引 1。解析建议遵从重试提示并采用指数退避，不能把固定等待时间视为所有 API 的要求。"
     }
   ]
 }

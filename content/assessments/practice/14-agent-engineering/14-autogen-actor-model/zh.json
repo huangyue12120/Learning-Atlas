@@ -3,23 +3,23 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/14-autogen-actor-model/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "a9a96b62030f6540ac87e23ba8cc57656977decd79971683451d17dc956404a9"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "da9a880bfc5212f57ad161a6f3c33111afb0357ab53cf8e3eaac2b6dcb9807bb"
   },
   "status": "reviewed",
   "questions": [
     {
       "id": "q1",
       "stage": "pre",
-      "question": "在 AutoGen v0.4 中，Actor 之间唯一合法的交互方式是什么？",
+      "question": "在本课采用的 AutoGen Actor 模型中，Actor 应通过什么交互？",
       "options": [
-        "直接访问共享字典",
-        "修改彼此的 prompt",
-        "共享 SQL 事务",
-        "通过 inbox 异步交换消息；不共享内存"
+        "直接访问运行时进程保存的共享字典",
+        "通过共享配置文件修改彼此提示词",
+        "对同一后端数据库执行共享 SQL 事务",
+        "通过收件箱异步传递消息，避免直接共享可变状态"
       ],
       "correct": 3,
-      "explanation": "Actor 拥有私有状态和 inbox；消息是它们唯一的交互方式。"
+      "explanation": "Actor 模型以消息协调各自拥有的状态。编者注：这是设计约束，不是 Python 运行时能阻止任意用户代码访问共享对象的隔离保证。"
     },
     {
       "id": "q2",
@@ -39,13 +39,13 @@
       "stage": "check",
       "question": "为什么将消息投递与处理解耦可以实现故障隔离？",
       "options": [
-        "运行时会在 B 中捕获处理器故障，不会让 A 崩溃；A 的 send() 会立即返回且不会阻塞",
+        "运行时处理 B 的处理器失败而不直接使 A 崩溃；课程示意中 A 的发送已返回",
         "每个 Actor 都运行在独立机器上",
-        "处理器是纯函数",
-        "运行时在故障时重启操作系统"
+        "处理器是纯函数，不可能向发送方传播错误",
+        "运行时在失败后重启整个操作系统"
       ],
       "correct": 0,
-      "explanation": "send() 将消息放入接收方的 inbox 后立即返回；处理器崩溃只影响对应的 Actor。"
+      "explanation": "将投递与处理解耦，可以把接收方错误限制在明确的消息处理边界。编者注：本课的 send() 是示意；实际请求、等待响应与发布消息的错误传播方式可能不同，同进程共享故障也不会因此自动隔离。"
     },
     {
       "id": "q4",
@@ -65,10 +65,10 @@
       "stage": "check",
       "question": "在本课中，Magentic-One 是什么？",
       "options": [
-        "一个基于 AgentChat 构建的参考多 Agent 团队，用于网页浏览、代码执行和文件处理",
-        "一个 OTel exporter",
-        "一个新的 LLM 模型",
-        "一种序列化格式"
+        "基于 AgentChat 的网页、代码和文件任务参考多 Agent 团队",
+        "把 AutoGen span 发到追踪后端的 OTel exporter",
+        "Microsoft 为多 Agent 规划训练的新 LLM",
+        "把 Agent 状态和消息历史存盘的序列化格式"
       ],
       "correct": 0,
       "explanation": "Magentic-One 是 Microsoft 的参考团队，用于展示 AgentChat API。"
@@ -78,26 +78,26 @@
       "stage": "post",
       "question": "本课所述的 AutoGen v0.4 在 2026 年初处于什么状态？",
       "options": [
-        "已弃用并移除",
-        "被 LangGraph 取代",
-        "刚刚发布",
-        "稳定但处于维护模式；Microsoft Agent Framework 是后续发展方向"
+        "已弃用并从 PyPI 删除，不再提供安全补丁",
+        "被 Microsoft 采用的 LangGraph 取代",
+        "刚宣布预览，尚无稳定版或迁移指南",
+        "已稳定且进入维护阶段，后继为 Microsoft Agent Framework"
       ],
       "correct": 3,
-      "explanation": "AutoGen v0.7.x 适合研究使用且已稳定；活跃开发已经转向 Microsoft Agent Framework。"
+      "explanation": "本题识别冻结课程对 2026 年初状态的描述：AutoGen 处于维护阶段，活跃开发转向 Microsoft Agent Framework。编者注：这是带时间范围的来源记录，不是对当前版本或安全维护承诺的独立核验。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "AutoGen v0.4 默认会输出哪种可观测性标准？",
       "options": [
-        "Datadog APM",
-        "仅 Prometheus metrics",
-        "OpenTelemetry spans，并按 OTel GenAI 语义约定使用 gen_ai.* attributes",
-        "StatsD"
+        "通过宿主机厂商 Agent 发送的 Datadog APM trace",
+        "只有各运行时 /metrics 端点提供的 Prometheus 指标",
+        "带 gen_ai.* 属性的 OpenTelemetry span（GenAI 语义约定）",
+        "经 UDP 发到本地聚合守护进程的 StatsD 计数和计时"
       ],
       "correct": 2,
-      "explanation": "每条消息都会产生一个 span；工具调用会按照 OTel GenAI 约定携带 gen_ai.* attributes。"
+      "explanation": "本课描述以 OpenTelemetry 及 GenAI 语义属性追踪运行。编者注：具体事件覆盖、采样、导出和属性名称受版本及配置影响；不能保证默认就收集每条消息、每个工具或已送达后端。"
     }
   ]
 }

@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/28-orchestration-patterns/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "8d1b3b15d2b750b2808528587316058d1f70983cd31d8eeb62ef5750e7919b9b"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "58d85acda78a190a03723b6934080d594e52397fd7092a692bb1c20cbd436196"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "本课列出了哪四种 orchestration pattern？",
       "options": [
-        "Push、pull、batch、stream",
+        "Push、pull、batch、stream，各有队列 broker",
         "Supervisor-worker、swarm/peer-to-peer、hierarchical、debate",
-        "Sequential、parallel、distributed、federated",
-        "Plan、act、reflect、refine"
+        "Sequential、parallel、distributed、federated 以及调度器",
+        "Plan、act、reflect、refine，各 Agent 独立内循环"
       ],
       "correct": 1,
       "explanation": "Supervisor-worker、swarm、hierarchical 和 debate 会在 2026 年的各种框架中反复出现。"
@@ -27,22 +27,22 @@
       "question": "关于 supervision，2026 年 LangChain 的建议是什么？",
       "options": [
         "始终使用 create_supervisor",
-        "完全避免 supervision",
-        "相比 create_supervisor，优先使用直接工具调用，以便更精细地控制上下文工程",
-        "在 GPU 上运行 supervisor"
+        "避免监督，让各 Agent 完全不经路由行动",
+        "优先用直接工具调用获得更细的上下文控制，再考虑 create_supervisor",
+        "让 supervisor 运行在专用 GPU，使路由保持一秒内"
       ],
       "correct": 2,
-      "explanation": "基于工具调用的 supervision 可以精确控制每个专家所看到的内容。"
+      "explanation": "本题识别冻结课程引用的工具调用式监督建议。编者注：这是带版本范围的工程建议，不是所有 LangChain 场景均强制采用的规则。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "swarm 与 supervisor-worker 拓扑有什么区别？",
       "options": [
-        "Swarm 只能由 cron 运行",
-        "Swarm 没有中央路由器；Agent 通过共享工具面直接交接",
-        "Swarm 使用 GPU",
-        "Swarm 是单 Agent"
+        "仅通过 cron 每夜唤醒 Agent",
+        "没有中心路由，Agent 通过交接工具直接转交",
+        "Swarm 用 GPU 路由，supervisor 用 CPU",
+        "只有一个模型轮流扮演所有角色"
       ],
       "correct": 1,
       "explanation": "Swarm 是点对点的；supervisor 则通过一个 LLM 集中路由。"
@@ -52,12 +52,12 @@
       "stage": "check",
       "question": "什么时候采用 hierarchical orchestration 是合理的？",
       "options": [
-        "永远不合理；这是反模式",
-        "只有使用 GPU 时",
-        "当单个 supervisor 的上下文预算无法容纳所有专家的描述时",
-        "始终合理；它可以免费扩展"
+        "一个 supervisor 的上下文预算容不下全部专家描述",
+        "Agent 一增加就应分层，每层无成本增加容量",
+        "有 GPU，因为 Manager 必须用加速器路由消息",
+        "永远不应分层，额外层只增加延迟并隐藏错误"
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "嵌套 supervisor 适用于专家数量很多、超出单个 supervisor 预算的情况。"
     },
     {
@@ -65,23 +65,23 @@
       "stage": "check",
       "question": "Anthropic 支持的推荐决策顺序是什么？",
       "options": [
-        "从单个 Agent 加 workflow pattern 开始；有需要时再增加拓扑；依次考虑 supervisor、swarm、hierarchical；只有准确率收益超过成本时才使用 debate",
-        "从 debate 开始",
-        "始终从 hierarchical multi-agent 开始",
-        "从 swarm 开始，然后逐步收缩到单 Agent"
+        "先用单 Agent 加工作流，按需求增加 supervisor、swarm 或层级；准确率收益足够时考虑辩论",
+        "先用对等 swarm，设计稳定且成本下降后收缩成单 Agent",
+        "总从层级多 Agent 团队开始，延迟有问题再删层",
+        "先让多个前沿模型辩论，成本太高再降为单 Agent"
       ],
       "correct": 0,
-      "explanation": "Anthropic 的建议是为需求构建合适的系统，而不是追求最复杂的系统。"
+      "explanation": "本课强调从简单方案开始，复杂度须由需求与评测支持。编者注：列举拓扑是选择示例，不是必须逐级经历的固定演进顺序。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "本课所说的 fake hierarchy（虚假层级）是什么？",
       "options": [
-        "为了显得“企业级”而设置三层 supervisor，但实际上只有两个团队；应将其合并",
-        "用 TypeScript 编写的 orchestrator",
-        "标记错误的 YAML",
-        "一个测试 fixture"
+        "实际只有两个团队却设置三层 supervisor，应简化",
+        "用 TypeScript 模仿 supervisor，但不执行路由",
+        "YAML 标签错误，使 Agent 看似属于错误团队",
+        "为无模型评测伪造 supervisor 的测试夹具"
       ],
       "correct": 0,
       "explanation": "与真实团队不对应的层级只会增加运维复杂度，却没有收益。"
@@ -91,10 +91,10 @@
       "stage": "post",
       "question": "如何缓解 swarm 中来回跳转的 handoff（A → B → A → B）？",
       "options": [
-        "将 temperature 固定为 0",
-        "降低速率限制",
-        "增加 hop counter，并在 N 次交接后拒绝继续",
-        "禁用 tracing"
+        "把所有 Agent 的 temperature 固定为零",
+        "降低交接工具的速率限制",
+        "增加跳数计数，超过 N 次转交就拒绝继续",
+        "关闭 tracing，使循环不再被记录"
       ],
       "correct": 2,
       "explanation": "hop counter 会在 swarm 无限循环前限制其循环次数。"

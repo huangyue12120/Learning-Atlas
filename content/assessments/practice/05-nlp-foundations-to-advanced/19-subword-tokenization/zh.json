@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/05-nlp-foundations-to-advanced/19-subword-tokenization/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "80ce338f9fc960ef85f0c7a7fb7a8aa6f82ccd322bc633ca55b1b8a78e7098b4"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "36073190abc1e54f8f0e683c7b39dee2862ddd6984b3e40b2f7382b2f0f3c01f"
   },
   "status": "reviewed",
   "questions": [
@@ -13,23 +13,23 @@
       "stage": "pre",
       "question": "与词级词汇表相比，子词分词带来了什么好处？",
       "options": [
-        "训练更快",
-        "模型更小",
-        "嵌入更好",
-        "罕见词可以拆成已知的子词片段，在控制词汇表大小的同时消除未登录词"
+        "子词序列比词序列更短，所以训练更快",
+        "嵌入表不需为罕见词存储行，模型就一定更小",
+        "每个子词的训练计数相同，所以嵌入更好",
+        "把罕见词拆成已知片段，在有限词表下减少未登录词"
       ],
       "correct": 3,
-      "explanation": "子词可以通过拆分覆盖任意输入，解决词级词汇表的未登录词问题。"
+      "explanation": "子词让多个词共享片段，减轻词级词表的未登录词问题。编者注：普通子词词表未必覆盖任意字符；要保证任意 UTF-8 输入可表示，还需要完整字节覆盖或合适的回退机制。"
     },
     {
       "id": "subword-tokenization-05-2",
       "stage": "pre",
       "question": "GPT-2 为什么使用字节级 BPE，而不是字符级 BPE？",
       "options": [
-        "这是 Transformer 的强制要求",
-        "256 个基础字节覆盖任意 UTF-8 输入，可以保证不产生 `[UNK]` 词元",
-        "字节更小",
-        "字节级 BPE 跳过合并"
+        "注意力要求字节对齐，这是 Transformer 的强制规定",
+        "基础 256 字节覆盖 UTF-8 输入，不需用 [UNK] 代替未知字符",
+        "字节比字符小，因此最终词表一定很小",
+        "每个字节已经是词元，所以字节 BPE 不做合并"
       ],
       "correct": 1,
       "explanation": "字节级 BPE 从 256 个字节开始，因此任何输入都能被编码，不会出现未登录词。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "Unigram 分词器如何构建词汇表？",
       "options": [
-        "贪心地合并高频词对",
-        "随机采样",
-        "从较大的候选集合开始，反复删除对语料库对数似然影响最小的词元",
-        "贪心地使用 IDF 加权"
+        "从单字符开始贪心合并高频相邻对，逐渐扩大词表",
+        "随机采样词片段，直到达到词表大小上限",
+        "从较大候选集合开始，裁剪对似然损害最小的词元",
+        "按 IDF 贪心加权，保留文档得分最高的片段"
       ],
       "correct": 2,
       "explanation": "Unigram 先拟合一个一元语言模型，再反复删除最不重要的词元，直到达到目标词汇表大小。"
@@ -52,51 +52,51 @@
       "stage": "check",
       "question": "WordPiece 的合并标准与 BPE 有什么区别？",
       "options": [
-        "WordPiece 使用字节",
-        "WordPiece 跳过合并",
-        "WordPiece 是无监督的",
-        "WordPiece 合并能最大化训练语料似然的词对，而 BPE 合并出现频率最高的词对"
+        "WordPiece 以字节为基础，而 BPE 以字符为基础",
+        "WordPiece 不合并，只按固定词典查找切词",
+        "WordPiece 无监督，而 BPE 训练需要有标签的合并示例",
+        "WordPiece 的目标与语料似然有关，BPE 则按相邻对频率合并"
       ],
       "correct": 3,
-      "explanation": "WordPiece 按似然选择合并，BPE 则按原始频率选择合并。"
+      "explanation": "WordPiece 以语言模型似然为出发点，常见教学近似使用相邻对频率与单片段频率构成的评分；BPE 通常直接选择最高频相邻对。编者注：具体训练规则依实现而异，不能把任意 WordPiece 实现都等同于精确穷举最大化整份语料似然。"
     },
     {
       "id": "subword-tokenization-05-5",
       "stage": "check",
       "question": "哪种工具可以直接在原始的多语言 Unicode 文本上训练分词器？",
       "options": [
-        "spaCy",
-        "tiktoken",
-        "tokenizers-lite",
-        "SentencePiece（把空格编码为特殊标记，并训练 BPE 或 Unigram）"
+        "spaCy 面向原始多语言文本的规则分词器",
+        "面向 GPT 模型编码的 tiktoken 库",
+        "包装固定词表的轻量工具 tokenizers-lite",
+        "可直接从原始文本训练 BPE 或 Unigram 的 SentencePiece"
       ],
       "correct": 3,
-      "explanation": "SentencePiece 无需预分词就能在原始文本上训练 BPE/Unigram；tiktoken 主要负责编码。"
+      "explanation": "SentencePiece 可在不先按词切分的原始文本上训练 BPE 或 Unigram。编者注：这里比较主要用途，不能据此断言其他库绝无训练接口或示教训练代码；也不把工具名称当成经过验证的替代方案推荐。"
     },
     {
       "id": "subword-tokenization-05-6",
       "stage": "post",
       "question": "为什么生产环境的 CI 必须对部署的 `tokenizer.json` 做哈希校验？",
       "options": [
-        "分词器漂移会产生与模型训练时不同的词元 ID，悄悄破坏输出",
-        "为了压缩存储",
-        "它会减小词汇表",
-        "这是 Hugging Face 强制要求的"
+        "分词器漂移可能改变词元与 ID 的对应，破坏模型输入语义",
+        "对相同词表项去重，压缩存储",
+        "部署时裁剪未使用合并，缩小词表",
+        "Hugging Face 强制要求哈希通过才能从 Hub 加载"
       ],
       "correct": 0,
-      "explanation": "即使很小的分词器变化也会改变词元 ID；哈希校验可以在漂移到达用户前发现它。"
+      "explanation": "对照批准版本的摘要能发现分词资源被更换。编者注：应校验完整的分词配置、特殊词元及相关文件；并非任何细小改动都必然改变 ID，也不能只校验一个文件就保证所有行为一致。"
     },
     {
       "id": "subword-tokenization-05-7",
       "stage": "post",
       "question": "为什么一个 emoji 可能占用很多词元？",
       "options": [
-        "Emoji 是停用字符",
-        "Emoji 是保留字符",
-        "多码点 emoji 会编码为多个 UTF-8 字节；没有专用词元时，每个字节都可能成为一个子词",
-        "Emoji 以浮点数存储"
+        "emoji 是保留符号，会展开成长串 Unicode 名称",
+        "一个 emoji 跨多个 UTF-8 字节，没有合并时可能分成多个词元",
+        "emoji 用浮点数存储，每个小数位都变成词元",
+        "emoji 是停用字符，会被分词器再次拆开"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "组合 emoji 由多个字节编码而成；字节级分词器可能为一个图形产生多个词元。"
     },
     {
@@ -104,13 +104,13 @@
       "stage": "post",
       "question": "为新的单语 Transformer 选择词汇表大小时，有什么经验法则？",
       "options": [
-        "匹配训练语料大小",
-        "参数量小于 10 亿的模型大致使用 32k；10–100 亿参数使用 50k–100k；多语言或前沿模型使用 200k 以上",
-        "始终使用 100 万",
-        "始终使用 8000"
+        "令词表大小等于训练语料的总词数",
+        "可把约 32k 作为小模型的试验起点，再按模型与语言覆盖调整",
+        "任何模型都固定为 8000",
+        "始终使用 100 万"
       ],
       "correct": 1,
-      "explanation": "词汇表大小会随模型规模和语言覆盖范围变化；这些是社区中常用的粗略起点。"
+      "explanation": "词表大小需要权衡序列长度、嵌入及输出层开销、训练数据和语言覆盖。编者注：按参数量划定 32k、50k 或 200k 的区间只是粗略启发，不是通用标准，不能由模型大小单独决定最优词表。"
     }
   ]
 }

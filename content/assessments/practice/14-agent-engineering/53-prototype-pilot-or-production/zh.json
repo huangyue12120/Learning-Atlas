@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/53-prototype-pilot-or-production/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "846ce6c03c425dbd0bb2a19eb8213a8eb1083dc59521e6ac0b83a8bfb15b5782"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "924d95e3b199262e2ddcc7a7ef77783a2d34648d90f844770cf02ee3eca6dee6"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "prototype、pilot 和 production 的主要区别是什么？",
       "options": [
-        "编程语言",
-        "视觉精致程度",
-        "模型大小",
-        "learning question、真实暴露、后果和 ownership"
+        "构建所用的语言、框架和运行时",
+        "界面、动画和图标的精致程度",
+        "Agent 的模型规模、参数量和上下文长度",
+        "需要回答的问题、真实暴露范围、后果和责任归属"
       ],
       "correct": 3,
       "explanation": "这些阶段对应不同的证据环境和责任环境。"
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "什么时候适合处于 prototype 阶段？",
       "options": [
-        "只用于 UI",
-        "当可以在不接触真实用户或真实数据的情况下回答未知项时",
-        "只要进入生产很困难",
-        "公开发布之后"
+        "只用于真实用户不会看到或点击的界面原型",
+        "无须真实用户或数据也能回答待验证的问题时",
+        "只要生产环境难以接入或变更太慢",
+        "公开发布后，真实用户找出第一批缺陷时"
       ],
       "correct": 1,
       "explanation": "prototype 应回答机制问题，并将后果控制在最低限度。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "pilot 必须包含什么？",
       "options": [
-        "没有 stop rule",
-        "自动获得权限",
-        "有界受众、owner、rollback、audit、metrics 和 exit criteria",
-        "不受限制的受众"
+        "省略停止规则，让试点持续到团队忘掉它",
+        "自动获得生产写权限，免去人工检查",
+        "限定参与者，并指定负责人、回滚、审计、指标和退出条件",
+        "参与范围不设限，第一天接纳所有员工"
       ],
       "correct": 2,
       "explanation": "pilot 会在明确限制内暴露真实条件。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "部署后的构建在什么意义上会成为 production？",
       "options": [
-        "当组织接受持续可靠性、风险和运维 ownership 时",
-        "它拥有 URL 时",
-        "prototype 看起来精致时",
-        "在第一个 commit 时"
+        "组织承担持续的可靠性、风险和运维责任时",
+        "有任意用户都能在浏览器打开的公开地址时",
+        "原型精致到足以向客户展示时",
+        "首次提交到产品仓库的 main 分支时"
       ],
       "correct": 0,
       "explanation": "Production 是持续的责任，而不只是某种 hosting 状态。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "stage drift（阶段漂移）是什么意思？",
       "options": [
-        "pilot 结束",
-        "prototype 获得了用户、数据或权限，却没有同步增加控制措施和 ownership",
-        "一个 metric 发生变化",
-        "一个 branch 被重命名"
+        "试点结束后，负责人让参与者回到原流程",
+        "原型接触到更多用户、数据或权限，但控制和责任归属没有同步",
+        "事后修改数据源或窗口，改变了指标含义",
+        "分支改名后，部署钩子无法触发"
       ],
       "correct": 1,
       "explanation": "不受控制的暴露会把学习用 artifact 变成不安全的服务。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "为什么必须从技术上强制执行阶段边界？",
       "options": [
-        "warning banner 无法阻止访问或权限",
-        "文档是非法的",
-        "它取代了 ownership",
-        "它改善颜色对比度"
+        "提示横幅本身无法限制访问或权限",
+        "高风险系统使用文档违法",
+        "技术措施可以取代责任归属，让负责人退出",
+        "提高表示阶段的横幅的颜色对比度"
       ],
       "correct": 0,
       "explanation": "Configuration、access control 和 telemetry 可以让阶段可观测且可强制执行。"

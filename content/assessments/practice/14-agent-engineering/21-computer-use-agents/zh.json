@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/21-computer-use-agents/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "d0e3625d3020fed0aef681b6ddc0da28185cfae6b886e270895a1c729d9c2dd3"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "0b1b4e42376e9e822134b7c8589b1bb92314eea49a27cf27c446e49dc1a402ac"
   },
   "status": "reviewed",
   "questions": [
@@ -19,30 +19,30 @@
         "输入 JSON，输出 SQL"
       ],
       "correct": 0,
-      "explanation": "Claude 读取像素并输出键盘/鼠标动作，不使用操作系统的 accessibility API。"
+      "explanation": "本课讨论的 computer use 工具以截图为视觉输入，提出键鼠行动，由外部运行时执行。编者注：这是该工具模式，不代表整个 SDK 或应用绝对不能同时使用其他工具与结构输入。"
     },
     {
       "id": "q2",
       "stage": "pre",
       "question": "Gemini 2.5 Computer Use 的突出安全特性是什么？",
       "options": [
-        "一个逐步安全服务，在执行前评估每个动作并拒绝不安全的动作",
-        "默认只读模式",
-        "硬编码的 WAF 规则",
-        "强制 CAPTCHA"
+        "逐步评估行动并拒绝不安全行动的安全服务",
+        "默认只读，无法点击提交表单的按钮",
+        "发请求前阻止已知恶意域名的固定 WAF 规则",
+        "每次页面交互前必须解出的验证码"
       ],
       "correct": 0,
-      "explanation": "Gemini 2.5 Computer Use 将逐步安全分类器作为其代表性特性。"
+      "explanation": "本课强调逐步安全评估。编者注：分类器可能漏判，遇到需确认的动作应由客户端执行相应流程；不能把评估服务当作阻止所有危险行为的保证。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "本课认为三个模型都应将哪些内容视为不可信输入？",
       "options": [
-        "没有；所有内容都可信",
-        "只有 HTTPS 响应",
-        "截图、DOM 文本、工具输出、PDF 内容以及所有检索结果",
-        "只有 PDF 内容"
+        "从允许列表外站点获取的 HTTPS 响应",
+        "没有不可信输入，屏幕上所有内容都同等可信",
+        "截图、DOM 文本、工具输出、PDF 以及其他检索内容",
+        "只有 PDF，因为其他格式不能携带指令"
       ],
       "correct": 2,
       "explanation": "只有用户直接下达的指令才算授权；其他所有内容都应视为不可信。"
@@ -52,13 +52,13 @@
       "stage": "check",
       "question": "本课引用的 OpenAI CU 在发布时的 OSWorld / WebArena 数字是什么？",
       "options": [
-        "没有报告数字",
-        "OSWorld 99%，WebArena 99%",
-        "OSWorld 0%，WebArena 0%",
-        "OSWorld 38.1%，WebArena 58.1%，WebVoyager 87%"
+        "发布时未给数字，只有演示视频",
+        "OSWorld 99%、WebArena 99%",
+        "OSWorld 0%、WebArena 0%",
+        "OSWorld 38.1%、WebArena 58.1%、WebVoyager 87%"
       ],
       "correct": 3,
-      "explanation": "这些就是本课引用的发布时数字。"
+      "explanation": "本题复述课程引用的 CUA 发布时评测：38.1%、58.1%、87%。编者注：历史结果只适用于相应协议和版本，不能当作当前产品能力或个人任务成功率的保证。"
     },
     {
       "id": "q5",
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "本课强调的、针对 computer-use Agent 的主要攻击是什么？",
       "options": [
-        "网络中断",
-        "操作系统更新滞后",
-        "渲染缓慢",
-        "恶意网页或 PDF 在检索内容中嵌入指令，而模型将其误当作用户意图"
+        "长任务中途网络中断",
+        "桌面镜像更新滞后，暴露已知漏洞",
+        "页面渲染慢，模型无法及时读取截图",
+        "恶意页面或 PDF 嵌入指令，被模型误当成用户意图"
       ],
       "correct": 3,
       "explanation": "把截图或 DOM 文本当作授权，是典型的间接 prompt injection 失败。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "什么时候特别建议进行 human-in-the-loop 确认？",
       "options": [
-        "从不",
-        "进行登录、购买、删除文件等敏感操作时",
-        "只有模型提出要求时",
-        "进行只读导航时"
+        "从不确认，确认提示只会拖慢 Agent",
+        "登录、购买、删除文件等敏感行动前",
+        "仅在模型主动要求确认时",
+        "滚动与读页面等普通导航时"
       ],
       "correct": 1,
-      "explanation": "敏感操作（涉及资金、数据暴露或新登录）需要明确的人类确认。"
+      "explanation": "本课建议在敏感行动前获得明确授权。编者注：应结合用户已给出的范围和实际副作用判断，网页中的提示或模型自行声称获准不能替代用户授权。"
     }
   ]
 }

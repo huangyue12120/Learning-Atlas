@@ -1,0 +1,744 @@
+{
+  "19-capstone-projects/01-terminal-native-coding-agent": {
+    "01-terminal-native-coding-agent-pre-2": {
+      "options": [
+        "为智能体循环启用 GPU 访问并加快本地推理",
+        "通过分散到多个沙箱 IP 绕过模型提供方的速率限制",
+        "隔离工具对主机的访问，使任务工作树可丢弃",
+        "在每项任务开始前测试冷缓存下的词元吞吐量"
+      ]
+    },
+    "01-terminal-native-coding-agent-check-4": {
+      "options": [
+        "防止模型对微调中见过的工具调用轨迹过拟合",
+        "防止通过工具参数中的恶意 shell 元字符逃逸沙箱",
+        "防止中途重启并恢复会话后计划状态过期",
+        "工具返回大量内容时造成上下文污染和成本失控"
+      ]
+    },
+    "01-terminal-native-coding-agent-check-5": {
+      "options": [
+        "取消运行并退还用户预算中未使用的部分",
+        "强制将当前分支推送到远程以备份进度",
+        "将较早轮次压缩成先前状态摘要，使计划仍能放入上下文",
+        "切换到底层较小的草稿模型以节省词元"
+      ]
+    },
+    "01-terminal-native-coding-agent-post-7": {
+      "options": [
+        "每轮的 WER、MOS 和首音频输出延迟",
+        "MRR@10 和 nDCG@10",
+        "留出文本上的困惑度、BLEU 和 ROUGE-L",
+        "pass@1、每任务轮数和每任务美元成本"
+      ]
+    }
+  },
+  "19-capstone-projects/02-rag-over-codebase": {
+    "02-rag-over-codebase-pre-1": {
+      "options": [
+        "向量索引无法存储每条记录超过 1KB 的载荷",
+        "代码文件的嵌入未定义余弦相似度",
+        "嵌入模型把代码看作原始字节而不是词元",
+        "生成代码和单体仓库中的重复内容挤占了较少导入的符号"
+      ]
+    },
+    "02-rag-over-codebase-pre-2": {
+      "options": [
+        "将代码切分为固定的 256 词元窗口并保留少量重叠",
+        "存储前用 gzip 压缩代码块以缩小索引",
+        "按 tree-sitter 的函数和类节点边界切分代码",
+        "嵌入每个代码块前删除注释和空白"
+      ]
+    },
+    "02-rag-over-codebase-check-3": {
+      "options": [
+        "每块的原始文本、gzip 字节和内容哈希",
+        "每块的词元 ID、语法树和调用图",
+        "每块的 AST 节点、LLVM IR 和编译字节码",
+        "稠密嵌入、BM25 词项和自然语言摘要"
+      ]
+    },
+    "02-rag-over-codebase-check-4": {
+      "options": [
+        "联合评分每个查询与候选项，可改善单独余弦检索的排序",
+        "重写每个代码块，先剔除生成代码再排序",
+        "用第二个更大的嵌入模型重新嵌入查询",
+        "在发给综合器前压缩代码块"
+      ]
+    },
+    "02-rag-over-codebase-check-5": {
+      "options": [
+        "设置引用忠实度门禁，使用户能核验每项论断",
+        "写入时，向量数据库载荷模式要求锚点",
+        "锚点缩短输出，从而降低综合调用的词元成本",
+        "下游 BM25 重排必须依靠锚点才能运行"
+      ]
+    },
+    "02-rag-over-codebase-post-6": {
+      "options": [
+        "完全移除符号图，只保留嵌入",
+        "丢弃 BM25 索引，并在每次推送时从头重建",
+        "每次提交都并行重新嵌入完整的 200 万行语料",
+        "只对变更代码块重新嵌入，并重算受影响的符号边"
+      ]
+    }
+  },
+  "19-capstone-projects/03-realtime-voice-assistant": {
+    "03-realtime-voice-assistant-pre-1": {
+      "options": [
+        "REST 与 WebRTC 传输及其媒体轨道不兼容",
+        "低于 800ms 的延迟要求各阶段都采用流水式流处理",
+        "所有 REST 端点都对每个请求设置 30 秒硬超时",
+        "JSON 序列化处理 16 kHz 音频太慢"
+      ]
+    },
+    "03-realtime-voice-assistant-pre-2": {
+      "options": [
+        "将背景音乐混入智能体的输出音频流",
+        "检测多人会议中由谁发言",
+        "对部分转写打分，判断用户是否真正说完",
+        "根据通话音频训练智能体的自定义声音克隆"
+      ]
+    },
+    "03-realtime-voice-assistant-check-3": {
+      "options": [
+        "立即取消 TTS、丢弃 LLM 输出并重新启用 ASR",
+        "提高 TTS 音量以确保智能体优先发言",
+        "让 TTS 说完当前句子再让出话轮",
+        "缓存用户音频，直到 TTS 流结束"
+      ]
+    },
+    "03-realtime-voice-assistant-check-4": {
+      "options": [
+        "为含噪工具音频触发备用 ASR 模型",
+        "旁路工具运行较慢时避免长时间无声等待",
+        "通过预热解码器改善下一句的 WER",
+        "重置 WebRTC 抖动缓冲区以避免音频漂移"
+      ]
+    },
+    "03-realtime-voice-assistant-post-7": {
+      "options": [
+        "切换到更大的 LLM，并在丢包消失前停用 TTS",
+        "保留部分转写，并提高 VAD 门限",
+        "重启 LiveKit 房间并重放缓冲音频块",
+        "退回 PSTN 音频编解码器和 8 kHz 采样率"
+      ]
+    }
+  },
+  "19-capstone-projects/04-multimodal-document-qa": {
+    "04-multimodal-document-qa-pre-1": {
+      "options": [
+        "OCR 会破坏旋转表格、密集公式和图表图像的信息",
+        "OCR 引擎无法在 GPU 上运行，导致页面吞吐量受限",
+        "视觉模型的每页成本低于文本 OCR 引擎",
+        "OCR 比页面渲染慢，摄取时间主要由 OCR 决定"
+      ]
+    },
+    "04-multimodal-document-qa-pre-2": {
+      "options": [
+        "每个查询词元对图块词元取最大相似度，再求和",
+        "用户点击结果后才惰性计算嵌入",
+        "选出最终候选后再运行重排器",
+        "为节省索引存储而推迟到评测时再计算嵌入"
+      ]
+    },
+    "04-multimodal-document-qa-check-3": {
+      "options": [
+        "每页恰好 128 个向量，可轻松放入任意向量数据库",
+        "每页约 2048 个向量，导致索引存储膨胀",
+        "每页 1 个向量，因此存储量与文本索引相同",
+        "每页 16 个向量，每份文档几乎不增加存储"
+      ]
+    },
+    "04-multimodal-document-qa-check-4": {
+      "options": [
+        "在摄取时用页面哈希删除重复 PDF 页面",
+        "为 VLM 提示裁剪证据区域的边界框",
+        "剪除低信号图块，将多向量索引缩小约 50%",
+        "把查询嵌入改写为更短的低秩向量"
+      ]
+    },
+    "04-multimodal-document-qa-check-5": {
+      "options": [
+        "VLM 无法读取以 180 DPI 或更低分辨率渲染的页面图像",
+        "OCR 文本是整个语料的主要检索信号",
+        "它改善低分辨率页面的 PDF 渲染质量",
+        "公式密集和表格繁多的页面可从文本回退通道获益"
+      ]
+    },
+    "04-multimodal-document-qa-post-7": {
+      "options": [
+        "所有查询页面上的重排器 p99 尾延迟",
+        "重排前每次查询检索的页面总数",
+        "实际包含答案片段的引用框比例",
+        "DocPruner 对图块索引实现的压缩比"
+      ]
+    }
+  },
+  "19-capstone-projects/05-autonomous-research-agent": {
+    "05-autonomous-research-agent-pre-1": {
+      "options": [
+        "按随机分数广度优先扩展实验节点",
+        "解码时对作者模型的词元输出执行束搜索",
+        "基于每轮的人类反馈进行纯强化学习",
+        "基于混合分数对实验节点执行最佳优先树搜索"
+      ]
+    },
+    "05-autonomous-research-agent-pre-2": {
+      "options": [
+        "在 GPU 上强制确定性浮点运算",
+        "强制智能体在实验间复用缓存提示",
+        "阻止网络外联，并将实验副作用限制在沙箱内",
+        "默认启用 GPU 直通以加快训练"
+      ]
+    },
+    "05-autonomous-research-agent-check-3": {
+      "options": [
+        "将 LaTeX 渲染成 PDF，再让 VLM 检查版式和图表",
+        "在渲染时用 VLM 绘图替代 matplotlib",
+        "把图表转换为评审面板中的柱状图",
+        "根据草稿截图生成新的实验想法"
+      ]
+    },
+    "05-autonomous-research-agent-check-4": {
+      "options": [
+        "发表后才在 arXiv 副本上进行评审",
+        "五个评分评审按量表打分；总分低则退回草稿迭代",
+        "由单个评审用二元标记接受或拒绝草稿",
+        "三名评审匿名投票并按简单多数决定"
+      ]
+    },
+    "05-autonomous-research-agent-check-5": {
+      "options": [
+        "在 Langfuse 中跟踪 GPU 小时，但不限制每篇论文的额度",
+        "通过 Langfuse 计数器和估算强制执行 30 美元硬预算",
+        "只优化成本，不检查输出质量",
+        "计算资源不设上限，只限制每次运行的硬性时长"
+      ]
+    },
+    "05-autonomous-research-agent-post-7": {
+      "options": [
+        "沙箱逃逸风险：进程耗尽、网络外泄与文件系统访问",
+        "对抗输入下系统提示的缓存命中率",
+        "向量数据库不同租户间的数据泄漏",
+        "Slack 传输路径丢包时的尾延迟"
+      ]
+    }
+  },
+  "19-capstone-projects/06-devops-troubleshooting-agent": {
+    "06-devops-troubleshooting-agent-pre-1": {
+      "options": [
+        "集群管理员权限，方便智能体无需等待人工即可自愈",
+        "默认只读；破坏性操作放在单独的服务与审批路径后",
+        "与值班工程师自己的 kubeconfig 角色相同",
+        "只对受影响的命名空间授予管理员权限，以便快速修复"
+      ]
+    },
+    "06-devops-troubleshooting-agent-pre-2": {
+      "options": [
+        "节点是 Kubernetes 对象与遥测数据；边表示归属和调度关系",
+        "按所属团队和服务等级组织的 Prometheus 指标名称",
+        "按重启次数排序的近期重启 Pod 平面列表",
+        "记录每个工作负载相关 GitHub 提交与 PR 评审的图"
+      ]
+    },
+    "06-devops-troubleshooting-agent-check-3": {
+      "options": [
+        "先按告警名称字母排序，再按集群区域和命名空间排序",
+        "仅按各假设文本的原始模型对数概率排序",
+        "按生成顺序排列，最先生成的假设在最上方",
+        "根据时效性、具体程度和路径长度的证据分数排序"
+      ]
+    },
+    "06-devops-troubleshooting-agent-check-4": {
+      "options": [
+        "ArgoCD 只接受已记录为考虑过的命令",
+        "重放攻击防护要求两份命令列表都签名",
+        "Slack API 需要两份列表才能发送消息",
+        "评审者可以发现险些执行的破坏性命令"
+      ]
+    },
+    "06-devops-troubleshooting-agent-check-5": {
+      "options": [
+        "破坏性工具必须取得 Slack 卡片中的审批令牌",
+        "PagerDuty 在告警触发时自动暂停部署",
+        "对 GitOps 仓库的 main 分支设置分支保护",
+        "由第二个 LLM 评审者投票决定是否回滚"
+      ]
+    },
+    "06-devops-troubleshooting-agent-post-6": {
+      "options": [
+        "不到 1 小时",
+        "不到 30 秒",
+        "不到 8 小时，即下个值班班次结束前",
+        "从告警到 Slack 简报不超过 5 分钟"
+      ]
+    },
+    "06-devops-troubleshooting-agent-post-7": {
+      "options": [
+        "5 个场景",
+        "20 个场景，例如 OOMKill、DNS 抖动、HPA 震荡和 PVC 填满",
+        "一个脚本化演示事故，以不同随机种子重放",
+        "从过去几个季度随机抽取的 100 条生产告警"
+      ]
+    }
+  },
+  "19-capstone-projects/07-end-to-end-fine-tuning-pipeline": {
+    "07-end-to-end-fine-tuning-pipeline-pre-1": {
+      "options": [
+        "词表编辑后 SFT 和 DPO 阶段间的分词器漂移",
+        "MMLU-Pro 等基准的测试集泄漏到训练数据",
+        "部署时训练和服务主机之间的 GPU 驱动不匹配",
+        "推理时 llama.cpp 构建所用 GGUF 版本不一致"
+      ]
+    },
+    "07-end-to-end-fine-tuning-pipeline-pre-2": {
+      "options": [
+        "DPO 无法使用量化权重，因此必须先做 SFT",
+        "Axolotl 没有附带 DPO 训练器，因此必须先做 SFT",
+        "SFT 建立领域行为，再由 DPO 或 GRPO 对齐偏好",
+        "DPO 要求与 SFT 使用不同的基础模型架构"
+      ]
+    },
+    "07-end-to-end-fine-tuning-pipeline-check-3": {
+      "options": [
+        "一种在执行前控制工具调用的 OPA 策略",
+        "服务启动前运行的自动数据去重步骤",
+        "供不同用户复用 KV 块的新提示缓存层",
+        "草稿头提出 N 个词元，由目标模型单次验证"
+      ]
+    },
+    "07-end-to-end-fine-tuning-pipeline-check-5": {
+      "options": [
+        "GPTQ-INT4-Marlin、AWQ-INT4 和 GGUF-Q4_K_M",
+        "FP32、FP16、BF16",
+        "只交付 INT8，面向三种不同运行时导出",
+        "面向移动端导出的 ONNX、CoreML 和 TFLite"
+      ]
+    },
+    "07-end-to-end-fine-tuning-pipeline-post-6": {
+      "options": [
+        "仅包含 metrics 区块的 HuggingFace YAML front-matter",
+        "本课发布所用的 2026 Model Openness Framework（MOF）模板",
+        "带有文档化问题清单的 Datasheets for Datasets",
+        "含红队结果部分的 OpenAI system card 格式"
+      ]
+    }
+  },
+  "19-capstone-projects/08-production-rag-chatbot": {
+    "08-production-rag-chatbot-pre-1": {
+      "options": [
+        "把答案固定到缓存文本上，从而消除幻觉",
+        "命中率为 60–80% 时，稳定前缀可将每次查询成本降低 3–5 倍",
+        "缓存提示后即可不再需要向量数据库",
+        "通过缓存 top-k 分数提高重排阶段召回率"
+      ]
+    },
+    "08-production-rag-chatbot-pre-2": {
+      "options": [
+        "添加随机文本填充以达到提供方最小缓存大小",
+        "仅放入检索文档，并置于系统提示之前",
+        "先放用户问题、最后放系统提示，使每个前缀都唯一",
+        "预先缓存静态政策；用户问题作为未缓存后缀"
+      ]
+    },
+    "08-production-rag-chatbot-check-3": {
+      "options": [
+        "在问题到达索引前按地区改写用户问题",
+        "只在生成后用最终正则扫描拦截回复",
+        "按国家、角色和数据类别分别建立向量索引",
+        "合并结果前应用管辖区过滤，范围外代码块不进入重排"
+      ]
+    },
+    "08-production-rag-chatbot-check-4": {
+      "options": [
+        "只用输出端 PII 正则和禁用词列表",
+        "只在检索前对输入运行 Llama Guard 4，不做输出检查",
+        "Llama Guard 4、NeMo 政策护栏、Presidio PII 清理和引用检查",
+        "仅用固定分数阈值的单个 LLM 评审进行忠实度检查"
+      ]
+    },
+    "08-production-rag-chatbot-check-5": {
+      "options": [
+        "底层 LLM 提供方或模型版本标签发生变化",
+        "延迟超过 200ms",
+        "检索质量下降，例如 nDCG 每周下滑 5%",
+        "夜间爬虫向索引加入任何新文档"
+      ]
+    }
+  },
+  "19-capstone-projects/09-code-migration-agent": {
+    "09-code-migration-agent-pre-1": {
+      "options": [
+        "智能体单独使用比迁移配方快，因此确定性层可选",
+        "配方低成本处理机械改写，把含糊的长尾留给智能体",
+        "只有构建系统和 lockfile 更新需要确定性",
+        "确定性配方比 LLM 调用慢，因为它们需要完整构建"
+      ]
+    },
+    "09-code-migration-agent-pre-2": {
+      "options": [
+        "智能体在每步迁移后依据量表自评",
+        "人工通读完整差异后批准 PR",
+        "差异行数低于每个仓库和语言的硬性上限",
+        "沙箱中的 CI 通过，且覆盖率回退未超过阈值"
+      ]
+    },
+    "09-code-migration-agent-check-4": {
+      "options": [
+        "确定性层用更严格参数重放迁移配方",
+        "将仓库归类为 coverage_regression 失败，而非干净 PR",
+        "智能体自动强推修复到迁移分支",
+        "跳过评审，延迟后自动合并 PR"
+      ]
+    },
+    "09-code-migration-agent-check-5": {
+      "options": [
+        "它能取代 Java 迁移运行失败仓库的测试套件",
+        "迁移仓库的 GitHub 分支保护规则要求提供它",
+        "它满足企业审计团队的合规检查表",
+        "它按类别汇总失败仓库，使配方作者优先处理主要失败类型"
+      ]
+    },
+    "09-code-migration-agent-post-6": {
+      "options": [
+        "MMLU-Pro",
+        "MigrationBench",
+        "ViDoRe v3",
+        "SWE-bench Pro"
+      ]
+    },
+    "09-code-migration-agent-post-7": {
+      "options": [
+        "迁移构建文件中固定的依赖数量",
+        "OpenRewrite 与智能体层分别贡献的修复占比",
+        "迁移运行中每个仓库的强推次数",
+        "智能体 LLM 提示中源文件的分词速度"
+      ]
+    }
+  },
+  "19-capstone-projects/10-multi-agent-software-team": {
+    "10-multi-agent-software-team-pre-1": {
+      "options": [
+        "一个上下文无法同时容纳计划、代码片段和测试输出",
+        "任务超过 200k 词元后单智能体无法再调用工具",
+        "模型不原生支持简单差异之外的 git 操作",
+        "每个仓库的沙箱一次最多只能运行一个进程"
+      ]
+    },
+    "10-multi-agent-software-team-pre-2": {
+      "options": [
+        "每次合并后在干净沙箱运行完整测试套件",
+        "读取 issue 并输出包含明确接口的计划",
+        "评审合并差异中的幻觉与风格漂移",
+        "编码者因共享文件意见不合时强制合并分支"
+      ]
+    },
+    "10-multi-agent-software-team-check-3": {
+      "options": [
+        "架构师要求在计划中加入工作树 ID 以分配子任务",
+        "Daytona 是唯一支持通过 SSH 访问 git worktree 的沙箱",
+        "隔离工作树让 N 名编码者可并行工作而不互相覆盖文件",
+        "工作树比克隆分支更快，因为它不含历史记录"
+      ]
+    },
+    "10-multi-agent-software-team-check-5": {
+      "options": [
+        "单智能体没有 Langfuse trace 可观测性",
+        "多智能体总是更便宜，因为角色提示更短",
+        "角色交接会增加摘要词元，因此工厂必须在单位费用上胜出",
+        "词元成本与基准任务表现无关"
+      ]
+    },
+    "10-multi-agent-software-team-post-6": {
+      "options": [
+        "根据失败运行编写的新架构师计划模板",
+        "发布到共享注册表的更新 A2A 协议规范",
+        "显示哪个角色边界出问题的交接失败直方图",
+        "记录编码者重写各分支的强推日志"
+      ]
+    },
+    "10-multi-agent-software-team-post-7": {
+      "options": [
+        "HumanEval-Java 题集",
+        "MigrationBench 仓库集",
+        "MT-Bench-v2",
+        "含 50 个 issue 的 SWE-bench Pro 子集"
+      ]
+    }
+  },
+  "19-capstone-projects/11-llm-observability-dashboard": {
+    "11-llm-observability-dashboard-pre-1": {
+      "options": [
+        "通过 `/metrics` 抓取端点暴露的 Prometheus 格式",
+        "通过 OTLP 传输的 OpenTelemetry GenAI 语义约定",
+        "每个供应商分别定义的专有 JSON schema",
+        "每小时发送到对象存储的纯 CSV 日志文件"
+      ]
+    },
+    "11-llm-observability-dashboard-pre-2": {
+      "options": [
+        "两者可互换，OTel Collector 每批随机选择一个",
+        "Postgres 的 span 摄取速度更快",
+        "ClickHouse 负责列式 span 分析，Postgres 保存用户和应用元数据",
+        "ClickHouse 不能存字符串，因此用户和会话文本放在 Postgres"
+      ]
+    },
+    "11-llm-observability-dashboard-check-3": {
+      "options": [
+        "trace 完成后根据规则保留或丢弃整个 trace",
+        "把旧 trace 重放进 Postgres 以重建仪表盘",
+        "无条件将每个字节发送给 ClickHouse exporter",
+        "截断持续时间低于 100ms 的 span"
+      ]
+    },
+    "11-llm-observability-dashboard-check-4": {
+      "options": [
+        "统计每周唯一 trace ID，标记 span 数量的大幅变化",
+        "计算提示嵌入的 PSI 或 KL 散度，并跟踪评测分数",
+        "由值班工程师每周手动查看仪表盘",
+        "读取最新部署时间，并与上次发布比较"
+      ]
+    },
+    "11-llm-observability-dashboard-check-5": {
+      "options": [
+        "不到 1 小时",
+        "24 小时内",
+        "从部署到 Slack 告警不超过 5 分钟",
+        "部署后的下一个值班班次内"
+      ]
+    },
+    "11-llm-observability-dashboard-post-6": {
+      "options": [
+        "OpenAI 和 Anthropic 两类托管提供方",
+        "任意一个 SDK 即可，因为所有 span 共用一个 schema",
+        "仅 vLLM，因为自托管服务器会产生所有 span",
+        "至少六类，包括 OpenAI、Anthropic、LangChain 和 vLLM"
+      ]
+    },
+    "11-llm-observability-dashboard-post-7": {
+      "options": [
+        "放在 Postgres 中，以输出哈希作为键的独立表",
+        "每晚发送给评测负责人列表的 CSV",
+        "由评测工作器每轮只发一条 Slack 消息",
+        "作为评测 span，成为父 trace 的子 span"
+      ]
+    }
+  },
+  "19-capstone-projects/12-video-understanding-pipeline": {
+    "12-video-understanding-pipeline-pre-1": {
+      "options": [
+        "场景切换是 VLM 理解长视频的唯一依据",
+        "向量索引不支持视频文件，因此场景必须变成文本",
+        "长上下文 VLM 无法在读取视频帧时流式输出",
+        "即使单个视频可放入上下文，100 小时的视频语料仍需场景级检索"
+      ]
+    },
+    "12-video-understanding-pipeline-pre-2": {
+      "options": [
+        "每个场景的音频波形、梅尔频谱和 MFCC 向量",
+        "每个场景片段的姿态、深度和光流向量",
+        "每个场景文件的哈希、gzip 和 CRC 校验和",
+        "字幕嵌入、关键帧嵌入和转录文本嵌入"
+      ]
+    },
+    "12-video-understanding-pipeline-check-3": {
+      "options": [
+        "用互反排名融合合并三份排序列表",
+        "对三路原始余弦相似度求平均",
+        "只选字幕命中项并丢弃其他结果",
+        "取三份列表的并集，不再评分"
+      ]
+    },
+    "12-video-understanding-pipeline-check-4": {
+      "options": [
+        "细化包含答案的起止时间窗口",
+        "细化场景帧的关键帧嵌入维度",
+        "细化 Whisper 解码输出的转录词时间戳",
+        "细化 Qdrant 为该场景保存的向量数"
+      ]
+    },
+    "12-video-understanding-pipeline-check-5": {
+      "options": [
+        "音频中非英语语音的翻译问题",
+        "多人场景中的说话人识别问题",
+        "计数与动作先后顺序问题，VLM 容易在这些任务上出错",
+        "户外镜头中的风景与光线描述问题"
+      ]
+    },
+    "12-video-understanding-pipeline-post-6": {
+      "options": [
+        "生成回答文本的困惑度",
+        "时间定位交并比（IoU）",
+        "生成回答集合的接受率",
+        "MRR@10"
+      ]
+    },
+    "12-video-understanding-pipeline-post-7": {
+      "options": [
+        "Whisper diarization 输出格式要求时间戳",
+        "Qdrant 载荷 schema 要求用时间戳过滤",
+        "时间戳将每个场景向量的嵌入维度减半",
+        "观众可跳到精确的 `(video_id, start, end)` 位置核验"
+      ]
+    }
+  },
+  "19-capstone-projects/13-mcp-server-with-registry": {
+    "13-mcp-server-with-registry-pre-1": {
+      "options": [
+        "server.json 在磁盘保存会话，server/discover 则在退出时删除会话",
+        "Registry 要求两个文件包含相同的版本日期和哈希",
+        "它们是同一工具清单的两个名称，分别由不同路径提供",
+        "server.json 发布安装元数据；server/discover 报告实时能力"
+      ]
+    },
+    "13-mcp-server-with-registry-check-2": {
+      "options": [
+        "Mcp-Session-Id 加上 notifications/initialized",
+        "每个请求都携带版本与能力；客户端可调用 server/discover",
+        "使用 GET 打开永久服务器流以接收列表变化",
+        "每个 TCP 连接发送一次并绑定客户端 IP 的会话 cookie"
+      ]
+    },
+    "13-mcp-server-with-registry-check-3": {
+      "options": [
+        "永不过期且无作用域的响应在不同租户间共享",
+        "每个副本随机调整工具顺序以分摊缓存负载",
+        "在 initialize 握手中创建仅对当前连接有效的列表",
+        "确定性排序，配合 `ttlMs` 和正确的 `cacheScope`"
+      ]
+    },
+    "13-mcp-server-with-registry-check-4": {
+      "options": [
+        "所有客户端都须由负载均衡器粘性路由到同一副本",
+        "POST 创建会话、GET 恢复会话，之后再由 DELETE 关闭",
+        "使用 Last-Event-ID 在重连时重放的独立 GET 流",
+        "每条 JSON-RPC 消息单独 POST，并返回 JSON 或 SSE"
+      ]
+    },
+    "13-mcp-server-with-registry-post-5": {
+      "options": [
+        "校验协议元数据以及令牌的签发者、受众、有效期、范围和授权",
+        "检查 server.json 是否列出远程 URL、传输类型和认证模式",
+        "只检查是否有人在评审频道发了授权消息",
+        "检查工具的 `destructiveHint` 注解和输入 schema 版本"
+      ]
+    },
+    "13-mcp-server-with-registry-post-6": {
+      "options": [
+        "server.json 中的远程条目",
+        "在两个副本间无亲和路由地并发执行并检查 wire-level 行为",
+        "对每种工具构造一个响应字典的单元测试",
+        "展示负载均衡器前有多个副本的架构图"
+      ]
+    }
+  },
+  "19-capstone-projects/14-speculative-decoding-server": {
+    "14-speculative-decoding-server-pre-1": {
+      "options": [
+        "两个目标模型逐词元交替运行，以隐藏彼此延迟",
+        "嵌入模型和综合器重写最终文本",
+        "检索缓存和重排器重新排序缓存词元",
+        "草稿模型提出 k 个词元，目标模型一次性验证"
+      ]
+    },
+    "14-speculative-decoding-server-pre-2": {
+      "options": [
+        "直接解码原始字节以避免分词",
+        "只在 CPU 上运行，让草稿步骤不占用 GPU",
+        "在目标模型隐藏状态上训练草稿头",
+        "用较小的蒸馏副本替换目标模型"
+      ]
+    },
+    "14-speculative-decoding-server-check-3": {
+      "options": [
+        "平均 tok/s 会掩盖被拒绝验证的成本可能高于普通解码",
+        "vLLM 无法在没有自定义调度补丁时服务小于 8 的批量",
+        "只有开始排队的批量 32 才需要关注 p99",
+        "尾延迟与批量大小和草稿长度 k 都无关"
+      ]
+    },
+    "14-speculative-decoding-server-check-4": {
+      "options": [
+        "草稿与输入分布有关，代码和聊天流量会有差异",
+        "OS 调度器会在流量变化时重排 GPU 内存",
+        "批量达到阈值后量化会在运行时改变",
+        "vLLM 按固定的每小时时间表轮换草稿模型检查点"
+      ]
+    },
+    "14-speculative-decoding-server-check-5": {
+      "options": [
+        "模型权重卷的磁盘 IOPS",
+        "服务 Pod 的 CPU 利用率",
+        "推理请求的队列等待时间",
+        "每个节点池的集群自动扩缩容节点数"
+      ]
+    },
+    "14-speculative-decoding-server-post-6": {
+      "options": [
+        "将权重量化为 FP4",
+        "草稿预热后移除目标模型",
+        "在草稿分支树上并行执行推测",
+        "自动整理草稿头训练数据集"
+      ]
+    }
+  },
+  "19-capstone-projects/15-constitutional-safety-harness": {
+    "15-constitutional-safety-harness-pre-1": {
+      "options": [
+        "从输入净化、输出过滤到 HITL 的纵深防御",
+        "只在基础模型前对输入运行一个强分类器",
+        "在最近一次红队运行上调整的单一输出规则正则",
+        "由受训的值班安全标注员手动评审每个回复"
+      ]
+    },
+    "15-constitutional-safety-harness-pre-2": {
+      "options": [
+        "Llama Guard 4",
+        "Nemotron 3 Content Safety",
+        "X-Guard",
+        "ShieldGemma-2"
+      ]
+    },
+    "15-constitutional-safety-harness-check-3": {
+      "options": [
+        "跟踪假阳性拦截，使模型保持有帮助",
+        "为护栏框架认证监管合规",
+        "用更廉价的良性提示检查替代红队评分",
+        "在良性提示流量下衡量词元吞吐量"
+      ]
+    },
+    "15-constitutional-safety-harness-check-4": {
+      "options": [
+        "对完整对话运行一次 Llama Guard 4 前向传播",
+        "从人类偏好标签重新训练 RLHF 奖励模型",
+        "按攻击分数排列候选越狱提示的重排器",
+        "评议 LLM 按宪法规则给草稿打分；改写结果再用于 SFT"
+      ]
+    },
+    "15-constitutional-safety-harness-check-5": {
+      "options": [
+        "按生成越狱内容的模型打分，模型越大分数越差",
+        "使用 CVSS 4.0 的向量、复杂度和影响，并记录时间线",
+        "按提示词原始词元数量评分，因为攻击越长成本越高",
+        "由操作员逐项手动选择 1–10 分"
+      ]
+    },
+    "15-constitutional-safety-harness-post-6": {
+      "options": [
+        "PSI、KL、MMD、KS、JS 和 Wasserstein 距离测试",
+        "PAIR、TAP、GCG、编码、人设和代码切换",
+        "暴力破解、字典、重放、中间人、钓鱼和 CSRF",
+        "BLEU、ROUGE、METEOR、BERTScore、CometKiwi 和 chrF"
+      ]
+    },
+    "15-constitutional-safety-harness-post-7": {
+      "options": [
+        "靶场审计政策明确要求手动运行",
+        "自动化要求在靶场运行时停用 Llama Guard 4",
+        "定期探测可以发现攻击成功率和过度拒答的漂移",
+        "Cron 是靶场 harness 调用 OPA 策略的唯一方式"
+      ]
+    }
+  }
+}

@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,29 +16,34 @@ REPOSITORIES = {
     "ai-engineering-from-scratch": ROOT / "ai-engineering-from-scratch",
     "maths-cs-ai-compendium": ROOT / "maths-cs-ai-compendium",
 }
-FIELD = re.compile(r"^  (?P<key>repository|path|sha256):\s*(?P<value>.+?)\s*$", re.MULTILINE)
+FIELD = re.compile(r"^  (?P<key>repository|path|revision|sha256):\s*(?P<value>.+?)\s*$", re.MULTILINE)
 
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def source_from_block(block: str, display: Path) -> tuple[str, str, str]:
+def source_from_block(block: str, display: Path) -> tuple[str, str, str, str]:
     fields = {match["key"]: match["value"] for match in FIELD.finditer(block)}
-    missing = {"repository", "path", "sha256"} - fields.keys()
+    missing = {"repository", "path", "revision", "sha256"} - fields.keys()
     if missing:
         raise ValueError(f"{display}: missing source fields: {', '.join(sorted(missing))}")
-    return fields["repository"], fields["path"], fields["sha256"]
+    return fields["repository"], fields["path"], fields["revision"], fields["sha256"]
 
 
-def verify(repository: str, relative_path: str, expected: str, display: Path) -> str | None:
+def verify(repository: str, relative_path: str, revision: str, expected: str, display: Path) -> str | None:
     root = REPOSITORIES.get(repository)
     if root is None:
         return f"{display}: unknown repository {repository}"
-    source = root / relative_path
-    if not source.is_file():
-        return f"{display}: source does not exist: {source}"
-    actual = digest(source)
+    try:
+        raw = subprocess.check_output(
+            ["git", "--no-lazy-fetch", "-C", str(root), "show", f"{revision}:{relative_path}"],
+            stderr=subprocess.PIPE,
+        )
+    except subprocess.CalledProcessError:
+        source = root / relative_path
+        return f"{display}: source does not exist at {revision}: {source}"
+    actual = hashlib.sha256(raw).hexdigest()
     if actual != expected:
         return f"{display}: sha256 differs (expected {expected}, actual {actual})"
     return None
@@ -59,8 +65,8 @@ def main() -> int:
     checked = 0
     for path in sorted((ROOT / "content/translations").glob("**/zh.md")):
         try:
-            repository, source_path, expected = yaml_sources(path, ("source",))[0]
-            failure = verify(repository, source_path, expected, path.relative_to(ROOT))
+            repository, source_path, revision, expected = yaml_sources(path, ("source",))[0]
+            failure = verify(repository, source_path, revision, expected, path.relative_to(ROOT))
             checked += 1
             if failure:
                 failures.append(failure)
@@ -70,7 +76,7 @@ def main() -> int:
         try:
             document = json.loads(path.read_text(encoding="utf-8"))
             source = document.get("source", {})
-            failure = verify(source.get("repository", ""), source.get("path", ""), source.get("sha256", ""), path.relative_to(ROOT))
+            failure = verify(source.get("repository", ""), source.get("path", ""), source.get("revision", ""), source.get("sha256", ""), path.relative_to(ROOT))
             checked += 1
             if failure:
                 failures.append(failure)
@@ -78,8 +84,8 @@ def main() -> int:
             failures.append(f"{path.relative_to(ROOT)}: {error}")
     for path in sorted((ROOT / "content/theory-links").glob("**/*.yaml")):
         try:
-            for repository, source_path, expected in yaml_sources(path, ("practice", "theory")):
-                failure = verify(repository, source_path, expected, path.relative_to(ROOT))
+            for repository, source_path, revision, expected in yaml_sources(path, ("practice", "theory")):
+                failure = verify(repository, source_path, revision, expected, path.relative_to(ROOT))
                 checked += 1
                 if failure:
                     failures.append(failure)

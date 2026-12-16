@@ -4,14 +4,14 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/49-lm-eval-harness/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: bc5b43d92d7f0eda4a3340eb902e9eb641998e6645ed2d9a640ab45a8a6fdfd9
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 1304bc1f27e08b7e5c47092b82dd1afe7d5f0066cc3a3a70860f5043f9135358
 status: reviewed
 ---
 
 # 语言模型评测框架
 
-> 无法定义任务的高分模型，可能只是偶然答对。评测框架把任务定义、指标、运行器和排行榜组成一个短小且可替换的整体。
+> 语言模型评测框架（LM evaluation harness）是在固定任务集上运行模型并报告可比得分的代码，将任务定义、指标、运行器和排行榜组成一个短小且可替换的整体。本课从零构建一个小型 LM 评测框架，其结构与 EleutherAI 的 lm-evaluation-harness 相同。模型在一个你无法定义的任务上表现出色，可能只是偶然答对。
 
 **类型：** 构建
 **语言：** Python

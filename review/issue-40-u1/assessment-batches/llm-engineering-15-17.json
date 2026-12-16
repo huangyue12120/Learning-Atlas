@@ -1,0 +1,69 @@
+{
+  "11-llm-engineering/15-prompt-caching": {
+    "prompt-caching-11-1": {
+      "options": ["优惠 25%", "优惠 90%", "优惠 75%", "优惠 50%"],
+      "explanation": "按本课使用的价格假设，缓存读取按基础输入价格的 10% 计费，即优惠 90%。编者注：这只指命中缓存的输入部分，不是整次请求、输出或所有模型的统一折扣；价格、模型资格与缓存条件须按部署时的服务条款核对。"
+    },
+    "prompt-caching-11-2": {
+      "options": ["Anthropic 会以请求校验错误明确拒绝缓存块中的时间戳", "时间戳会让分词器混乱，每次把数字拆成不稳定的词元片段", "时间戳比静态文本消耗更多词元，使缓存块保留成本过高", "缓存命中依赖完全相同的前缀，变化的时间戳会破坏它之后的匹配"],
+      "explanation": "将变化内容放在可复用静态前缀之后，才能保留此前缀的缓存机会。编者注：这里的逐字节相同是本课的工程简写；实际匹配受模型、序列化、块边界、最小长度及服务端策略影响。时间戳变化不会使它之前的所有前缀一律失效，也不能仅靠调整布局保证命中。"
+    },
+    "prompt-caching-11-3": {
+      "options": ["按项目切换一个 system 级开关", "自动进行前缀匹配，无须显式创建缓存对象或标记", "创建并引用 CachedContent API 对象", "显式添加 cache_control 标记"],
+      "explanation": "本课把 OpenAI 的自动前缀匹配与显式创建缓存对象、添加缓存标记的接口作比较。编者注：无需显式标记不等于完全没有可配置项，也不保证任何长度、模型或请求都命中；保留时间、路由选项与折扣以实际支持的接口版本为准。"
+    },
+    "prompt-caching-11-4": {
+      "options": ["写入溢价的 4 倍", "写入溢价的 2 倍", "无写入溢价", "相同"],
+      "explanation": "编者注：冻结源将第 2 项设为答案，但正文的成本说法自相矛盾，不能据此确认为正确。按正文另一处的 5 分钟写入总价 1.25B、1 小时总价 2B，溢价分别为 0.25B 和 1B，后者是前者的 4 倍，总写入价则是 1.6 倍；并非“溢价 2 倍”。本候选保留 target 索引仅用于追溯，此题属于发布阻断项，须澄清价格假设及溢价定义后单独处理，不自动改答案。"
+    },
+    "prompt-caching-11-5": {
+      "options": ["5 次", "10 次", "1 次", "2 次"],
+      "explanation": "编者注：冻结源答案为 2 次复用，但按本课 25% 写入溢价和读取价 0.1B 的假设，一次写入加一次读取只需 1.25B+0.1B=1.35B，低于两次普通输入的 2B，因此仅需 1 次成功复用就已回本。2 是包括首次写入在内的总请求数，不是复用次数。本候选不擅改 target 索引；此题须在发布前纠正或明确题意，未命中、过期重写及其他费用另算。"
+    }
+  },
+  "11-llm-engineering/16-langgraph-state-machines": {
+    "langgraph-state-machines-11-1": {
+      "options": ["写入磁盘检查点时用 gzip 压缩消息列表", "允许模型词元增量随生成流式传给客户端", "在每个节点前把普通字典转换为 LangChain 消息对象", "没有该 reducer，节点更新会覆盖列表，而不是合并追加"],
+      "explanation": "本课用 add_messages reducer 合并消息更新；没有 reducer 时，新列表会替换旧字段值。编者注：add_messages 不是无条件追加，同 ID 消息可更新已有项；它也支持消息格式转换，所以第 3 项描述了相关能力，但不是保存历史而非覆盖的主要原因。本题措辞需按此目的理解，不能把 reducer 当作只追加的日志或持久化机制。"
+    },
+    "langgraph-state-machines-11-2": {
+      "options": ["interrupt_before 在工具运行前暂停；interrupt_after 在工具运行后暂停", "interrupt_before 先在沙箱运行工具；interrupt_after 在生产运行", "没有区别，两者是已编译图执行循环中同一暂停钩子的别名", "interrupt_before 用于单元测试；interrupt_after 用于生产运行"],
+      "explanation": "暂停点分别位于 tools 节点执行前、后。编者注：执行后的暂停无法阻止已经发生的副作用；静态断点不等于审批系统。人工审批还需持久检查点、调用身份与参数校验，并核对所用版本的动态 interrupt 语义和恢复时重执行边界。"
+    },
+    "langgraph-state-machines-11-3": {
+      "options": ["在配置中设 graph.rewind = True，再以相同 thread_id 和输入调用", "调用 graph.reset(thread_id)，再调用 graph.invoke(new_input, config)", "删除磁盘检查点目录，再用相同 thread_id 和输入调用", "配置历史 checkpoint_id 后调用图；None 从那里重放，新输入从那里分支"],
+      "explanation": "本课通过 thread_id 与 checkpoint_id 选择历史检查点，再重放或以新输入探索后续分支。编者注：新输入按该状态字段的 reducer 合并，并非所有字段都追加；重放可能再次执行模型和工具调用，不会撤销外部已发生的操作。不能把时间旅行当成事务回滚，需核对保存器和版本的恢复规则。"
+    },
+    "langgraph-state-machines-11-4": {
+      "question": "在本课由 agent、tools、条件路由及返回 agent 的静态边组成的 ReAct 图中，条件边从哪里出发？",
+      "options": ["从 START 出发，按输入文本长度路由到 agent 或 END", "从 tools 返回 agent，按工具输出是否为空路由", "没有条件边；循环中的两条边都是静态无条件边", "从 agent 出发；最后消息有 tool_calls 则进入 tools，否则到 END"],
+      "explanation": "agent 输出后检查 tool_calls，决定执行工具还是结束；工具执行后沿静态边返回 agent。编者注：上游把节点、边混称为“四节点”；此例的操作节点为 agent 和 tools，条件边本身不是节点。生产循环还须设置步数、预算与权限边界，不能只靠模型停止调用。"
+    },
+    "langgraph-state-machines-11-5": {
+      "options": ["在独立进程调用节点，使其与主图状态隔离", "等计时器到期才执行节点，期间延迟其余图运行", "节点失败后按指数退避重试", "动态分派目标节点的 N 次并行运行，并用状态 reducer 汇合输出"],
+      "explanation": "Send 可表达 map-reduce 式动态扇出，为每个分支提供状态，再经指定 reducer 汇总结果。编者注：它不是进程隔离或自动重试原语；结果合并、并发上限、错误处理和副作用去重仍需显式设计。"
+    }
+  },
+  "11-llm-engineering/17-agent-framework-tradeoffs": {
+    "agent-framework-tradeoffs-11-1": {
+      "options": ["LangGraph", "Agno", "AutoGen", "CrewAI"],
+      "explanation": "在本课的比较框架中，LangGraph 的状态图、检查点、人工中断和并行分支适合该工作流。编者注：这不是排他性的框架能力排名；崩溃恢复还依赖持久保存器、幂等操作与正确部署，使用框架不会自动保证恢复无副作用。"
+    },
+    "agent-framework-tradeoffs-11-2": {
+      "options": ["每轮额外调用规划 LLM 选择下一步，增加提示和生成词元", "在每个任务提示外为 crew 的每个 agent 复制工具列表", "每轮把整个对话历史发给独立的验证模型", "并行预取下一节点以降低延迟，并丢弃未使用结果"],
+      "explanation": "本题假设每轮用独立的规划模型调用替代代码中的显式路由，因此有额外输入输出词元开销。编者注：并非所有 LLM 路由都要单独调用，路由也可与已有模型响应合并；成本应按实际调用路径测量，不能无条件称每轮都更贵。"
+    },
+    "agent-framework-tradeoffs-11-3": {
+      "options": ["LangGraph 的带条件边 StateGraph", "AutoGen 的 GroupChat / ConversableAgent 对话抽象", "CrewAI 的带 manager agent 顺序 Crew", "Agno 的附工具列表单 Agent"],
+      "explanation": "本课用 AutoGen 的多 agent 对话抽象说明 proposer–critic 协作。编者注：这些名称属于课程采用的接口版本，不是所有版本的统一 API；其他框架也可实现该模式，多 agent 一致也不等于审查结论正确。"
+    },
+    "agent-framework-tradeoffs-11-4": {
+      "options": ["Agno", "CrewAI", "AutoGen", "LangGraph"],
+      "explanation": "本课将 Agno 的 Agent 存储配置作为会话与记忆持久化的示例。编者注：具体数据库驱动、参数名与支持状态随版本变化；列出驱动不表示它们具备相同事务、并发、授权或恢复能力，部署前须核对实际版本。"
+    },
+    "agent-framework-tradeoffs-11-5": {
+      "options": ["AutoGen GroupChat：让两个 agent 争论直到得到最佳摘要", "普通 Python 配合提供方 SDK；简单管道无须框架", "CrewAI 的 researcher 与 summarizer 角色；用角色划分管道", "LangGraph StateGraph：即使只有两次调用，也总须框架才能可靠"],
+      "explanation": "在没有复杂状态、并行和审批需求的题设下，普通 Python 可清晰表达获取文本、生成摘要两步。编者注：无框架不等于必然最快或最可靠；仍需超时、失败处理、隐私边界及测试，也可因已有系统约束选择框架。"
+    }
+  }
+}

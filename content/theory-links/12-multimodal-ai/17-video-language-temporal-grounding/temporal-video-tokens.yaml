@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/12-multimodal-ai/17-video-language-temporal-grounding/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 94b3638242d6c0cc1ecf167095ab6dc3a685d6aa62fba4e889bc89f6fed512d6
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "若采样间隔大于一个短动作的持续时间，temporal grounding 最可能丢失什么信息？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/03. image and video tokenisation.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: d36271e5fb3af4873c60838206b32911f6e02667ede19b85f0ae1c2887cf5ef5
+  path: chapter 13 - multimodal learning/03. image and video tokenisation.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 44837ee9bfbdc3d50492139129f45fcf3527ea8a84949c871e11b04690d93380
   anchor:
     heading: Video Tokenisation
     slug: video-tokenisation

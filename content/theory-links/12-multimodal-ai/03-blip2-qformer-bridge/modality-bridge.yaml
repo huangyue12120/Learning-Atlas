@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/12-multimodal-ai/03-blip2-qformer-bridge/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 4645fe0977b9dbf354a918bae32d0240beb2f90951c99fa1cf2870f2d48b726a
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "当图像图块数量增加但查询数量不变时，送入语言模型的桥接词元长度是否必然增加？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/02. vision language models.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: c32dba5a1c73fecb1fc8305df2a3539ed0ee89a1cbf1a27cce0d8bda015c8f71
+  path: chapter 13 - multimodal learning/02. vision language models.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: f76a84d97b92082e0f32974941ab22af4f3a37e9abc5d93dbe6314466e05585b
   anchor:
     heading: The Visual Token Pipeline
     slug: the-visual-token-pipeline

@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/01-math-foundations/21-graph-theory/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 15e51474d311beb51cbda6d860b9b14ec3e83ea6d244fc2bcc5521d6dc9b5b7b
   anchor:
     heading: The Graph Laplacian
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 02 - matrices/05. decompositions.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 6a27913c7cbf413e47e530aa26e0208eeef8da682a434931882104e14c34368e
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: a43e9d726c104477ebe795833393a758e2f2000bb8891b46d31e9a71c0cff181
   anchor:
     heading: Matrix Decompositions
     slug: matrix-decompositions

@@ -4,8 +4,8 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/18-ethics-safety-alignment/28-alignment-research-ecosystem/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: eb6098c1bbb264acf247c0a2b6aabf704e54fcb2e9b932712aab9839da2b02dd
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 579a58c04382da772b8e8d07fb510825c7d1c67a3ae09b24f817cad0c24263bb
 status: reviewed
 ---
 
@@ -73,7 +73,7 @@ status: reviewed
 
 ### 流程
 
-MATS 培养研究者。毕业生进入 Anthropic、DeepMind、OpenAI（实验室安全团队），或 Redwood、Apollo、METR、Eleos（外部评估机构）。外部评估者与实验室以及英国 AISI / CAISI 合作。发表成果再反馈给 MATS，为下一届队列提供基础。
+MATS 培养研究者。毕业生进入 Anthropic、DeepMind、OpenAI（实验室安全团队），或 Redwood、Apollo、METR、Eleos（外部评估机构）。外部评估者与实验室以及英国 AISI / CAISSI（原 CAISI）合作。发表成果再反馈给 MATS，为下一届队列提供基础。
 
 ### 这一层为何重要
 

@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/04. edge inference.md
+  path: chapter 20 - AI inference/04. edge inference.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: f32813ef8142c3e5f8b99576ed24f1d8f4fb5e0626b4456f16e22d4a4cce37da
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 53b3f131c6c1fa27e28bcf024d4f156a4f8b530abbf17d4f6d9bcf6fd3d9cd50
 status: reviewed
 ---
 # 端侧推理
@@ -14,7 +14,7 @@ status: reviewed
 
 - 云端推理需要网络连接，网络往返延迟在一些设置下约为 50–200 ms，也会产生服务费用，并可能把用户数据发送到第三方服务器。端侧推理可让请求在本地处理，减少网络往返和云端调用；是否完全离线、是否产生边际费用，以及是否保护隐私，取决于应用的数据流、设备能耗和云端回退设置。
 - 端侧设备的计算能力、内存和功耗预算通常比数据中心 GPU 小得多。要在这些限制内运行模型，往往需要同时优化模型、编译过程和运行时。
-- **Cactus**（[github.com/cactus-compute/cactus](https://github.com/cactus-compute/cactus)）是面向手机和可穿戴设备的 AI 引擎。项目介绍了 ARM SIMD 自定义内核（第 16 章）、KV cache 量化（第 17 章第 1 篇）、分块预填充、Apple 和 Qualcomm 芯片上的 NPU 推理、零拷贝内存映射，以及设备能力不足时回退到云端等做法。项目报告称，在特定配置下，零拷贝映射可将 RAM 占用降至约十分之一；实际结果取决于内存统计口径和工作负载。它支持多模态推理，并为 iOS、Android、macOS 和嵌入式 Linux 提供 Swift、Kotlin、Python、Flutter、React Native 和 Rust SDK。项目文档还报告，在特定配置下，1.2B INT4 模型可在 M4 Pro 上达到每秒约 100 个解码词元，在 iPhone 17 Pro 上达到约 48 个；这些数字取决于模型版本、上下文和测试方法，不代表普遍性能。
+- **Cactus**（[github.com/cactus-compute/cactus](https://github.com/cactus-compute/cactus)）是面向手机和可穿戴设备的 AI 引擎。项目介绍了 ARM SIMD 自定义内核（第 16 章第 06 篇；编者注：原文引用第 19 章，ARM 专题实际位于第 16 章）、KV cache 量化（第 20 章第 1 篇）、分块预填充、Apple 和 Qualcomm 芯片上的 NPU 推理、零拷贝内存映射，以及设备能力不足时回退到云端等做法。项目报告称，在特定配置下，零拷贝映射可将 RAM 占用降至约十分之一；实际结果取决于内存统计口径和工作负载。它支持多模态推理，并为 iOS、Android、macOS 和嵌入式 Linux 提供 Swift、Kotlin、Python、Flutter、React Native 和 Rust SDK。项目文档还报告，在特定配置下，1.2B INT4 模型可在 M4 Pro 上达到每秒约 100 个解码词元，在 iPhone 17 Pro 上达到约 48 个；这些数字取决于模型版本、上下文和测试方法，不代表普遍性能。
 
 ## 端侧设备约束
 
@@ -49,7 +49,7 @@ status: reviewed
 - **TensorFlow Lite（TFLite）**：Google 的端侧推理运行时，支持 ARM CPU 和部分 Android 加速后端，提供 INT8 和 FP16 等格式，常用于 Android 部署。精简构建的运行库可约为 1 MB；二进制大小、可用委托后端和算子覆盖范围取决于构建配置，部署时应确认设备和版本支持。
 - **Core ML**：Apple 平台的模型运行时，可把受支持的算子分配给 Neural Engine、GPU 或 CPU。模型可使用 `coremltools` 转换；实际设备选择和性能依模型结构、系统版本及硬件而异。
 - **ExecuTorch**：Meta 的设备端 PyTorch 运行时，支持提前编译和把算子委托给硬件加速器，是 PyTorch Mobile 后续发展的设备端方案之一。
-- **TensorRT**：NVIDIA GPU 推理优化运行时（第 15 章），可融合层、选择内核并应用量化等优化。相对 PyTorch eager mode 的 2–5 倍加速是特定基准结果，不是所有模型和 GPU 的固定收益。
+- **TensorRT**：NVIDIA GPU 推理优化运行时（第 18 章），可融合层、选择内核并应用量化等优化。相对 PyTorch eager mode 的 2–5 倍加速是特定基准结果，不是所有模型和 GPU 的固定收益。
 - **llama.cpp**：用于 LLM 推理的 C/C++ 项目，支持 GGUF 量化格式（如 Q4、Q5、Q8）以及 CPU（AVX/NEON）、Apple Metal、CUDA 和 Vulkan 等后端，常用于消费级硬件部署。
 
 ## 编译器栈
@@ -69,21 +69,21 @@ PyTorch 模型
 硬件专用 IR
     ↓ 后端优化
         - 分块与循环排序（改善缓存访问模式）
-        - 向量化（SIMD，第 16 章）
+        - 向量化（SIMD，第 16 章第 06–07 篇；编者注：原文改为第 19 章，但指令集专题已迁至第 16 章）
         - 内存规划（复用缓冲区，降低峰值内存）
         - 内核选择（为每个算子选择实现）
     ↓ 代码生成
 机器码 / NPU 指令
 ```
 
-- **算子融合**可能带来显著收益。一个 Transformer 块通常包含矩阵乘法、加法、层归一化和 softmax 等操作。若每个操作都把结果写回内存、再由下个操作读入，会增加数据搬运；融合内核可以减少中间读写，在部分场景下提高速度。原文提到的 2–5 倍是依赖实现和硬件的示例，不是普遍加速比（见第 16 章的屋顶线模型）。
+- **算子融合**可能带来显著收益。一个 Transformer 块通常包含矩阵乘法、加法、层归一化和 softmax 等操作。若每个操作都把结果写回内存、再由下个操作读入，会增加数据搬运；融合内核可以减少中间读写，在部分场景下提高速度。原文提到的 2–5 倍是依赖实现和硬件的示例，不是普遍加速比（见第 19 章的屋顶线模型）。
 - **内存规划**：编译器分析张量的生命周期，让不同时存活的张量复用内存缓冲区。若许多中间张量的生命周期不重叠，峰值占用可远小于它们大小的总和；具体收益取决于计算图和运行时。
 
 ## 硬件目标
 
 ### 移动 GPU
 
-- **Qualcomm Adreno**（Android）：支持 OpenCL、Vulkan Compute（第 16 章）及 Qualcomm 的 SNPE 等后端。不同型号可能有约 256–1024 个 ALU，并支持 FP16、INT8 等格式；具体数量和能力依芯片而异。
+- **Qualcomm Adreno**（Android）：支持 OpenCL、Vulkan Compute（第 19 章）及 Qualcomm 的 SNPE 等后端。不同型号可能有约 256–1024 个 ALU，并支持 FP16、INT8 等格式；具体数量和能力依芯片而异。
 - **ARM Mali**（Android）：支持 OpenCL 和 Vulkan。其常见 GPU 架构采用基于图块的渲染与计算方式，最优内存访问模式不同于桌面 GPU；具体行为取决于型号和驱动。
 - **Apple GPU**（iOS/macOS）：通过 Metal 使用。统一内存减少显式 CPU/GPU 数据复制，但不消除内存带宽、同步和布局转换成本。Metal Performance Shaders（MPS）提供优化后的机器学习算子。
 
@@ -138,6 +138,44 @@ PyTorch 模型
 
 1. 模拟模型压缩流程：从 FP32 模型开始，模拟蒸馏、剪枝和量化，并记录每一步的模型大小。示例用固定比例代替真实训练和剪枝，不预测精度变化；70B × 0.15 得到 10.5B 参数，与上方流程图的 7B 示例不同，两者都是假设值。
 
+**PyTorch**
+
+```python
+import torch
+
+def compression_pipeline(original_params_M, original_bits=32):
+    orig_mb = original_params_M * 1e6 * original_bits / 8 / 1e6
+    print(f"Original: {original_params_M}M params, {original_bits}-bit → {orig_mb:.0f} MB")
+
+    # Step 1: Knowledge distillation (reduce params)
+    distilled_params = original_params_M * 0.15  # 70B → ~10B equivalent
+    size_mb = distilled_params * 1e6 * original_bits / 8 / 1e6
+    print(f"After distillation ({distilled_params:.0f}M params): {size_mb:.0f} MB")
+
+    # Step 2: Structured pruning (remove 30% of remaining)
+    pruned_params = distilled_params * 0.7
+    size_mb = pruned_params * 1e6 * original_bits / 8 / 1e6
+    print(f"After pruning ({pruned_params:.0f}M params): {size_mb:.0f} MB")
+
+    # Step 3: INT4 quantisation
+    size_mb = pruned_params * 1e6 * 4 / 8 / 1e6
+    print(f"After INT4 quantisation: {size_mb:.0f} MB")
+    print(f"Total compression: {orig_mb / size_mb:.0f}x")
+
+print("=== Starting from 70B model ===")
+compression_pipeline(70000)
+
+print("\n=== Starting from 7B model ===")
+compression_pipeline(7000)
+
+# Verify parameter count and FP16/INT8 sizing on a PyTorch layer
+layer = torch.nn.Linear(4096, 4096, bias=False)
+n_params = sum(p.numel() for p in layer.parameters())
+print(f"\nSingle 4096×4096 layer: {n_params / 1e6:.1f}M params ({n_params * 4 / 1e6:.1f} MB FP32)")
+```
+
+**JAX**
+
 ```python
 def compression_pipeline(original_params_M, original_bits=32):
     size_mb = original_params_M * 1e6 * original_bits / 8 / 1e6
@@ -169,6 +207,39 @@ compression_pipeline(7000)
 
 2. 估算设备端推理延迟：根据模型参数量、位宽和内存带宽估算解码时间，并与延迟目标比较。该示例只计算理想情况下每词元读取权重的时间，未计入计算瓶颈、KV cache、量化元数据、运行时开销或并行批处理；`compute_tops` 与 `seq_len` 参数在代码中未使用，因此结果只是带宽下界的粗略估算。
 
+**PyTorch**
+
+```python
+import torch
+
+def estimate_latency(model_name, params_M, bits, compute_tops, mem_bw_gbs, seq_len=256):
+    """Estimate token generation latency for a memory-bandwidth-bound model."""
+    model_bytes = torch.tensor(params_M * 1e6 * bits / 8.0)
+
+    # Decode is memory-bound: must load entire model per token
+    time_per_token_ms = (model_bytes / (mem_bw_gbs * 1e9) * 1000.0).item()
+    tokens_per_sec = 1000.0 / time_per_token_ms
+
+    print(f"{model_name}: {params_M/1000:.1f}B params @ {bits}-bit = {model_bytes.item()/1e9:.1f} GB")
+    print(f"  Memory bandwidth: {mem_bw_gbs} GB/s")
+    print(f"  Time per token: {time_per_token_ms:.1f} ms")
+    print(f"  Tokens/sec: {tokens_per_sec:.0f}")
+    print()
+
+# Apple M2 Pro: 200 GB/s unified memory bandwidth
+print("=== Apple M2 Pro (200 GB/s) ===")
+estimate_latency("Llama-7B Q4", 7000, 4, 15.8, 200)
+estimate_latency("Llama-7B Q8", 7000, 8, 15.8, 200)
+estimate_latency("Llama-70B Q4", 70000, 4, 15.8, 200)
+
+# Phone (Snapdragon 8 Gen 3): ~50 GB/s LPDDR5
+print("=== Snapdragon 8 Gen 3 (50 GB/s) ===")
+estimate_latency("Phi-3 Mini Q4", 3800, 4, 45, 50)
+estimate_latency("Llama-3B Q4", 3000, 4, 45, 50)
+```
+
+**JAX**
+
 ```python
 def estimate_latency(model_name, params_M, bits, compute_tops, mem_bw_gbs, seq_len=256):
     """Estimate token generation latency for a memory-bandwidth-bound model."""
@@ -198,3 +269,5 @@ print("=== Snapdragon 8 Gen 3 (50 GB/s) ===")
 estimate_latency("Phi-3 Mini Q4", 3800, 4, 45, 50)
 estimate_latency("Llama-3B Q4", 3000, 4, 45, 50)
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2020%20-%20AI%20inference/04.%20edge%20inference.md)中追溯。

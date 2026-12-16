@@ -1,0 +1,184 @@
+{
+  "13-tools-and-protocols/06-mcp-fundamentals": {
+    "mcp-fundamentals-q1": {
+      "options": ["HTTP 连接", "协议核心中没有跨请求状态机制", "Mcp-Session-Id", "stdio 进程"],
+      "explanation": "按冻结 target 所述 MCP 2026-07-28 快照，协议核心按请求携带版本与能力，不从连接推导跨请求状态。编者注：应用仍可使用显式句柄和存储持有状态；此结论只绑定本课协议修订，不外推到其他 MCP 版本。"
+    },
+    "mcp-fundamentals-q2": {
+      "options": ["clientInfo 和 requestedCacheScope", "protocolVersion 和 clientCapabilities", "sessionId 和 serverCapabilities", "serverInfo 和 supportedVersions"],
+      "explanation": "本题 target 快照要求逐请求提供协议版本与客户端能力，客户端身份信息为推荐项。编者注：这是该 MCP 修订的元数据契约，不是所有版本的共同要求；字段名称及命名空间应对照目标规范，clientInfo 自报身份不能用来授权。"
+    },
+    "mcp-fundamentals-q3": {
+      "options": ["tools/list", "initialize", "server/discover", "notifications/initialized"],
+      "explanation": "按本课冻结快照，server/discover 公布支持版本、能力、说明与服务端身份。编者注：要求服务端实现不等于强制客户端每次都先调用；该要求不能推广为其他 MCP 版本的通用规则。"
+    },
+    "mcp-fundamentals-q4": {
+      "options": ["服务端找不到方法", "服务端内部错误", "请求头不匹配", "不支持的协议版本"],
+      "explanation": "本题 target 快照中的 -32022 表示 UnsupportedProtocolVersionError，并携带请求版本与支持版本。编者注：这是该修订的具体错误契约，不是所有 JSON-RPC 或 MCP 实现中该数字的通用语义。"
+    },
+    "mcp-fundamentals-q5": {
+      "options": ["JSON-RPC 错误", "tools/list 结果", "tools/call 结果", "取消通知"],
+      "explanation": "本题冻结快照将列表结果和 resources/read 归为带缓存提示的可缓存结果。编者注：必填 ttlMs、cacheScope 的要求限于该修订；可缓存不表示公开可共享，仍须按主体、权限与新鲜度限制缓存。"
+    },
+    "mcp-fundamentals-q6": {
+      "options": ["从 Mcp-Session-Id 读取", "从进程推断", "复用第一个请求的声明", "从当前请求元数据读取"],
+      "explanation": "本课 target 快照要求读取当前请求的能力声明，而非连接或旧请求状态。编者注：能力声明描述协议支持，不证明操作权限；每个敏感操作仍需独立鉴权。此题不适用于未经核对的其他协议修订。"
+    }
+  },
+  "13-tools-and-protocols/07-building-an-mcp-server": {
+    "mcp-server-q1": {
+      "options": ["从 Mcp-Session-Id", "从第一次 initialize 调用", "从每个当前请求", "从进程环境变量"],
+      "explanation": "本题 MCP 2026-07-28 target 快照在每个请求的 params._meta 中携带客户端能力。编者注：这是版本特定契约；能力声明不是授权，不能凭自报字段赋予访问权。"
+    },
+    "mcp-server-q2": {
+      "options": ["initialize", "server/discover", "resources/subscribe", "shutdown"],
+      "explanation": "本课冻结快照要求服务端实现 server/discover，但允许客户端先调用其他方法。编者注：服务端实现义务与客户端调用顺序不同，且该义务不能外推到所有 MCP 版本。"
+    },
+    "mcp-server-q3": {
+      "options": ["protocolVersion、serverInfo 和 tools", "resultType、ttlMs、cacheScope、tools", "initialized、sessionId 和 tools", "sessionId、capabilities 和 tools"],
+      "explanation": "按 target 快照，列表成功结果带类型、缓存提示与工具列表。编者注：这些字段要求绑定所述协议修订；缓存范围仍需尊重授权上下文，不能把工具列表公开给不具权限的主体。"
+    },
+    "mcp-server-q4": {
+      "options": ["稳定缓存与模型上下文", "为后续调用创建会话", "协商协议版本", "替代授权检查"],
+      "explanation": "稳定排序能使相同注册表和相同请求上下文产生稳定结果，减少无意义差异。编者注：工具集合仍可因授权、版本和注册表更新而变化；稳定排序不代替鉴权或缓存失效策略。"
+    },
+    "mcp-server-q5": {
+      "options": ["notifications/initialized", "用 HTTP DELETE 结束会话", "isError 为 true 的完整工具结果", "新的服务端到客户端请求"],
+      "explanation": "本课把已有效执行但业务操作失败的情况作为工具级错误，通过 content 与 isError 暴露给模型。编者注：参数或协议格式错误可能需要不同的 JSON-RPC 错误；不要把所有失败都转换为成功 HTTP 响应下的业务错误，返回内容也不得泄露秘密。"
+    },
+    "mcp-server-q6": {
+      "options": ["stdin 上的 EOF", "GET 请求", "强制 shutdown RPC", "Mcp-Session-Id 过期"],
+      "explanation": "本课用 stdin EOF 作为可移植的 stdio 传输关闭信号。编者注：传输退出不意味着异步任务已取消、持久数据已删除或所有子进程已清理；“不关闭现代协议 session”的表述只属于 target 的无状态协议快照。"
+    }
+  },
+  "13-tools-and-protocols/08-building-an-mcp-client": {
+    "mcp-client-q1": {
+      "options": ["Mcp-Session-Id", "server/discover", "initialize", "HTTP GET"],
+      "explanation": "本课双版本时代客户端先用发现探测识别 target 的逐请求元数据模式，再按明确策略判断是否可探测旧版。编者注：这是本课 MCP 2026-07-28 迁移设计，不是任何 MCP 客户端的通用启动顺序。"
+    },
+    "mcp-client-q2": {
+      "options": ["用双方支持的版本重试发现", "发送 initialize，回退到旧版", "打开到服务端的 HTTP GET 流", "忽略服务端并直接判失败"],
+      "explanation": "按 target 快照，-32022 是已识别的版本不支持信号；有共同受支持版本时在同一模式下重试。编者注：应校验返回结构及本地允许的版本，不能接受任意对端建议或无限重试。"
+    },
+    "mcp-client-q3": {
+      "options": ["任意 -32601 错误", "对端在允许列表中，且有界 initialize 探测返回有效旧版结果", "对端在旧版允许列表中，无须 initialize 探测确认", "仅凭发现超时，因为假定慢服务端使用旧版"],
+      "explanation": "允许列表只授权进行探测；本课还要求得到针对已配置旧版修订、结构有效的 initialize 正向结果。编者注：超时、找不到方法或允许列表本身均不足以证明协议版本，须防止错误驱动的无条件降级。"
+    },
+    "mcp-client-q4": {
+      "options": ["静默以一个覆盖另一个", "根据启动顺序选胜者", "按声明策略加前缀或拒绝冲突", "为每个工具创建协议会话"],
+      "explanation": "显式命名或拒绝策略可让重名工具的路由可见且确定。编者注：前缀也需唯一、稳定并与真实对端绑定，不能仅凭显示名称授予调用权限。"
+    },
+    "mcp-client-q5": {
+      "options": ["解释为 input_required", "解释为 complete", "解释为传输错误", "解释为 server/discover"],
+      "explanation": "本课迁移设计在已经确认旧版的前提下，把缺少 resultType 的旧版结果按 complete 解释。编者注：不能将该兼容规则用于未确认版本或任意格式错误结果；旧版身份成立也不免除其余结果结构校验。"
+    },
+    "mcp-client-q6": {
+      "options": ["重连、重新发现并重新列出工具", "用 Last-Event-ID 恢复", "回显 Mcp-Session-Id", "复用旧连接元数据"],
+      "explanation": "本课 target 迁移方案在传输丢失后重建对端记录，只用新请求 ID 重试安全操作。编者注：新 ID 不会自动使非幂等操作安全；若上次结果不明，应查询状态或使用业务幂等键，不能盲目重放删除、付款等操作。"
+    }
+  },
+  "13-tools-and-protocols/10-mcp-resources-and-prompts": {
+    "mcp-resources-q1": {
+      "options": ["资源 resource", "取消通知", "协议会话", "破坏性工具"],
+      "explanation": "resource 以 URI 暴露可寻址内容，适合读取架构说明；工具表示操作。编者注：URI 可寻址不等于内容永久不变或公开可读，读取仍需授权与版本、新鲜度策略。"
+    },
+    "mcp-resources-q2": {
+      "options": ["resources/list_changed 通知", "JSON-RPC 错误 -32601", "成功但 contents 为空", "JSON-RPC 错误 -32602"],
+      "explanation": "本题 MCP 2026-07-28 target 快照把未知或无效资源 URI 归为无效参数 -32602，而不是空成功。编者注：错误码属于该修订；授权失败时的错误细节也应避免泄露用户无权获知的资源存在性。"
+    },
+    "mcp-resources-q3": {
+      "options": ["URI 稳定，所以设为 public", "MIME 类型匹配的用户共享", "有界 TTL 的 private 缓存", "无限 TTL 的 public 缓存"],
+      "explanation": "私有笔记不应因 URI 稳定或 MIME 相同而跨用户共享。编者注：private 与有界 TTL 仍不是完整安全措施；缓存键须绑定可信主体及授权上下文，并处理撤权、登出、删除与内容更新。"
+    },
+    "mcp-resources-q4": {
+      "options": ["订阅元数据中的 listen 请求 ID", "订阅元数据中的资源 MIME 类型", "元数据中新生成的协议会话", "元数据中的服务端进程 ID"],
+      "explanation": "本课 target 快照将 subscriptions/listen 的 JSON-RPC ID 用作 io.modelcontextprotocol/subscriptionId，并放入确认及后续事件。编者注：此规则只绑定该修订；关联 ID 不能替代身份验证或订阅授权。"
+    },
+    "mcp-resources-q5": {
+      "options": ["为所有返回条目授予公开访问", "免除分页游标校验", "稳定缓存、快照和主机接口", "让列表成员依赖之前的读取"],
+      "explanation": "在相同请求上下文下保持成员和顺序稳定，有助于避免无意义缓存失效与界面跳变。编者注：授权主体、权限、注册表版本等也是上下文的一部分；有真实变化时仍需失效或刷新，不能为稳定而保留已撤权资源。"
+    },
+    "mcp-resources-q6": {
+      "options": ["为每个 URI 提供 resources/subscribe", "创建协议会话的 initialize", "独立 HTTP GET 事件流", "声明支持版本和能力的 server/discover"],
+      "explanation": "本题 target 快照要求服务端提供 server/discover；客户端可直接调用其他方法，并按结构化版本错误处理。编者注：这是 MCP 2026-07-28 快照的实现义务，不是对所有 MCP 修订的描述。"
+    }
+  },
+  "13-tools-and-protocols/11-mcp-sampling": {
+    "mcp-sampling-q1": {
+      "options": ["直接接入模型提供方", "每次工具调用前发送 sampling/createMessage", "把客户端模型密钥存入协议会话", "为 Sampling 打开永久 SSE 流"],
+      "explanation": "本课 MCP 2026-07-28 target 快照把 Sampling 作为已弃用兼容路径，新设计默认直接集成提供方。编者注：此建议只绑定该课程修订，不外推到所有 MCP 版本；直接集成仍须明确密钥归属、预算、用户授权与数据发送边界。"
+    },
+    "mcp-sampling-q2": {
+      "options": ["把提示写入 server/discover 结果供客户端读取", "把提示放在 tools/call 响应的 Mcp-Session-Id 头中", "返回 input_required，并在 inputRequests 中放 sampling/createMessage", "通过同一开放连接发送反向 JSON-RPC Sampling 请求"],
+      "explanation": "按本题 target 快照，MRTR 在 input_required 结果中嵌入输入请求，避免反向请求通道；summarize_repo 还须通过确定性 tools/list 暴露，并有有效 inputSchema。编者注：这属于该协议修订的兼容流程，不能混用其他版本的 Sampling 交互模型。"
+    },
+    "mcp-sampling-q3": {
+      "options": ["省略逐请求元数据，并复用已存会话状态", "使用新 ID，并重复原方法与参数", "复用原请求 ID，并加 retry 标记", "移除原工具参数，只发送回答"],
+      "explanation": "本课 MRTR 重试使用新 JSON-RPC ID，携带原操作、当前轮 inputResponses 及回显的 requestState。编者注：请求独立不等于业务操作可安全重复；应保护状态完整性、检查关联与幂等边界。"
+    },
+    "mcp-sampling-q4": {
+      "options": ["绑定主体与请求的 HMAC 或认证加密", "仅 Base64 编码", "将 clientInfo 名称和版本与保存的主体匹配", "在服务端保留状态的长期传输会话"],
+      "explanation": "requestState 经过不可信客户端，需完整性保护并绑定已认证主体和请求。编者注：签名本身不防所有重放；还应检查过期、阶段、参数摘要及必要的一次性 nonce。HMAC 不提供保密性，状态含敏感信息时需加密或使用服务端不透明句柄。"
+    },
+    "mcp-sampling-q5": {
+      "options": ["仍发送嵌入的 Sampling 请求，交由客户端拒绝", "返回带 data.requiredCapabilities 的 -32021，或用非 Sampling 路径", "先把能力添加到客户端元数据再发送", "从同一工作流的此前请求推断能力"],
+      "explanation": "按 target 快照，服务端不能发出当前请求未声明支持的输入请求；缺少能力时使用指定错误或其他路径。编者注：-32021 与数据结构是该修订的契约，不是所有 MCP 版本的通用错误规则，也不能擅自改写对端能力。"
+    },
+    "mcp-sampling-q6": {
+      "options": ["每次重试只携带当前轮 inputResponses 与签名阶段状态", "两轮之间把阶段状态存到 Mcp-Session-Id 下", "复用原请求 ID，并重放此前各轮直到完成", "按客户端名称在隐藏会话中累积所有模型响应"],
+      "explanation": "本课用显式、经过验证的 requestState 携带中间状态，每次请求仅回答当前轮，保持 target 的协议层无状态模式。编者注：客户端名称不是可信身份；状态签名仍需过期、主体绑定及重放控制，也不禁止应用使用自己的持久存储。"
+    }
+  },
+  "13-tools-and-protocols/12-mcp-roots-and-elicitation": {
+    "mcp-roots-q1": {
+      "options": ["仅提供工作区范围信息，不是授权或沙箱", "隔离所启动的每个服务端进程", "证明调用者拥有声明根目录下的全部文件", "自动阻止符号链接逃出根目录"],
+      "explanation": "Roots 提供信息性工作区范围，不能替代文件授权、路径约束和操作系统沙箱。编者注：本课关于在 MCP 2026-07-28 中弃用的表述只绑定 target 快照；安全边界由实际应用实现，而不是由一个路径声明产生。"
+    },
+    "mcp-roots-q2": {
+      "options": ["隐藏在传输会话 ID 下的工作区值", "每次变更工具调用后发送 roots/list", "把自报 clientInfo 名称映射到工作区", "由服务端鉴权的显式 workspace URI 参数"],
+      "explanation": "显式 workspace URI 让每次操作的范围可见，但服务端仍须针对已认证主体检查访问权与路径包含关系。编者注：URI 不是授权凭证；还需处理符号链接、路径规范化与检查后替换等逃逸风险。"
+    },
+    "mcp-roots-q3": {
+      "options": ["server/discover 的 HTTP 重定向", "notifications/roots/list_changed 通知", "经 Mcp-Session-Id 流发出的反向请求", "input_required 结果中的 inputRequests"],
+      "explanation": "本课 target 快照把 elicitation/create 嵌入 inputRequests，客户端带 inputResponses 重试；elicitation {} 或 elicitation.form 表示支持表单模式。编者注：若当前客户端只支持 URL 模式，服务端应返回 -32021 并说明 data.requiredCapabilities.elicitation.form，不是要求不支持该模式的客户端发出此服务端错误；该流程仅适用于所述修订。"
+    },
+    "mcp-roots-q4": {
+      "options": ["破坏性操作的布尔确认", "从枚举选择的笔记 ID", "API 访问令牌", "非敏感显示偏好"],
+      "explanation": "本课禁止用 form 模式收集 API 凭据，应让敏感外部交互进入严格绑定的受信流程。编者注：URL 模式也不自动安全；须核对目标域、主体、回调及一次性状态，避免把秘密放入 URL、模型上下文或日志。"
+    },
+    "mcp-roots-q5": {
+      "options": ["模型已选中笔记，因此仍然删除", "把内容缺失当成默示删除同意", "返回完整非错误的拒绝结果，并保留笔记", "重复对话直到用户同意删除"],
+      "explanation": "拒绝表示不授权该操作，不能据模型意图、空值或重复催促转换为同意。编者注：还应保证没有在确认前执行删除；重新发起不同操作时需要新的、绑定具体目标的确认。"
+    },
+    "mcp-roots-q6": {
+      "options": ["仅 Base64 编码所选笔记 ID 和参数摘要，不检查签名", "签名主体、参数摘要、候选 ID、阶段和过期时间，再检查实时目标", "以 clientInfo 为权威身份，并按客户端缓存确认", "只要 action 为 accept，就信任任意返回的笔记 ID"],
+      "explanation": "完整性保护将确认绑定到用户看到的对象和参数；共享存储中的原子一次性 nonce 认领防重放，变更前实时检查处理目标变化。编者注：签名自身并不能保证一次性；仍需重新鉴权，并使检查与变更满足所需事务或并发约束。"
+    }
+  },
+  "13-tools-and-protocols/13-mcp-async-tasks": {
+    "mcp-tasks-q1": {
+      "options": ["维持 Mcp-Session-Id 连接直到工作结束", "只在客户端 initialize 状态中存进度", "强制所有客户端粘性负载均衡到同一节点", "返回由应用存储支持的持久任务句柄"],
+      "explanation": "本课 target 的协议无状态不禁止持久应用状态；用显式任务 ID 访问共享存储中的工作进度。编者注：句柄应绑定权限、过期及撤销策略，不能因难猜就视为有权读取任务。"
+    },
+    "mcp-tasks-q2": {
+      "options": ["当前请求声明扩展支持，且任务已持久化到可读取状态之后", "此前会话声明过 Tasks 即可，无须当前请求支持", "持久化之前先返回，让客户端立即乐观轮询", "只有 params._meta.task.required 为 true 且服务端有容量时"],
+      "explanation": "按本课 MCP 2026-07-28 target 扩展，服务器决定创建任务，但须有当前请求能力并在返回前持久化到可读取状态；缺少能力用 -32021 和 data.requiredCapabilities。编者注：这属于具体扩展快照，且持久化不等于工作一定成功。"
+    },
+    "mcp-tasks-q3": {
+      "options": ["响应违反扩展，应拒绝", "底层工作已完成，结果已附上", "任务尚未开始即被客户端取消", "轮询 RPC 已完成，但底层工作仍在运行"],
+      "explanation": "本课中 resultType 描述 tasks/get 这个 RPC，status 描述持久任务；completed 任务中的 CallToolResult 还具有自己的 complete 和 serverInfo 元数据。编者注：RPC 成功不能当成任务成功，此结果模型只绑定 target 扩展修订。"
+    },
+    "mcp-tasks-q4": {
+      "options": ["调用 tasks/result，并用 answer 字段回答待处理输入", "新建 initialize 会话后重发任务请求", "复用相同 ID，带回答重试原 tools/call", "用待处理任务 key 的 inputResponses 调用 tasks/update"],
+      "explanation": "按 target 扩展，任务创建后的输入由 tasks/get 暴露，再经 tasks/update 回答，不应重建原工具调用。编者注：须验证任务、输入 key、阶段及当前主体，避免把旧输入应用到另一任务；该方法集合不是所有 Tasks 版本的共同接口。"
+    },
+    "mcp-tasks-q5": {
+      "options": ["服务端确认了取消意图", "结果已删除", "任务最终状态必然为 cancelled", "worker 已停止"],
+      "explanation": "本课取消是协作且最终一致的，确认只说明取消意图已收到；工作可能先完成或尚未到可取消检查点。编者注：取消不会自动回滚已发生副作用，客户端应继续查看最终状态，不能把确认用作操作未发生的证明。"
+    },
+    "mcp-tasks-q6": {
+      "options": ["tools/task、notifications/task_result、roots/list", "tasks/get、tasks/update、tasks/cancel", "tasks/create、tasks/subscribe、tasks/delete", "tasks/status、tasks/result、tasks/list"],
+      "explanation": "本题冻结扩展使用 tasks/get、tasks/update、tasks/cancel，每次 HTTP 请求将 Mcp-Name 设为 params.taskId；旧方法只作迁移讨论。编者注：题干的“当前官方”应理解为本课 target 快照，不能不核对版本就当成实际部署的最新协议。"
+    }
+  }
+}

@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/01-math-foundations/06-probability-and-distributions/docs/en.md
-  revision: 3f9715c62a3bedcffb68a260f1a65ee2dd9cc10a
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: a07e78b85e86e435d4afea907e6c8fdf06c004bcc76869e0dce20d7ab3ad52ed
   anchor:
     heading: Probability Mass Functions vs Probability Density Functions
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 05 - probability/03. distributions.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 1e051833fd2dde6957d8c2bc859d0dd7075bd09518aae0632904c0a039c75efa
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 7edd1da43d5e8a2f5c3229bb20ea1f22c798dd7af5635b2aeb15dec66e730097
   anchor:
     heading: Probability Distributions
     slug: probability-distributions

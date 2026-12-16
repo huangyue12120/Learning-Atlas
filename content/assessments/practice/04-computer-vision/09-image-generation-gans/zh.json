@@ -1,12 +1,77 @@
 {
-  "kind":"practice-assessment",
-  "source":{"repository":"ai-engineering-from-scratch","path":"phases/04-computer-vision/09-image-generation-gans/quiz.json","revision":"39ea8a1c6d0b61f071226eff7ede4d4105fed820","sha256":"11a8b325d87f805d5b4993092ee0eae2dfa94818becc4911403f378f9e93f849"},
-  "status":"reviewed",
-  "questions":[
-    {"id":"image-generation-gans-04-1","stage":"pre","question":"GAN 训练为什么使用非饱和生成器损失 -log(D(G(z)))，而不是 log(1 - D(G(z)))？","options":["两者数学上不同，所以能得到更好的均衡","PyTorch 要求这样做","它能加快判别器","训练早期 D(G(z)) 接近 0，log(1-D(G(z))) 的梯度会消失；-log(D(G(z))) 在此处仍有较大梯度，能给 G 有用信号"],"correct":3,"explanation":"两种损失的梯度方向相同，但 D(G(z)) 很小时梯度大小差异很大。log(1-D(G(z))) 会陷入零梯度平台，非饱和形式在整个范围都更有信息。"},
-    {"id":"image-generation-gans-04-2","stage":"pre","question":"DCGAN 规则要求用带 stride 的卷积替代 pooling，为什么？","options":["pooling 不可学习且会丢弃生成器可能需要的信息；带 stride 的卷积能让网络学习自己的下采样方式，实践中生成图像更清晰","pooling 与 batch norm 不兼容","pooling 在 GPU 上更慢","pooling 会破坏梯度流"],"correct":0,"explanation":"max-pool 是人为指定的下采样，只保留最大值。生成模型更适合使用可学习的下采样来保留跨 stride 的信息；这是让 DCGAN 可训练的架构变化之一。"},
-    {"id":"image-generation-gans-04-3","stage":"post","question":"训练 GAN 时，G 无论输入什么噪声都生成几乎相同的样本。这是哪种失败？","options":["振荡","梯度消失","模式坍塌——G 找到数据分布中一个能稳定欺骗 D 的狭窄区域，没有动力探索；可尝试谱归一化、minibatch discrimination 或更大 batch","数据集太小"],"correct":2,"explanation":"模式坍塌的特征是样本缺少多样性：输入不同噪声却得到同一图像。修复方法都在增强 D 对多样性的约束，或减少 G 坍塌的空间。"},
-    {"id":"image-generation-gans-04-4","stage":"post","question":"DCGAN 训练脚本为什么使用 betas=(0.5, 0.999) 的 Adam，而不是默认的 (0.9, 0.999)？","options":["这是教程传播的笔误","较低的 beta1 会减小动量；在对抗博弈中，过强动量会让优化器在对方网络行为改变后仍沿错误方向更新，导致不稳定","默认值有 bug","CUDA 只支持 beta1=0.5"],"correct":1,"explanation":"默认 beta1=0.9 会平均约 10 步梯度。在损失地形不断随 D/G 更新而改变的对抗训练中，这会延迟响应并造成振荡；实践发现 beta1=0.5 更稳定。"},
-    {"id":"image-generation-gans-04-5","stage":"post","question":"同事报告 GAN 的 D loss 接近 0，而 G loss 随训练增加。发生了什么，如何修复？","options":["生成器正在正确过拟合","没有问题——这就是均衡","判别器太强，把 G 的梯度压到 0；可减小 D、使用谱归一化、对真实标签做 0.9 的平滑，或改用 WGAN-GP","两个网络都在正确改善"],"correct":2,"explanation":"D loss 接近 0 说明判别器几乎完美区分真实和生成样本，此时 BCE 传给 G 的梯度会消失。应削弱 D 或换用不易饱和的损失。"}
+  "kind": "practice-assessment",
+  "source": {
+    "repository": "ai-engineering-from-scratch",
+    "path": "phases/04-computer-vision/09-image-generation-gans/quiz.json",
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "5853e023e6e1d65068cd1f1e684069b0f85e3f230b531cd56af741a75403ef91"
+  },
+  "status": "reviewed",
+  "questions": [
+    {
+      "id": "image-generation-gans-04-1",
+      "stage": "pre",
+      "question": "GAN 训练为什么使用非饱和生成器损失 -log(D(G(z)))，而不是 log(1 - D(G(z)))？",
+      "options": [
+        "训练早期判别器占优时，log(1 - D(G(z))) 的梯度信号易饱和，非饱和形式能保留更强的信号",
+        "判别器每步都能复用生成器的 logits，因此运行更快",
+        "两种损失在数学上不同，换用后会收敛到更好的均衡",
+        "PyTorch 的自动求导要求这样做，因为 log(1 - x) 在零附近不可微"
+      ],
+      "correct": 0,
+      "explanation": "令 p = D(G(z)) 为 sigmoid 输出。固定 D 时，两种目标都推动 p 上升；对判别器的 logit 求导，原目标得到 -p，非饱和形式得到 p - 1。编者注：p 接近 0 时，减弱的是前者经 sigmoid 传回的梯度；非饱和损失并不保证经过整个判别器后的梯度一定充分。"
+    },
+    {
+      "id": "image-generation-gans-04-2",
+      "stage": "pre",
+      "question": "DCGAN 规则要求用带 stride 的卷积替代 pooling，为什么？",
+      "options": [
+        "池化与批归一化（BatchNorm）不兼容",
+        "池化按固定规则丢弃信息；带步幅的卷积让网络学习如何下采样",
+        "池化不能与相邻卷积融合，所以在 GPU 上更慢",
+        "池化会切断流向生成器的梯度"
+      ],
+      "correct": 1,
+      "explanation": "max-pool 是人为指定的下采样，只保留最大值。生成模型更适合使用可学习的下采样来保留跨 stride 的信息；这是让 DCGAN 可训练的架构变化之一。"
+    },
+    {
+      "id": "image-generation-gans-04-3",
+      "stage": "post",
+      "question": "训练 GAN 时，G 无论输入什么噪声都生成几乎相同的样本。这是哪种失败？",
+      "options": [
+        "振荡：D 和 G 相互追赶并反复更新过头，两者的损失都不稳定",
+        "梯度消失：G 从判别器那里收不到有效的学习信号",
+        "模式坍塌：G 只覆盖能骗过 D 的狭窄区域，缺少探索其他模式的动力",
+        "数据集太小，D 没有足够的真实图像可用来训练"
+      ],
+      "correct": 2,
+      "explanation": "模式坍塌（mode collapse）的特征是输出缺少多样性：不同噪声产生几乎相同的样本。可以比较批内判别、条件标签或判别器的正则化策略。编者注：这些手段作用不同，增大批量或使用谱归一化都不保证恢复丢失的模式。"
+    },
+    {
+      "id": "image-generation-gans-04-4",
+      "stage": "post",
+      "question": "DCGAN 训练脚本为什么使用 betas=(0.5, 0.999) 的 Adam，而不是默认的 (0.9, 0.999)？",
+      "options": [
+        "降低 beta1 会减弱一阶矩的历史惯性，让优化器更快响应对手网络的变化",
+        "CUDA 中的融合内核写死了 beta1=0.5，因此 Adam 只支持这个值",
+        "PyTorch 的默认 beta1=0.9 有 bug，会让任何卷积网络发散",
+        "这是原始 DCGAN 代码的笔误，被后续教程反复照抄"
+      ],
+      "correct": 0,
+      "explanation": "Adam 的 beta1 控制梯度一阶矩的指数移动平均。对抗训练中，D 或 G 更新会改变另一方的目标，减小 beta1 能让旧梯度的影响更快衰减。编者注：0.5 是经典 DCGAN 配方中的经验值，不是所有 GAN 的默认最优值。"
+    },
+    {
+      "id": "image-generation-gans-04-5",
+      "stage": "post",
+      "question": "使用原始饱和生成器目标时，GAN 的 D 损失接近 0，G 也越来越难骗过 D。哪项是值得检查的原因和应对方向？",
+      "options": [
+        "生成器正在按预期对数据过拟合，应停止训练并保存当前检查点",
+        "D 可能过强，令 G 的梯度信号饱和；可尝试缩小 D、对真实标签做平滑或改用 WGAN-GP",
+        "无需处理，这是 D 占优且 G 仍在改善的纳什均衡",
+        "两个网络都在正常改善，D 损失下降、G 损失上升是预期结果"
+      ],
+      "correct": 1,
+      "explanation": "在原始饱和目标下，判别器能轻易分辨真伪时，生成样本的 D 输出接近 0，G 得到的梯度信号可能很弱。可先检查生成样本、梯度和所用损失。编者注：原题只给损失曲线，无法确认梯度消失；若 G 使用非饱和 BCE 目标，D 输出接近 0 本身并不使其 logit 梯度趋于 0。WGAN-GP 则改变了目标及判别器约束，不是仅更换一个标签。"
+    }
   ]
 }

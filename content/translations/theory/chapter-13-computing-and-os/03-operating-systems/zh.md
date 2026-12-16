@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 13 - computing and OS/03. operating systems.md
+  path: chapter 16 - computing and OS/03. operating systems.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 87293bf78b1f48a83f4de5c840a7596c16fb96c863b31be4dcb6666480a552a0
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 644cd433af0c6e02f827ffb07837de228b0e1736295443369e437abf8c458f3e
 status: reviewed
 ---
 # 操作系统
 
-*操作系统是硬件与应用程序之间的软件层，负责管理资源、提供抽象并实现隔离。本篇介绍操作系统的职责、进程与线程、CPU 调度、内存管理、文件系统和系统调用。*
+*操作系统是硬件与应用程序之间的软件层，负责管理资源、提供抽象并实现隔离。本篇介绍操作系统的职责、进程与线程、CPU 调度、内存管理、文件系统、系统调用、现代 Linux 内核接口（io_uring、eBPF）、网络与容器。*
 
 - 没有操作系统的计算机，就像没有厨师的厨房：食材和炉灶都在，却没有人安排谁使用炉灶、盘子放在哪里，也没人协调多人共用厨具。**操作系统**负责协调硬件资源，供程序使用。
 
@@ -128,6 +128,16 @@ status: reviewed
 - 常见系统调用包括：文件操作 <code>open</code>、<code>read</code>、<code>write</code>、<code>close</code>；进程操作 <code>fork</code>、<code>exec</code>、<code>wait</code>、<code>exit</code>；内存操作 <code>mmap</code>、<code>brk</code>；网络操作 <code>socket</code>、<code>bind</code>、<code>listen</code>、<code>accept</code>。
 
 - **中断**是硬件发出的信号，会使 CPU 暂停当前执行并转去处理中断。键盘输入、网络数据包到达和定时器到期都可能产生中断。定时器中断让操作系统有机会暂停当前任务并调度其他任务，从而实现抢占式多任务。
+
+## 现代 Linux 内核接口（`io_uring` 与 `eBPF`）
+
+- 传统系统调用面向较慢的磁盘和网络设备；现代 NVMe SSD 与 100 Gbps 网卡每秒可处理数百万次操作，逐次 `read()`/`write()` 的用户态—内核态切换会成为开销，Spectre、Meltdown 等漏洞的缓解措施还可能增加成本。两个 Linux 子系统改变了高性能软件与内核的交互方式。
+
+- **`io_uring`**（Linux 5.1 引入）通过 `mmap()` 共享的**提交队列（SQ）**和**完成队列（CQ）**环形缓冲区交换请求与结果，使用原子头尾指针协调。应用可批量提交请求，一次 `io_uring_enter()` 派发多个文件或套接字操作；注册缓冲区还能减少部分内存管理成本。启用 `IORING_SETUP_SQPOLL` 时，专门内核线程轮询提交队列，可在特定条件下降低提交系统调用次数，适合存储引擎、数据库与高吞吐数据加载。**编者注：**不是所有操作都自动零拷贝，注册缓冲区不等于保证 DMA 零拷贝；轮询有 CPU 成本，也可能仍需唤醒等系统调用。
+
+- **`eBPF`**（扩展 Berkeley 包过滤器）允许加载事件驱动程序并附着到系统调用、tracepoint、套接字或网卡驱动等钩子，无需修改内核源代码。加载前，内核**验证器**检查受限程序的控制流、内存边界和指针操作等；通过后，可由内核 **JIT** 编译为本机指令，并经 **eBPF maps** 与用户空间交换聚合数据。**编者注：**验证器降低风险，但并非内核绝不会崩溃的证明；程序能力、循环支持、JIT 及权限受内核版本和配置约束。
+
+- 在网络侧，**XDP**可在驱动接收路径、分配套接字缓冲区之前运行 eBPF，用于高速过滤、负载均衡与 DDoS 缓解。在可观测性和安全侧，eBPF 工具可捕捉 CPU profile、跟踪容器延迟并实施内核策略，无需重启应用。开销和吞吐需在目标环境测量，而非天然可以忽略。
 
 ## 网络基础
 

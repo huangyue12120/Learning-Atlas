@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 18 - ML systems design/02. cloud computing.md
+  path: chapter 21 - ML systems design/02. cloud computing.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: f1e6241f57575f368dac8f1ccd2c0ee93b6eb98e0f3d947cf36025d4473a9f5a
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: f269a29eb8f528a6fa910db0836a933091e4be8c30ce2e5ba3345ce1a7a34cd8
 status: reviewed
 ---
 # 云计算
@@ -62,7 +62,7 @@ status: reviewed
 
 ## 容器和 Kubernetes
 
-- 第 13 章（操作系统）从概念上介绍了 Docker 容器与 Kubernetes，第 15 章（部署）介绍了实践。本节聚焦云环境中的常见模式：
+- 第 16 章（操作系统）从概念上介绍了 Docker 容器与 Kubernetes，第 18 章（部署）介绍了实践。本节聚焦云环境中的常见模式：
 
 ### 面向机器学习的 Kubernetes
 
@@ -120,7 +120,7 @@ resources:
 - **抢占式/可抢占实例**：云平台以折扣提供可被回收的闲置容量，示例折扣为 60–90%；服务商可能提前 30 秒到 2 分钟通知回收。可用于定期保存检查点的容错训练、批量推理和数据处理；交互式服务需设计好中断和恢复策略。
 - **预留实例**：承诺使用 1–3 年以换取折扣，示例为 30–60%。适合负载稳定、能预测基础用量的服务；实际折扣和取消条件依合同而异。
 - **自动扩缩容**：高峰扩容、夜间或周末缩容。若服务白天需要 10 张 GPU、夜间需要 2 张，节省比例取决于两种负载各持续多久及扩缩容开销，不能直接保证节省 60%。
-- **按需选型**：若 7B 模型可在 A10G 上满足目标，就不一定要租 H100；可用性能分析（第 16 章）比较符合延迟、显存和吞吐要求的设备。
+- **按需选型**：若 7B 模型可在 A10G 上满足目标，就不一定要租 H100；可用性能分析（第 19 章）比较符合延迟、显存和吞吐要求的设备。
 - **存储费用**：对象存储的单价通常较低，但历史检查点会不断累积。若每个实验保存 100 个、每个 10 GB 的检查点，共 50 个实验，则约占 50 TB；按每 GB 每月 0.023 美元计算，约为每月 1150 美元。应设置生命周期策略清理过期文件，并按实际区域与存储类别估价。
 
 ## 多区域部署

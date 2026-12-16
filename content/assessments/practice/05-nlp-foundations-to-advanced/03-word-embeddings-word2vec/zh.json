@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/05-nlp-foundations-to-advanced/03-word-embeddings-word2vec/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "9bbd98c72c95d58be81102f471a3262b8a890ddecfd887a24c947960be89ceda"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "02e8a65c8685587ed67777d48d30edcefca662b73877695f8b7e7862723b094e"
   },
   "status": "reviewed",
   "questions": [
@@ -26,12 +26,12 @@
       "stage": "pre",
       "question": "为什么在 Word2Vec 中直接对整个词汇表计算 softmax 不切实际？",
       "options": [
-        "Softmax 无法表示概率",
-        "Softmax 没有梯度",
-        "每个训练步骤都要在十万甚至更多词汇上计算 softmax，代价过高",
-        "它会导致梯度消失"
+        "词汇表足够大后，softmax 输出之和不再为 1",
+        "每步遍历十万以上词汇计算 softmax，成本过高",
+        "它会使共享隐藏层权重发生梯度消失",
+        "抽样中心词之后，softmax 梯度就无定义"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "对整个词汇表计算 softmax 成本太高；负采样把问题改写成二分类，从而降低计算量。"
     },
     {
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "Skip-gram 和 CBOW 的区别是什么？",
       "options": [
-        "Skip-gram 根据中心词预测上下文词；CBOW 根据上下文预测中心词",
-        "Skip-gram 根据上下文预测中心词；CBOW 反过来",
-        "Skip-gram 训练深层网络；CBOW 是浅层网络",
-        "Skip-gram 使用二元词组；CBOW 使用一元词"
+        "Skip-gram 用中心词预测上下文；CBOW 用上下文预测中心词",
+        "Skip-gram 用上下文预测中心词；CBOW 反过来",
+        "Skip-gram 是深网络，CBOW 是浅网络",
+        "Skip-gram 使用二元词组，CBOW 使用一元词"
       ],
       "correct": 0,
       "explanation": "Skip-gram 的方向是“中心词 → 上下文”，CBOW 的方向是“上下文 → 中心词”。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "在负采样中，正样本对（中心词、上下文词）的优化目标是什么？",
       "options": [
-        "最小化它们的点积",
-        "强制它们正交",
-        "最大化 `sigmoid(W[center] · W′[context])`，使其接近 1",
-        "让两个向量去相关"
+        "将它们的点积推向负无穷",
+        "强制中心词和上下文词向量正交",
+        "使 sigmoid(W[center] · W′[context]) 接近 1",
+        "通过白化让两个向量去相关"
       ],
       "correct": 2,
       "explanation": "正样本会把 sigmoid 输出训练到接近 1；采样得到的负样本则训练到接近 0。"
@@ -65,10 +65,10 @@
       "stage": "check",
       "question": "训练 Word2Vec 后，哪个权重矩阵会成为词嵌入？",
       "options": [
-        "单独的训练后投影层",
-        "两个矩阵相乘后的结果",
-        "隐藏层到输出层的 `W′` 矩阵",
-        "输入层到隐藏层的 `W` 矩阵（中心词表）"
+        "训练结束后另外学习的投影矩阵",
+        "训练后将两个权重矩阵相乘的结果",
+        "隐藏层到输出层的 W′，即上下文词表",
+        "输入到隐藏层的 W，即中心词表"
       ],
       "correct": 3,
       "explanation": "中心词表 `W` 是通常导出的标准词嵌入；`W′` 往往会被丢弃，或与 `W` 做平均后使用。"
@@ -78,23 +78,23 @@
       "stage": "post",
       "question": "为什么 Word2Vec 无法很好处理多义词（例如“bank”）？",
       "options": [
-        "负采样会丢弃罕见含义",
-        "它会忽略罕见词",
-        "窗口大小太小",
-        "它为每个词分配一个静态向量，因此“river bank”和“financial bank”共享同一个向量"
+        "负采样会丢弃歧义词较罕见的含义",
+        "每个词只有一个静态向量，bank 的不同词义共享表示",
+        "上下文窗口太小，无法覆盖完整句子",
+        "训练时会过滤所有出现不足五次的词"
       ],
-      "correct": 3,
-      "explanation": "静态嵌入无法根据上下文区分词义；ELMo、BERT 等上下文嵌入可以解决这个问题。"
+      "correct": 1,
+      "explanation": "静态词向量不会因当前句子的上下文而改变，同一词的不同含义混在一个表示中。编者注：上下文嵌入可据上下文区分用法，但不保证所有歧义都能正确消解。"
     },
     {
       "id": "word-embeddings-word2vec-05-7",
       "stage": "post",
       "question": "在 2026 年，什么时候仍会选择 Word2Vec 而不是 Transformer？",
       "options": [
-        "对话质量很重要时",
-        "需要根据上下文消歧时",
-        "在延迟预算极紧的场景中，进行轻量、端侧、领域专用检索，只需查一个向量表行",
-        "输入特别长时"
+        "产品的核心要求是流畅的多轮对话生成",
+        "需要按句子上下文区分 bank 的不同词义",
+        "轻量端侧检索，单行向量查找可满足延迟预算",
+        "输入很长，需要跨整篇文档做注意力计算"
       ],
       "correct": 2,
       "explanation": "当延迟预算极小、需要端侧推理，或需要快速训练领域专用模型时，Word2Vec 仍有优势。"
@@ -104,13 +104,13 @@
       "stage": "post",
       "question": "是什么让“king − man + woman ≈ queen”这一著名类比成立？",
       "options": [
-        "Skip-gram 专门在王室词汇上训练",
-        "向量运算捕捉了类似“王室”这样的线性方向，并能将这种关系迁移到性别维度",
-        "模型把王室含义编码成一个标志位",
-        "余弦相似度与性别无关"
+        "向量差可近似编码某些关系，沿这些方向加减可得到类比",
+        "模型为每个词预留了王室含义的标志维度",
+        "Skip-gram 专门用王室词汇表训练",
+        "余弦归一化会消除性别信息"
       ],
-      "correct": 1,
-      "explanation": "嵌入空间中的方向可以编码关系特征，因此向量的加减会沿着相应方向产生系统性的移动。"
+      "correct": 0,
+      "explanation": "某些词向量差呈现近似的关系规律，向量加减后可检索到相应类比词。编者注：这种现象是数据与训练产生的经验性质，不保证所有类比都成立，也不意味着存在专门命名的语义坐标维度。"
     }
   ]
 }

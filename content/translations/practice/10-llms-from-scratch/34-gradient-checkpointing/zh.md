@@ -4,14 +4,14 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/10-llms-from-scratch/34-gradient-checkpointing/docs/en.md
-  revision: 3f9715c62a3bedcffb68a260f1a65ee2dd9cc10a
-  sha256: 0e163637633045d697fc1ed0f88f3ad82297086b653f8c1dc909e843a240ab00
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 30bb600be3b6c35db99d4333d3c87398721294ee9f722a829749d9174bc12ff8
 status: reviewed
 ---
 
 # 梯度检查点与激活重计算
 
-> 反向传播会保留每个中间激活。在 70B 参数、128K 上下文下，每个 rank 的激活量可达 3 TB。检查点技术以 FLOPs 换内存：重新计算，而不是保存。问题在于该丢弃哪些分段，答案并不是“全部丢弃”。
+> 梯度检查点（gradient checkpointing）是一种节省训练内存的技术：前向传播只保存部分中间激活，其余激活在反向传播时重新计算。本课使用 NumPy 实现它，建立成本模型与内存估算器，并判断哪些分段值得重计算。未使用检查点的常规训练会为反向传播保留每个中间激活。在 70B 参数、128K 上下文下，每个 rank 的激活量可达 3 TB。检查点技术以 FLOPs 换内存：重新计算，而不是保存。问题在于该丢弃哪些分段，答案并不是“全部丢弃”。
 
 **类型：** 构建
 **语言：** Python（使用 numpy，可选 torch）

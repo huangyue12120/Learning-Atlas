@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/29-end-to-end-coding-task-demo/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "a05c9b1b8b570cf0f64a91a22ed4eff5aefd234e52dece59d98cb902ab54c504"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "e1bedab4a293dc4f4a2cf77c1ad7bf96d322daab9353be489641c9b78301bec5"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "为什么端到端演示使用确定性策略替代 LLM？",
       "options": [
-        "确定性策略对所有编码任务都比模型更强",
-        "仅因课程无力承担任何模型调用费用",
-        "模型推理太慢，无法纳入任何测试套件",
-        "先验证可复现的工作台，再替换策略接口"
+        "确定性策略在编码任务上总是优于 LLM",
+        "课程无法承担长时间运行的推理费用",
+        "典型笔记本 CPU 运行测试时 LLM 太慢",
+        "要测试的是工作台；策略只是可替换的接口"
       ],
       "correct": 3,
       "explanation": "固定策略去掉网络与模型随机性，使集成测试可以复现。门禁、沙箱和观察接口并不依赖策略一定来自 LLM。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "fixture 中 `range(1, n)` 应改为 `range(1, n + 1)`。策略在哪个状态决定修复？",
       "options": [
-        "SURVEY，读取项目文件头时直接决定",
-        "门禁链在状态机外自行决定并生成补丁",
-        "VERIFY，所有测试重跑结束后才决定",
-        "INSPECT，依据测试失败信息确定修复"
+        "在 SURVEY 状态读取文件头注释并作出决定",
+        "在每次分派前的门禁链外作出决定",
+        "在 VERIFY 状态重跑并通过断言后作出决定",
+        "在 INSPECT 状态根据失败指出的预期输出决定"
       ],
       "correct": 3,
       "explanation": "INSPECT 从失败结果识别边界错误，下一 FIX 状态再写入修改。识别修复和实际写文件是两个步骤。"
@@ -78,12 +78,12 @@
       "stage": "post",
       "question": "演示的确定性策略用 5 步，验收要求少于 12 步；真实 LLM 可能怎样运行？",
       "options": [
-        "LLM 无法实现此工作台的策略接口",
-        "LLM 也保证恰好使用 5 个步骤完成",
-        "超过上限时工作台静默延长步骤预算",
-        "可用更多步骤，耗尽预算时报告停止原因"
+        "它可能使用更多步骤；step_budget 限制循环，并记录 halted_reason",
+        "LLM 也会使用 5 步，因此工作台不变且演示会通过",
+        "工作台会静默延长预算，直到 LLM 解决任务",
+        "LLM 无法在此工作台内运行，除非定制策略适配器"
       ],
-      "correct": 3,
+      "correct": 0,
       "explanation": "模型可选择更长路径，但步骤预算仍是确定性停止条件。工作台显式报告停止原因，不能把耗尽预算的运行当作解决任务。"
     }
   ]

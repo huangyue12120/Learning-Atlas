@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 06 - machine learning/03. deep learning.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: d2e677b6ca1dafa667a4f4ff12dfddee367392dd6940f25f5b6934ed21cd071d
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 1c62e1096a2e71f10b89ec2a64f3d666f5136e5bcbbe57d0dfc01bd0ec374f39
 status: reviewed
 ---
 # 深度学习
@@ -33,12 +33,18 @@ $$h = \sigma(Wx + b)$$
 
 - **Swish**：$\text{Swish}(x) = x \cdot \sigma(x)$，也是一种平滑门控函数，实际效果与 GELU 相近。
 
+- **SwiGLU**（Swish 门控线性单元，Shazeer，2020）将 Transformer 前馈网络中的单分支激活改为乘法门控：对输入做两组并行投影，用经过 Swish 的分支调制另一分支，再投影回原维度。
+
+$$\text{SwiGLU}(x) = \text{Swish}(x W_1) \odot (x V), \qquad \text{FFN}_{\text{SwiGLU}}(x) = \left( \text{Swish}(x W_1) \odot (x V) \right) W_2$$
+
+- 额外的门控矩阵 $V$ 会增加参数，因此通常将隐藏维度从 $4d$ 缩减到约 $\frac{8}{3} d$，使参数量和 FLOPs 大致不变。这种细粒度特征门控已成为 Llama、Gemma、Mistral 等现代语言模型常用的前馈结构。
+
 ![ReLU、Sigmoid、Tanh 和 GELU 的并列曲线及其关键性质](../images/activation_functions.svg)
 
 
 - 一个稠密层接收 $d_{\text{in}}$ 个输入并产生 $d_{\text{out}}$ 个输出，因此有 $d_{\text{in}} \times d_{\text{out}} + d_{\text{out}}$ 个参数（权重和偏置）。矩阵乘法 $Wx$ 就是第 02 章介绍的矩阵–向量乘法。在批量处理中，输入矩阵 $X$ 的形状为 $(B, d_{\text{in}})$，输出 $XW^T + b$ 的形状为 $(B, d_{\text{out}})$。
 
-- **通用逼近定理**表明，包含足够神经元的单隐藏层可以在紧致域上以任意精度近似任意连续函数。这听起来似乎深度并不重要，但关键在于“足够的神经元”。实际上，在实践中，深度网络通过使用指数级较少的参数来表示相同的功能。深度提供了效率，而不是表达能力。
+- **通用逼近定理**表明，在激活函数等满足相应定理条件时，包含足够神经元的单隐藏层可以在紧致域上以任意精度近似连续函数。关键在于“足够的神经元”。深度可以提高表示效率。**编者注：**原文的指数级参数优势针对特定函数族及比较条件，不能推广为深层网络表示任意同一函数都必然更省参数；通用逼近也不保证有限样本训练能找到这种表示。
 
 - 当网络变深时，出现了两种梯度病态。**消失的梯度**：当梯度通过许多层（通过链式法则，第03章）传递时，它们会被许多因子乘以。如果这些因子始终小于1（如sigmoid和tanh饱和），则梯度会指数级地朝零缩小。早期层几乎无法学习。**爆炸的梯度**：如果这些因子始终大于1，梯度会指数级增长，导致数值溢出和不稳定训练。
 
@@ -55,7 +61,7 @@ $$h = \sigma(Wx + b)$$
 
 - **He（Kaiming）初始化**使用方差 $\frac{2}{d_{\text{in}}}$，针对 ReLU 激活进行校准（ReLU 会把一半激活置零，因此需要把方差加倍补偿）。
 
-- **归一化层**通过确保每层输入具有一致的统计特性（大致为零均值、单位方差）来稳定训练。
+- **归一化层**通过控制激活的统计尺度来帮助稳定训练。**编者注：**“零均值、单位方差”不是所有归一化方法的保证；RMSNorm 不减均值，BatchNorm 和 LayerNorm 的可学习缩放、偏移也会改变输出统计量。
 
 - **批量归一化（BatchNorm）**在批量维度上进行归一化：对于每个通道/特征，计算所有样本在 mini-batch 中的均值和方差，然后进行归一化。它添加可学习的缩放参数（$\gamma$）和偏移参数（$\beta$），以便网络可以逆向进行归一化。
 
@@ -63,6 +69,12 @@ $$\hat{x} = \frac{x - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \quad y = \gamma \ha
 - 批量归一化（BatchNorm）存在一个问题：它依赖批量大小，批量很小时统计量会比较嘈杂。推理时使用训练期间累计的均值和方差，而不是当前批量的统计量，因此训练和推理时的归一化方式不同。
 
 - **层归一化（LayerNorm）**对每个样本的特征维度进行归一化，不依赖同一批次中的其他样本，因此常用于 Transformer 和循环网络。
+
+- **RMSNorm**（均方根层归一化，Zhang 与 Sennrich，2019）去掉 LayerNorm 的均值中心化和可学习偏移 $\beta$。它利用激活幅值重缩放所带来的稳定性，仅用向量的均方根归一化，再应用可学习增益 $\gamma$。
+
+$$\text{RMS}(x) = \sqrt{\frac{1}{d} \sum_{i=1}^{d} x_i^2 + \epsilon}, \qquad \bar{x}_i = \frac{x_i}{\text{RMS}(x)} \, \gamma_i$$
+
+- 不计算均值可减少内存流量和逐元素操作，同时保留训练稳定性，因此许多现代大语言模型使用 RMSNorm 代替 LayerNorm。
 
 - 实例归一化（Instance Normalization）在每个样本和每个通道上独立地对空间维度进行归一化。它在风格转移中很流行。
 
@@ -139,16 +151,24 @@ $$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h
 ![Transformer编码块：多头注意力、加法和层归一化、前馈网络、加法和层归一化，带有残差连接](../images/transformer_block.svg)
 
 
-- **位置编码**是必要的，因为注意力具有置换等变性，会把输入视为集合而非序列。没有位置信息，“猫追着狗”和“狗追着猫”会得到相同的表示。原始 Transformer 使用正弦位置编码：
+- **位置编码**为模型提供词元顺序信息。原始 Transformer 使用正弦位置编码。**编者注：**不含位置机制或顺序相关掩码的自注意力具有置换等变性：重排输入会相应重排输出，并非输出在各位置逐项相同。对输出再做置换不变的聚合时，才可能把不同词序视作同一集合；因果掩码本身也会引入顺序结构。原文“得到相同表示”的说法需要这些限制。
 
 $$PE_{(pos, 2i)} = \sin\!\left(\frac{pos}{10000^{2i/d}}\right), \quad PE_{(pos, 2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d}}\right)$$
 - 每个位置都会得到一个唯一向量，模型可据此区分位置。现代模型通常改用可学习的位置嵌入或相对位置编码（RoPE、ALiBi）。
 
-- Transformer 在现代硬件上并行处理所有词元（自注意力矩阵 $QK^T$ 通过一次矩阵乘法计算），因此通常比 RNN 更易并行训练。代价是自注意力关于序列长度的复杂度为 $O(n^2)$，因为每个词元都关注其他词元，而 RNN 为 $O(n)$。这也是长上下文模型需要稀疏注意力、线性注意力或 FlashAttention 等变体的原因。
+- Transformer 在训练时可并行处理各词元，因此通常比 RNN 更易并行训练。在固定隐藏维度下，标准稠密自注意力的计算量随序列长度为 $O(n^2)$，RNN 通常为 $O(n)$。**编者注：**稀疏或线性注意力会改变相互作用的计算方式；FlashAttention 则通过分块和重计算减少内存访问及中间注意力矩阵存储，仍计算稠密注意力，不能据此声称它消除了关于序列长度的二次算术量。自回归生成仍需逐步处理新词元。
 
 - **视觉 Transformer（ViT）**把图像切成固定大小的图像块（例如 $16\times16$），将每块展平为向量，再把图像块作为词元序列输入 Transformer。模型在序列开头加入可学习的 [CLS] 词元，并用其最终表示进行分类。虽然 ViT 没有卷积的归纳偏置，但数据充足时可以达到或超过 CNN 的效果。
 
 - **MLP-Mixer**是更简单的架构，用 MLP 取代注意力和卷积。它交替使用“词元混合” MLP（跨空间位置）和“通道混合” MLP（跨特征），表现具有竞争力。这表明现代架构的关键不只在注意力，也在于高效混合词元与特征之间的信息。
+
+- **权重共享的迭代深度**不再假设增加计算深度就必须堆叠更多独立参数层。模型可反复应用同一个参数化模块 $f_\theta$，通过 $z^{(k+1)} = f_\theta(z^{(k)}, x)$ 逐步细化隐藏状态，类似数值求解器不断修正估计。
+
+- **深度均衡模型（Deep Equilibrium Models，DEQ）**（Bai 等，2019）把共享权重的深度推向无限深极限。它不展开固定步数，而是直接求解再次应用该层也不再变化的**不动点**（均衡表示 $z^\star$）。
+
+$$z^\star = f_\theta(z^\star, x)$$
+
+- 前向传播用 Broyden 法或 Anderson 加速等求根算法寻找 $z^\star$；反向传播用隐函数定理对均衡条件求导，不必保存每次求解迭代的激活，因此相对于迭代步数可使用 $O(1)$ 内存。**编者注：**这不表示相对于状态维度或模型大小的内存为常数，也不保证求解器总能收敛。以迭代细化替代更多独立参数的思路，与第 07 章的循环 Transformer 相连：后者重复使用共享 Transformer 模块，在不扩大权重预算的情况下增加推理深度。
 
 - **自动编码器**通过训练网络重建自身输入，学习压缩表示。编码器把输入映射到低维瓶颈（潜在编码），解码器再把它映射回来：
 
@@ -160,11 +180,66 @@ $$z = f_{\text{enc}}(x), \quad \hat{x} = f_{\text{dec}}(z), \quad \mathcal{L} = 
 - VAE 损失包含两个项：
 
 $$\mathcal{L} = \underbrace{\|x - \hat{x}\|^2}_{\text{重建损失}} + \underbrace{D_{\text{KL}}(q(z|x) \| p(z))}_{\text{正则化}}$$
-- KL 散度项（第 5 章）将学习到的后验 $q(z|x)$ 推向先验 $p(z) = \mathcal{N}(0, I)$，确保潜在空间平滑且结构良好。然后可以从先验采样并解码，生成新数据；这正是 VAE 成为生成模型的原因。
+- KL 散度项（第 5 章）约束近似后验 $q(z|x)$ 偏离先验 $p(z) = \mathcal{N}(0, I)$ 的程度。训练后可从先验采样并解码生成数据。**编者注：**上式以平方误差表示重建项，对应固定方差高斯观测模型下的负对数似然，省略了尺度与常数；伯努利等其他观测模型会给出不同重建项。KL 正则有助于组织潜在空间，但不保证重建质量、平滑性或生成质量。下列任务 4 只是确定性自编码器，没有 VAE 的后验采样或 KL 项。
 
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 用 JAX 从零实现一个简单的 MLP。在二维分类问题（例如同心圆）上训练，并可视化决策边界。
+**PyTorch**
+
+```python
+import torch
+import torch.nn as nn
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_circles
+
+# Data
+X_np, y_np = make_circles(n_samples=500, noise=0.1, factor=0.5, random_state=42)
+X = torch.tensor(X_np, dtype=torch.float32)
+y = torch.tensor(y_np, dtype=torch.float32)
+
+# 2-layer MLP: 2 -> 16 -> 16 -> 1
+torch.manual_seed(0)
+model = nn.Sequential(
+    nn.Linear(2, 16),
+    nn.ReLU(),
+    nn.Linear(16, 16),
+    nn.ReLU(),
+    nn.Linear(16, 1),
+)
+loss_fn = nn.BCEWithLogitsLoss()
+opt = torch.optim.SGD(model.parameters(), lr=0.1)
+
+for _ in range(2000):
+    opt.zero_grad()
+    logits = model(X).squeeze(-1)
+    loss = loss_fn(logits, y)
+    loss.backward()
+    opt.step()
+
+# Plot decision boundary
+with torch.no_grad():
+    xx, yy = torch.meshgrid(
+        torch.linspace(-2, 2, 200),
+        torch.linspace(-2, 2, 200),
+        indexing="xy",
+    )
+    grid = torch.column_stack([xx.ravel(), yy.ravel()])
+    zz = torch.sigmoid(model(grid).squeeze(-1)).reshape(xx.shape)
+    acc = ((torch.sigmoid(model(X).squeeze(-1)) > 0.5) == y).float().mean()
+
+plt.figure(figsize=(7, 6))
+plt.contourf(xx.numpy(), yy.numpy(), zz.numpy(), levels=[0, 0.5, 1], alpha=0.3, colors=["#e74c3c", "#3498db"])
+plt.scatter(X[y == 0, 0].numpy(), X[y == 0, 1].numpy(), c="#e74c3c", s=10, label="Class 0")
+plt.scatter(X[y == 1, 0].numpy(), X[y == 1, 1].numpy(), c="#3498db", s=10, label="Class 1")
+plt.title("MLP Decision Boundary on Concentric Circles")
+plt.legend(); plt.grid(alpha=0.3); plt.show()
+
+print(f"Accuracy: {acc:.2%}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -221,7 +296,50 @@ acc = jnp.mean((forward(params, X) > 0.5) == y)
 print(f"Accuracy: {acc:.2%}")
 ```
 
-2. 从零实现一维卷积。对信号应用简单的边缘检测滤波器，并与内置函数 `jnp.convolve` 比较。
+2. 从零实现一维卷积。对信号应用简单的边缘检测滤波器，并与内置函数 `jnp.convolve` 比较。**编者注：**两种手写实现都未翻转核，实际计算互相关。PyTorch 比较的 `F.conv1d` 使用相同约定；JAX 比较的 `jnp.convolve` 则计算翻转核的卷积。对这里的反对称核 `[-1, 0, 1]`，两者非零边缘响应符号相反，因此 JAX 的 `Outputs match` 不应被预期为真。保留原代码，不把定义差异视作浮点误差。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def conv1d_manual(signal, kernel):
+    """1D cross-correlation (valid mode) from scratch."""
+    n, k = len(signal), len(kernel)
+    output = torch.zeros(n - k + 1)
+    for i in range(n - k + 1):
+        output[i] = torch.sum(signal[i : i + k] * kernel)
+    return output
+
+# Create a signal with a step function
+t = torch.linspace(0, 4, 200)
+signal = torch.where(t < 1, 0.0, torch.where(t < 2, 1.0, torch.where(t < 3, 0.5, 1.5)))
+
+# Edge detection kernel
+edge_kernel = torch.tensor([-1.0, 0.0, 1.0])
+
+# Our implementation vs built-in F.conv1d
+our_output = conv1d_manual(signal, edge_kernel)
+torch_output = F.conv1d(signal[None, None, :], edge_kernel[None, None, :]).squeeze()
+
+fig, axes = plt.subplots(3, 1, figsize=(10, 6), sharex=True)
+axes[0].plot(t.numpy(), signal.numpy(), color="#3498db", linewidth=1.5)
+axes[0].set_title("Original Signal"); axes[0].set_ylabel("Value")
+
+axes[1].plot(t[: len(our_output)].numpy(), our_output.numpy(), color="#e74c3c", linewidth=1.5)
+axes[1].set_title("After Edge Detection (manual conv1d)"); axes[1].set_ylabel("Value")
+
+axes[2].plot(t[: len(torch_output)].numpy(), torch_output.numpy(), color="#27ae60", linewidth=1.5, linestyle="--")
+axes[2].set_title("After Edge Detection (F.conv1d)"); axes[2].set_ylabel("Value")
+axes[2].set_xlabel("t")
+
+plt.tight_layout(); plt.show()
+print(f"Outputs match: {torch.allclose(our_output, torch_output)}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -261,6 +379,55 @@ print(f"Outputs match: {jnp.allclose(our_output, jnp_output)}")
 ```
 
 3. 从零实现缩放点积注意力。计算一个小型示例的注意力权重，并将注意力矩阵可视化为热图。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def scaled_dot_product_attention(Q, K, V):
+    """Scaled dot-product attention."""
+    d_k = Q.shape[-1]
+    scores = Q @ K.T / math.sqrt(d_k)
+    weights = F.softmax(scores, dim=-1)
+    output = weights @ V
+    return output, weights
+
+# Example: 4 tokens, embedding dim 8
+torch.manual_seed(42)
+seq_len, d_model = 4, 8
+
+Q = torch.randn(seq_len, d_model)
+K = torch.randn(seq_len, d_model)
+V = torch.randn(seq_len, d_model)
+
+output, weights = scaled_dot_product_attention(Q, K, V)
+
+print(f"Q shape: {tuple(Q.shape)}")
+print(f"Attention weights shape: {tuple(weights.shape)}")
+print(f"Output shape: {tuple(output.shape)}")
+print("\nAttention weights (rows sum to 1):")
+print(weights)
+print(f"Row sums: {weights.sum(dim=-1)}")
+
+# Visualise attention
+fig, ax = plt.subplots(figsize=(5, 4))
+im = ax.imshow(weights.numpy(), cmap="Blues", vmin=0, vmax=1)
+ax.set_xlabel("Key position"); ax.set_ylabel("Query position")
+ax.set_title("Attention Weights")
+tokens = ["tok 0", "tok 1", "tok 2", "tok 3"]
+ax.set_xticks(range(4)); ax.set_xticklabels(tokens)
+ax.set_yticks(range(4)); ax.set_yticklabels(tokens)
+for i in range(4):
+    for j in range(4):
+        ax.text(j, i, f"{weights[i, j]:.2f}", ha="center", va="center", fontsize=10)
+plt.colorbar(im); plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -307,6 +474,58 @@ plt.colorbar(im); plt.tight_layout(); plt.show()
 ```
 
 4. 构建一个简单的自编码器，通过一维瓶颈压缩二维数据并重建输入。可视化潜在空间和重建结果。
+**PyTorch**
+
+```python
+import torch
+import torch.nn as nn
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_moons
+
+# Data
+X_np, _ = make_moons(n_samples=500, noise=0.05, random_state=42)
+X = torch.tensor(X_np, dtype=torch.float32)
+
+# Autoencoder: 2 -> 8 -> 1 -> 8 -> 2
+class Autoencoder(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.enc = nn.Sequential(nn.Linear(2, 8), nn.Tanh(), nn.Linear(8, 1))
+        self.dec = nn.Sequential(nn.Linear(1, 8), nn.Tanh(), nn.Linear(8, 2))
+
+    def forward(self, x):
+        return self.dec(self.enc(x))
+
+torch.manual_seed(0)
+model = Autoencoder()
+opt = torch.optim.SGD(model.parameters(), lr=0.01)
+
+for _ in range(3000):
+    opt.zero_grad()
+    X_hat = model(X)
+    loss = torch.mean((X - X_hat) ** 2)
+    loss.backward()
+    opt.step()
+
+with torch.no_grad():
+    z = model.enc(X)
+    X_hat = model.dec(z)
+    final_mse = torch.mean((X - X_hat) ** 2).item()
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+axes[0].scatter(X[:, 0].numpy(), X[:, 1].numpy(), c=z.squeeze().numpy(), cmap="viridis", s=10)
+axes[0].set_title("Original Data (coloured by latent code)")
+axes[1].scatter(X_hat[:, 0].numpy(), X_hat[:, 1].numpy(), c=z.squeeze().numpy(), cmap="viridis", s=10)
+axes[1].set_title("Reconstruction from 1D bottleneck")
+for ax in axes:
+    ax.set_aspect("equal"); ax.grid(alpha=0.3)
+plt.tight_layout(); plt.show()
+
+print(f"Reconstruction MSE: {final_mse:.4f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -362,3 +581,5 @@ plt.tight_layout(); plt.show()
 
 print(f"Reconstruction MSE: {ae_loss(params, X):.4f}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2006%20-%20machine%20learning/03.%20deep%20learning.md)中追溯。

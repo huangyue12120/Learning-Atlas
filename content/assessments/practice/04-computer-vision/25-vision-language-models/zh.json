@@ -1,12 +1,77 @@
 {
-  "kind":"practice-assessment",
-  "source":{"repository":"ai-engineering-from-scratch","path":"phases/04-computer-vision/25-vision-language-models/quiz.json","revision":"39ea8a1c6d0b61f071226eff7ede4d4105fed820","sha256":"1e10a48f7dc139f5bbebd681b1b55fffb124e2cc7f9f33d8ac627d71c5e4e785"},
-  "status":"reviewed",
-  "questions":[
-    {"id":"vision-language-models-04-1","stage":"pre","question":"在 ViT-MLP-LLM 的 VLM 模式中，对齐阶段最常训练哪个组件，而冻结其他组件？","options":["始终同时训练所有组件","视觉 encoder","LLM","projector（位于 ViT 与 LLM 之间的 2–4 层 MLP）；它把视觉 token 映射到 LLM embedding 空间，承担大部分跨模态对齐信号"],"correct":3,"explanation":"标准方案先冻结 ViT 和 LLM，只训练小型 projector 完成对齐；之后才可选择解冻全部组件进行预训练和指令微调。生产微调常只训练 projector 加注意力层 LoRA。"},
-    {"id":"vision-language-models-04-2","stage":"pre","question":"Qwen3-VL 使用的 DeepStack 做了什么？","options":["把 LLM 深度加倍","只使用 ViT 最深层特征","在投影前堆叠多个 ViT 深度的特征，让 LLM 同时看到高层语义和浅层的细粒度空间细节","一种特定量化方案"],"correct":2,"explanation":"普通 VLM 只投影 ViT 最后一层；DeepStack 采样多个深度并拼接投影。深层提供“这是图表”的语义，浅层提供位置和纹理细节，有助于精确 grounding。"},
-    {"id":"vision-language-models-04-3","stage":"post","question":"生产 VLM 的文本置信度很高，但生成内容描述了图像中不存在的物体。哪个指标能捕捉这一失败？","options":["token 生成延迟","MMMU 准确率","Cross-Modal Error Rate（CMER）：文本置信度高但通过 CLIP 系列检查器计算的图文相似度低的输出比例","困惑度"],"correct":2,"explanation":"CMER 是生产对齐 KPI，专门捕捉模型“很确定但没有视觉依据”的幻觉。应按 endpoint 和 prompt 类型监控它的变化。"},
-    {"id":"vision-language-models-04-4","stage":"post","question":"为什么现代 VLM 使用 SigLIP 或自定义视觉 encoder，而不是有监督 ImageNet ResNet？","options":["SigLIP 参数更多","ResNet 不能产生 token","SigLIP 更快","CLIP/SigLIP 类 encoder 与文本联合训练，输出空间已大致与语言对齐；projector 需要做的桥接工作更少，模型也更擅长推理视觉—文本概念"],"correct":3,"explanation":"视觉—语言预训练让 encoder 位于兼容文本的空间。有监督 ImageNet ResNet 从未接收文本信号，连接 LLM 需要更大的 projector 和更多数据；CLIP/SigLIP 可用少量线性层适配。"},
-    {"id":"vision-language-models-04-5","stage":"post","question":"Qwen3-VL-235B-A22 在 OSWorld 上取得高分。OSWorld 是什么，这说明了什么？","options":["一个让模型操作桌面 GUI 的 agent benchmark：模型识别按钮、读取 UI 状态并发出动作；高分说明 VLM 已开始具备用于 GUI 自动化的视觉 agent 能力","姿态估计 benchmark","合成数据 benchmark","视频问答 benchmark"],"correct":0,"explanation":"OSWorld 测试模型能否仅根据屏幕截图自主操作桌面环境。高分说明“VLM 读取屏幕、决定动作、调用鼠标键盘工具”的视觉 agent 范式已接近实用。"}
+  "kind": "practice-assessment",
+  "source": {
+    "repository": "ai-engineering-from-scratch",
+    "path": "phases/04-computer-vision/25-vision-language-models/quiz.json",
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "4e240b2ca2c478c492fa5b2cf6ac9e1c76120a1c55482ed1b04abbfac8b8099e"
+  },
+  "status": "reviewed",
+  "questions": [
+    {
+      "id": "vision-language-models-04-1",
+      "stage": "pre",
+      "question": "在 ViT-MLP-LLM 的 VLM 模式中，对齐阶段最常训练哪个组件，而冻结其他组件？",
+      "options": [
+        "从对齐的第一步起始终同时训练所有组件",
+        "视觉编码器，因为必须先让它适应语言词元空间",
+        "LLM，因为必须从头学习视觉词元的嵌入空间",
+        "将视觉词元映射到 LLM 嵌入空间的小型 MLP 投影器"
+      ],
+      "correct": 3,
+      "explanation": "标准方案先冻结 ViT 和 LLM，只训练小型 projector 完成对齐；之后才可选择解冻全部组件进行预训练和指令微调。生产微调常只训练 projector 加注意力层 LoRA。"
+    },
+    {
+      "id": "vision-language-models-04-2",
+      "stage": "pre",
+      "question": "Qwen3-VL 使用的 DeepStack 做了什么？",
+      "options": [
+        "在 LLM 上再堆一份解码器层，使深度加倍",
+        "只使用语义最丰富的 ViT 最深层特征",
+        "融合多个 ViT 深度的特征，向 LLM 提供不同层次的视觉信息",
+        "把 LLM 权重存为每值四位的量化方案"
+      ],
+      "correct": 2,
+      "explanation": "DeepStack 利用多个视觉层级的特征。编者注：Qwen3-VL 技术报告第 2.2 节具体描述为：各层级经专用 merger 投影后，分别加到前三个 LLM 层的隐藏状态；不能把原解析的“拼接后统一投影”当作该模型的准确结构。"
+    },
+    {
+      "id": "vision-language-models-04-3",
+      "stage": "post",
+      "question": "若本课将“文本置信度高、图文相似度低的输出比例”定义为 CMER，哪个监控指标最直接对应这一类疑似视觉幻觉？",
+      "options": [
+        "GPU 上每个输出词元的生成延迟",
+        "综合多模态大学考试题的 MMMU 准确率",
+        "按本课定义计算的 Cross-Modal Error Rate（CMER）",
+        "忽略图像条件、只由语言模型计算的文本困惑度"
+      ],
+      "correct": 2,
+      "explanation": "按题目给定定义，CMER 会标记高文本置信度但低图文相似度的输出。编者注：这是课程采用的监控口径，不宣称它是统一行业标准；相似度检查器和阈值可能漏报或误报，不能把该比例直接当作真实幻觉率，也不沿用原解析未经核验的厂商降幅。"
+    },
+    {
+      "id": "vision-language-models-04-4",
+      "stage": "post",
+      "question": "为什么现代 VLM 使用 SigLIP 或自定义视觉 encoder，而不是有监督 ImageNet ResNet？",
+      "options": [
+        "SigLIP 在任何分辨率下都比 ResNet 快",
+        "SigLIP 参数更多，所以一定回答得更好",
+        "SigLIP 类编码器用图文信号预训练，特征已具有一定语言对齐基础",
+        "ResNet 只能输出单个池化向量，无法产生词元"
+      ],
+      "correct": 2,
+      "explanation": "图文预训练为跨模态连接提供了基础，纯 ImageNet 分类监督则没有同样的文本对齐目标。编者注：这不代表 ResNet 不能输出空间特征或接入 LLM，也不保证投影器一定更小；DINO 是图像自监督模型，不能混同于图文联合训练的 CLIP/SigLIP。"
+    },
+    {
+      "id": "vision-language-models-04-5",
+      "stage": "post",
+      "question": "Qwen3-VL-235B-A22 在 OSWorld 上取得高分。OSWorld 是什么，这说明了什么？",
+      "options": [
+        "操作桌面 GUI 的智能体基准，可用于评估视觉模型支撑桌面任务的能力",
+        "姿态估计基准，分数高意味着关键点定位更好",
+        "渲染图像合成基准，分数高意味着泛化能力强",
+        "视频问答基准，分数高意味着长视频时序推理更好"
+      ],
+      "correct": 0,
+      "explanation": "OSWorld 评估智能体在桌面环境完成任务的能力。编者注：模型成绩还依赖提示词、动作工具、重试预算和具体评估设置，单一基准分数不能保证任意 GUI 自动化都可靠。"
+    }
   ]
 }

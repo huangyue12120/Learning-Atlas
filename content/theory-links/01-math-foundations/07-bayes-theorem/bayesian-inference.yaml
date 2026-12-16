@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/01-math-foundations/07-bayes-theorem/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: a7952aae9bf3e6ea89e2f47ce621bd577c44c15d0b921e36d1d1db5ebb6fc4fb
   anchor:
     heading: From joint probability to Bayes
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 05 - probability/04. bayesian.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: f6225ca0de169e09fcc8a03f9eed9beae3484d9020409f9f7580c463dbd524a3
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 42d18a6a256c115528fc552dbb124e9398877ff7ac281a55a0954de2547e6ba0
   anchor:
     heading: Bayesian Methods and Sequential Models
     slug: bayesian-methods-and-sequential-models

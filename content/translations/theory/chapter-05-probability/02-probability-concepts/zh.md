@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 05 - probability/02. probability concepts.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: b1e9e26c552f860a7aa4c7e281f7a76e2e1f4bc61a0f05891f5f7ff8b2519ab7
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 9488bd43acb8b0ad89345cc640db8cdae5c3bd8a84e5fae186966277811153de
 status: reviewed
 ---
 # 概率概念
@@ -14,13 +14,13 @@ status: reviewed
 
 - 概率将一个事件赋值为0到1之间的数字，衡量其发生的可能性有多大。
 
-- 概率为 0 表示事件不可能发生，概率为 1 表示事件必然发生；概率为 0.5 表示事件有一半的机会发生，例如公平硬币正面朝上的概率。
+- 在本文的有限离散示例中，概率为 0 表示事件不会发生，概率为 1 表示事件必然发生；概率为 0.5 表示事件有一半的机会发生，例如公平硬币正面朝上的概率。**编者注：**在一般概率空间中，零概率事件不一定是空集，概率为 1 表示几乎必然，也不能保证排除了所有例外。
 
 - 对概率有两种主要解释。**频率主义**观点认为，概率是长期相对频率：抛一枚公平硬币 10,000 次，正面大约会出现 50%。
 
 - **贝叶斯主义**观点把概率视为信念程度：例如，可以认为明天下雨的概率是 70%，尽管明天只会发生一次。
 
-- 两种解释使用相同的数学规则，差别在于概率的含义；这一区别对机器学习也很重要。频率主义方法给出点估计，贝叶斯方法则给出参数的完整分布。
+- 两种解释使用相同的数学规则，差别在于概率的含义；这一区别对机器学习也很重要。**编者注：**原文将频率主义概括为点估计、贝叶斯方法概括为参数的完整分布，这是一种常见对比，而非严格的输出分类；频率主义推断也可给出区间或分布，贝叶斯推断也可报告点估计。
 
 - **样本空间** $S$是实验所有可能结果的集合。抛硬币：$S = \{H, T\}$。掷骰子：$S = \{1, 2, 3, 4, 5, 6\}$。
 
@@ -125,6 +125,36 @@ $$P(A \cap B | C) = P(A | C) \cdot P(B | C)$$
 ## 编程任务（使用 CoLab 或笔记本）
 
 1. 模拟医疗诊断问题。生成一个由 100,000 人组成的人群，按患病率和检测性能模拟检测结果，并验证贝叶斯定理给出的后验概率。
+**PyTorch**
+
+```python
+import torch
+
+torch.manual_seed(42)
+n = 100_000
+
+# Generate population
+has_disease = torch.bernoulli(torch.full((n,), 0.01)).bool()
+
+# Generate test results: Sensitivity P(+|D) = 0.95, False positive P(+|D') = 0.10
+test_positive = torch.where(
+    has_disease,
+    torch.bernoulli(torch.full((n,), 0.95)).bool(),
+    torch.bernoulli(torch.full((n,), 0.10)).bool(),
+)
+
+# Among those who tested positive, what fraction actually has the disease?
+true_positives = (has_disease & test_positive).sum().item()
+total_positives = test_positive.sum().item()
+
+print(f"Total positive tests: {total_positives}")
+print(f"True positives: {true_positives}")
+print(f"P(Disease | Positive) = {true_positives / total_positives:.4f}")
+print(f"Bayes' formula:         {0.95 * 0.01 / 0.1085:.4f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -157,6 +187,35 @@ print(f"Bayes' formula:         {0.95 * 0.01 / 0.1085:.4f}")
 ```
 
 2. 通过模拟验证加法规则。生成概率已知且存在交集的随机事件 $A$ 和 $B$，检查 $P(A \cup B) = P(A) + P(B) - P(A \cap B)$ 是否成立。**编者注：**原文代码用两个独立随机数分别生成 $A$、$B$，所以交集概率约为 $0.4 \times 0.6 = 0.24$，并非代码注释所说的“值小于 0.4”。
+**PyTorch**
+
+```python
+import torch
+
+torch.manual_seed(0)
+n = 200_000
+
+# Events: A = value < 0.4, B = value < 0.6
+vals_a = torch.rand(n)
+vals_b = torch.rand(n)
+
+A = vals_a < 0.4
+B = vals_b < 0.6
+
+p_a = A.float().mean()
+p_b = B.float().mean()
+p_a_and_b = (A & B).float().mean()
+p_a_or_b = (A | B).float().mean()
+
+print(f"P(A) = {p_a:.4f}")
+print(f"P(B) = {p_b:.4f}")
+print(f"P(A ∩ B) = {p_a_and_b:.4f}")
+print(f"P(A ∪ B) simulated = {p_a_or_b:.4f}")
+print(f"P(A) + P(B) - P(A∩B) = {p_a + p_b - p_a_and_b:.4f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -185,6 +244,30 @@ print(f"P(A) + P(B) - P(A∩B) = {p_a + p_b - p_a_and_b:.4f}")
 ```
 
 3. 演示条件概率如何随已知信息而变化。模拟掷两颗骰子，计算 $P(\text{sum} = 7)$，再计算 $P(\text{sum} = 7 | \text{first die} = 3)$。
+**PyTorch**
+
+```python
+import torch
+
+torch.manual_seed(1)
+n = 500_000
+
+d1 = torch.randint(1, 7, (n,))
+d2 = torch.randint(1, 7, (n,))
+total = d1 + d2
+
+# Unconditional
+p_sum7 = (total == 7).float().mean()
+print(f"P(sum=7) = {p_sum7:.4f} (exact: {6/36:.4f})")
+
+# Conditional on first die = 3
+mask = d1 == 3
+p_sum7_given_d1_3 = (total[mask] == 7).float().mean()
+print(f"P(sum=7 | d1=3) = {p_sum7_given_d1_3:.4f} (exact: {1/6:.4f})")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -208,6 +291,44 @@ print(f"P(sum=7 | d1=3) = {p_sum7_given_d1_3:.4f} (exact: {1/6:.4f})")
 ```
 
 4. 将贝叶斯定理实现为函数，并用它逐步更新信念。从硬币偏置的均匀先验开始，根据每次抛掷的结果更新分布。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+def bayes_update(prior, likelihood):
+    """Multiply prior by likelihood and normalise."""
+    posterior = prior * likelihood
+    return posterior / posterior.sum()
+
+# Discretise possible bias values
+theta = torch.linspace(0, 1, 200)
+prior = torch.ones_like(theta)  # uniform prior
+prior = prior / prior.sum()
+
+# Observed flips: 1=heads, 0=tails
+flips = [1, 1, 0, 1, 1, 1, 0, 1, 0, 1]
+
+plt.figure(figsize=(10, 5))
+plt.plot(theta.numpy(), prior.numpy(), "--", color="#999", label="prior")
+
+for i, flip in enumerate(flips):
+    likelihood = theta if flip == 1 else (1 - theta)
+    prior = bayes_update(prior, likelihood)
+    if i in [0, 2, 4, 9]:
+        plt.plot(theta.numpy(), prior.numpy(), label=f"after {i+1} flips", linewidth=2)
+
+plt.xlabel("Coin bias θ")
+plt.ylabel("Belief (normalised)")
+plt.title("Bayesian updating: belief about coin bias")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -241,3 +362,5 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2005%20-%20probability/02.%20probability%20concepts.md)中追溯。

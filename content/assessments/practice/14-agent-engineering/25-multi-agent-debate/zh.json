@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/25-multi-agent-debate/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "3b11d035b1121133e52d5be49f7cc8bebe77b153206d60ad8a1ca16142303e41"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "b1a24d0aae5c8e3fe9acfab25e4741dc472ca491264e4297ef8239ecc00ad3ae"
   },
   "status": "reviewed",
   "questions": [
@@ -13,64 +13,64 @@
       "stage": "pre",
       "question": "Society of Minds 协议让 N 个模型实例做什么？",
       "options": [
-        "独立提出答案，然后经过 R 轮阅读并批评彼此的方案，直到收敛",
-        "在共享数据集上训练",
-        "每个实例运行不同的基准",
-        "协商价格"
+        "每轮作答前彼此协商词元价格",
+        "在共享数据上训练，直到全部留出题答案一致",
+        "各跑不同基准，把最高分当答案",
+        "独立提出答案，再用 R 轮交叉批评彼此方案"
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "N 个提案者、R 轮交叉批评和最终收敛，构成 Du 等人提出的经典 debate。"
     },
     {
       "id": "q2",
       "stage": "pre",
-      "question": "为什么跨模型 debate（例如 ChatGPT + Bard）会优于单模型 debate？",
+      "question": "跨模型辩论可能优于同模型辩论的主要解释是什么？",
       "options": [
-        "它成本更低",
-        "不同服务商会协商价格",
-        "服务商共享权重",
-        "异质性可以减少共同盲点，使交叉批评发现更多错误"
+        "不同模型可能有较少共同盲点，交叉批评能发现更多错误",
+        "不同厂商协商价格，每轮更便宜的模型胜出",
+        "服务商共享权重，两个模型起点完全相同",
+        "两个厂商分摊同一辩论的词元账单，因此更便宜"
       ],
-      "correct": 3,
-      "explanation": "混合不同模型会带来相对独立的错误分布，从而提高 debate 的性能上限。"
+      "correct": 0,
+      "explanation": "模型与提示的多样性可能降低错误相关性。编者注：厂商不同不保证错误独立或性能更好，收益必须以相同预算和任务评估。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "相对于全连接拓扑，稀疏拓扑节省 token 的主要原因是什么？",
       "options": [
-        "每个辩论者只读取部分 peer 的方案，因此批评操作数下降，而准确率通常相当",
-        "它移除了 LLM",
-        "稀疏拓扑使轮数翻倍",
-        "稀疏拓扑不需要模型"
+        "每个辩论者只读部分同伴，减少批评操作，某些设置仍能保持准确率",
+        "移除批评步骤的 LLM，改为规则检查器",
+        "轮数翻倍，所以每轮所需词元更少",
+        "首轮后不再需要模型，后续轮次免费"
       ],
       "correct": 0,
-      "explanation": "稀疏拓扑（星形、环形、中心辐射形）可以减少批评操作，在许多任务上又不会损失准确率。"
+      "explanation": "稀疏连接减少同伴间的信息交换与批评量。编者注：准确率是否保持依赖拓扑、任务和模型；稀疏本身不保证质量无损。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "本课列出的哪种情况会因 debate 反而受损？",
       "options": [
-        "简单的事实查询，因为一次查询比五轮 debate 更便宜",
-        "开放式推理",
-        "判断棋步是否合法",
-        "生成传记"
+        "一次调用即可完成的简单事实查询，多轮辩论成本更高",
+        "可探索不同解题路径的开放推理",
+        "可由规则引擎检查每步合法性的棋步验证",
+        "辩论者彼此检查事实的传记生成"
       ],
       "correct": 0,
-      "explanation": "对延迟和成本敏感的简单查询无法从 N × R 轮 debate 中获益。"
+      "explanation": "简单查询的额外讨论可能不值得其成本和延迟。编者注：这是成本收益判断，不是证明此类任务上辩论永远无质量收益。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "什么是 convergence collapse（收敛坍缩）？",
       "options": [
-        "进程崩溃",
-        "TLS 握手失败",
-        "网络中断",
-        "所有 Agent 都收敛到第一个错误答案；可通过强制进行若干轮分歧来缓解"
+        "进程崩溃导致全部 Agent 退出；由 supervisor 重启",
+        "全部 Agent 过早接受首个错误答案；用独立提案和反对轮缓解",
+        "Agent 间断网；指数退避重试请求",
+        "Agent 间 TLS 握手失败；更新各宿主证书"
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": "通过强制 Agent 在第 1 轮提出不同方案，可以缓解过早同意错误答案的问题。"
     },
     {
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "为什么 prompt homogenization（提示同质化）会削弱 debate？",
       "options": [
-        "它违反 Apache 2.0",
-        "它绕过 supervisor",
-        "相同 prompt 会产生近乎相同的答案，消除交叉批评信号",
-        "它使用太多 token"
+        "违反 Apache 2.0",
+        "绕过 supervisor，使 Agent 不经路由行动",
+        "相同提示容易产生相似答案，削弱交叉批评信号",
+        "每个 Agent 都重复同一长提示，词元消耗过多"
       ],
       "correct": 2,
       "explanation": "多样化的 prompt（最好也使用多样化的模型）可以保持提案分布的宽度。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "根据本课，哪种生产模式是 debate 的一种变体？",
       "options": [
-        "纯单次 RAG",
-        "向量索引",
-        "Anthropic 的 orchestrator-workers，并包含一个 synthesis 步骤",
-        "仅使用 Cron 的调度"
+        "无批评或合成的单次 RAG",
+        "为后续检索建立文档向量索引",
+        "带综合步骤的 Anthropic orchestrator-workers",
+        "每晚只运行一个 Agent 的 cron 调度"
       ],
       "correct": 2,
-      "explanation": "Orchestrator-workers 加上 synthesis 步骤，构成一种适合生产环境的 debate 形态模式。"
+      "explanation": "本课将多 Worker 方案经综合汇集视为辩论的架构类比。编者注：若 Worker 之间没有交叉批评，仅扇出和汇总不等同于完整的多轮辩论协议。"
     }
   ]
 }

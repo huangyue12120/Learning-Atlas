@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/00-setup-and-tooling/06-python-environments/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "c419c40ef1c146c896ba268c1ff61a6510fe6694c777f73cea5ad3ddd7dee89d"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "aeb07bcf41ce8745bd22eb2ee97e6f1e73e3922bbc76d57d19cc4fe0fdf74bb2"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "虚拟环境解决什么问题？",
       "options": [
-        "为脚本增加图形化操作界面",
-        "隔离不同项目需要的包版本",
-        "自动将所有包升级为最新版",
-        "优化解释器以加快代码执行"
+        "将所有已安装的包升级到最新版本",
+        "隔离各项目的包，避免版本互相冲突",
+        "提供管理 Python 脚本的图形界面",
+        "通过优化解释器让 Python 运行更快"
       ],
       "correct": 1,
       "explanation": "虚拟环境为每个项目提供隔离的包集合；否则一个项目安装的 PyTorch 2.4 会覆盖另一个项目所需的 2.1。"
@@ -26,12 +26,12 @@
       "stage": "pre",
       "question": "Python 依赖管理中的 lockfile 是什么？",
       "options": [
-        "只记录项目所用的 Python 版本",
-        "加密保存项目全部第三方依赖",
-        "锁住代码文件，阻止他人编辑",
-        "固定包的精确版本以复现安装"
+        "加密项目依赖列表的文件",
+        "将每个包固定到精确版本的文件",
+        "阻止其他用户编辑代码的文件",
+        "锁定 Python 解释器版本的文件"
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": "Lockfile 记录每个包（包括传递依赖）的精确版本，因此任何人从中安装都会得到相同的包。"
     },
     {
@@ -39,23 +39,23 @@
       "stage": "post",
       "question": "如何验证 pip 和 python 正在使用虚拟环境而非系统 Python？",
       "options": [
-        "运行 python --check-env 查看结果",
-        "只看 pip --version 输出的版本号",
-        "检查 python 和 pip 的路径都指向 .venv",
-        "检查终端背景色是否发生变化"
+        "运行 python --check-env，读取报告的环境名",
+        "运行 pip --version，检查版本是否足够新",
+        "运行 which python，检查路径是否指向 .venv/bin",
+        "检查终端的背景颜色是否已经改变"
       ],
       "correct": 2,
-      "explanation": "在 Linux/macOS 用 which python 和 which pip、Windows 用 where python 和 where pip，检查二者都来自当前虚拟环境；用 python -m pip 让安装器与解释器配对。只看 pip 版本号不足以判断环境。"
+      "explanation": "which python（Windows 上为 where python）可显示解释器路径；路径指向 .venv/bin/python 时，表明当前使用该虚拟环境的解释器。这仍不足以单独确认 pip 的来源，还应检查 which pip，或用 python -m pip 将安装器与解释器配对。只看 pip 版本号不能判断环境。"
     },
     {
       "id": "conda-pip",
       "stage": "post",
       "question": "为什么在同一环境中混用 pip 和 conda 有问题？",
       "options": [
-        "conda 的解释器无法运行 pip 包",
-        "pip 可绕过 conda 的依赖求解并造成冲突",
-        "两者会让每个包都占用双倍空间",
-        "conda 无法安装任何已由 pip 安装的包"
+        "pip 包与 conda 包面向不同的 Python 编译",
+        "pip 绕过 conda 求解器，使其无法准确掌握已安装状态",
+        "两种工具各保留一份包，磁盘用量会翻倍",
+        "conda 拒绝安装已经由 pip 安装的包"
       ],
       "correct": 1,
       "explanation": "pip 可以安装 conda 求解器未管理的包版本，混用可能造成依赖冲突，并非所有 pip 包都不兼容。若确有需要，先安装 conda 包，再安装仅由 pip 提供的包，并核对环境。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "确认 GPU 支持 CUDA、PyTorch 已安装且驱动已加载后，版本相关的不可用原因可能是什么？",
       "options": [
-        "安装的 CUDA 构建与 GPU 驱动不兼容",
-        "所有 NVIDIA GPU 都不支持 CUDA",
-        "只要没单独导入 torch.cuda 就无法用 GPU",
-        "虚拟环境会阻止进程访问 GPU 硬件"
+        "PyTorch 的 CUDA 构建与 GPU 驱动不兼容",
+        "GPU 型号太旧，根本不支持 CUDA",
+        "忘了先单独导入 torch.cuda 模块",
+        "虚拟环境在设计上就不能访问 GPU 硬件"
       ],
       "correct": 0,
       "explanation": "应检查 PyTorch CUDA 构建与 NVIDIA 驱动的兼容性；版本号不同不一定冲突。torch.version.cuda 表示构建所用 CUDA，nvidia-smi 显示驱动支持能力，还需结合官方兼容表判断。"

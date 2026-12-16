@@ -10,7 +10,7 @@ submodules also carry their complete license files at the paths below.
 ### `ai-engineering-from-scratch`
 
 - Repository: <https://github.com/rohitg00/ai-engineering-from-scratch>
-- Published snapshot: `d18b8fe5a913c46011a3b06cb6ebd6a924414fd3`
+- Published snapshot: `765c686696f161b328a846a91bceab24e84211d6`
 - License: MIT, as stated in `ai-engineering-from-scratch/LICENSE`
 - Copyright notice in the snapshot: Rohit Ghumare
 - Scope in this repository: source lessons and the Chinese adaptations that
@@ -22,7 +22,7 @@ submodules also carry their complete license files at the paths below.
 
 - Repository: <https://github.com/HenryNdubuaku/intelligent-systems-compendium>
 - Former repository name and local directory: `maths-cs-ai-compendium`
-- Published snapshot: `9850ee574a370bc1cde59de98b394e953775b67d`
+- Published snapshot: `106eb29316ccc119d56becef3eba1d23dd107cae`
 - License: Apache-2.0, as stated in `maths-cs-ai-compendium/LICENSE`
 - Scope in this repository: theory source material and translations or
   excerpts that identify this repository in their provenance metadata. Keep

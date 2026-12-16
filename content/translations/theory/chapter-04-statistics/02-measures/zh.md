@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 04 - statistics/02. measures.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 29e10b28a00e6fa718e372322b07cefb3f829689c921f548c135bf2189db2e48
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: c4b213e8f01aab737061511d135cfdb66b981422a469bb636641540b61455ee8
 status: reviewed
 ---
 # 统计量
@@ -24,7 +24,7 @@ status: reviewed
 - **方差**是偏离均值的平方的平均值。平方可以避免正负偏差相互抵消。
 
 $$\sigma^2 = \frac{1}{N} \sum_{i=1}^{N} (x_i - \mu)^2$$
-- 当处理样本（而不是整个总体）时，我们除以 $N - 1$ 而不是 $N$。这个修正（称为贝塞尔修正）考虑到了样本倾向于低估真实变异性的事实：
+- 当用独立同分布样本估计总体方差时，通常除以 $N - 1$ 而不是 $N$。**编者注：**贝塞尔修正在有限方差且 $N>1$ 等前提下使样本方差成为总体方差的无偏估计；不是每个样本都低估方差，也不表示开平方后的样本标准差无偏。下列代码中的 `correction=0` 或默认 `var()` 则描述给定数据的总体型方差：
 
 $$s^2 = \frac{1}{N-1} \sum_{i=1}^{N} (x_i - \bar{x})^2$$
 - 标准差是方差的平方根：$\sigma = \sqrt{\sigma^2}$。它把度量单位恢复为原始单位：如果数据以厘米计，方差的单位是平方厘米，标准差的单位则回到厘米。
@@ -91,6 +91,34 @@ $$\text{EMA}_t = \alpha \cdot x_t + (1 - \alpha) \cdot \text{EMA}_{t-1}$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 计算数据集的方差、标准差和 MAD，并进行比较。观察当添加极端异常值时会发生什么情况。
+**PyTorch**
+
+```python
+import torch
+
+data = torch.tensor([4, 8, 6, 5, 3, 7, 9, 5, 6, 7], dtype=torch.float32)
+
+mean = torch.mean(data)
+variance = torch.var(data, correction=0)
+std = torch.std(data, correction=0)
+mad = torch.mean(torch.abs(data - mean))
+
+print("Original data:")
+print(f"  Variance: {variance:.3f}, Std: {std:.3f}, MAD: {mad:.3f}")
+
+# Add an outlier and recompute
+data_outlier = torch.cat([data, torch.tensor([100.0])])
+mean2 = torch.mean(data_outlier)
+print(f"\nWith outlier (100):")
+print(
+    f"  Variance: {torch.var(data_outlier, correction=0):.3f}, "
+    f"Std: {torch.std(data_outlier, correction=0):.3f}, "
+    f"MAD: {torch.mean(torch.abs(data_outlier - mean2)):.3f}"
+)
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -111,7 +139,32 @@ print(f"\nWith outlier (100):")
 print(f"  Variance: {jnp.var(data_outlier):.3f}, Std: {jnp.std(data_outlier):.3f}, MAD: {jnp.mean(jnp.abs(data_outlier - mean2)):.3f}")
 ```
 
-2. 计算两个变量之间的皮尔逊相关系数和斯皮尔曼相关系数。尝试不同的关系。
+2. 计算两个变量之间的皮尔逊相关系数和斯皮尔曼相关系数。尝试不同的关系。**编者注：**两个版本用两次 `argsort` 生成秩，只适用于没有并列值的演示；一般斯皮尔曼相关需对并列值赋平均秩。皮尔逊相关要求两组数据的离散程度均非零，常数输入会使分母为零。
+**PyTorch**
+
+```python
+import torch
+
+# Perfect linear relationship
+x = torch.tensor([1, 2, 3, 4, 5, 6, 7, 8], dtype=torch.float32)
+y = 2 * x + 1  # try changing this!
+
+def pearson(a, b):
+    a_c = a - torch.mean(a)
+    b_c = b - torch.mean(b)
+    return torch.sum(a_c * b_c) / (torch.sqrt(torch.sum(a_c**2)) * torch.sqrt(torch.sum(b_c**2)))
+
+def spearman(a, b):
+    rank_a = torch.argsort(torch.argsort(a)).float()
+    rank_b = torch.argsort(torch.argsort(b)).float()
+    return pearson(rank_a, rank_b)
+
+print(f"Pearson r:  {pearson(x, y):.4f}")
+print(f"Spearman ρ: {spearman(x, y):.4f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -135,6 +188,30 @@ print(f"Spearman ρ: {spearman(x, y):.4f}")
 ```
 
 3. 分别用 IQR 和 z 分数检测异常值，再比较它们在偏态数据上的结果。
+**PyTorch**
+
+```python
+import torch
+
+data = torch.tensor([2, 3, 3, 4, 5, 5, 5, 6, 6, 7, 50], dtype=torch.float32)
+
+# IQR method
+q1, q3 = torch.quantile(data, 0.25), torch.quantile(data, 0.75)
+iqr = q3 - q1
+lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+iqr_outliers = data[(data < lower) | (data > upper)]
+print(f"IQR bounds: [{lower:.1f}, {upper:.1f}]")
+print(f"IQR outliers: {iqr_outliers}")
+
+# Z-score method
+z_scores = (data - torch.mean(data)) / torch.std(data, correction=0)
+z_outliers = data[torch.abs(z_scores) > 3]
+print(f"\nZ-scores: {z_scores}")
+print(f"Z-score outliers (|z| > 3): {z_outliers}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -156,6 +233,35 @@ print(f"Z-score outliers (|z| > 3): {z_outliers}")
 ```
 
 4. 计算并绘制不同平滑因子下的指数移动平均线，处理噪声数据。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Generate noisy data
+torch.manual_seed(0)
+noise = torch.randn(50)
+signal = torch.linspace(0, 5, 50) + noise
+
+def ema(data, alpha):
+    result = torch.zeros_like(data)
+    result[0] = data[0]
+    for t in range(1, len(data)):
+        result[t] = alpha * data[t] + (1 - alpha) * result[t - 1]
+    return result
+
+plt.figure(figsize=(10, 4))
+plt.plot(signal.numpy(), "o", alpha=0.3, label="raw data", color="#999")
+for alpha, color in [(0.1, "#e74c3c"), (0.3, "#3498db"), (0.7, "#27ae60")]:
+    plt.plot(ema(signal, alpha).numpy(), label=f"α={alpha}", color=color, linewidth=2)
+plt.legend()
+plt.title("EMA with different smoothing factors")
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -180,3 +286,5 @@ plt.legend()
 plt.title("EMA with different smoothing factors")
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2004%20-%20statistics/02.%20measures.md)中追溯。

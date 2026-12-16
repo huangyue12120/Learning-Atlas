@@ -1,0 +1,25 @@
+{
+  "01-math-foundations/11-singular-value-decomposition/svd-decomposition.yaml": [
+    ["title: 奇异值分解：将线性变换拆成旋转与缩放", "title: 奇异值分解：将线性变换拆成正交变换与缩放"],
+    ["先在输入空间旋转到右奇异向量，再沿正交轴按奇异值缩放，最后旋转到输出空间。", "先通过正交变换对齐输入空间的右奇异向量，再按非负奇异值缩放，最后通过正交变换映射到输出空间；正交变换可包含旋转或反射。"]
+  ],
+  "06-speech-and-audio/02-spectrograms-mel-features/stft-mel-mfcc.yaml": [
+    ["Hann 窗减弱帧边界突变造成的频谱泄漏，幅度或功率谱保留每帧频率能量。", "Hann 窗减弱帧边界突变造成的频谱泄漏；幅度谱表示各频率分量的幅度，功率谱由幅度平方得到，用于表达频带能量。"]
+  ],
+  "10-llms-from-scratch/01-tokenizers/subword-tokenisation.yaml": [
+    ["字符或字节级表示几乎不会未知，却显著增加序列长度并消耗注意力预算。", "字符级表示的覆盖取决于字符集；字节级表示在可逆预处理下可覆盖任意字节序列，但细粒度表示通常增加序列长度并消耗注意力预算。"]
+  ],
+  "10-llms-from-scratch/34-gradient-checkpointing/activation-recomputation.yaml": [
+    ["该关联先保留候选状态，因为理论笔记未专门讨论选择性激活重计算。", "理论笔记提供训练内存与分布式权衡背景，不直接论证本课选择性激活重计算的全部策略。"],
+    ["检查点间隔越大通常节省更多激活内存，却会增加重计算量；最优点取决于层数和设备带宽。", "检查点间隔会同时改变边界激活与重计算期间的暂存量，峰值显存不保证随间隔单调下降；应测量各配置的峰值显存和 step 时间。"]
+  ],
+  "11-llm-engineering/16-langgraph-state-machines/state-machine-orchestration.yaml": [
+    ["该关联先保留候选状态，因为理论笔记未专门讨论 LangGraph。", "理论笔记只提供状态分片、同步与恢复的系统背景，不作为 LangGraph API 行为的直接依据。"]
+  ],
+  "14-agent-engineering/01-the-agent-loop/autoregressive-agent-loop.yaml": [
+    ["在把 thought、tool call、observation 逐轮接回上下文时，用高级文本生成理论核对条件生成、采样和反馈轨迹的关系。", "在把 thought、tool call、observation 逐轮接回上下文时，用高级文本生成理论理解自回归条件生成与采样；工具结果回写、停止条件及安全边界以实践课程为依据。"]
+  ],
+  "17-infrastructure-and-production/06-sglang-radixattention/prefix-cache-and-prompt-ordering.yaml": [
+    ["缓存感知调度按分支局部性驱逐冷叶子，尽量保留热前缀。", "缓存感知调度按分支局部性驱逐冷叶子，尽量保留热前缀；这需要结合实际调度策略验证，不能据此断言发布版默认采用最长前缀调度。"]
+  ]
+}

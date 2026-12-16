@@ -4,8 +4,8 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/04-vllm-serving-internals/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: 65401a1e53624415ecbcaaae0291f8e2df403937b60b6316b46e6a0dfcf676fc
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: c3b222db7a44838eda7e30517fc32c2c0bc8ca8c9d4d67ee009052c70abe8bfb
 status: reviewed
 ---
 
@@ -39,9 +39,9 @@ vLLM 同时解决三个问题。PagedAttention 阻止传统连续分配会造成
 
 每个序列的 KV 缓存是 `num_layers × 2 × num_heads × head_dim × seq_len × bytes_per_element`。对于 8192 词元的 Llama 3.3 70B，每序列 BF16 约为 1.25 GB。若为每个请求预留 8192 个槽位，但平均请求仅用 1500 词元，就浪费约 82% 预留 HBM。传统批处理承担这种浪费。
 
-PagedAttention 借用 OS 虚拟内存的思想。KV 缓存不再按序列连续分配，而是按固定大小块（默认 16 词元）分配。每条序列具有块表，将逻辑词元位置映射到物理块 ID。序列增长超过已分配块时，就添加一个块；序列结束时，块归还到池中。
+PagedAttention 借用 OS 虚拟内存的思想。KV 缓存不再按序列连续分配，而是按固定大小块（vLLM v0.34.0 默认每块 64 词元；使用 ROCm 的 `ROCM_ATTN` 后端时为 16 词元）分配。每条序列具有块表，将逻辑词元位置映射到物理块 ID。序列增长超过已分配块时，就添加一个块；序列结束时，块归还到池中。
 
-碎片从传统方式的 60–80% 降到 PagedAttention 的 4% 以下。你无需通过标志启用 PagedAttention——它是 vLLM 唯一提供的分配器。可调旋钮是 `--gpu-memory-utilization`（默认 0.9），它告诉 vLLM 在加载权重与激活值后为 KV 块保留多少 HBM。
+碎片从传统方式的 60–80% 降到 PagedAttention 的 4% 以下。你无需通过标志启用 PagedAttention——它是 vLLM 唯一提供的分配器。可调旋钮是 `--gpu-memory-utilization`，表示一个 vLLM 实例可使用的 GPU HBM 总比例：在这份额度中扣除权重与激活值后，剩余空间才分配给 KV 块，因此 0.5 限制的是整个实例最多使用半张卡的显存。vLLM v0.34.0 使用可扩展 KV 缓存时默认值为 1.0；该缓存在 CUDA 和 ROCm 上默认开启，按实测空闲显存确定缓存大小。使用旧的估算式容量计算时，默认值为 0.92。通常使用可扩展缓存时不必显式设置此参数。这个上限有一个例外：设置 `--kv-cache-memory-bytes` 时，vLLM 按指定字节数确定 KV 缓存大小，并忽略 `--gpu-memory-utilization`；此时 0.5 不再将实例限制在半张卡的显存内。
 
 ### 迭代层级的连续批处理
 
@@ -143,7 +143,7 @@ tensor-parallel
 | ITL | “词元间延迟” | 连续 decode 词元间的时间；由批次大小主导。 |
 | Goodput | “满足 SLO 的吞吐” | 仍达到 TTFT 与 ITL 目标的请求数/秒（第 17 阶段 · 08 将其报告为请求所占比例）。 |
 | V1 调度器 | “新调度器” | vLLM 的 2026 调度器；支持连续批处理与分块 prefill。 |
-| `--gpu-memory-utilization` | “内存旋钮” | 加载权重和激活值后为 KV 块保留的 HBM 比例。 |
+| `--gpu-memory-utilization` | “内存旋钮” | 单个实例可使用的 HBM 总比例；扣除权重和激活值后才分配 KV 块。设置 `--kv-cache-memory-bytes` 时忽略此参数。 |
 
 ## 延伸阅读
 

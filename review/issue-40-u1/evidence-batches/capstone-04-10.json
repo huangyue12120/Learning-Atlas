@@ -1,0 +1,93 @@
+{
+  "19-capstone-projects/04-multimodal-document-qa": {
+    "inputSha256": "73c61859134b48df219d8a70ce8f7ace19ba9678cb8fcf1d9e1350c8744f3277",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "04-multimodal-document-qa-pre-1": {"reviewNote": "问题段列旋转表格、公式与图像丢失，支持索引 0；不保证所有 OCR 都破坏全部页面。"},
+      "04-multimodal-document-qa-pre-2": {"reviewNote": "concept 给出逐查询 token 的 MaxSim 后求和，支持索引 0；不是延迟建立索引。"},
+      "04-multimodal-document-qa-check-3": {"reviewNote": "约 2048 个 patch 向量使存储增大，支持索引 1；数量限定本课配置。"},
+      "04-multimodal-document-qa-check-4": {"reviewNote": "嵌入步骤保留高信号的一半支持索引 2；50% 是课程设置，不保证任意语料无损。"},
+      "04-multimodal-document-qa-check-5": {"reviewNote": "可选 OCR 为精细公式提供补充文本，支持索引 3；不是取代视觉检索或改善渲染。"},
+      "04-multimodal-document-qa-post-6": {"reviewNote": "评测步骤直接指定 ViDoRe v3，支持索引 0；M3DocVQA 另测问答。"},
+      "04-multimodal-document-qa-post-7": {"reviewNote": "评分表明确区域含答案片段的比例，支持索引 2；非索引压缩或尾延迟。"}
+    }
+  },
+  "19-capstone-projects/05-autonomous-research-agent": {
+    "inputSha256": "43b1839c0071d05b99c1aa1a298aee0fac6e3a1331a230fe77194a6942346b09",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "05-autonomous-research-agent-pre-1": {"reviewNote": "实验规格为节点的 best-first 树支持索引 3；不等同 token 束搜索。"},
+      "05-autonomous-research-agent-pre-2": {"reviewNote": "禁网与 CPU/内存/进程限制支持索引 2 的隔离目标；仍须验证具体容器边界，不保证不存在逃逸。"},
+      "05-autonomous-research-agent-check-3": {"reviewNote": "编译后的 PDF 供视觉批评版式及图表，支持索引 0；非生成实验创意。"},
+      "05-autonomous-research-agent-check-4": {"reviewNote": "五名评审均值低于 4/5 返回修改，支持索引 1；解析中的加权指量表而非擅自更换平均门限。"},
+      "05-autonomous-research-agent-check-5": {"reviewNote": "交付表 $30/论文硬上限支持索引 1；质量门禁仍独立。"},
+      "05-autonomous-research-agent-post-6": {"reviewNote": "concept 的 novelty×quality×remaining budget 支持索引 3；只用于本课实验节点排序。"},
+      "05-autonomous-research-agent-post-7": {"reviewNote": "红队段明确 fork bomb、外联和文件系统逃逸，支持索引 0；本轮发现候选误抄上一题选项，已按冻结 target 四项修复，必须重绑输入摘要。"}
+    }
+  },
+  "19-capstone-projects/06-devops-troubleshooting-agent": {
+    "inputSha256": "b3eba80c0824c2709044ad993f9d4444d27f7353f1e620c93516d1f4ee555725",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "06-devops-troubleshooting-agent-pre-1": {"reviewNote": "默认只读、破坏工具单独审批支持索引 1；不是集群管理员权限。"},
+      "06-devops-troubleshooting-agent-pre-2": {"reviewNote": "K8s 对象、遥测及归属/调度/观测边支持索引 0；非平面重启列表。"},
+      "06-devops-troubleshooting-agent-check-3": {"reviewNote": "评分公式含新近度、特异性、逆路径长度及引用数，支持索引 3；选项非声称穷尽全部信号。"},
+      "06-devops-troubleshooting-agent-check-4": {"reviewNote": "考虑过而未执行命令暴露险情，支持索引 3；非 Slack API 要求。"},
+      "06-devops-troubleshooting-agent-check-5": {"reviewNote": "人工 Slack 批准后才能调用破坏工具，支持索引 0；需令牌实际绑定动作，不由模型投票替代。"},
+      "06-devops-troubleshooting-agent-post-6": {"reviewNote": "评分表 p50 小于五分钟支持索引 3 的五分钟目标；严格边界原文为小于，不是每请求保证。"},
+      "06-devops-troubleshooting-agent-post-7": {"reviewNote": "构建步骤列出 20 个合成场景，支持索引 1；不等于随机生产告警。"}
+    }
+  },
+  "19-capstone-projects/07-end-to-end-fine-tuning-pipeline": {
+    "inputSha256": "7749b0bc811d6d7ba7c2da784c180213610333b2024c4bf3c3d1d3184310f88a",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "07-end-to-end-fine-tuning-pipeline-pre-1": {"reviewNote": "污染检查与术语表支持索引 1 的训练测试隔离目标；正文步骤只写验证划分，集成前须补训练划分也要排查，MinHash 非绝对无泄漏证明。"},
+      "07-end-to-end-fine-tuning-pipeline-pre-2": {"reviewNote": "领域 SFT 再偏好/奖励优化的流程支持索引 2；不是 DPO 必须换架构的数学要求。"},
+      "07-end-to-end-fine-tuning-pipeline-check-3": {"reviewNote": "术语表草稿头预测未来 token、目标验证支持索引 3；不背书固定倍数加速。"},
+      "07-end-to-end-fine-tuning-pipeline-check-4": {"reviewNote": "术语表接受率为目标接受的草稿比例，支持索引 0；不等于困惑度。"},
+      "07-end-to-end-fine-tuning-pipeline-check-5": {"reviewNote": "量化步骤逐个列 GPTQ/AWQ/GGUF 三产物，支持索引 0；非通用浮点精度。"},
+      "07-end-to-end-fine-tuning-pipeline-post-6": {"reviewNote": "模型卡步骤指定 MOF 2026，支持索引 1；限定冻结课程模板，不宣称法律或行业强制规范。"},
+      "07-end-to-end-fine-tuning-pipeline-post-7": {"reviewNote": "concept 明确按队列等待时间设 HPA，支持索引 2；实际扩缩容仍需窗口与稳定策略。"}
+    }
+  },
+  "19-capstone-projects/08-production-rag-chatbot": {
+    "inputSha256": "d9b4be8239069ce5e93ef7067c47224400e02ab004f37469b1e49ee6db3383d6",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "08-production-rag-chatbot-pre-1": {"reviewNote": "concept 缓存成本例支持索引 1 的课程场景；60–80% 与 3–5 倍非仅由命中率可推出，须看定价及 token 构成，不作通用承诺。"},
+      "08-production-rag-chatbot-pre-2": {"reviewNote": "静态策略缓存头、用户问题后缀支持索引 3；随机填充不能制造相同前缀。"},
+      "08-production-rag-chatbot-check-3": {"reviewNote": "先角色/司法辖区过滤再检索合并支持索引 3；该设计本身不等于 GDPR/HIPAA 法律合规保证。"},
+      "08-production-rag-chatbot-check-4": {"reviewNote": "同一防护步骤列 Guard、NeMo、Presidio 与引用检查支持索引 2；多层仍非无风险。"},
+      "08-production-rag-chatbot-check-5": {"reviewNote": "漂移仪表盘每周质量降 5% 报警支持索引 2；百分比口径需运行报告明确。"},
+      "08-production-rag-chatbot-post-6": {"reviewNote": "黄金集步骤 200 对专家问答支持索引 0；不是只跑演示。"},
+      "08-production-rag-chatbot-post-7": {"reviewNote": "concept 列忠实度、相关性、上下文精确率支持索引 2；非费用或 GPU 指标。"}
+    }
+  },
+  "19-capstone-projects/09-code-migration-agent": {
+    "inputSha256": "b087283cd3822078ecc7f74f9350896330bf7bc8cd023bc55de19aa22eed99ad",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "09-code-migration-agent-pre-1": {"reviewNote": "确定性机械重写与智能体长尾分工支持索引 1；不意味着任意 recipe 已被证明语义保持。"},
+      "09-code-migration-agent-pre-2": {"reviewNote": "测试通过且覆盖下降不超过两百分点支持索引 3；这是课程验收而非完整行为等价证明。"},
+      "09-code-migration-agent-check-3": {"reviewNote": "预算步骤 30 分钟/$8/20 回合且任一超限停止，支持索引 0。"},
+      "09-code-migration-agent-check-4": {"reviewNote": "coverage_regression 对应索引 1；原题约 2% 应明确为两百分点，避免相对百分比误读。"},
+      "09-code-migration-agent-check-5": {"reviewNote": "失败计数及示例 diff 供 recipe 作者优先改进支持索引 3；不替代测试。"},
+      "09-code-migration-agent-post-6": {"reviewNote": "技术栈指定 MigrationBench Java 8→17 子集，支持索引 1。"},
+      "09-code-migration-agent-post-7": {"reviewNote": "评分表比较规则与智能体修复比例支持索引 1；非推送或依赖数。"}
+    }
+  },
+  "19-capstone-projects/10-multi-agent-software-team": {
+    "inputSha256": "3f838173dd51468be1067e14aaa942c934a241b4fda2d5c07701e47df8bf0b01",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "10-multi-agent-software-team-pre-1": {"reviewNote": "大任务信息总量超过单上下文支持索引 0；并非任意计划与代码永远无法共存。"},
+      "10-multi-agent-software-team-pre-2": {"reviewNote": "架构师读取 issue 并拆明确接口子任务支持索引 1；非负责全部测试。"},
+      "10-multi-agent-software-team-check-3": {"reviewNote": "独立 worktree/沙箱支持索引 2 的文件隔离；最终仍需合并冲突处理。"},
+      "10-multi-agent-software-team-check-4": {"reviewNote": "评审者不能批准自己编写或提出改动支持索引 0；模型型号不同不能单独保证独立性。"},
+      "10-multi-agent-software-team-check-5": {"reviewNote": "角色边界摘要增加 token 开销支持索引 2；需同任务比较每美元成功率。"},
+      "10-multi-agent-software-team-post-6": {"reviewNote": "事后复盘生成交接失败直方图支持索引 2；不是强推日志。"},
+      "10-multi-agent-software-team-post-7": {"reviewNote": "评测步骤指定 50 个 SWE-bench Pro issue，支持索引 3；非对整个基准的全量成绩。"}
+    }
+  }
+}

@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/01-math-foundations/06-probability-and-distributions",
-  "translationSha256": "631c5eca4446c4799f9ca6a21ae2176a6f7069e685360784f88b5cdb3be65f4a",
-  "assessmentSha256": "6abc47def87cf5061cc3f5446efd88008134044879b5b25b68277963b85e97c9",
-  "reviewedBy": "Codex 逐题核对题干、四个选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "translationSha256": "69998a302b98387b80224926051f58691c59f2916d99648c8707b79425878820",
+  "assessmentSha256": "6037707cea74538f93f8751de2d2a05b3020a6752e8c1a56c3591f6ff6c7e58d",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-12",
   "links": [
     {
       "id": "pmf-pdf",
       "status": "reviewed",
       "headingId": "pmf-vs-pdf",
       "quote": "连续随机变量具有概率密度函数（PDF）。单个点上的密度不是概率。概率来自对某一区间内的密度进行积分。",
-      "reviewNote": "连续变量单点密度不是概率；区间积分才是概率。"
+      "reviewNote": "PMF 直接给离散结果的概率，PDF 需区间积分，正文两段定义支持目标索引 0；密度值本身可大于 1，不是单点概率。"
     },
     {
       "id": "clt",
       "status": "reviewed",
       "headingId": "正态分布为何无处不在",
       "quote": "本课采用独立同分布、有限正方差的中心极限定理：",
-      "reviewNote": "独立同分布且方差有限、非零时，sqrt(n)*(mean−μ)/σ 趋于标准正态；未标准化均值本身趋于 μ。"
+      "reviewNote": "正文编者注限定 iid、有限正方差及标准化均值，支持目标索引 0；无限方差、任意相关或未缩放均值不满足本课版本。"
     },
     {
       "id": "softmax-trick",
       "status": "reviewed",
       "headingId": "softmax-作为概率分布",
       "quote": "softmax 技巧：在取指数之前减去最大 logit，以防止溢出。",
-      "reviewNote": "平移会在分子分母抵消，而最大值变为 0 避免 overflow。"
+      "reviewNote": "有限 logits 同减最大值在分子分母抵消，最大指数输入变为零，支持目标索引 0；不是单位方差标准化，不保证 NaN/Inf 或所有累加误差安全。"
     },
     {
       "id": "cross-entropy",
       "status": "reviewed",
       "headingId": "对数概率",
       "quote": "交叉熵损失是正确类别概率的负对数",
-      "reviewNote": "正确类 0.9 的损失低，0.01 的损失高。"
+      "reviewNote": "正文负对数定义随正确类概率降低而增大，支持目标索引 1；不是预测熵，也不是忽略真实类别的平均。"
     },
     {
       "id": "log-probability",
       "status": "reviewed",
       "headingId": "对数概率",
-      "quote": "原始概率会造成数值问题。许多小概率相乘会很快下溢为零。",
-      "reviewNote": "对数和保持在有限数值范围。"
+      "quote": "先计算各项的对数概率，再把乘法变为加法，就能避免小概率连乘造成的下溢。",
+      "reviewNote": "小概率连乘容易下溢，先取对数后求和对应目标索引 0。零概率记为负无穷，已下溢的数值也无法靠事后取对数恢复。"
     }
   ]
 }

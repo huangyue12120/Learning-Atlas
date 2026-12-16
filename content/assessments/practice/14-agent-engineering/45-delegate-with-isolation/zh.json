@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/45-delegate-with-isolation/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "cad09c00d1469362278082ea7ed50d40bf1ce0babaac53d715d7c75d1cb2004d"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "7fc4f71cd13f0ffa616a4eb5dcce258cfeebb188f8574576e2e9fdfa9e773ba5"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "什么时候并行委派是合理的？",
       "options": [
-        "工作在决定、路径或等待时间上真正相互独立时",
-        "每个超过十分钟的任务都如此",
-        "只要有更多 Agent 可用就如此",
-        "只用于文档工作"
+        "各项工作在决策、操作路径或等待时间上确有独立性时",
+        "每个 Agent 的任务耗时超过十分钟时",
+        "共享池中还有可用 Agent 时",
+        "只用在文档任务中，因为文档不会与代码冲突"
       ],
       "correct": 0,
       "explanation": "只有各单元可以在不共享可变决定或所有权的情况下推进时，并行才有帮助。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "为什么每个工作单元都必须明确 proof？",
       "options": [
-        "为了避免 handoff",
-        "为了提高并发度",
-        "让 integrator 获得可复现的证据",
-        "让 Worker 可以宣称成功"
+        "省略执行者与集成者的交接",
+        "提高 Agent 池的并发度",
+        "让集成者获得可复现的证据",
+        "便于执行者跳过审查并报告成功"
       ],
       "correct": 2,
       "explanation": "integrator 必须验证结果，而不能只相信摘要。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "什么是 calibrated autonomy（校准后的自治）？",
       "options": [
-        "只允许手工工作",
-        "在证据和回滚能力充分时给予自由，在后果严重时设置检查点",
-        "完全自动化",
-        "随机审批"
+        "只允许手工工作，每项改动均由人批准",
+        "证据和回滚能力充分时允许自主操作，后果严重时设置检查点",
+        "完全自动化，不可逆操作前也不设人工检查点",
+        "随机决定哪些操作需要人工审查"
       ],
       "correct": 1,
       "explanation": "权限应当跟随后果严重程度和可逆性来配置。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "integrator 的最终责任是什么？",
       "options": [
-        "删除 handoff",
-        "选择更大的模型",
-        "重写每个工作单元",
-        "运行完整的跨单元 verification gate 并执行 scope"
+        "各单元合并后删除交接资料",
+        "给未通过验证的单元换更大的模型",
+        "重写所有单元，使之都符合自己的风格",
+        "运行完整的跨单元验证并执行范围约束"
       ],
       "correct": 3,
       "explanation": "单元级 proof 不能替代端到端的集成证据。"

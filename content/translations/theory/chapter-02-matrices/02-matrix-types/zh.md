@@ -4,17 +4,19 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 02 - matrices/02. matrix types.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 17e33db0da1efa60e1b2d1a000bb03c0e4e246778dec12b2740ab34d56336846
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 6d780e5cd07cb4ade9270423c9efb8ca0239a26792c5db9492a5b3158367cdff
 status: reviewed
 ---
 # 矩阵类型
 
 *特殊矩阵结构可以带来计算加速和数学性质。本文件涵盖单位矩阵、对角矩阵、对称矩阵、三角矩阵、正交矩阵、正定矩阵、稀疏矩阵和随机转移矩阵；这些结构出现在协方差估计、图算法、正则化和马尔可夫链中。*
 
+**编者注：**正文没有独立的正定矩阵或随机转移矩阵段落；相关内容见矩阵性质、马尔可夫链等条目，不在此补造定义。
+
 - 不同的矩阵结构赋予矩阵不同的性质，使计算更快、分析更直接，或同时具备这两点。下面介绍常见类型。
 
-- **方阵**的行数和列数相同（$n \times n$）。行列式、特征值和逆矩阵等许多性质只对方阵定义。
+- **方阵**的行数和列数相同（$n \times n$）。行列式、特征值和逆矩阵等许多性质只对方阵定义。**编者注：**这里的逆矩阵指双边逆；长方矩阵仍可有单侧逆或 Moore–Penrose 伪逆。
 
 - **单位矩阵** $I$ 是一个对角线元素为 1，其余元素为 0 的方阵。它是一个“什么都不做”的变换：$AI = IA = A$ 对于任何兼容的矩阵 $A$ 都是如此。
 
@@ -30,7 +32,7 @@ I = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}
 D = \begin{bmatrix} 3 & 0 \\ 0 & 7 \end{bmatrix}
 ```
 
-- **对称矩阵**等于其转置：$A = A^T$，这意味着 $A_{ij} = A_{ji}$。对称矩阵具有特殊的性质，即它们的特征向量总是彼此垂直。协方差矩阵总是对称的。
+- **对称矩阵**等于其转置：$A = A^T$，这意味着 $A_{ij} = A_{ji}$。**编者注：**实对称矩阵存在一组正交归一特征向量基；这不表示重根对应的任意特征向量选择都自动两两正交。协方差矩阵总是对称的。
 
 ```math
 S = \begin{bmatrix} 3 & -1 \\ -1 & 6 \end{bmatrix}
@@ -88,7 +90,7 @@ C = \begin{bmatrix} 1 & 3 & 2 \\ 2 & 1 & 3 \\ 3 & 2 & 1 \end{bmatrix}
 
 - **酉矩阵**是复数域中正交矩阵的对应概念：$U^\ast U = UU^\ast = I$。正交矩阵在实数空间中保持长度，酉矩阵在复数空间中保持长度。
 
-- **幂等矩阵**满足 $A^2 = A$。重复应用两次与应用一次相同，因此它表示一种**投影**。完成投影后，再次投影不会改变结果。
+- **幂等矩阵**满足 $A^2 = A$。重复应用两次与应用一次相同，因此它表示一种**投影**。完成投影后，再次投影不会改变结果。**编者注：**这是一般投影（投影到像空间、沿零空间）的代数条件；只有同时对称的实幂等矩阵才是正交投影。
 
 - **幂零矩阵**满足 $A^k = O$（零矩阵），其中 $k$ 是某个正整数。重复应用变换足够多次后，所有向量都会被压到零。
 
@@ -110,7 +112,7 @@ B = \begin{bmatrix} 0 & 1 & 1 \\ 1 & 0 & 0 \\ 1 & 0 & 0 \end{bmatrix}
 V = \begin{bmatrix} 1 & x_1 & x_1^2 \\ 1 & x_2 & x_2^2 \\ 1 & x_3 & x_3^2 \end{bmatrix}
 ```
 
-- 这种结构用于多项式插值：寻找经过给定点的唯一多项式。
+- 这种结构用于多项式插值：寻找经过给定点的唯一多项式。**编者注：**对 $n$ 个互不相同的节点，存在唯一的至多 $n-1$ 次插值多项式；重复节点或要求更高次数时，唯一性结论不成立。
 
 - **Hessenberg 矩阵**“几乎”是三角矩阵：第一条次对角线以下的元素都为零。
 
@@ -123,6 +125,22 @@ H = \begin{bmatrix} 4 & 2 & 1 \\ 3 & 5 & -1 \\ 0 & 1 & 6 \end{bmatrix}
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 创建一个正交矩阵（旋转矩阵），将其乘以其转置，并验证你得到单位矩阵。尝试不同角度。
+**PyTorch**
+
+```python
+import math
+import torch
+
+theta = math.pi / 4
+Q = torch.tensor([[math.cos(theta), -math.sin(theta)],
+                  [math.sin(theta),  math.cos(theta)]])
+
+print(f"Q @ Q.T:\n{Q @ Q.T}")
+print(f"Determinant: {torch.linalg.det(Q).item():.2f}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -135,6 +153,23 @@ print(f"Determinant: {jnp.linalg.det(Q):.2f}")
 ```
 
 2. 创建一个对称矩阵，并验证它等于其转置。然后计算其特征值并检查特征向量是否相互垂直。
+**PyTorch**
+
+```python
+import torch
+
+S = torch.tensor([[4.0, 2.0],
+                  [2.0, 3.0]])
+
+print(f"Symmetric: {torch.allclose(S, S.T)}")
+
+eigenvalues, eigenvectors = torch.linalg.eigh(S)
+print(f"Eigenvalues: {eigenvalues}")
+print(f"Dot product of eigenvectors: {torch.dot(eigenvectors[:, 0], eigenvectors[:, 1]).item():.6f}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -147,3 +182,5 @@ eigenvalues, eigenvectors = jnp.linalg.eigh(S)
 print(f"Eigenvalues: {eigenvalues}")
 print(f"Dot product of eigenvectors: {jnp.dot(eigenvectors[:, 0], eigenvectors[:, 1]):.6f}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2002%20-%20matrices/02.%20matrix%20types.md)中追溯。

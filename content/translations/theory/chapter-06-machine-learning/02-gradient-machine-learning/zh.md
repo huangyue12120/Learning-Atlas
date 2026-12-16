@@ -4,13 +4,15 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 06 - machine learning/02. gradient machine learning.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: e9c5575ef27ceca98c958218c3c4d79d143fa074329bd6d947f4c0d3f8d6501a
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 2edc6dedbbbce51d68d4e4e27b229e3ff61a099e174fcef83420717d6ea3a181
 status: reviewed
 ---
 # 基于梯度的机器学习
 
-*基于梯度的学习通过沿损失曲面的下降方向迭代更新模型参数。本文介绍线性回归、逻辑回归、softmax 分类、梯度下降变体、正则化（L1/L2）和偏差–方差权衡。*
+*基于梯度的学习通过沿损失曲面的下降方向迭代更新模型参数。本文介绍线性回归、逻辑回归、梯度下降变体、正则化（L1/L2）和偏差–方差权衡。*
+
+**编者注：**上游导语还列出 softmax 分类，但正文没有展开 softmax 函数或多类逻辑回归；下文只介绍多类交叉熵的损失表达。
 
 - 文件 01 介绍了启发式方法和闭式解。本文转而介绍沿梯度更新参数的算法：沿损失曲面逐步下降，寻找较优参数。基于梯度的学习是线性回归和大型神经网络等模型的基础。
 
@@ -32,7 +34,7 @@ $$\mathcal{L}(w) = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2 = \frac{1}{n} 
 $$w^{*} = (X^T X)^{-1} X^T y$$
 
 **编者注：**如果 $X$ 不满列秩，最优解可能不唯一，且 $X^T X$ 不可逆，不能直接使用该式。
-- 这直接使用了第 02 章中的矩阵逆。表达式 $X^T X$ 是一个 $d \times d$ 矩阵（其中 $d$ 是特征数），而 $X^T y$ 是一个 $d$ 维向量。正规方程一次性给出了最优权重。
+- 这直接使用了第 02 章中的矩阵逆。表达式 $X^T X$ 的边长是 $X$ 的列数，而 $X^T y$ 的维数也等于该列数。**编者注：**若沿用前文把偏置列追加到 $X$、并把它吸收到 $w$ 的约定，则维数为 $d+1$，不是原始特征数 $d$。正规方程在满列秩且数值条件合适时给出最优权重。
 
 - 正规方程什么时候会失效？当 $X^T X$ 奇异（不可逆）时会失效；如果特征线性相关，或特征数多于样本数（$d > n$），就可能发生这种情况。这时需要正则化（后文介绍）或梯度下降。
 
@@ -53,7 +55,7 @@ $$\mathcal{L} = -\frac{1}{n} \sum_{i=1}^{n} \left[ y_i \log(\hat{y}_i) + (1 - y_
 
 - 与线性回归中的均方误差（MSE）不同，最小化二元交叉熵的权重没有闭式解，需要使用迭代方法：**梯度下降**。
 
-- 梯度下降的直觉很简单：想象你站在起伏的山地（损失曲面）上，周围有雾。你看不到全局最小值，但能感受到脚下的坡度。你向下走一步，再次感受坡度，如此重复，最终抵达山谷。
+- 梯度下降的直觉很简单：想象你站在起伏的山地（损失曲面）上，周围有雾。你看不到全局最小值，但能感受到脚下的坡度。你向下走一步，再次感受坡度，如此重复，尝试抵达山谷。**编者注：**“最终抵达山谷”只是直觉描述；非凸问题中的驻点可以是鞍点或局部极值，实际结果还取决于学习率、初始化与停止准则，并不保证到达全局最小值。
 
 $$w \leftarrow w - \eta \frac{\partial \mathcal{L}}{\partial w}$$
 - 学习率 $\eta$ 控制步长。过大时，更新可能越过谷底、来回震荡而无法收敛；过小时，收敛会很慢，在非凸损失中还可能停在局部极小值附近。
@@ -118,12 +120,12 @@ $$w \leftarrow w - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \
 
 $$w \leftarrow w - \eta \cdot \text{sign}(\beta_1 \, m_{t-1} + (1 - \beta_1) \, g_t)$$
 $$m_t = \beta_2 \, m_{t-1} + (1 - \beta_2) \, g_t$$
-- **Muon**（Momentum + Orthogonalisation）先应用 Nesterov 动量，再使用 Newton–Schulz 迭代对更新矩阵做正交化，这近似于极分解。所得更新方向位于 Stiefel 流形上，所有奇异方向上的更新幅度大致相同，避免任何单一方向占主导。这减少了自适应二阶估计所需的内存开销；与 Adam 不同，Muon 不需要维护 $v_t$ 缓冲区。Muon 在 Transformer 训练中表现出色，通常能以更快收敛达到与 AdamW 相当的质量，尤其适用于注意力和 MLP 权重矩阵。嵌入层和输出层通常仍由 AdamW 处理。
+- **Muon**（MomentUm Orthogonalised by Newton-Schulz，Keller Jordan 等于 2024 年提出）针对二维隐藏层权重矩阵，先应用 Nesterov 动量，再用短程 Newton–Schulz 迭代正交化更新矩阵。普通动量更新的奇异值谱常高度不均，少数主导方向会淹没其余方向，造成较差的条件性。正交化近似提取极分解的极因子，将非零奇异值拉向 1，使不同正交方向获得相近幅度的更新。由于不需要逐参数二阶矩缓冲区 $v_t$，其优化器状态内存约为 AdamW 的一半；在 Transformer 注意力和 MLP 矩阵上，往往能以更少训练步达到相近验证损失。嵌入表、标量参数和输出头通常仍使用 AdamW。
 
 $$G_t = \text{NesterovMomentum}(\nabla \mathcal{L})$$
 $$U_t = \text{NewtonSchulz}(G_t) \approx G_t (G_t^T G_t)^{-1/2}$$
 $$W \leftarrow W - \eta \, U_t$$
-- Newton–Schulz 迭代通过重复 $X_{k+1} = \frac{1}{2} X_k (3I - X_k^T X_k)$ 来计算正交因子，通常迭代几步（约 5–10 次）。这避免了完整 SVD 的成本，同时给出良好近似。
+- Muon 不计算完整 SVD，也不采用较慢的三次迭代，而是先按 Frobenius 范数归一化更新矩阵：$X_0 = G_t / \|G_t\|_F$，再执行约 5 步五次 Newton–Schulz 多项式：$X_{k+1} = a X_k + b (X_k X_k^T) X_k + c (X_k X_k^T)^2 X_k$，系数为 $(a, b, c) = (3.4445, -4.7750, 2.0315)$。这些系数旨在让 bfloat16 运算也能快速改善奇异值分布。**编者注：**短程五次多项式只是近似正交化，不保证所有奇异值恰好收敛到 1；内存与收敛收益还依赖参数分组和实现。
 
 ![Muon 正交化：动量更新的奇异值分布不均，Newton–Schulz 迭代将其均衡，使所有方向的更新幅度一致](../images/optimizer_muon.svg)
 
@@ -140,7 +142,7 @@ $$W \leftarrow W - \eta \, U_t$$
 - **分类交叉熵（CCE）**将 BCE 推广到多分类。若 $\hat{y}_k$ 是预测概率，而 $c$ 是真实类别，
 
 $$\mathcal{L} = -\log(\hat{y}_c)$$
-- 这只是正确类别的负对数概率。最小化交叉熵等价于最大化似然，这与第 5 章的信息论相连：交叉熵衡量使用预测分布而非真实分布时所需的额外信息量。**编者注：**以 2 为底的对数将信息量表示为比特；机器学习实现通常使用自然对数，单位为纳特。
+- 这只是正确类别的负对数概率。最小化交叉熵等价于最大化似然，这与第 5 章的信息论相连。交叉熵 $H(p,q)$ 包含真实分布的熵 $H(p)$ 和相对熵 $D_{\mathrm{KL}}(p\|q)$；后者才衡量分布差异。**编者注：**原文把交叉熵本身称作使用预测分布所需的“额外信息量”，容易与 KL 散度混淆。以 2 为底的对数将信息量表示为比特；机器学习实现通常使用自然对数，单位为纳特。
 
 - **合页损失（hinge loss）**用于 SVM：$\mathcal{L} = \max(0, 1 - y \cdot f(x))$，其中标签 $y \in \{-1,+1\}$。它只惩罚位于间隔错误一侧或间隔以内的预测；点被正确分类且置信度足够时，损失为零。
 
@@ -175,7 +177,7 @@ $$\mathcal{L}_{\text{reg}} = \mathcal{L}_{\text{data}} + \lambda \, R(w)$$
 
 - 交叉验证能更可靠地估计泛化性能。在 $k$ 折交叉验证中，将数据分成 $k$ 个折，使用其中 $k-1$ 折训练，在剩余 1 折上测试，然后轮换。所有 $k$ 折测试性能的平均值就是估计结果。这样所有数据都用于训练和测试（只是不会同时用于两者），数据稀缺时尤其有价值。
 
-- **偏差–方差权衡**（第 4 章）是机器学习中的基本张力。模型的期望误差可以分解为：
+- **偏差–方差权衡**（第 4 章）是机器学习中的基本张力。对于回归中常见的平方误差，模型在某个输入处的期望预测误差可以分解为：
 
 $$\text{Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
 - **偏差**是错误假设导致的系统误差（例如用直线拟合曲线数据）。**方差**是对训练数据波动的敏感度（例如用 20 次多项式拟合噪声）。简单模型具有高偏差、低方差；复杂模型具有低偏差、高方差。最佳平衡点使总误差最小。
@@ -185,6 +187,7 @@ $$\text{Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
   - 余弦退火：沿余弦曲线将 $\eta$ 从初始值平滑降至接近零
   - 预热：从很小的 $\eta$ 开始，在最初几千步线性增加，然后衰减。这能防止初始梯度过大导致训练不稳定
   - 1cycle：先上升后下降的一个余弦周期，可能带来更快收敛
+  - **预热–稳定–衰减（Warmup-Stable-Decay，WSD）**：Hu 等在 MiniCPM（2024）中推广的调度，包含短暂的线性预热、以峰值学习率运行的长平台期，以及最后通常占总步数 10%–20% 的快速衰减。余弦退火通常需要预先确定训练终点；WSD 则可持续延长稳定阶段，在需要最终检查点时分支出一段衰减。验证损失常在衰减时明显下降，在一些实验中可达到或超过余弦调度，但不是任意任务上的保证。
 
 - **超参数调优**是为学习率、批量大小、正则化强度等不会由梯度下降学习的设置寻找合适取值的过程。常见方法包括：
   - 网格搜索：尝试预先定义网格中的每种组合（穷举但开销较大）
@@ -192,11 +195,65 @@ $$\text{Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
   - 贝叶斯优化：构建目标函数的模型，并智能地选择下一个要尝试的超参数
   - **ASHA**（异步逐次减半算法）：以较小预算并行运行许多试验，再把更有希望的试验提升到更大预算，并尽早停止其余试验。它结合了早停和大规模并行：与其完整运行 100 次训练，不如先低成本启动全部试验，每一轮只保留表现靠前的四分之一，最终让少数试验运行至完成。这是 Ray Tune 等大规模调优框架的核心方法。
 
-- **无调度学习**不再按固定曲线衰减 $\eta$，而是维护两个序列：缓慢移动的迭代平均值 $z_t$（趋向最优解）和快速探索的迭代点 $y_t$（在此处计算梯度）。最终输出为平均序列；理论上，它能达到事后看来最优的学习率调度所具有的收敛率。这样无需把调度方式作为超参数，只需设置基础学习率。无调度版本的 SGD 和 Adam 已被证明在一些任务上可达到或超过经过调优的调度版本。
+- **Schedule-Free AdamW**（Defazio 等，2024，*The Road Less Scheduled*）把学习率调度与迭代平均结合，不再要求指定衰减曲线。它维护由 AdamW 更新的快速探索序列 $z_t$、平滑的平均评估序列 $x_t$，并在插值点 $y_t = (1 - \beta) z_t + \beta x_t$ 计算梯度。使用者设置恒定基础学习率和常规预热，并在 $x_t$ 上评估；在许多基准上，它无需预先指定停止步数，就能达到或超过经过调优的余弦调度。这里的效果是基准结果，不表示一般非凸问题都能保证收敛至全局最优。
 
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 使用正规方程和梯度下降实现线性回归。比较两种方法的结果，并绘制梯度下降损失随迭代次数的变化曲线。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Generate synthetic data: y = 3x + 2 + noise
+torch.manual_seed(42)
+n = 100
+X = torch.empty(n, 1).uniform_(0.0, 10.0)
+y = 3 * X[:, 0] + 2 + torch.randn(n) * 1.5
+
+# Add bias column
+X_b = torch.column_stack([X, torch.ones(n)])
+
+# Normal equation
+w_exact = torch.linalg.solve(X_b.T @ X_b, X_b.T @ y)
+print(f"Normal equation: w={w_exact[0]:.4f}, b={w_exact[1]:.4f}")
+
+# Gradient descent
+w_gd = torch.zeros(2, requires_grad=True)
+lr = 0.005
+losses = []
+for _ in range(500):
+    loss = torch.mean((X_b @ w_gd - y) ** 2)
+    losses.append(loss.item())
+    loss.backward()
+    with torch.no_grad():
+        w_gd -= lr * w_gd.grad
+        w_gd.grad.zero_()
+
+print(f"Gradient descent: w={w_gd[0]:.4f}, b={w_gd[1]:.4f}")
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+axes[0].scatter(X[:, 0].numpy(), y.numpy(), s=15, alpha=0.5, color="#3498db")
+axes[0].plot(
+    [0, 10],
+    [w_exact[1].item(), (w_exact[0] * 10 + w_exact[1]).item()],
+    color="#e74c3c",
+    linewidth=2,
+)
+axes[0].set_title("Linear Regression Fit")
+axes[0].set_xlabel("x"); axes[0].set_ylabel("y")
+
+axes[1].plot(losses, color="#27ae60", linewidth=1.5)
+axes[1].set_title("GD Loss Convergence")
+axes[1].set_xlabel("Step"); axes[1].set_ylabel("MSE")
+axes[1].set_yscale("log")
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -244,6 +301,56 @@ plt.show()
 ```
 
 2. 实现从头开始的逻辑回归，并使用梯度下降进行训练。在二维数据集上进行训练，并可视化学习到的决策边界。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_moons
+
+# Generate data
+X_np, y_np = make_moons(n_samples=300, noise=0.2, random_state=42)
+X = torch.tensor(X_np, dtype=torch.float32)
+y = torch.tensor(y_np, dtype=torch.float32)
+
+# Add bias column
+X_b = torch.column_stack([X, torch.ones(len(X))])
+w = torch.zeros(3, requires_grad=True)
+opt = torch.optim.SGD([w], lr=0.5)
+losses = []
+
+for _ in range(2000):
+    opt.zero_grad()
+    logits = X_b @ w
+    loss = F.binary_cross_entropy_with_logits(logits, y)
+    losses.append(loss.item())
+    loss.backward()
+    opt.step()
+
+# Decision boundary
+with torch.no_grad():
+    xx, yy = torch.meshgrid(
+        torch.linspace(-2, 3, 200),
+        torch.linspace(-1.5, 2, 200),
+        indexing="xy",
+    )
+    grid = torch.column_stack([xx.ravel(), yy.ravel(), torch.ones(xx.numel())])
+    zz = torch.sigmoid(grid @ w).reshape(xx.shape)
+
+plt.figure(figsize=(8, 6))
+plt.contourf(xx.numpy(), yy.numpy(), zz.numpy(), levels=[0, 0.5, 1], alpha=0.3, colors=["#e74c3c", "#3498db"])
+plt.contour(xx.numpy(), yy.numpy(), zz.numpy(), levels=[0.5], colors="#9b59b6", linewidths=2)
+plt.scatter(X[y == 0, 0].numpy(), X[y == 0, 1].numpy(), c="#e74c3c", s=15, label="Class 0")
+plt.scatter(X[y == 1, 0].numpy(), X[y == 1, 1].numpy(), c="#3498db", s=15, label="Class 1")
+plt.title("Logistic Regression Decision Boundary")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -290,6 +397,53 @@ plt.show()
 ```
 
 3. 比较在二维二次曲面上优化器轨迹。从同一个起始点运行 SGD、SGD+动量和 Adam，并绘制它们的路径。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Elongated quadratic: L(w1, w2) = 0.5*w1^2 + 10*w2^2
+def loss_fn(w):
+    return 0.5 * w[0] ** 2 + 10.0 * w[1] ** 2
+
+def run_optimizer(w0, opt_cls, steps=80, **kwargs):
+    w = w0.clone().detach().requires_grad_(True)
+    opt = opt_cls([w], **kwargs)
+    path = [w.detach().clone()]
+    for _ in range(steps):
+        opt.zero_grad()
+        loss = loss_fn(w)
+        loss.backward()
+        opt.step()
+        path.append(w.detach().clone())
+    return torch.stack(path)
+
+w0 = torch.tensor([8.0, 3.0])
+sgd_path = run_optimizer(w0, torch.optim.SGD, lr=0.05)
+mom_path = run_optimizer(w0, torch.optim.SGD, lr=0.05, momentum=0.9)
+adam_path = run_optimizer(w0, torch.optim.Adam, lr=0.05)
+
+# Plot
+fig, ax = plt.subplots(figsize=(8, 6))
+w1 = torch.linspace(-10, 10, 100)
+w2 = torch.linspace(-4, 4, 100)
+W1, W2 = torch.meshgrid(w1, w2, indexing="xy")
+L = 0.5 * W1**2 + 10 * W2**2
+ax.contour(W1.numpy(), W2.numpy(), L.numpy(), levels=20, cmap="Greys", alpha=0.4)
+ax.plot(sgd_path[:, 0].numpy(), sgd_path[:, 1].numpy(), "o-", color="#3498db", markersize=2, linewidth=1, label="SGD")
+ax.plot(mom_path[:, 0].numpy(), mom_path[:, 1].numpy(), "o-", color="#27ae60", markersize=2, linewidth=1, label="Momentum")
+ax.plot(adam_path[:, 0].numpy(), adam_path[:, 1].numpy(), "o-", color="#e74c3c", markersize=2, linewidth=1, label="Adam")
+ax.plot(0, 0, "k*", markersize=15, label="Minimum")
+ax.set_xlabel("w₁"); ax.set_ylabel("w₂")
+ax.set_title("Optimizer Trajectories on Elongated Quadratic")
+ax.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -357,6 +511,59 @@ plt.show()
 ```
 
 4. 显示 L1 和 L2 正则化对权重稀疏性的影响。使用两种惩罚项训练线性回归，并比较结果的权重向量。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Synthetic data: only first 3 of 20 features are relevant
+torch.manual_seed(0)
+n, d = 200, 20
+w_true = torch.zeros(d)
+w_true[:3] = torch.tensor([3.0, -2.0, 1.5])
+X = torch.randn(n, d)
+y = X @ w_true + 0.5 * torch.randn(n)
+
+def train_ridge(X, y, lam=1.0, lr=0.01, steps=2000):
+    """L2 regularised linear regression via GD."""
+    w = torch.zeros(X.shape[1])
+    for _ in range(steps):
+        pred = X @ w
+        grad = (2 / len(y)) * X.T @ (pred - y) + 2 * lam * w
+        w = w - lr * grad
+    return w
+
+def train_lasso(X, y, lam=1.0, lr=0.01, steps=2000):
+    """L1 regularised linear regression via proximal GD."""
+    w = torch.zeros(X.shape[1])
+    for _ in range(steps):
+        pred = X @ w
+        grad = (2 / len(y)) * X.T @ (pred - y)
+        w = w - lr * grad
+        # Soft thresholding (proximal operator for L1)
+        w = torch.sign(w) * torch.clamp(torch.abs(w) - lr * lam, min=0.0)
+    return w
+
+w_l2 = train_ridge(X, y, lam=0.1)
+w_l1 = train_lasso(X, y, lam=0.1)
+
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+axes[0].bar(range(d), w_true.numpy(), color="#333", alpha=0.7)
+axes[0].set_title("True Weights"); axes[0].set_xlabel("Feature")
+axes[1].bar(range(d), w_l2.numpy(), color="#3498db", alpha=0.7)
+axes[1].set_title("L2 (Ridge): shrinks all"); axes[1].set_xlabel("Feature")
+axes[2].bar(range(d), w_l1.numpy(), color="#e74c3c", alpha=0.7)
+axes[2].set_title("L1 (Lasso): zeros out irrelevant"); axes[2].set_xlabel("Feature")
+plt.tight_layout()
+plt.show()
+
+print(f"L2 non-zero weights: {int((w_l2.abs() > 0.01).sum())}/{d}")
+print(f"L1 non-zero weights: {int((w_l1.abs() > 0.01).sum())}/{d}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -405,3 +612,5 @@ plt.show()
 print(f"L2 non-zero weights: {int(jnp.sum(jnp.abs(w_l2) > 0.01))}/{d}")
 print(f"L1 non-zero weights: {int(jnp.sum(jnp.abs(w_l1) > 0.01))}/{d}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2006%20-%20machine%20learning/02.%20gradient%20machine%20learning.md)中追溯。

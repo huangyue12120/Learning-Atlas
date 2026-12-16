@@ -1,0 +1,34 @@
+{
+  "13-tools-and-protocols/28-mcp-tool-contracts-and-content": {
+    "mcp-contracts-q1": {"options": ["任意 JSON 值，因为 outputSchema 只是参考文档", "只能是对象，因为 MCP 结构化结果只支持对象", "元素满足已发布 schema 的数组", "不含 structuredContent 的文本块"], "explanation": "按本课冻结 target 的结构化结果契约，structuredContent 可为数组等 JSON 值；发布 outputSchema 后，整个返回值必须符合它，包括数组整体约束和元素约束。编者注：不把该类型范围推广到其他 MCP 版本，也不能只验证元素而忽略 minItems 等数组级规则。"},
+    "mcp-contracts-q2": {"options": ["把空字符串当作分页结束，停止请求", "原样用空字符串 cursor 发送下一次列表请求", "替换为 cursor 0，重新请求第一页", "将它按 base64 解码以得到下一页编号"], "explanation": "按本课契约，cursor 不透明，空字符串仍是有效的非 null 值，应原样传回。编者注：客户端还应防止循环 cursor 导致无界请求，并尊重权限、限流与重试边界，不能以真值判断替代存在性检查。"},
+    "mcp-contracts-q3": {},
+    "mcp-contracts-q4": {"options": ["链接指向以后获取的数据；嵌入资源立即携带数据", "链接永久自动获授权，而嵌入资源会过期", "嵌入资源必须列入 resources/list，链接则不必", "只有资源链接可以含 URI，嵌入资源不能命名 URI"]},
+    "mcp-contracts-q5": {},
+    "mcp-contracts-q6": {}
+  },
+  "13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control": {
+    "mcp-reliability-q1": {"explanation": "JSON-RPC ID 用于消息关联，不是业务去重键；持久应用幂等键需绑定相同参数指纹及已提交结果。编者注：键还应绑定可信主体与操作，去重记录和副作用提交需具备原子或等效一致性保证；idempotentHint 只是提示，不能代替实际幂等实现。"},
+    "mcp-reliability-q2": {"options": ["以正在运行请求的 JSON-RPC ID 调用 tasks/cancel", "发送携带活动请求 ID 的 notifications/cancelled", "关闭该请求专用的 SSE 流", "向该请求所在的 MCP endpoint 发送 DELETE"]},
+    "mcp-reliability-q3": {"explanation": "按本课 MCP 2026-07-28 传输契约，关闭该请求的 SSE 响应流表达取消意图。编者注：不能推广为所有协议版本的取消机制，也不能把断开连接当作副作用已撤销或 worker 已停止的证明。"},
+    "mcp-reliability-q4": {"options": ["从请求开始计算的绝对最长超时", "服务器设置的下一分页 cursor 过期时间", "网关配置的代理 keepalive 间隔", "任务记录返回的轮询间隔"]},
+    "mcp-reliability-q5": {},
+    "mcp-reliability-q6": {"options": ["用 Last-Event-ID 恢复，并重放所有进行中的变更", "打开 GET 事件流，恢复 Mcp-Session-Id 后继续旧请求", "保留旧请求 ID，并假设断流期间没有更新丢失", "新建 listen 请求、重新获取状态，避免重放不安全变更"], "explanation": "按本课冻结的 MCP 2026-07-28 契约，不用 Last-Event-ID 恢复旧流，而是新建请求并重新获取权威状态。编者注：重取状态与实时事件间仍需处理一致性窗口；不应自动重放结果不确定、没有业务幂等保证的变更。"}
+  },
+  "13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift": {
+    "mcp-registry-q1": {"options": ["记录通过 Registry 发布控制，但仍需本地运行时准入", "实时 endpoint 与发布包和工具描述完全匹配", "最新版本应立即替换网关表中的全部旧路由", "发布者经验证，所以服务器对每个主体都安全"]},
+    "mcp-registry-q2": {},
+    "mcp-registry-q3": {"options": ["把新的规范化 descriptor 摘要与已准入工具集 pin 比较", "把 Registry 发布时间戳与存档准入日期比较", "发布者注册时记录的命名空间认证方法", "只把语义版本字符串与固定版本号比较"], "explanation": "实时 descriptor 摘要可发现题设中新增工具导致的工具集漂移。编者注：描述未变但实现行为改变时，此摘要未必改变；仍需制品、运行时和授权检查，不能将 descriptor pin 称为检测一切行为漂移。"},
+    "mcp-registry-q4": {"options": ["隔离并停止新路由，保留历史准入证据", "把已发布记录改回 active 后继续新流量", "删除全部准入证据，使客户端无法发现服务器", "包所有权已在准入时验证，所以忽略状态"], "explanation": "在本课采用的保守准入策略中，active 变为 deprecated 会隔离新路由，并保留证据供审计与回滚分析。编者注：这是网关本地策略，不是仅凭 Registry 状态即可推导的通用协议强制动作。"},
+    "mcp-registry-q5": {"options": ["Registry 列表中名称排序在候选之前的任何版本", "此前已准入，当前 active、健康且未被隔离的固定版本", "标记 latest、即使网关从未审查的版本", "包名熟悉、但已从 Registry 删除的版本"]},
+    "mcp-registry-q6": {"options": ["锚点会验证每个包，因此不再需要制品摘要", "让发布者无需单独批准就能设置 Registry 管理的状态", "把所有客户端路由中的可变版本范围变为精确 pin", "本地链可检测编辑，独立锚点可揭示整个本地链被重写"], "explanation": "能重写本地账本的攻击者也能重算整条哈希链，独立信任域中的签名或不可改写锚点可暴露与已锚定历史不一致的重写。编者注：锚点须真实受独立策略保护，并验证签名、时间和绑定范围；尚未锚定的新增记录不因此自动可信。"}
+  },
+  "13-tools-and-protocols/31-mcp-conformance-versioning-and-operations": {
+    "mcp-conformance-q1": {"options": ["归一化值可能隐藏线上字段、版本行为及无效响应", "SDK 不能直接调用 MCP 工具，因此结果不能作证据", "一次成功调用会选择旧版时代，所以未测现代行为", "一致性只适用于 Registry 发布者，不适用于网关或客户端"]},
+    "mcp-conformance-q2": {"options": ["立即发送旧版 initialize，再重试请求", "认定对端离线并从配置服务器列表删除", "保持现代版本语义，修正或报告缺失能力声明", "忽略错误，移除请求元数据中的能力声明后重试"], "explanation": "按本课 target，识别到 -32021 表示缺失能力声明，是保持该版本并纠正请求的证据，不是静默降级许可。编者注：错误码解释及回退规则均绑定该协议快照，生产实现应验证对端和原始响应，不盲信文本中的版本宣称。"},
+    "mcp-conformance-q3": {"options": ["把 resultType 改为 input_required", "严格解析要求拒绝所有含未知 key 的结果", "接受已知结果类型，按角色保留或有意忽略新增字段", "把陌生字段当作旧版握手，切换到旧版时代"], "explanation": "已知 resultType 下的可加字段与未知生命周期判别值不同；前者应按角色保留或明确忽略以支持兼容。编者注：新增字段仍是不可信数据，接受它不表示授予权限，也不能绕过必需字段、大小和安全校验。"},
+    "mcp-conformance-q4": {},
+    "mcp-conformance-q5": {"options": ["带摘要的脱敏入口、源端和出口状态及 body 证据", "返回错误时拍摄的网关仪表盘截图", "客户端捕获的 SDK 异常类本身", "代理进程 uptime，表明请求期间没有停止"]},
+    "mcp-conformance-q6": {"options": ["选择最新 Registry 版本作为回滚目标并发布", "正向 transcript 已通过，所以提升并推迟负向失败处理", "回滚到标记 latest 的包，因为它是最新发布的版本", "暂停发布，直到合格回滚目标或修正候选得到验证"]}
+  }
+}

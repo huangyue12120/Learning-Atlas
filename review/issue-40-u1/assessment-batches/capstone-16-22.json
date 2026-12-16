@@ -1,0 +1,40 @@
+{
+  "19-capstone-projects/16-github-issue-to-pr-agent": {
+    "16-github-issue-to-pr-agent-pre-1": {"options": ["由 issue 标签或 PR 评论触发的 GitHub webhook", "手动把仓库压缩包上传到 Web 控制台", "通过 SSH 长连接进入 VM 并轮询仓库", "按固定间隔运行的定时 cron 任务"]},
+    "16-github-issue-to-pr-agent-pre-2": {"options": ["个人访问令牌无法在沙箱 worker 内创建 PR", "App 令牌可按任务限定权限且短期有效", "App 可完全避免已安装仓库的 GitHub 速率限制", "App 的认证和克隆配置比 PAT 更简单"]},
+    "16-github-issue-to-pr-agent-check-3": {"options": ["禁用 worker 的 git，通过 REST contents API 提交", "分支保护禁止直接推送，并且 App 不在绕过名单中", "每次推送都要求 dispatcher 先完成人机验证码", "克隆前加密仓库，密钥交由 dispatcher 持有"]},
+    "16-github-issue-to-pr-agent-check-4": {"options": ["`.github/workflows` 是虚拟路径", "App 权限不支持路径级范围，因此 worker 对 diff 路径做允许列表检查", "任何形式的 App 令牌路径范围都无法实现", "工作流存储在仓库外的组织设置中"]},
+    "16-github-issue-to-pr-agent-check-5": {"options": ["评审模型在创建 PR 前重写 diff 并修复风格", "PR 不做检查立即创建，随后由 GitHub 运行 CI", "完整运行 CI 并计算覆盖率；出现回归时加上 needs-review 标签", "本地单测通过后把仓库强制推送到 main"]},
+    "16-github-issue-to-pr-agent-post-6": {"options": ["dispatcher 在配置中为每个循环设定轮数上限", "每个 PR 的费用上限加上每仓库每日 PR 数量上限", "不限制 PR 数量和费用，只受 GitHub 速率限制", "只对每个任务设置墙钟时间上限"]},
+    "16-github-issue-to-pr-agent-post-7": {"options": ["只放 diff，因为评审者可在工单中查看理由", "变更理由与摘要、执行 trace 链接、费用和轮数", "留空正文，只加一个机器人标签", "仅粘贴根据提交消息生成的变更日志"]}
+  },
+  "19-capstone-projects/17-personal-ai-tutor": {
+    "17-personal-ai-tutor-pre-1": {"options": ["切换到另一个概念节点，之后再回来", "记录请求并保持沉默，等学习者重试", "提出一个引导性问题，为推导答案搭建支架", "立即给出答案并转到下一个节点"]},
+    "17-personal-ai-tutor-pre-2": {"options": ["仅编码最近学习的节点及其邻居", "每次会话后随机重排主题", "带有先修边的概念有向图", "按难度排序的无关概念平面列表"]},
+    "17-personal-ai-tutor-check-3": {"options": ["课程图 schema 及先修边权重", "每次会话用一次小型 LoRA 更新基础 LLM 权重", "通过贝叶斯知识追踪更新各概念的掌握概率", "每个学习者账户的 COPPA 保留期限"]},
+    "17-personal-ai-tutor-check-4": {"options": ["情景存储保留原始互动；语义存储保留提炼后的偏好", "情景存储用于家长面板；语义存储用于学习者", "情景存储保存嵌入；语义存储保存每次会话的原始音频", "两者是相同数据的副本，用于故障切换"]},
+    "17-personal-ai-tutor-check-5": {"options": ["遵循 COPPA 的保留策略，自动删除并支持家长访问", "按模型上下文长度和词元预算决定保留量", "永久保留以保存掌握度历史，不提供删除", "仅考虑 GDPR，由控制者设置保留窗口"]},
+    "17-personal-ai-tutor-post-6": {"options": ["一名学习者参加一次一小时会话，没有基线组", "上线一个月后收集家长匿名网络调查", "30 秒 A/B 测试", "对 10 名学习者做两周前后测，并与基线队列比较"]},
+    "17-personal-ai-tutor-post-7": {"options": ["通过为数学练习单训练的定制 OCR 模型识别照片", "键入文本、LiveKit + Whisper 语音，以及 dots.ocr 数学题照片", "只支持文本，因为语音和照片有 K–12 COPPA 风险", "只支持经 PSTN 网关路由的语音"]}
+  },
+  "19-capstone-projects/20-agent-harness-loop-contract": {
+    "20-agent-harness-loop-contract-pre-1": {"options": ["这是模型能通过工具 API 调用的唯一循环形式", "无需测试，因为状态会被静态检查", "让工作台能在一个位置拒绝非法状态迁移", "在 CPython 中更快，因为分派跳过标志位查找"]},
+    "20-agent-harness-loop-contract-pre-2": {"options": ["每隔 N 秒轮询新输入的计时器", "循环让出并等待调用方输入的位置", "每次调用前修改负载的钩子订阅者", "返回工具名称及参数的模型调用"]},
+    "20-agent-harness-loop-contract-check-4": {"options": ["注销钩子后仍原样继续工具调用", "跳过工具调用、触发 on_error，然后进入 REFLECTING", "会话立即带错误码转入 DONE", "重置预算并从 PLANNING 重新开始循环"]},
+    "20-agent-harness-loop-contract-check-5": {"options": ["事件类型是字节，而钩子名称是普通字符串", "钩子可以修改或中止执行，事件只用于观测", "审计脚本禁止事件总线使用订阅者", "事件日志无法存储 dict 或嵌套负载"]},
+    "20-agent-harness-loop-contract-post-6": {"options": ["DONE：会话终止并刷新事件日志", "IDLE：返回带 budget_exceeded 原因的拉取点", "PLANNING：在较小预算上限下重新起草计划", "EXECUTING：暂停后重试上一次工具调用"]},
+    "20-agent-harness-loop-contract-post-7": {"options": ["因为本地模型调用缓慢且需要专用 GPU 机器", "在接入模型前让循环契约保持可测试和确定性", "减少 CI 中反复运行测试所需的 token", "因为模型无法稳定返回结构化工具调用"]}
+  },
+  "19-capstone-projects/21-tool-registry-schema-validation": {
+    "21-tool-registry-schema-validation-pre-1": {"options": ["处理器不附加 schema 就无法返回 JSON", "让校验器保持为纯数据逻辑，处理器保持不透明", "必须先编译 schema 才能加载处理器", "schema 必须存放在每个处理器旁边的 YAML 文件中"]},
+    "21-tool-registry-schema-validation-check-4": {"options": ["静默转换为整数并传给处理器", "把它当作 1 并作为整数传给处理器", "抛出未处理异常并停止分派循环", "返回类型错误，因为这里的 bool 不视为整数"]},
+    "21-tool-registry-schema-validation-post-6": {"options": ["因为处理器是 async，可能会在另一个线程运行", "因为通过输入校验后，处理器仍可能行为不当", "因为注册表在进程内并共享处理器内存", "因为 schema 是 JSON，可在运行时编辑"]}
+  },
+  "19-capstone-projects/22-jsonrpc-stdio-transport": {
+    "22-jsonrpc-stdio-transport-pre-1": {"options": ["通知省略 id 字段；服务器不得对其响应", "通知封装在数组中，而请求直接发送", "通知与请求使用不同的 method 命名空间", "通知使用不同的 jsonrpc 版本字段值"]},
+    "22-jsonrpc-stdio-transport-pre-2": {"options": ["UTF-8 没有换行字节，因此无需转义即可分帧", "JSON-RPC 规范要求 stdio 和 HTTP 都这样做", "管道保证大型缓冲写入中的换行原子性", "JSON 字符串会转义换行，所以每个对象可占一行"]},
+    "22-jsonrpc-stdio-transport-check-4": {"options": ["不返回结果；连接断开，客户端重试", "Invalid params（-32602）", "Method not found（-32601）", "Internal error（-32603），并在 data 中包含异常类名"]},
+    "22-jsonrpc-stdio-transport-post-6": {"options": ["缓存后续行，直到客户端重试损坏行", "关闭流并要求客户端重连", "写入 -32700 响应后继续读取后续行", "在会话重置前都以 -32600 拒绝后续行"]},
+    "22-jsonrpc-stdio-transport-post-7": {"options": ["保持传输层符合 JSON-RPC 形状，由处理器连接注册表", "因为注册表是 async，而传输层读取阻塞式 stdio", "避免传输日志泄露注册表中的密钥", "因为传输层与注册表运行在不同进程"]}
+  }
+}

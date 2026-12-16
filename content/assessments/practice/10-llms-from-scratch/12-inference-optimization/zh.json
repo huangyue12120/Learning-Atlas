@@ -3,15 +3,75 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/10-llms-from-scratch/12-inference-optimization/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "1d3026beeb854397ff2cb7c89344920f047a98b2271eeba9c7c39e6932f57c42"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "72e375a589f858f0ec5df63cdcbed11e21665bd0805bd11f902621063f9d17ab"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"inference-optimization-10-1","stage":"pre","question":"LLM 推理包含哪两个阶段？","options":["前向和反向","编码和解码","训练和评估","Prefill（并行处理 prompt、受计算能力限制）和 decode（逐 token 生成、受内存带宽限制）"],"correct":3,"explanation":"Prefill 并行处理 prompt 的所有 token，主要受计算能力限制；decode 自回归地逐个生成 token，主要受加载模型权重的内存带宽限制。两阶段需要不同优化。"},
-    {"id":"inference-optimization-10-2","stage":"pre","question":"KV-cache 在自回归生成中消除了什么？","options":["嵌入查找","注意力掩码","softmax 计算","每一步都为所有历史 token 重复计算 key 和 value 向量"],"correct":3,"explanation":"没有 KV-cache 时，生成第 N 个 token 要重新计算前 N-1 个 token 的 key 和 value。KV-cache 保存这些向量，每一步只计算新 token 的 K 和 V，节省 O(N) 计算。"},
-    {"id":"inference-optimization-10-3","stage":"post","question":"什么是 continuous batching（连续批处理），它为什么能提高吞吐量？","options":["在多个模型之间批处理","使用更大的 batch size","把所有请求放进一个大 batch","请求开始或结束时动态加入或移出正在运行的 batch，而不是等待整个 batch 完成"],"correct":3,"explanation":"静态 batching 中，短请求必须占着位置等待最长请求结束；连续 batching 会立即用新请求填充已完成的位置，让 GPU 持续工作，从而提高总体吞吐量。"},
-    {"id":"inference-optimization-10-4","stage":"post","question":"PagedAttention（vLLM 使用的技术）解决了什么问题？","options":["提高 tokenization 速度","减小模型大小","像虚拟内存一样用固定大小的块管理 KV-cache，消除变长序列带来的内存碎片","加快注意力计算"],"correct":2,"explanation":"变长序列的 KV-cache 分配会产生碎片和空洞。PagedAttention 用固定块分配 KV-cache，并通过页表映射它们，类似操作系统的虚拟内存。"},
-    {"id":"inference-optimization-10-5","stage":"post","question":"什么是 speculative decoding（投机解码）？","options":["用小型草稿模型提出多个 token，再由大型模型并行验证，以加快生成","预测用户想要哪些 token","生成多个回答并选出最佳回答","缓存经常生成的序列"],"correct":0,"explanation":"快速的小模型先生成 N 个候选 token，大模型在一次前向传播中并行验证它们。如果接受 K 个 token，就能用大约一次大模型步骤的时间生成 K 个 token。"}
+    {
+      "id": "inference-optimization-10-1",
+      "stage": "pre",
+      "question": "LLM 推理包含哪两个阶段？",
+      "options": [
+        "前向传播与反向传播，利用梯度调整每个生成词元",
+        "编码器读取提示、解码器写出词元的编码与解码",
+        "权重加载到显存的预热与向用户输出词元的服务",
+        "处理整段提示的 prefill 与逐步生成词元的 decode"
+      ],
+      "correct": 3,
+      "explanation": "对本课的自回归解码器模型，prefill 处理提示并建立缓存，decode 在缓存基础上逐步生成。编者注：prefill 常更偏计算密集，低批量 decode 常更偏带宽受限，但瓶颈取决于批量、上下文、硬件与实现；长上下文的缓存读取和大批量计算都会改变取舍，不能当作两阶段的绝对定义。"
+    },
+    {
+      "id": "inference-optimization-10-2",
+      "stage": "pre",
+      "question": "KV-cache 在自回归生成中消除了什么？",
+      "options": [
+        "新词元的嵌入查找",
+        "注意力掩码，因为缓存的键已自动隐藏未来",
+        "注意力分数上的 softmax",
+        "每一步对全部历史词元重新计算 key 和 value 向量"
+      ],
+      "correct": 3,
+      "explanation": "因果生成中，已处理前缀的 K/V 可被后续步骤复用，无需重新经过前缀计算来产生它们。编者注：新查询仍须读取并关注缓存；在固定头维度的稠密注意力中，这部分每步仍随上下文长度增长。缓存节省重计算但增加存储，原解析的 O(N) 节省不应解释为整个解码步骤变为常数成本。"
+    },
+    {
+      "id": "inference-optimization-10-3",
+      "stage": "post",
+      "question": "什么是 continuous batching（连续批处理），它为什么能提高吞吐量？",
+      "options": [
+        "随请求开始或结束，动态加入或移出正在运行的批次",
+        "固定增大批次大小，使更多请求一起处理",
+        "把所有到达请求放进一个大批次并等它全部完成",
+        "让多个不同模型的请求共享同一次 GPU 前向计算"
+      ],
+      "correct": 0,
+      "explanation": "连续批处理通常在迭代边界重组活跃请求，让完成请求释放的资源可被新请求使用，减少静态批次的空等。编者注：能否立即加入受调度和缓存预算限制，吞吐提升还要与首词元及逐词元延迟一起评估，不保证每种负载都有收益。"
+    },
+    {
+      "id": "inference-optimization-10-4",
+      "stage": "post",
+      "question": "PagedAttention（vLLM 使用的技术）解决了什么问题？",
+      "options": [
+        "把不用的权重矩阵分页到磁盘，以缩小模型",
+        "从磁盘分页读取词表条目，以加快分词",
+        "用查找表替换 softmax，以加快注意力数学计算",
+        "像虚拟内存页一样，用固定大小的块管理 KV 缓存"
+      ],
+      "correct": 3,
+      "explanation": "PagedAttention 将逻辑上连续的 KV 序列映射到物理块，减少连续预留带来的浪费，并支持按需分配和共享。编者注：它不是把权重分页到磁盘，也不保证完全消除碎片；最后一块仍可能存在未用空间，块表与调度也有开销。"
+    },
+    {
+      "id": "inference-optimization-10-5",
+      "stage": "post",
+      "question": "什么是 speculative decoding（投机解码）？",
+      "options": [
+        "预测用户下一步会输入什么词元，并预取这些内容",
+        "生成多个完整回答，再返回分数最高的一个",
+        "缓存常见生成序列，在前缀匹配时直接回放",
+        "由较小的草稿模型提出词元，再由大模型并行验证"
+      ],
+      "correct": 3,
+      "explanation": "经典投机解码先提出多个草稿词元，再用目标模型并行计算验证所需概率，以期在一个验证步骤中接受多个词元。编者注：保持目标采样分布需正确的接受与拒绝后校正规则，不能只做逐词元硬比较；总耗时还包括草稿与验证开销，加速取决于接受率、草稿成本和负载，不保证每轮都赚取 K 倍收益，也有不用独立小模型的变体。"
+    }
   ]
 }
