@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/81-end-to-end-distributed-train/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 8e3202c838cc06308d0de6eae578e33a397be0213c5acbce68db99e489f099aa
 status: reviewed
 ---

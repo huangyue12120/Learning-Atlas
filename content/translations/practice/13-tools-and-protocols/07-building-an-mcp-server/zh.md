@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/13-tools-and-protocols/07-building-an-mcp-server/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 8acac5ca68ac5a3057d94199905e5f26743fda4624b4eea05087a84e2857a76e
 status: reviewed
 ---

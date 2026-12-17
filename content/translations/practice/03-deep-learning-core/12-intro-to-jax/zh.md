@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/03-deep-learning-core/12-intro-to-jax/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 9fe3133043ee5c5841555859f2e60f3cd11c6ee194ae7dd4ff6788a97d307a50
 status: reviewed
 ---

@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/04-computer-vision/24-sam3-open-vocab-segmentation/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 56e317c037a7b9fb92c05d8738f795c30b11e5cc3e082127984a1ca25a2bd040
 status: reviewed
 ---

@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/48-distributed-fsdp-ddp/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 63a8bf79d1886fecca0c98b66a71c20c71f01e7a6716ab98747d2e701bb61259
 status: reviewed
 ---

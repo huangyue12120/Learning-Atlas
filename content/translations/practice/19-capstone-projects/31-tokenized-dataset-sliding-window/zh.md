@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/31-tokenized-dataset-sliding-window/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: ce29e2e35f99f800ed84c3d4a329479f1c2e0e23353153048fe44623ad19ef0e
 status: reviewed
 ---

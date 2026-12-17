@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/07-transformers-deep-dive/14-build-a-transformer-capstone/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 1f8468652dd27eb7b8005038ce04c75fd536e18d887f7a8bc507d2c8fd42ced9
 status: reviewed
 ---

@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/13-llm-observability/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: eef0e8c56bfce6c48914766194c3fb738c7c4998fee43471c54038f447df1cc2
 status: reviewed
 ---

@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/11-llm-engineering/09-function-calling/docs/en.md
-  revision: 319c898d87dbb709febdfe4837de72917b9d361a
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 30695ec65c0ada92bac742cb5a287603a340c26ed7b1674767d886f54f591b29
 status: reviewed
 ---

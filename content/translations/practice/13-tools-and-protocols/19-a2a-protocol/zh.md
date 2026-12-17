@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/13-tools-and-protocols/19-a2a-protocol/docs/en.md
-  revision: 7a181b46332db6d2e1274c798e851bf978a008a9
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 6ffa81e756cabc661d58601f42a44a276d7c920c397e854a395d3187b97d9c9f
 status: reviewed
 ---

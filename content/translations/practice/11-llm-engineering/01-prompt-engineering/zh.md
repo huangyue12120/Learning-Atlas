@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/11-llm-engineering/01-prompt-engineering/docs/en.md
-  revision: 56c886c8821fc488b6f9608895c983d18f0d1ea3
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 342126cd4dfb12e02a910da193fd3609388f6f0e6f79314e18bba6eda292c179
 status: reviewed
 ---

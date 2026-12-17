@@ -3,7 +3,7 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/quiz.json",
-    "revision": "56c886c8821fc488b6f9608895c983d18f0d1ea3",
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
     "sha256": "8c2b4adec284f1f2c0b878e83fca61204a444c765d2fd6e2442cba3fae66e91d"
   },
   "status": "reviewed",

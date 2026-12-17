@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/45-gradient-clipping-amp/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: a25542ca4668031db4a4baa90030decb15b05e66000602b2df447080abb2916d
 status: reviewed
 ---

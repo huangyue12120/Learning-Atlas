@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/69-end-to-end-rag-system/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 85311d9bd44f6624f5ff7c662f2e43357a0af46a1f073d5f9b2b375016a4ae73
 status: reviewed
 ---

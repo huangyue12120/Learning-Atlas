@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/34-transformer-block/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 39a20690536ef26bc4fc26a5a52830f0ad29782ffc0ad57e99c7a8eb94b65d94
 status: reviewed
 ---

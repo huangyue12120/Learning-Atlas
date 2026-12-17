@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/11-llm-engineering/12-guardrails/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 7bca84f499c6a75c2f97253f3fa4cf85befb0fbcf66e4c882e125279686ad73f
 status: reviewed
 ---

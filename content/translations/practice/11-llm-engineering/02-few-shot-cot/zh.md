@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/11-llm-engineering/02-few-shot-cot/docs/en.md
-  revision: 0285d9bd92bc95d56ba79bed2071be6fb3365369
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 74b50bbd6ed857280d5691db90fd7a5436584ea065f5b8eb145a67a7f8ca7e52
 status: reviewed
 ---

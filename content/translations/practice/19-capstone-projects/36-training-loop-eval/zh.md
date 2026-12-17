@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/36-training-loop-eval/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 6dd9136e43b46087273cd7217f8b7a1d0e8078a67b1dfbf7646f01a8030dec96
 status: reviewed
 ---
