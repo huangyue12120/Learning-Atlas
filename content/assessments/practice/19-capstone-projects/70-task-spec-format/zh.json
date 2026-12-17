@@ -13,7 +13,7 @@
       "stage": "pre",
       "question": "为什么在编写评分代码前先固定任务记录 schema？",
       "options": [
-        "锁定契约，让度量、运行器和后处理器对字段名达成一致。",
+        "固定指标、运行器和后处理共享的字段契约",
         "无需修改运行器即可任意新增指标名称。",
         "无需跳过未知字段，因此 JSON 解析器运行更快。",
         "每条记录都由 schema 生成，因此不再需要验证器。"
@@ -29,7 +29,7 @@
         "任务作者选择的任意字符串。",
         "仅 exact_match 和 f1。",
         "运行器配置为可识别的任何名称。",
-        "exact_match、f1、bleu_4、rouge_l、accuracy、code_exec。"
+        "exact_match、f1、bleu_4、rouge_l、accuracy、code_exec"
       ],
       "correct": 3,
       "explanation": "本课明确六种指标名；新增指标需同步 schema、验证器和分发实现，不必另造隐含规则。"

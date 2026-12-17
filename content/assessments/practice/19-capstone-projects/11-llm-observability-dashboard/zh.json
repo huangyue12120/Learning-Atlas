@@ -14,7 +14,7 @@
       "question": "Langfuse、Phoenix 和 OpenLLMetry 在本课接入哪种摄取格式？",
       "options": [
         "通过 `/metrics` 抓取端点暴露的 Prometheus 格式",
-        "通过 OTLP 传输的 OpenTelemetry GenAI 语义约定",
+        "OTLP HTTP 的 GenAI 语义 span",
         "每个供应商分别定义的专有 JSON schema",
         "每小时发送到对象存储的纯 CSV 日志文件"
       ],
@@ -28,7 +28,7 @@
       "options": [
         "两者可互换，OTel Collector 每批随机选择一个",
         "Postgres 的 span 摄取速度更快",
-        "ClickHouse 负责列式 span 分析，Postgres 保存用户和应用元数据",
+        "ClickHouse 分析 span，Postgres 保存元数据",
         "ClickHouse 不能存字符串，因此用户和会话文本放在 Postgres"
       ],
       "correct": 2,
@@ -67,7 +67,7 @@
       "options": [
         "不到 1 小时",
         "24 小时内",
-        "从部署到 Slack 告警不超过 5 分钟",
+        "少于 5 分钟",
         "部署后的下一个值班班次内"
       ],
       "correct": 2,
@@ -81,7 +81,7 @@
         "OpenAI 和 Anthropic 两类托管提供方",
         "任意一个 SDK 即可，因为所有 span 共用一个 schema",
         "仅 vLLM，因为自托管服务器会产生所有 span",
-        "至少六类，包括 OpenAI、Anthropic、LangChain 和 vLLM"
+        "OpenAI、Anthropic、Google、LangChain、LlamaIndex、vLLM"
       ],
       "correct": 3,
       "explanation": "课程要求跨这六类接入点保持一致的可观测数据，避免只验证单一调用路径。统一 span 语义使跨框架比较成为可能。"

@@ -78,7 +78,7 @@
       "stage": "post",
       "question": "区分模型回归还是工作台问题时，哪项产物最有帮助？",
       "options": [
-        "每个任务、每个样本的 SampleResult 和 verifier 详细消息",
+        "逐任务逐样本结果及验证器详情",
         "定义每个 bug 及其单元测试的 fixture JSON 文件",
         "失败样本的智能体思维链记录",
         "verifier registry 源码和近期 Git 历史"

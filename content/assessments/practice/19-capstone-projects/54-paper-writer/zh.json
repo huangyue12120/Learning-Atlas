@@ -26,7 +26,7 @@
       "stage": "pre",
       "question": "从实验 manifest 注入图像时，会生成什么？",
       "options": [
-        "返回 Figure 记录列表，包含稳定 ID 和规范化到论文目录的路径。",
+        "稳定 ID、规范化路径的 Figure 列表",
         "返回书目桩文件，每幅图按标题文本生成一条 BibTeX 项。",
         "根据实验产物编译 PDF，并以原分辨率嵌入所有图片。",
         "返回包含图示描述的模型提示，由生成器据此撰写每个图注。"
@@ -52,7 +52,7 @@
       "stage": "check",
       "question": "为何把正文生成器作为 callable 注入 PaperWriter？",
       "options": [
-        "测试可替换为确定性的 MockProseGenerator，而生产环境可替换为模型调用。",
+        "测试注入确定性生成器，生产替换模型而不改 writer",
         "LaTeX 要求使用回调来展开编译时的章节宏。",
         "dataclass 不能保存状态，因此所有方法必须放在外部。",
         "Python 不允许方法将 Paper 作为参数。"
@@ -78,7 +78,7 @@
       "stage": "post",
       "question": "为什么 writer 的契约包含 manifest，而不只包含 LaTeX？",
       "options": [
-        "下游工具（critic、仪表盘）读取结构化 manifest，而不是 LaTeX。",
+        "给批评器和面板提供稳定的结构化接口",
         "manifest.json 是 BibTeX 唯一接受的书目来源格式。",
         "LaTeX 文件太大，harness 无法在内存预算内打开。",
         "除非 manifest 声明类型，否则 LaTeX 编译器会拒绝无类型章节。"

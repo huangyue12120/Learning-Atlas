@@ -39,7 +39,7 @@
       "stage": "check",
       "question": "SandboxResult 为 denied=True、timed_out=False、exit_code=-100，表示什么？",
       "options": [
-        "子进程不会被启动；调用在 exec 前被拒绝",
+        "执行前拒绝，未启动子进程",
         "子进程自行返回了 -100",
         "子进程已启动，超时后被 SIGKILL",
         "墙钟超时在进程产生输出前触发"
@@ -67,7 +67,7 @@
       "options": [
         "跳过限制：拒绝列表足以处理内存炸弹和 fork 循环",
         "增加墙钟超时以补偿内存增长",
-        "通过传给 subprocess.run 的 preexec_fn 调用 os.setrlimit(RLIMIT_AS)",
+        "在 preexec_fn 中设置 RLIMIT_AS",
         "把限制作为字符串加入拒绝列表，然后重新加载策略"
       ],
       "correct": 2,
@@ -79,7 +79,7 @@
       "question": "argv 为 `['cat', 'src/../src/main.py']`，文件在 project_root 内，是否通过路径检查？",
       "options": [
         "取决于用户是否为 root 或沙箱是否以 root 运行",
-        "是：realpath 会折叠 src/../src，路径仍在 project_root 内",
+        "通过，realpath 解析后仍位于根内",
         "否：在沙箱处理前，正则门禁已拒绝 argv",
         "否：路径门禁会自动拒绝任何包含 .. 的路径"
       ],

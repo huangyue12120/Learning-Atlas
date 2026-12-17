@@ -55,7 +55,7 @@
         "不返回结果；连接断开，客户端重试",
         "Invalid params（-32602）",
         "Method not found（-32601）",
-        "Internal error（-32603），并在 data 中包含异常类名"
+        "返回 Internal error（-32603）及异常类名"
       ],
       "correct": 3,
       "explanation": "未映射的普通异常转为 -32603，data.exception 保存异常类型。只有显式参数错误映射才应使用 -32602。"
@@ -91,7 +91,7 @@
       "stage": "post",
       "question": "为什么传输层不直接查询工具注册表？",
       "options": [
-        "保持传输层符合 JSON-RPC 形状，由处理器连接注册表",
+        "传输处理消息，handler 衔接注册表",
         "因为注册表是 async，而传输层读取阻塞式 stdio",
         "避免传输日志泄露注册表中的密钥",
         "因为传输层与注册表运行在不同进程"

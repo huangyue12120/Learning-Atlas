@@ -16,7 +16,7 @@
         "分派器无法在超时时测量非幂等调用",
         "非幂等处理器运行更快，很少需要重试",
         "大型负载的幂等键计算很慢",
-        "操作可能已部分提交，重试会导致重复执行"
+        "操作可能已提交，重试会重复副作用"
       ],
       "correct": 3,
       "explanation": "超时不代表操作没有生效，例如数据库写入可能已完成但响应丢失。只有明确具备可重试语义时才可再次执行。"
@@ -92,7 +92,7 @@
       "question": "幂等工具连续超时达到 `max_attempts` 后返回什么？",
       "options": [
         "返回 DispatchOk，结果为空并带超时警告",
-        "返回 DispatchError，kind=timeout 且 attempts==max_attempts",
+        "DispatchError，kind=timeout，attempts=max_attempts",
         "向 dispatch 的调用方抛出异常",
         "返回 kind=internal 的 DispatchError"
       ],

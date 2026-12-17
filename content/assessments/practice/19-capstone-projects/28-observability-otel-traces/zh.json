@@ -28,7 +28,7 @@
       "options": [
         "状态保持 UNSET，异常被静默吞掉",
         "丢弃 span 以免错误污染追踪",
-        "记录 status=ERROR 和异常文本，并添加 `exception` 事件",
+        "ERROR 状态、异常消息和 exception 事件",
         "span 被重命名为 `error`，状态保持不变"
       ],
       "correct": 2,
@@ -67,7 +67,7 @@
       "options": [
         "按工具名汇总每个 span 的 status_message 字段",
         "用时间窗口除以 tools_called_total 计数器",
-        "Prometheus 直方图 `tool_latency_ms{tool=\"read_file\"}`",
+        "使用 read_file 的 tool_latency_ms 直方图",
         "解析 traces.jsonl 中每个 span 的 duration_ms"
       ],
       "correct": 2,

@@ -13,7 +13,7 @@
       "stage": "pre",
       "question": "生产环境如何触发异步云编码智能体？",
       "options": [
-        "由 issue 标签或 PR 评论触发的 GitHub webhook",
+        "标签或评论触发 webhook，再分发沙箱任务",
         "手动把仓库压缩包上传到 Web 控制台",
         "通过 SSH 长连接进入 VM 并轮询仓库",
         "按固定间隔运行的定时 cron 任务"
@@ -53,7 +53,7 @@
       "question": "为什么在 worker 检查 `.github/workflows` 路径保护？",
       "options": [
         "`.github/workflows` 是虚拟路径",
-        "App 权限不支持路径级范围，因此 worker 对 diff 路径做允许列表检查",
+        "App 无路径级授权，需检查拟议 diff 的允许列表",
         "任何形式的 App 令牌路径范围都无法实现",
         "工作流存储在仓库外的组织设置中"
       ],
@@ -67,7 +67,7 @@
       "options": [
         "评审模型在创建 PR 前重写 diff 并修复风格",
         "PR 不做检查立即创建，随后由 GitHub 运行 CI",
-        "完整运行 CI 并计算覆盖率；出现回归时加上 needs-review 标签",
+        "运行 CI 和覆盖率门，超限回退标需评审",
         "本地单测通过后把仓库强制推送到 main"
       ],
       "correct": 2,

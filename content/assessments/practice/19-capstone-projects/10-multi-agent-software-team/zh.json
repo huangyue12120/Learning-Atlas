@@ -80,7 +80,7 @@
       "options": [
         "根据失败运行编写的新架构师计划模板",
         "发布到共享注册表的更新 A2A 协议规范",
-        "显示哪个角色边界出问题的交接失败直方图",
+        "统计计划、合并、评审或测试交接失败的直方图",
         "记录编码者重写各分支的强推日志"
       ],
       "correct": 2,
@@ -94,7 +94,7 @@
         "HumanEval-Java 题集",
         "MigrationBench 仓库集",
         "MT-Bench-v2",
-        "含 50 个 issue 的 SWE-bench Pro 子集"
+        "SWE-bench Pro 的 50 个 issue"
       ],
       "correct": 3,
       "explanation": "50 个 issue 的 SWE-bench Pro 子集提供一致的编码任务范围，用于比较协作策略的一次尝试成功率。其他基准的任务定义不同。"

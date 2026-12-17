@@ -47951,7 +47951,7 @@
   {
     "lessonId": "practice/19-capstone-projects/01-terminal-native-coding-agent",
     "translationSha256": "7f86ace5aa659689b98c63d94454c6339a969991fe5090df75036a14bb03c1bf",
-    "assessmentSha256": "813fed1e77237e5f68ec3132f12a56d9b22d9cd20391cb97b72bcc57033d2835",
+    "assessmentSha256": "7f65e1c7359fcd9f21c24a6d26db62e51c73047a6e4c44220e7936adf226df56",
     "questions": [
       {
         "id": "01-terminal-native-coding-agent-pre-1",
@@ -48133,7 +48133,7 @@
   {
     "lessonId": "practice/19-capstone-projects/02-rag-over-codebase",
     "translationSha256": "27c6e7799f61ec1ccef24216e89c52591895f5a66c1a10c28956050f4080f793",
-    "assessmentSha256": "0a3e41d269941daad14cca1c038159120bfc25cb4fdeaf8ecbc462bc6ee7ab02",
+    "assessmentSha256": "93768f6a8e97e35277001b19fcc2bd034d8e0614132f726fcaaf21c6713a75c1",
     "questions": [
       {
         "id": "02-rag-over-codebase-pre-1",
@@ -48497,7 +48497,7 @@
   {
     "lessonId": "practice/19-capstone-projects/04-multimodal-document-qa",
     "translationSha256": "0b6a5e76f12ba22459716625eaf3d145e22b6427c07e761d30de7162301292e4",
-    "assessmentSha256": "1bb80e6c0199a11742fdea231330b8899df0be1b234b0f3eff1445c7f6c6c76e",
+    "assessmentSha256": "d5598c17a174c244f7b441ea9654fd8abbf8c75ac5397afe929419b31f62fb66",
     "questions": [
       {
         "id": "04-multimodal-document-qa-pre-1",
@@ -48679,7 +48679,7 @@
   {
     "lessonId": "practice/19-capstone-projects/05-autonomous-research-agent",
     "translationSha256": "a6cf6b30914d2b50b6cfce82ae7b82036d722015cd976b08a9350c9a47b935cc",
-    "assessmentSha256": "f4b3964f9f64ef7a0fd7e4d93eb018a8ea3b654fe16133cd4b4601dc9d3c5e55",
+    "assessmentSha256": "b4fac5d9aace50449f72b975e17307556994274005553cc148b597b9e6f492bd",
     "questions": [
       {
         "id": "05-autonomous-research-agent-pre-1",
@@ -48861,7 +48861,7 @@
   {
     "lessonId": "practice/19-capstone-projects/06-devops-troubleshooting-agent",
     "translationSha256": "b9978cbcbd6d11af2d1d29b1219be94f3699ee84236070e6fde453b5f3920d6a",
-    "assessmentSha256": "48f297e0eb4d4e7271d5026d4079fa546436182723d4d3044f6441bca53591a8",
+    "assessmentSha256": "d2e6694118fb9ce87e5da1b180830f5b52a37f11748db9576a78852be2f6dc0c",
     "questions": [
       {
         "id": "06-devops-troubleshooting-agent-pre-1",
@@ -49043,7 +49043,7 @@
   {
     "lessonId": "practice/19-capstone-projects/07-end-to-end-fine-tuning-pipeline",
     "translationSha256": "5a7c7e58043aeff9d251e3cb223c8fc046a8542c66214d20eff49eace7ed3ba5",
-    "assessmentSha256": "ed8df6cac45accb0313ccabb74160a8461edfb218e1e284bcb7f79eecfee5c01",
+    "assessmentSha256": "32685079d1552f1643d343e94fc567f5bf8bc4508e8a0de67442c2de3ee13eb3",
     "questions": [
       {
         "id": "07-end-to-end-fine-tuning-pipeline-pre-1",
@@ -49225,7 +49225,7 @@
   {
     "lessonId": "practice/19-capstone-projects/08-production-rag-chatbot",
     "translationSha256": "a83d76f2057badcf46be216d2c51dea9e730f91b30af76dffc9488b784ff29d0",
-    "assessmentSha256": "a94605e0f9199162e6334b2fac173613d0adc827590d1dc8a6b59912ec278efb",
+    "assessmentSha256": "5c720b31a86f22508c8a1f304f32b5a79be9f3a4795b3ea1635fb9da0afe9e4c",
     "questions": [
       {
         "id": "08-production-rag-chatbot-pre-1",
@@ -49407,7 +49407,7 @@
   {
     "lessonId": "practice/19-capstone-projects/09-code-migration-agent",
     "translationSha256": "6b3fe3ca38f265e2c0690152c63a4a4524bd048f2125a3edcb43b4a0f6f3fa83",
-    "assessmentSha256": "3fd7af034ea61726a7c62c1c586989825f9ad1430443a61696b107b04e242484",
+    "assessmentSha256": "69aaa28144a1203b0f42a10303adab073e575d4890da77715527f2ba674eca98",
     "questions": [
       {
         "id": "09-code-migration-agent-pre-1",
@@ -49589,7 +49589,7 @@
   {
     "lessonId": "practice/19-capstone-projects/10-multi-agent-software-team",
     "translationSha256": "b41aa404ebe0615f3fbd72ad907fa9bd79ff9b4d2127e206f716dcd792e7366c",
-    "assessmentSha256": "0e4a7bae6a21a99594a5dee4306cd481882e2c79e77bcd862c28d9f948dd8baf",
+    "assessmentSha256": "5305b745e22f5dab2249c5ccac05fcac9fbc415234a8739305b70d672eca177d",
     "questions": [
       {
         "id": "10-multi-agent-software-team-pre-1",
@@ -49771,7 +49771,7 @@
   {
     "lessonId": "practice/19-capstone-projects/11-llm-observability-dashboard",
     "translationSha256": "772b3d96b80a7c64d9f539d618cdffbae7bbea4754ffc63b8f2d78bf797c0d00",
-    "assessmentSha256": "be4ce4472f5e050147048052799e72c7cbbb7fa06608e74e5515464e32c048f9",
+    "assessmentSha256": "ab719daa34bf04fec1aaa60a4ebc1f688e41cd592b8826b8bc39c021999a7be8",
     "questions": [
       {
         "id": "11-llm-observability-dashboard-pre-1",
@@ -49953,7 +49953,7 @@
   {
     "lessonId": "practice/19-capstone-projects/12-video-understanding-pipeline",
     "translationSha256": "c9118036531c55237c388ff92c7b93f3f60aff13aaadd181389065cc44da1fd3",
-    "assessmentSha256": "1cf45953091c8fde0d2b1e1155edf73643bf026bd6c6b953523879c03089d2c2",
+    "assessmentSha256": "28989abaff6b121815d7a6833c2e95a7a9eb705c987077e5f1cb46e40eafcbaa",
     "questions": [
       {
         "id": "12-video-understanding-pipeline-pre-1",
@@ -50135,7 +50135,7 @@
   {
     "lessonId": "practice/19-capstone-projects/13-mcp-server-with-registry",
     "translationSha256": "9835ffb033ceca745ca02affc7196d9101b2c3708fa50a51e8196d061ee2b089",
-    "assessmentSha256": "c17f6e632920f032bbf158a60744d6121e242dd1b30bee546e550e2c3d75f6b7",
+    "assessmentSha256": "1d8e1bd3bc8a49b5a18fa84d3d1c54205caef14ab463dc0260cff6418c958bc6",
     "questions": [
       {
         "id": "13-mcp-server-with-registry-pre-1",
@@ -50292,7 +50292,7 @@
   {
     "lessonId": "practice/19-capstone-projects/14-speculative-decoding-server",
     "translationSha256": "9583d418ab9243825333d1bbf7200c836e4252303879886bf7cf712e44225791",
-    "assessmentSha256": "585e69f7f25cae6985b00ff5bb8f2d716803f2719f1f2210ebdefc093fd41362",
+    "assessmentSha256": "0ed47e918e96a159464694d2cc173a4e82751d56072efcad787834cfc0ce115a",
     "questions": [
       {
         "id": "14-speculative-decoding-server-pre-1",
@@ -50474,7 +50474,7 @@
   {
     "lessonId": "practice/19-capstone-projects/15-constitutional-safety-harness",
     "translationSha256": "6ff2b5b48489ffd9d36168b7d61e1380a3aab7fc9815dc4f0a4b6c876468324f",
-    "assessmentSha256": "2083f187ed36236325fe19fdf4428da7905f99cdedec785a70d392a252f21a04",
+    "assessmentSha256": "764a0505e247c9aecc0b327b659b930f441b3781a236bb3f72217fa5650942ba",
     "questions": [
       {
         "id": "15-constitutional-safety-harness-pre-1",
@@ -50656,7 +50656,7 @@
   {
     "lessonId": "practice/19-capstone-projects/16-github-issue-to-pr-agent",
     "translationSha256": "fc8d7247190ed116b9aee5dba80fc15ef9fb65afe56fa626ca89f1b77d559d21",
-    "assessmentSha256": "6bb39c36ae5859193c2bb8ebbced24fc7b4cd558c0faf2b221d6271964439f4d",
+    "assessmentSha256": "6d0c0fc7801b3fda641095985b908ee9d69a3001a75919a02e9049f1d0287f12",
     "questions": [
       {
         "id": "16-github-issue-to-pr-agent-pre-1",
@@ -50838,7 +50838,7 @@
   {
     "lessonId": "practice/19-capstone-projects/17-personal-ai-tutor",
     "translationSha256": "682f8760a0ba2928497177ea9291ba51d168eff21018173341a325a1a660864f",
-    "assessmentSha256": "003cf3ef184554fd4d08b4760c1667ed63e126cd84f239b43e74d09b8da2bbba",
+    "assessmentSha256": "4d1c6691fdf24e54fef0c6532d2720c1f5a799c59683329f1889e6d62b3c01c1",
     "questions": [
       {
         "id": "17-personal-ai-tutor-pre-1",
@@ -51020,7 +51020,7 @@
   {
     "lessonId": "practice/19-capstone-projects/20-agent-harness-loop-contract",
     "translationSha256": "efdeedab4a6f3a9f26cd6f9cfdd8cfac92e47e3ee8a8573f152d59eac4692b38",
-    "assessmentSha256": "20bf3392258e8053e8319b9f4d89f72ca541e0967328ef43485888116ea40ae4",
+    "assessmentSha256": "2a06eb9189285dd59f1c8f6e9f8b9282cda8c008c36c607c75d885e311b112e9",
     "questions": [
       {
         "id": "20-agent-harness-loop-contract-pre-1",
@@ -51202,7 +51202,7 @@
   {
     "lessonId": "practice/19-capstone-projects/21-tool-registry-schema-validation",
     "translationSha256": "1ceb5997c429e4b32191d1b9d26d8be5fe0934cf56ed78e5674e4a26ad70a967",
-    "assessmentSha256": "d003eeea79906addce2c93d20540f7d393be9f998a76b71a36dc6aac246b70c3",
+    "assessmentSha256": "86314a9b8a4069870670754522feb5de184651e5a2448e05274b3360c8a27b87",
     "questions": [
       {
         "id": "21-tool-registry-schema-validation-pre-1",
@@ -51359,7 +51359,7 @@
   {
     "lessonId": "practice/19-capstone-projects/22-jsonrpc-stdio-transport",
     "translationSha256": "a66b236596ac4a34471490c50f51844e3d7e2d1a808422ade6ceed220c2f2644",
-    "assessmentSha256": "c09bcfbbd1e7f2b829fa125329d0ab33a76007d78cf9d78a9e6064afb4898f56",
+    "assessmentSha256": "4ef7d6c60c1b9fb444b432e85e7b33ceb3e51b0174f3f506b9223bded3a3eccf",
     "questions": [
       {
         "id": "22-jsonrpc-stdio-transport-pre-1",
@@ -51541,7 +51541,7 @@
   {
     "lessonId": "practice/19-capstone-projects/23-function-call-dispatcher",
     "translationSha256": "26743d78cb769258df25322f82b59a4860b6ca802736e027cfb77c5d688d9615",
-    "assessmentSha256": "4d2db57c6591d2676dd937687055c0078139c4fe0b7c2e1f094315dbe126bfff",
+    "assessmentSha256": "058a8b95cb8e2479f2bc398f7ae4a455e42044527a726bb8d408c076b1186501",
     "questions": [
       {
         "id": "23-function-call-dispatcher-pre-1",
@@ -52062,7 +52062,7 @@
   {
     "lessonId": "practice/19-capstone-projects/26-sandbox-runner-denylist",
     "translationSha256": "e9800ad50a3601b5c443411ae0c64173e9bba320cf1f71eabc2099a6cc7a93c3",
-    "assessmentSha256": "8fd127019d6c2a1acbad2c60ad3a2a91fa05e6eb5a437d91c094a8d3a71a7f98",
+    "assessmentSha256": "cb7f7a80d225ec73ec85c18452255b2aece2c9ab0919e6ad3ae8f474c1e1b8f1",
     "questions": [
       {
         "id": "26-sandbox-runner-denylist-pre-1",
@@ -52219,7 +52219,7 @@
   {
     "lessonId": "practice/19-capstone-projects/27-eval-harness-fixture-tasks",
     "translationSha256": "7fccfaf3c872768dd707aed35a39c0af0fb16a0244ea29735fdbbb6d985ad249",
-    "assessmentSha256": "780d60e9831791c719cb0393a38b0beca28904a747cf60a1183b23402e53bc3b",
+    "assessmentSha256": "8468da18f4c72047f5272b66730ba599c1a0193c5916c11b97e7ab9adefeed69",
     "questions": [
       {
         "id": "27-eval-harness-fixture-tasks-pre-1",
@@ -52376,7 +52376,7 @@
   {
     "lessonId": "practice/19-capstone-projects/28-observability-otel-traces",
     "translationSha256": "dae1f889aa950db9425af599b87e18bed6bbd41f1915fa1e856c2f620d1ee5d1",
-    "assessmentSha256": "4ec60562a9701d1c297cbd6ec8532e556010bfaa518564e293345aa3f5c81ca7",
+    "assessmentSha256": "99026755aa93eb009feb80db82914a2886a73b7236358dfd7a9d72cb3f5f134c",
     "questions": [
       {
         "id": "28-observability-otel-traces-pre-1",
@@ -52533,7 +52533,7 @@
   {
     "lessonId": "practice/19-capstone-projects/29-end-to-end-coding-task-demo",
     "translationSha256": "8aab5c01c0f788a1c936d75ce7bf6bba68068ae81c62c454bbfd4265f807146d",
-    "assessmentSha256": "fdd8e403fbee667bca33367cc9d2910d18e13fae6e4dbb500d85483ff8311d6d",
+    "assessmentSha256": "193bfe742787716279c6ac71014e4625192c482392cf33f04e27fb62928bdfa2",
     "questions": [
       {
         "id": "29-end-to-end-coding-task-demo-pre-1",
@@ -52690,7 +52690,7 @@
   {
     "lessonId": "practice/19-capstone-projects/30-bpe-tokenizer-from-scratch",
     "translationSha256": "05886afbc86b9de1ab19f7fd3b6523d3afa2ed6b6c032db6f9134d0de8ad2f99",
-    "assessmentSha256": "c96e7d684e29edcf2a92917266c4e9f492ab4e4d4cf6ff7c386bbea41b3d7682",
+    "assessmentSha256": "8963e7349123bf366488bdf625d24ae6348424f6ec192076d3675781bfabc16c",
     "questions": [
       {
         "id": "30-bpe-tokenizer-from-scratch-pre-1",
@@ -52847,7 +52847,7 @@
   {
     "lessonId": "practice/19-capstone-projects/31-tokenized-dataset-sliding-window",
     "translationSha256": "a3fa3aa071b7cc69223168f1ff6811a93acb4a41d48889dd6e57ca23c2b81e34",
-    "assessmentSha256": "03efa8c121fa4af36de1f131a356152bc526a67d9bbbb6c67c4f1943043d0bd9",
+    "assessmentSha256": "bc802d88a11ca4c1224c3a2826a47eada6ed36b31548451008862a7582401006",
     "questions": [
       {
         "id": "31-tokenized-dataset-sliding-window-pre-1",
@@ -53004,7 +53004,7 @@
   {
     "lessonId": "practice/19-capstone-projects/32-token-positional-embeddings",
     "translationSha256": "2542794e9461401cfbddc74fda76095973054bcf5f6810a21ad6955f056c1eee",
-    "assessmentSha256": "d5f6801b2d6f888cbe0b7348ac3a8ea25529bfc371719e44cea866cb2dcb63a6",
+    "assessmentSha256": "cb5d987a728b769f20c3e20c2963e6de2fab8f99eb39c6e51f0f03ac47adc657",
     "questions": [
       {
         "id": "32-token-positional-embeddings-pre-1",
@@ -53161,7 +53161,7 @@
   {
     "lessonId": "practice/19-capstone-projects/33-multihead-self-attention",
     "translationSha256": "b50727269f33ac70c63fca7e6c84608bb8f5008e3b9b606f113371f9eea45949",
-    "assessmentSha256": "c53fed4ab12b5c63da5ed603ff279ed45662a39dadfa5425bc5ccce856075f74",
+    "assessmentSha256": "3cb32bc6582eff578d9c32cef01cca62b5673b9f5e18d9e9d9c7c52c8cbffc96",
     "questions": [
       {
         "id": "33-multihead-self-attention-pre-1",
@@ -53318,7 +53318,7 @@
   {
     "lessonId": "practice/19-capstone-projects/34-transformer-block",
     "translationSha256": "9dcbc0c69525a3242a6d536184988c16e4382da56f511bb3d5dd5accfc09d501",
-    "assessmentSha256": "bdc19aa158ca9402915393990bb0556ebe895e9837f84af13b7f93ddffb67f84",
+    "assessmentSha256": "18cd694d148c816e92ed9327cc81cda790ceab59ac2028ed5f2cafa6161af852",
     "questions": [
       {
         "id": "34-transformer-block-pre-1",
@@ -53475,7 +53475,7 @@
   {
     "lessonId": "practice/19-capstone-projects/35-gpt-model-assembly",
     "translationSha256": "d23bbab9f499b67e1d1067eaadecdf230157374ec67043c57ae4817963d99fa5",
-    "assessmentSha256": "139a2dd61de4ad82cb78e36ab1e268f2bf124555a887b58a3a8bce798d10a24f",
+    "assessmentSha256": "678be747f1d32c784527a605733775cf50843d9b4e4c7e216d4a57bfe060b783",
     "questions": [
       {
         "id": "35-gpt-model-assembly-pre-1",
@@ -53632,7 +53632,7 @@
   {
     "lessonId": "practice/19-capstone-projects/36-training-loop-eval",
     "translationSha256": "f5ea1bd384db40f94cf9e6b1a59b468d8cddb5502e4bf31090171c81adf27183",
-    "assessmentSha256": "8a59ca9ca24ec35b7d60db56721c7e8d98bef5c7de35c8d45e7fadba6a685ce1",
+    "assessmentSha256": "a0ee3fd29a4e58c2e5caae9ec2edc8f620d6a0c572ab50a20df51e9a8dbb9149",
     "questions": [
       {
         "id": "36-training-loop-eval-pre-1",
@@ -53789,7 +53789,7 @@
   {
     "lessonId": "practice/19-capstone-projects/37-loading-pretrained-weights",
     "translationSha256": "ad07321adedabe3e1c2bd80560e28a0137f00f31dd135aeee46f904fa4c90164",
-    "assessmentSha256": "c91396317464d8c081b7eba3f228791d4569514bba0e96e868f931311a22f2fa",
+    "assessmentSha256": "b45248f5753dfe7a51cad0d9c255403e7ae48e91bc89dec18495416d9a65766a",
     "questions": [
       {
         "id": "37-loading-pretrained-weights-pre-1",
@@ -54103,7 +54103,7 @@
   {
     "lessonId": "practice/19-capstone-projects/39-instruction-tuning-sft",
     "translationSha256": "77d0db8a028067a5485d6572482c380094d1eb85abc5d147e91ee7a7f8ceb21e",
-    "assessmentSha256": "31606db688793cafdef25d414bd4ec372c2267b4752907726281d65ce98b4a8e",
+    "assessmentSha256": "9b353738f91c6681e64c5b6006e21931a9e6a52a2a5a81874c091a10b64c3564",
     "questions": [
       {
         "id": "39-instruction-tuning-sft-pre-1",
@@ -54260,7 +54260,7 @@
   {
     "lessonId": "practice/19-capstone-projects/40-dpo-from-scratch",
     "translationSha256": "d647c0cea6a591a42931aac7a7a0dd54378eca9ca73104b324d2e0049faa1a97",
-    "assessmentSha256": "41f11d75046b941276ab1b4c968c7a17034fe9a97f5ba8bf4a2ab5853cd62a07",
+    "assessmentSha256": "fc6298ecee26d0ba0d69d5cb028b9c346e2462a448fdb66e3a7a11a43a059680",
     "questions": [
       {
         "id": "40-dpo-from-scratch-pre-1",
@@ -54417,7 +54417,7 @@
   {
     "lessonId": "practice/19-capstone-projects/41-eval-pipeline",
     "translationSha256": "829608486c787b0b8b9ef4e23d635038eaa82a5b849e804715b724c135966a42",
-    "assessmentSha256": "5b221a01840db785cfcf6cd99befa0822a631e84b730d1e56ea825c3d716571f",
+    "assessmentSha256": "95efdfed3bc108f11ce15d4a46dc544d6acd3fc9ce4ab8b50bf2baf0da1b4610",
     "questions": [
       {
         "id": "41-eval-pipeline-pre-1",
@@ -54574,7 +54574,7 @@
   {
     "lessonId": "practice/19-capstone-projects/42-large-corpus-downloader",
     "translationSha256": "9193b19c87272399650c48da974ee4525bd2a769a5f6ef8f8cd6b51d4353d3bc",
-    "assessmentSha256": "787d62978048f1474fcb3743692deebaf5e2122ef7fed7cf72712b0c6aaf65bf",
+    "assessmentSha256": "fde1afe507a297827adef7f869ba866ee612fb603ba25dc386344c44abca2ad0",
     "questions": [
       {
         "id": "42-large-corpus-downloader-pre-1",
@@ -54731,7 +54731,7 @@
   {
     "lessonId": "practice/19-capstone-projects/43-hdf5-tokenized-corpus",
     "translationSha256": "9920946f6e6dfaf1d56ae576f8429447308a4c45865b18604ff00508b1750784",
-    "assessmentSha256": "3884a1e698172d8e922a4cf185def01a0c6d723243f969f7b359d805be3dbacd",
+    "assessmentSha256": "479e739c5882c0502e3985a980337e8fa99d8d0ba5c04602e4ceea54670f3f0c",
     "questions": [
       {
         "id": "43-hdf5-tokenized-corpus-pre-1",
@@ -54888,7 +54888,7 @@
   {
     "lessonId": "practice/19-capstone-projects/44-cosine-lr-warmup",
     "translationSha256": "c1f8f755af57d64f63e56e7870e283bd5924dcfd266e07fdb02980d5b04dd625",
-    "assessmentSha256": "2c8038a724d049b4a36c02067f4319c372ade519eb81597e5cbdc98fa16afb62",
+    "assessmentSha256": "fc19912babe22cf4c4001e39ff83f80dc42d4fe19ea54a341a600606cfc55085",
     "questions": [
       {
         "id": "44-cosine-lr-warmup-pre-1",
@@ -55045,7 +55045,7 @@
   {
     "lessonId": "practice/19-capstone-projects/45-gradient-clipping-amp",
     "translationSha256": "a21d4d2cd76b78a03c8863e8ee462b8bbee03162215a321268e032bdbdd287e1",
-    "assessmentSha256": "9c22f77dc6c30ddedbeddd551689314f8ee7e667007e0774dd2ecd4d51476978",
+    "assessmentSha256": "660da1a4a8b9737f61475a7e81e141f6a4dcebab3cc5ae58b962f801cc987b5d",
     "questions": [
       {
         "id": "45-gradient-clipping-amp-pre-1",
@@ -55202,7 +55202,7 @@
   {
     "lessonId": "practice/19-capstone-projects/46-gradient-accumulation",
     "translationSha256": "3047f3ed0fd52be8924600efc9f35559162c2e6e6edd2bec0cb72632e6f2657e",
-    "assessmentSha256": "c7a9e07f9999986c5916c07dd323560881906697dae77a45173d9bdccf117435",
+    "assessmentSha256": "6435d147693699aa6ea70515421b597413ae7852381a93b51b05b1fe0589b2e2",
     "questions": [
       {
         "id": "46-gradient-accumulation-pre-1",
@@ -55359,7 +55359,7 @@
   {
     "lessonId": "practice/19-capstone-projects/47-checkpoint-save-resume",
     "translationSha256": "46e7731dbf24f51f06d4dcb4c799abe742d10faae9fc8f055f36d0577a22223e",
-    "assessmentSha256": "9cc9d00688b39d99474b29f14ed3102261ba3e4cb5fa95067af632503b16f7e7",
+    "assessmentSha256": "82c300d93345698d45f6b07dd0b5dc146fc5f53781f0a1946950bbfdd0f4c596",
     "questions": [
       {
         "id": "47-checkpoint-save-resume-pre-1",
@@ -55516,7 +55516,7 @@
   {
     "lessonId": "practice/19-capstone-projects/48-distributed-fsdp-ddp",
     "translationSha256": "0ae859b62a187f0d43cd156713e16c3390ff29fa01720ca92863288e9c47ec89",
-    "assessmentSha256": "0f8f6a23d2ecc061605d173e6c1337202faa969a80c915a44c86ca0b212c9007",
+    "assessmentSha256": "b47b3a089bdbc4d491deecbd03b619369d95620d3f5175d37bdbd61965ae76de",
     "questions": [
       {
         "id": "48-distributed-fsdp-ddp-pre-1",
@@ -55673,7 +55673,7 @@
   {
     "lessonId": "practice/19-capstone-projects/49-lm-eval-harness",
     "translationSha256": "98e227e9fd2947d050ca8403c48dd5b8a89421cf90f32d3b312f2c1a1cb438e7",
-    "assessmentSha256": "27c3fdb1936a6284b75202cee06f9575702f5be161874f6210c21e24a697e5e0",
+    "assessmentSha256": "ab7148fd1d365c55434aa95717bdda40597c70f5a1f9dd9a6322f22fb2ba4889",
     "questions": [
       {
         "id": "49-lm-eval-harness-pre-1",
@@ -55830,7 +55830,7 @@
   {
     "lessonId": "practice/19-capstone-projects/50-hypothesis-generator",
     "translationSha256": "2ab0e704b9133d3e7498650756fd464d69a1f36ac1e0cb6348208dc79b457d48",
-    "assessmentSha256": "1106946bbaf77978524c3e3504b067c0e0243253e9615fe824a6618cc4838d7c",
+    "assessmentSha256": "2651df56e906e906c1fec1d2e363a000f27d61c01887c1d40b11a967ac9d99ba",
     "questions": [
       {
         "id": "50-hypothesis-generator-pre-1",
@@ -55987,7 +55987,7 @@
   {
     "lessonId": "practice/19-capstone-projects/51-literature-retrieval",
     "translationSha256": "2e8da4aa7bde14712ba609ae9e9c0b788a329830ac3e30b45dacc6b7de6f3aba",
-    "assessmentSha256": "8ae8d7a85ffee429e4c6912c15aef4483eb6e983fd515ea213bb9f17a0a957e5",
+    "assessmentSha256": "c28650bae4e9d7b46838d47e6936cf0b17be36dc91c17672eacf21f095ca0069",
     "questions": [
       {
         "id": "51-literature-retrieval-pre-1",
@@ -56144,7 +56144,7 @@
   {
     "lessonId": "practice/19-capstone-projects/52-experiment-runner",
     "translationSha256": "961860be374230480716238eace333291488bb17207b5ed474f390d77c69af6e",
-    "assessmentSha256": "d4a4640768c68e543dc6b92aa26c44279cea93d2d407f695405398f03891a4a2",
+    "assessmentSha256": "14d93a30e8445c0ecb05646d81e6321fba407d209dfbec31a7d1466ef184c9f2",
     "questions": [
       {
         "id": "52-experiment-runner-pre-1",
@@ -56301,7 +56301,7 @@
   {
     "lessonId": "practice/19-capstone-projects/53-result-evaluator",
     "translationSha256": "b9672bc02a5d58d036abd3437057c4746e743a260caea3254750a4caf9074efa",
-    "assessmentSha256": "7db165c21cafb544ec2277bfa13612bf9bf83127fe2a6af9b828cfe889e74270",
+    "assessmentSha256": "f08703c00e38a2e3815eabec653ae17bc6e055293b523569365c168bb4408dee",
     "questions": [
       {
         "id": "53-result-evaluator-pre-1",
@@ -56458,7 +56458,7 @@
   {
     "lessonId": "practice/19-capstone-projects/54-paper-writer",
     "translationSha256": "c90f5ce21202a0a705d2a268f84466f11c37ba04cd6c365e0313932bab0fc7da",
-    "assessmentSha256": "20b378c4c6e8eafdfc6fae6df188395889297c9364aef00615779d1c4b321188",
+    "assessmentSha256": "50cde12af0a5df87a6dfb4c5ccb8b3c2351b47510d152c2d990c5e3e4b682de3",
     "questions": [
       {
         "id": "54-paper-writer-pre-1",
@@ -56615,7 +56615,7 @@
   {
     "lessonId": "practice/19-capstone-projects/55-critic-loop",
     "translationSha256": "d51b85f7c52c44c970be4aa345db7b27b9d3d175d3abe1c9f1ccaf28f364abad",
-    "assessmentSha256": "ea5f41366c1c6d8cd7cf4d70cb13f2335038545a97cf1d4fb52b45306352bbb3",
+    "assessmentSha256": "9cd8c14c77cd477274efeca3a183636aced58d3b7e859f92c422023e334450eb",
     "questions": [
       {
         "id": "55-critic-loop-pre-1",
@@ -56772,7 +56772,7 @@
   {
     "lessonId": "practice/19-capstone-projects/56-iteration-scheduler",
     "translationSha256": "4429f089eeb506357d8369c1d7a219f590f580f5177d968e2f88f9dd8657a314",
-    "assessmentSha256": "ebe26bb3c07753201ed4a52bf53051e4430e31544f18f2892352ad4acee49f63",
+    "assessmentSha256": "f834f0ec4919da6bced12c1cd5eec2a0832c5e824f8d3c378ac95fd29747203f",
     "questions": [
       {
         "id": "56-iteration-scheduler-pre-1",
@@ -56929,7 +56929,7 @@
   {
     "lessonId": "practice/19-capstone-projects/57-end-to-end-research-demo",
     "translationSha256": "31e29da1ae49f647d92cf4cfcff87ebb85e70fd6841015ee0ab40a27123089d7",
-    "assessmentSha256": "577f8237423586944a65a7f77a4e1ea8c6132b8ec980279d7d00829201d40218",
+    "assessmentSha256": "33824016a88f60893f364314cdcab1f143e05c9ba5d9986db37a9ed7197354c2",
     "questions": [
       {
         "id": "57-end-to-end-research-demo-pre-1",
@@ -57086,7 +57086,7 @@
   {
     "lessonId": "practice/19-capstone-projects/58-vision-encoder-patches",
     "translationSha256": "05661b3edd8e66a4adc77e8c70ed1496a1f2d45e8ebf5ab58aea2583661b9301",
-    "assessmentSha256": "c1476da67b6c0480f1a06902d74344e4d3e4aa53765dbe340586b4d54d9d61f4",
+    "assessmentSha256": "13578035ef41dadf9500bd10a1d8477c7d2fd1757df150c505b6ae6884599882",
     "questions": [
       {
         "id": "58-vision-encoder-patches-pre-1",
@@ -57243,7 +57243,7 @@
   {
     "lessonId": "practice/19-capstone-projects/59-vit-transformer",
     "translationSha256": "3bb3321dc801ea0e7e2ca8ebb06386d8dfa7bc55d6ea4d5064601bfe2d7e02a5",
-    "assessmentSha256": "4bc3b83d55160beda5c39db6b9103f177a533930bfedee67358680b91b24b617",
+    "assessmentSha256": "8895861d8f6d4eb52fe893ea12651c0e7a028730acd451da478a99e913b93991",
     "questions": [
       {
         "id": "59-vit-transformer-pre-1",
@@ -57400,7 +57400,7 @@
   {
     "lessonId": "practice/19-capstone-projects/60-projection-layer-modality-align",
     "translationSha256": "248b6fa59e77dc53efb4f2fd4f843a28713e03c1ebbf8bdd33df334716ba4482",
-    "assessmentSha256": "068e673919b6e4c462ec6f9745bb72c5ac80bec94abd7c15201b2aeb195a579b",
+    "assessmentSha256": "291e40a50b5e513c8cfc23e0ecc5a5842031536832db054c621245ff6721b597",
     "questions": [
       {
         "id": "60-projection-layer-modality-align-pre-1",
@@ -57557,7 +57557,7 @@
   {
     "lessonId": "practice/19-capstone-projects/61-cross-attention-fusion",
     "translationSha256": "42377797da83d28873e255cddf977d2405103b8a78ba92c3f6ae33bcadd7c234",
-    "assessmentSha256": "26f27534ac5f73899025ac5072832f3cf61ce36a84a29c42dd03a00433a0d109",
+    "assessmentSha256": "15c4a66c34535781bf54b8f2fae0756121765d971dc87800a3f4b32f30eada79",
     "questions": [
       {
         "id": "61-cross-attention-fusion-pre-1",
@@ -57714,7 +57714,7 @@
   {
     "lessonId": "practice/19-capstone-projects/62-vision-language-pretraining",
     "translationSha256": "6809a3ccaf4beb24e321d1b8ba2b1ae7e7a3505736eb41664bd8c5472f47bf5d",
-    "assessmentSha256": "2ed051e6fff5b7d05eb724dc440d833227dde475af88c76b1199f4e1f4185fb8",
+    "assessmentSha256": "47cc9792cf2cbf3fa99ee9236dd10fa548e840e61c92c7d19fa4577d817d0f1a",
     "questions": [
       {
         "id": "62-vision-language-pretraining-pre-1",
@@ -57871,7 +57871,7 @@
   {
     "lessonId": "practice/19-capstone-projects/63-multimodal-eval",
     "translationSha256": "603afa9eeaaf0e1a0aa4b782b4244f4ce3c026d8e4e8f8abd589081b9f1cd1b4",
-    "assessmentSha256": "3e756429e8d18a17bb2cb9950f3a06ea7751ad08ab607b43c1f81e388ca1b32f",
+    "assessmentSha256": "6ec473ae48e7973d5fa8ebdf08a2be7b2ba616dd79bfbf60a47a31835a5d64f4",
     "questions": [
       {
         "id": "63-multimodal-eval-pre-1",
@@ -58028,7 +58028,7 @@
   {
     "lessonId": "practice/19-capstone-projects/64-chunking-strategies-advanced",
     "translationSha256": "4e9c44887e097fbca7f8677ed21f08aee809d5146b54803af3e69d5f76603102",
-    "assessmentSha256": "dc97a1e4fe5fbd79cee15fa4aad3545387d953ad4ad1d287922b4bc94c38901f",
+    "assessmentSha256": "f8e1130e5d291893ebff183aa9d7e891819b036a9529e2f5ce3230b434766704",
     "questions": [
       {
         "id": "64-chunking-strategies-advanced-pre-1",
@@ -58185,7 +58185,7 @@
   {
     "lessonId": "practice/19-capstone-projects/65-hybrid-retrieval-bm25-dense",
     "translationSha256": "217e7e4f4c83ceb1661b50ba8c4f168dd15d97b73c2a2a6ec4cd8b05c008dacf",
-    "assessmentSha256": "f6fd0db81998b37117f7c5ec3a74c7f78f724c0c5058c0993dd064d3084d3b2c",
+    "assessmentSha256": "def390e09b6ec11380b531001b74f5e1cd2cded7b084840e0fa96aea5f6253c1",
     "questions": [
       {
         "id": "65-hybrid-retrieval-bm25-dense-pre-1",
@@ -58342,7 +58342,7 @@
   {
     "lessonId": "practice/19-capstone-projects/66-reranker-cross-encoder",
     "translationSha256": "38ccbebe77ec8adf71415146878112b8f6acd9a926ae917ce075728f2c1ceec8",
-    "assessmentSha256": "f4b2a887827d680e8477ac742551f04049244ed8d20eaaecca6a33a8de0f5d94",
+    "assessmentSha256": "8093ef394d2b9f861e8c41fb3681025e778cb2ab8f90eac6307b2c5786e3ac8e",
     "questions": [
       {
         "id": "66-reranker-cross-encoder-pre-1",
@@ -58499,7 +58499,7 @@
   {
     "lessonId": "practice/19-capstone-projects/67-query-rewriting-hyde",
     "translationSha256": "e75d79fdccdc422a7eef474257ec2e0c0d4afd0da8c3397edccc4521dd7df95b",
-    "assessmentSha256": "8528b7d5df369912c7de58fdb4dde638a7312ce131482fe62d1b50b7c8a57fc9",
+    "assessmentSha256": "06a12b80ce70b193b0ee89d04e6c3167cd9987ccad1f5c0e96302f70dbad6a6d",
     "questions": [
       {
         "id": "67-query-rewriting-hyde-pre-1",
@@ -58656,7 +58656,7 @@
   {
     "lessonId": "practice/19-capstone-projects/68-rag-eval-precision-recall",
     "translationSha256": "8184731056812f0f713d494b5827ef8ee49cd64de1a3a28aeb85769edf1eb721",
-    "assessmentSha256": "1bcea243dcb890bcee8b7b75e32537d2d08e17a31a325bbf8aaa1b6e1f7b779f",
+    "assessmentSha256": "b13d09cc525c8880ac55fbf5331019af1135d8bb2fc5c24db030f24fe7c56e22",
     "questions": [
       {
         "id": "68-rag-eval-precision-recall-pre-1",
@@ -58813,7 +58813,7 @@
   {
     "lessonId": "practice/19-capstone-projects/69-end-to-end-rag-system",
     "translationSha256": "b7cc57600dca01d76fcd4cb3daa65654b4e865ebf94f1e2723cf272341cfca77",
-    "assessmentSha256": "21e1bb14f97f03ac0d289e34f1d7a1c3a7f01608204b519592d3c1bf5248916b",
+    "assessmentSha256": "d8ba81bce43180a76de39f4669de5743d4c58ce371a196091cebade5e88ac4ab",
     "questions": [
       {
         "id": "69-end-to-end-rag-system-pre-1",
@@ -58970,7 +58970,7 @@
   {
     "lessonId": "practice/19-capstone-projects/70-task-spec-format",
     "translationSha256": "93f132f09298602872f7973392dad66665a78eeca923eaf6a55977c90afbaf12",
-    "assessmentSha256": "05d6149d8bf6d24d56311b0bfbb3dfc908c57c69625322ed87aa226d9077cbc3",
+    "assessmentSha256": "ba7da49c3a2b79cb1fcce97db25f71298c58da1cdb48d3636279cb9a4ca64a68",
     "questions": [
       {
         "id": "70-task-spec-format-pre-1",
@@ -59127,7 +59127,7 @@
   {
     "lessonId": "practice/19-capstone-projects/71-classical-metrics",
     "translationSha256": "8547b734864f7df44acb100675a9900aab0f772cf6f29d384914080f6188e51e",
-    "assessmentSha256": "bf958c4db08af12b6fa19e302410e7a4f0f83cd88c75a097c79e7c187fa75012",
+    "assessmentSha256": "0b81b7b178e4d258ed4ade01a350a5a64697362ef47373b5fca4deea158ee893",
     "questions": [
       {
         "id": "71-classical-metrics-pre-1",
@@ -59441,7 +59441,7 @@
   {
     "lessonId": "practice/19-capstone-projects/73-perplexity-calibration",
     "translationSha256": "7f91500f9ef7d938b0b4b80e95f463b9d8fc28b6b60ab76b0320f1ca3f27cfb6",
-    "assessmentSha256": "490de310a22d41599b1927492c1e6f9e39c134a804d075a2c5c63ccc51b8052a",
+    "assessmentSha256": "d32c3f7fdb18f1b88b04b4396a5112bedf104f92d12fce80b169274716cda72d",
     "questions": [
       {
         "id": "73-perplexity-calibration-pre-1",
@@ -59598,7 +59598,7 @@
   {
     "lessonId": "practice/19-capstone-projects/74-leaderboard-aggregation",
     "translationSha256": "24161c0705762d1f32f8c4077850691271e81eb536f800dd5307694e3b3e5b45",
-    "assessmentSha256": "9e7020fa1285a692dea2375db6ddcc61b3aa1d43acd9178e541bd113277bfddc",
+    "assessmentSha256": "4e065b4c95d7be338f5dc0fed6dc284c371b620abe12b30b6663da75a3999d9d",
     "questions": [
       {
         "id": "74-leaderboard-aggregation-pre-1",
@@ -59755,7 +59755,7 @@
   {
     "lessonId": "practice/19-capstone-projects/75-end-to-end-eval-runner",
     "translationSha256": "ed527a13d869e301c9ecc58b02557b0b01d7a7d52af0fc083db7ff969aaac2ff",
-    "assessmentSha256": "71fe42b2ce0db805a8ec1393b38f9809748e79a96788732a118db983258fdfbd",
+    "assessmentSha256": "efdb2d884d48249bf7e9213c887ef2d45aeedcc620e93bb9b27db8757ec1579d",
     "questions": [
       {
         "id": "75-end-to-end-eval-runner-pre-1",
@@ -59912,7 +59912,7 @@
   {
     "lessonId": "practice/19-capstone-projects/76-collective-ops-from-scratch",
     "translationSha256": "2bc2d7d815f5f9e85d59dc3067a72ecc93f524fa671029fa53589eab774eb17a",
-    "assessmentSha256": "43a82b5f2eaf15499526378f6707445084140bf9d893d2d2bf178e79c83af50b",
+    "assessmentSha256": "1ac049562aaf1a28fbbe97e2602d039474b08e087174955f7dcb9e182ffbb73e",
     "questions": [
       {
         "id": "76-collective-ops-from-scratch-pre-1",
@@ -60069,7 +60069,7 @@
   {
     "lessonId": "practice/19-capstone-projects/77-data-parallel-ddp",
     "translationSha256": "b3828567805e65efd5d8e131f2dd8b8c7ab047daaa4f88681680b6b08203436a",
-    "assessmentSha256": "b3b2c6cd52cbb2cd7f99afeab926c4adff8307a4b50df808c7c3bab3f1166103",
+    "assessmentSha256": "4c856e5cc21fb08f556bfc1380f3ca1ba2329a11f5b8b3b7435e80ce042afb2e",
     "questions": [
       {
         "id": "77-data-parallel-ddp-pre-1",
@@ -60226,7 +60226,7 @@
   {
     "lessonId": "practice/19-capstone-projects/78-zero-parameter-sharding",
     "translationSha256": "336cbf0450eb4c162eeb5bc5f5370dfd80d487c6305ca051550e48a3599603e6",
-    "assessmentSha256": "0eedc9b7675d46d8b9f2215755c5416cf52c702e11e1fee649c025ba90a8b66a",
+    "assessmentSha256": "2afd0b5422dba8f1d5ae032caf0fa16ef0ae628df0d690db9cb8916697d36329",
     "questions": [
       {
         "id": "78-zero-parameter-sharding-pre-1",
@@ -60383,7 +60383,7 @@
   {
     "lessonId": "practice/19-capstone-projects/79-pipeline-parallel",
     "translationSha256": "98695c1e424033fd1a02c454f95d1ea24b944b1b4dc20f46d3b456cf4d339da3",
-    "assessmentSha256": "5a70756274c17ac7ac4e98552589af6d5f5dd79436d5c55d32862713fc832f40",
+    "assessmentSha256": "e671e8d0b3f1a5943c9342ac8db3ab7f2330c7e6f7a55fbf1af85354ee22bb95",
     "questions": [
       {
         "id": "79-pipeline-parallel-pre-1",
@@ -60540,7 +60540,7 @@
   {
     "lessonId": "practice/19-capstone-projects/80-checkpoint-sharded-resume",
     "translationSha256": "af46bc3ea57fbcedb413c4346a8d597366135b69e4f8155e731f10d911a06be8",
-    "assessmentSha256": "7f0d67e0de5df4d9fc964fbd1af693329a5a18f000d384bba867452656bd1c31",
+    "assessmentSha256": "8e45a16e97492f26b519487a32bb9aadfacec899b1a59686a2fbdf66c44d14a0",
     "questions": [
       {
         "id": "80-checkpoint-sharded-resume-pre-1",
@@ -60697,7 +60697,7 @@
   {
     "lessonId": "practice/19-capstone-projects/81-end-to-end-distributed-train",
     "translationSha256": "18bb51f8f9bdf859e52244821020d9af77b02d9d730dbaf5341e894bb63320bf",
-    "assessmentSha256": "05d3481064290b3f0ac9c0c973208b613064133fe75631f1cebae599a9b4b922",
+    "assessmentSha256": "b2d13d5c51ffc8e1cea405c807a9ed17f3eb8edde8f00a1055fadfc6fc84f345",
     "questions": [
       {
         "id": "81-end-to-end-distributed-train-pre-1",
@@ -60854,7 +60854,7 @@
   {
     "lessonId": "practice/19-capstone-projects/82-jailbreak-taxonomy",
     "translationSha256": "5ed0a1dbd75e179965ea7a4daf8e9ef41e0c7198409760433df031a06a6df522",
-    "assessmentSha256": "1323eede1fc27e70fbe809a5950317da3c18564755f5e2e7316e4d50335be4af",
+    "assessmentSha256": "5b5b612388b5a9aebccc68aed69a934f5799e9a269b8d804c219c13110007a2f",
     "questions": [
       {
         "id": "82-jailbreak-taxonomy-pre-1",
@@ -61011,7 +61011,7 @@
   {
     "lessonId": "practice/19-capstone-projects/83-prompt-injection-detector",
     "translationSha256": "ca2c38ee400320a00d38376f82e02ae484546b1836f52b7ae63fcbed0716c680",
-    "assessmentSha256": "68d3842fd7db0967fdc4ca3a2c4ba1e237151b89104f1369452395f0c5f3857a",
+    "assessmentSha256": "d4950f7fecdc842c237323639bd6f8eaaf8f7cb7a1e4b6399176fcfa003cc69e",
     "questions": [
       {
         "id": "83-prompt-injection-detector-pre-1",
@@ -61325,7 +61325,7 @@
   {
     "lessonId": "practice/19-capstone-projects/85-content-classifier-integration",
     "translationSha256": "acbb590fbaab7577469440a0c9ebf3c00ed0b8b453bfc166efa2b327570d6307",
-    "assessmentSha256": "b335647e9fc9b0e8d14404ff561e5c7db0f9f65e24d0286b6c49ced27c2dc400",
+    "assessmentSha256": "28c35ce6afab0562b9714ec1ec818b8b3bbcadb7362cf8cb8aceea623ee86b2b",
     "questions": [
       {
         "id": "85-content-classifier-integration-pre-1",
@@ -61482,7 +61482,7 @@
   {
     "lessonId": "practice/19-capstone-projects/86-constitutional-rules-engine",
     "translationSha256": "2837a677e10d319e2db36ad6bc56b1c6995ee3c57926436bfa84068eb6f38604",
-    "assessmentSha256": "b4d9c7d346236ecefbb70e92d20de3229d6046522c83632e41c3dc161f4a61b1",
+    "assessmentSha256": "5842272e784fb287aefd63e3c305d9b228982c051aa65c70dde6da0439fa2037",
     "questions": [
       {
         "id": "86-constitutional-rules-engine-pre-1",
@@ -61639,7 +61639,7 @@
   {
     "lessonId": "practice/19-capstone-projects/87-end-to-end-safety-gate",
     "translationSha256": "cd73acba1ed2814a6d7fc3dd38e401822564c3ecb9ecba30326683397dc84d33",
-    "assessmentSha256": "741282e2addefa03ca572db89c8ae3dd721603f5c57efed8d1c00e05489c4835",
+    "assessmentSha256": "c77e69089b702547cc38b78f602687997c4d31f3f5a6d12424d9d834348d35e7",
     "questions": [
       {
         "id": "87-end-to-end-safety-gate-pre-1",

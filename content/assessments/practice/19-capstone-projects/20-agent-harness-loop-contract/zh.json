@@ -53,7 +53,7 @@
       "question": "`before_tool_call` 钩子抛出 `HookAbort` 后发生什么？",
       "options": [
         "注销钩子后仍原样继续工具调用",
-        "跳过工具调用、触发 on_error，然后进入 REFLECTING",
+        "跳过调用，触发错误钩子并转入反思状态",
         "会话立即带错误码转入 DONE",
         "重置预算并从 PLANNING 重新开始循环"
       ],
@@ -79,7 +79,7 @@
       "question": "超过墙钟预算后，循环进入哪个状态？",
       "options": [
         "DONE：会话终止并刷新事件日志",
-        "IDLE：返回带 budget_exceeded 原因的拉取点",
+        "IDLE，让出控制权并报告预算超限",
         "PLANNING：在较小预算上限下重新起草计划",
         "EXECUTING：暂停后重试上一次工具调用"
       ],

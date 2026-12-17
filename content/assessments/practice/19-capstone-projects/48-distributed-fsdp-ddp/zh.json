@@ -16,7 +16,7 @@
         "仅 reduce_scatter。",
         "前向前执行 barrier 保持 rank 同步，反向后 gather 汇集损失。",
         "前向后 send、反向后 recv，由 rank 0 中继激活值给其他 rank。",
-        "构造时 broadcast 以同步参数，反向后 all_reduce 以平均梯度。"
+        "初始化广播，反向后归约并平均梯度"
       ],
       "correct": 3,
       "explanation": "初始化广播统一起点，梯度平均使各 rank 进行一致更新。二者配合保持数据并行的参数同步。"
@@ -28,7 +28,7 @@
       "options": [
         "它在单进程内用模拟张量复制数值，模拟各 rank 间的集合通信。",
         "它完全不使用 torch.distributed，而用共享内存 numpy 数组平均梯度。",
-        "torch.distributed 自带 gloo 后端，可在普通 socket 上执行集合通信，因此 CPU worker 可组成真实进程组。",
+        "gloo 以 CPU 和 socket 建立真实进程组",
         "它是模拟 collective 的桩程序，打印的数字由演示脚本固定。"
       ],
       "correct": 2,
@@ -55,7 +55,7 @@
         "每个 rank 每次前向都计算展平参数的 sha256，再与 rank 0 副本核对。",
         "每个 rank 都按种子重新初始化参数，再对副本求平均。",
         "前向时不做操作；只在检查点时汇集分片并写入一个完整文件。",
-        "将展平参数补齐至 world_size 的整数倍，切片后 all_gather 并验证重建结果。"
+        "展平补齐分片，all_gather 后裁填充重建"
       ],
       "correct": 3,
       "explanation": "示意代码展示分片与重建的数据流。生产 FSDP 还涉及梯度、优化器状态和通信重叠，不能把示意当成完整实现。"
@@ -79,7 +79,7 @@
       "question": "输出中 param_sum_spread 接近零，说明什么？",
       "options": [
         "学习率在末尾衰减为零，因此没有 rank 继续更新参数。",
-        "各 rank 参数和接近，可作为同步诊断线索；仍需逐元素比较才能确认参数一致。",
+        "参数和相同，但不足以证明参数逐元素相同",
         "每个 rank 的损失都低于由 world_size 和批量大小设定的阈值。",
         "gloo all-reduce 延迟足够低，可与反向计算完全重叠。"
       ],
