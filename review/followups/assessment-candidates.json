@@ -1586,7 +1586,7 @@
   {
     "lessonId": "practice/00-setup-and-tooling/13-python-for-ai-engineering",
     "translationSha256": "6d922d31ec861f2896566689b5be0cce99734df98a07ad86cdb4162e8fdb022d",
-    "assessmentSha256": "dd300158e155a102ec4eb8025f866a72a3d811430a73c3087df16e2a2de78a12",
+    "assessmentSha256": "3faca06b260b87a0c1a9502d9aa63a7c68a5e4ec637f37ad06c9d8fd11db89ba",
     "questions": [
       {
         "id": "python-ai-pre-1",
@@ -6255,7 +6255,7 @@
   },
   {
     "lessonId": "practice/02-ml-fundamentals/13-ml-pipelines",
-    "translationSha256": "f49b4c3eed9ceb5490cae6ba8c2a1c760fdbf25dc44f611b38b4c36936db9d64",
+    "translationSha256": "df9de3a53344afb610da7357087e6f2fd749bfbd29c9225d281c90cdc6e08b2a",
     "assessmentSha256": "a8f7a5fc1d4949e62115e229dd7754e76b0ab208b0b5f201ae5cc85db1579ea3",
     "questions": [
       {
@@ -7048,7 +7048,7 @@
   {
     "lessonId": "practice/02-ml-fundamentals/19-ml-system-design",
     "translationSha256": "227ff97c7bd4136184d7af6ba8d46404b2d3a5735fdf6c6b7bb3ac0e24c8a400",
-    "assessmentSha256": "08bc98d0c4be42b6fad5c9c3161b7d9a0939dc4f804fd4577f27d0ef48ea5cbb",
+    "assessmentSha256": "0f3ad91c66dcc3876c93d245ced0b70e2defd02fddaaa7a4b399f90b473d3670",
     "questions": [
       {
         "id": "ml-design-pre-1",
@@ -7362,7 +7362,7 @@
   {
     "lessonId": "practice/02-ml-fundamentals/21-feature-stores-and-training-serving-skew",
     "translationSha256": "19eeb730f225326e5bc7c897bfa2a8d4cb6efa5a68ad40d617094fd71ec11344",
-    "assessmentSha256": "142da5966ffe502574b57711b5f30bda86e4c02dc10d9e51db3fbb3a7184da11",
+    "assessmentSha256": "2cc69facc3528d19d6d2f8252e91032ff8d27a615069a5e90ac36879f9c2eef2",
     "questions": [
       {
         "id": "feature-skew-pre-1",
@@ -8970,7 +8970,7 @@
   },
   {
     "lessonId": "practice/03-deep-learning-core/12-intro-to-jax",
-    "translationSha256": "ece092895fe83d814646667726d301ea44e452bbdf69fc8280590f53a4728f58",
+    "translationSha256": "ae84cf3e3c5ab42c2cc554d32372de818695996bd79aab5a3d27be9b3267a129",
     "assessmentSha256": "17f98da6dcc7f02b3d6f0ae565c9423c7b174207aa293a5c8078c0d6fe8db5c4",
     "questions": [
       {
@@ -12270,7 +12270,7 @@
   },
   {
     "lessonId": "practice/04-computer-vision/24-sam3-open-vocab-segmentation",
-    "translationSha256": "d15cfdd6eff9cc96cc3a186f4eee3fa839e48b3b47bb941e9f5df527f2c5fc32",
+    "translationSha256": "bb1b6a25e1816abdb4dba82071eefd641aac9b93f630ebf9ff4bdf94c05accf8",
     "assessmentSha256": "341bba9c355d36c8e4d04142d3c7b13ea1c81e103e63685564f32e9ebfb71f17",
     "questions": [
       {
@@ -12402,7 +12402,7 @@
   },
   {
     "lessonId": "practice/04-computer-vision/25-vision-language-models",
-    "translationSha256": "346bf32847ba14aae8ecebe3eda643f25d6578d1d409cc32b3b105288562eaed",
+    "translationSha256": "39d4bdd06862dd8e708c68bf6d8236683994de6709a21abb0a5a02d8238b3b25",
     "assessmentSha256": "b23b894fce72a606b4ae05f8b9a5ddfc44d3ab508421b15cce1050fbff4a983f",
     "questions": [
       {
@@ -13344,7 +13344,7 @@
   },
   {
     "lessonId": "practice/05-nlp-foundations-to-advanced/03-word-embeddings-word2vec",
-    "translationSha256": "74e7f1d4b399d216a9099bef3344f63fbea0dfd3f46a2a8202aabdb3e4c376f8",
+    "translationSha256": "daa0d2d367f7b04473fff0ff881f0c323e68076c04f61984925620776546bc05",
     "assessmentSha256": "77ae9752f13bf53bdd046216ea81a35a2a5dcbe7fab12495e88351943336ccd7",
     "questions": [
       {
@@ -17484,7 +17484,7 @@
   },
   {
     "lessonId": "practice/05-nlp-foundations-to-advanced/23-chunking-strategies-rag",
-    "translationSha256": "8f06484318e09ac893b9537d6b4597a0c57fd07946145a45d325b6e25a1df962",
+    "translationSha256": "d4d573f3a67ba22e69dc17f6ac9436b30a81db43bdbbd43de1c8256d35b8ca39",
     "assessmentSha256": "370c1655a7f3010a87fed013d848041a47b8b86912f8672c0b4ac6fa1748ae10",
     "questions": [
       {
@@ -19593,7 +19593,7 @@
   },
   {
     "lessonId": "practice/10-llms-from-scratch/05-scaling-distributed",
-    "translationSha256": "a1c6ef32f3d135fcd5f1d155796e2a950663afc7ffe249249a31ce053ee480db",
+    "translationSha256": "da87f5d1521c3c3da3ab6b73ac8d7c6e4073b5223bcc2511b8a69a9dfc300738",
     "assessmentSha256": "d320e40c141dba73afae7fb6fe4739bcd148a490ae81abcc6eca1c0ad6367499",
     "questions": [
       {
@@ -19725,7 +19725,7 @@
   },
   {
     "lessonId": "practice/10-llms-from-scratch/06-instruction-tuning-sft",
-    "translationSha256": "8de11bac5c9c5da7b8e57348ddc583152d9a99e21b7b90f13b1deeed44b59ee5",
+    "translationSha256": "99027caf6573f1e19cdc05b09e6c8fc9461bb63e193bc939bf9f96293514d7ae",
     "assessmentSha256": "213d2e7db53fa6bf367ddaed04aa5d3b598dcd8cabf95f24d589f8d82895891f",
     "questions": [
       {
@@ -20385,7 +20385,7 @@
   },
   {
     "lessonId": "practice/10-llms-from-scratch/12-inference-optimization",
-    "translationSha256": "0ed4d6003e53cfe27b62a998b41ecc93811da8dafc889bf1e663e84e55176707",
+    "translationSha256": "2729fbf59ca689e2493d39f4747aa0edfa14219c0898195541b97299abaf770b",
     "assessmentSha256": "cf1929b0520b68e4630c98913354dea06f575be5cfe538fd105bea662a66c33b",
     "questions": [
       {
@@ -20517,7 +20517,7 @@
   },
   {
     "lessonId": "practice/11-llm-engineering/01-prompt-engineering",
-    "translationSha256": "2c65c389f063dbf8cc8cf975640e4d265ced807f86dbeb40a15fb68f244cd2ba",
+    "translationSha256": "68df44dd5c23aacf2646738633e6ff58e8b4846da941cacd429f46d60ee96a36",
     "assessmentSha256": "01e8a7cb397b2df985b8574bbf0e1efba51d28b77d959baa1011203a45f77278",
     "questions": [
       {
@@ -20649,7 +20649,7 @@
   },
   {
     "lessonId": "practice/11-llm-engineering/02-few-shot-cot",
-    "translationSha256": "a49231e0e3bb9a013c8bf5f260c2bd084a24f7ec3dbbf6b7b2abfb07a71bf7fa",
+    "translationSha256": "52ceeec091fa525e81fc71ae99a9708a7610c4d3e646e8112a5f4682151973f4",
     "assessmentSha256": "6763189619ddd4c79f0785e61132c1fa448b447eabc107e8b30be8092b8e1877",
     "questions": [
       {
@@ -20781,7 +20781,7 @@
   },
   {
     "lessonId": "practice/11-llm-engineering/03-structured-outputs",
-    "translationSha256": "7db51b753660ec6c7e60b0728251486f6dcae0de85bc0d8500e72eed96bbf6fc",
+    "translationSha256": "e2a0a95ff954042ee15f4676375355ae6ce3671309e14c6fccb9060afa3f68dd",
     "assessmentSha256": "d8e9a7df5b05bef8523d2d1103637d306fa92bff3abdda2c4bbe4ba4984b8f26",
     "questions": [
       {
@@ -21573,7 +21573,7 @@
   },
   {
     "lessonId": "practice/11-llm-engineering/09-function-calling",
-    "translationSha256": "066416cceccab1a076f4e0f4d6f17cecd135b43ae37659740bda9af31c288b15",
+    "translationSha256": "34faca5d7cdbe8d37136b32f98ad5af0bac2a4429f672e73d8828e027fa5ba67",
     "assessmentSha256": "f0271d33c5d191440a8465e795fd79f9a2293a9d72f788cca8da61566928abea",
     "questions": [
       {
@@ -21969,7 +21969,7 @@
   },
   {
     "lessonId": "practice/11-llm-engineering/12-guardrails",
-    "translationSha256": "0ced3e55a64dd5371d3838d25ca63fbdbbd8b62ac3c53626d4c077f34439530e",
+    "translationSha256": "56651d6cfe4964158d0cae3ba017e46a27a8c70a4f5c53e8d616c9a02f1b9ca8",
     "assessmentSha256": "0f6e8da7151ba6b20867998a16179ba457713c7a9aa939357e8a7a3a4a7395f6",
     "questions": [
       {
@@ -22943,7 +22943,7 @@
   },
   {
     "lessonId": "practice/13-tools-and-protocols/07-building-an-mcp-server",
-    "translationSha256": "6332806cdbb0b37451dbe89ad6c218a28f926e3b4ae3a2eb70f72edb07d77491",
+    "translationSha256": "30f24fcba757a38552d9d81379ffad4aaf2626769a18c829049670e82ee0e2ad",
     "assessmentSha256": "6f5df5783fcbb2fc0fce93a4048d8cb4c610872d3e794f613e21ef451e691f2f",
     "questions": [
       {
@@ -23258,7 +23258,7 @@
   {
     "lessonId": "practice/13-tools-and-protocols/09-mcp-transports",
     "translationSha256": "d4d9cc22ba49c1d2a176eee5ff3903488adcf555f7e175edb4dc9a93cc80b636",
-    "assessmentSha256": "69e9fd39b525cb671b0dc09fd2a21ffd19ddc8493157619b25067bbcf8824808",
+    "assessmentSha256": "20398ef8db9a7ba086c7af21a807e9438f55e6f1d08283f4813f9fe6c548fa0c",
     "questions": [
       {
         "id": "mcp-transports-q1",
@@ -31964,7 +31964,7 @@
   },
   {
     "lessonId": "practice/14-agent-engineering/18-agno-and-mastra-runtimes",
-    "translationSha256": "12736af0439e7cfd5eb4b5f2124d9e2a11086b0efef2933f8ecb664e54ce0240",
+    "translationSha256": "fbe58db70fd5b5c8960e50721efcef89f1e88d50335d1041fba39f6d87c02983",
     "assessmentSha256": "8bcbf593af1a5734cbe01ad190427163c94f38ea15f4352e051e044995eb7bb6",
     "questions": [
       {
@@ -38398,7 +38398,7 @@
   },
   {
     "lessonId": "practice/16-multi-agent-and-swarms/01-why-multi-agent",
-    "translationSha256": "81024980601949ae9f7f9d3129f9f6c70f5fb7c18aa84d7107aaa42a19578082",
+    "translationSha256": "e7d5ae0306c61afe8299e7b04bd34fbacf664da57e854656542e1caee6992208",
     "assessmentSha256": "85cef8113ce9c3a4b5b9f5ec0e25b18891711c70a2b371dc7d89b7c34c0621bf",
     "questions": [
       {
@@ -38530,7 +38530,7 @@
   },
   {
     "lessonId": "practice/16-multi-agent-and-swarms/03-communication-protocols",
-    "translationSha256": "359584cfd3cf03f374fd71c179808e57521b337c82cde2da381b7355c39a37e8",
+    "translationSha256": "c567b0d67fcc780b3f2a6503009fb8e6891d1aab5c2ff42f8167b52933edec01",
     "assessmentSha256": "009fdeda66565010fc2b988b04b0ac4a288f167b4520941efd49bac421059981",
     "questions": [
       {
@@ -40571,7 +40571,7 @@
   },
   {
     "lessonId": "practice/17-infrastructure-and-production/13-llm-observability",
-    "translationSha256": "13452b1a6ea35372454df89b3f6e01ae21f5bd572458b6f2b0fc335a30bfae7b",
+    "translationSha256": "63ec552d296e6a227ca55e91ecc825a4213fdbf2a457469454ba0403823a2db5",
     "assessmentSha256": "12faff941f8632237ae71dfd1e5999e432803d6d28c6a487e84cb6df47b091dc",
     "questions": [
       {
@@ -43084,7 +43084,7 @@
   {
     "lessonId": "practice/17-infrastructure-and-production/29-model-demo-interfaces",
     "translationSha256": "62d42d509fb53796549c472998ddb1b89e6c92156d0af056f86edbc273eb2573",
-    "assessmentSha256": "c0e7c49f11d09eff54a6ccfde2e40573321e4100ae29bcff20c08a5b7e777148",
+    "assessmentSha256": "cb44962ea6fc0a3fd878a880d6fb53156a32a9d7983dbb36778b3368a02c9901",
     "questions": [
       {
         "id": "demo-pre-1",
@@ -52846,7 +52846,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/31-tokenized-dataset-sliding-window",
-    "translationSha256": "a3fa3aa071b7cc69223168f1ff6811a93acb4a41d48889dd6e57ca23c2b81e34",
+    "translationSha256": "74ee873df79e3c044198192dc05d65b863013200d3d9dd05a443cd62815325fe",
     "assessmentSha256": "bc802d88a11ca4c1224c3a2826a47eada6ed36b31548451008862a7582401006",
     "questions": [
       {
@@ -53160,7 +53160,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/33-multihead-self-attention",
-    "translationSha256": "b50727269f33ac70c63fca7e6c84608bb8f5008e3b9b606f113371f9eea45949",
+    "translationSha256": "e6a39d4ac84f06b1b56ea9d3cf3d18fc67dbb9756b9e3f4dc7ee24a42608c808",
     "assessmentSha256": "3cb32bc6582eff578d9c32cef01cca62b5673b9f5e18d9e9d9c7c52c8cbffc96",
     "questions": [
       {
@@ -53317,7 +53317,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/34-transformer-block",
-    "translationSha256": "9dcbc0c69525a3242a6d536184988c16e4382da56f511bb3d5dd5accfc09d501",
+    "translationSha256": "1545f2406c0e8be516afdd65de7fa4f93b5cb01e819ec4d4774c111ebabd8184",
     "assessmentSha256": "18cd694d148c816e92ed9327cc81cda790ceab59ac2028ed5f2cafa6161af852",
     "questions": [
       {
@@ -53631,7 +53631,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/36-training-loop-eval",
-    "translationSha256": "f5ea1bd384db40f94cf9e6b1a59b468d8cddb5502e4bf31090171c81adf27183",
+    "translationSha256": "b0ed560303dbbdcc33fb6ac7c05d28368adbab7edb6693722a43cfc19cbe40e7",
     "assessmentSha256": "a0ee3fd29a4e58c2e5caae9ec2edc8f620d6a0c572ab50a20df51e9a8dbb9149",
     "questions": [
       {
@@ -53788,7 +53788,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/37-loading-pretrained-weights",
-    "translationSha256": "ad07321adedabe3e1c2bd80560e28a0137f00f31dd135aeee46f904fa4c90164",
+    "translationSha256": "3faea5d7a6d6d25b0f9d38956e32562b16048a202c7124dda01b94d569c39c6f",
     "assessmentSha256": "b45248f5753dfe7a51cad0d9c255403e7ae48e91bc89dec18495416d9a65766a",
     "questions": [
       {
@@ -53945,7 +53945,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/38-classifier-finetuning",
-    "translationSha256": "71b093f090f118cfef426111c60a071a738ea4dd1a0a6b363a8798019212618b",
+    "translationSha256": "8226193951fe211e038d823f6ceefc79634300bb4bf41e38061fdfa1ba379603",
     "assessmentSha256": "57d9453656dce5eea21a16fdc71317c9f2a98903f0c82cb4f12026d36fa365e3",
     "questions": [
       {
@@ -54102,7 +54102,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/39-instruction-tuning-sft",
-    "translationSha256": "77d0db8a028067a5485d6572482c380094d1eb85abc5d147e91ee7a7f8ceb21e",
+    "translationSha256": "8f8ac59566ccf9d8890cdb8b0e52ccca9a3b16ae44a686ab3065f9756141d9fd",
     "assessmentSha256": "9b353738f91c6681e64c5b6006e21931a9e6a52a2a5a81874c091a10b64c3564",
     "questions": [
       {
@@ -54573,7 +54573,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/42-large-corpus-downloader",
-    "translationSha256": "9193b19c87272399650c48da974ee4525bd2a769a5f6ef8f8cd6b51d4353d3bc",
+    "translationSha256": "50e7b6752e513c3b0d2c08aaa46aeb9eb2c9760b52de9379a837fe871974c616",
     "assessmentSha256": "fde1afe507a297827adef7f869ba866ee612fb603ba25dc386344c44abca2ad0",
     "questions": [
       {
@@ -55044,7 +55044,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/45-gradient-clipping-amp",
-    "translationSha256": "a21d4d2cd76b78a03c8863e8ee462b8bbee03162215a321268e032bdbdd287e1",
+    "translationSha256": "153419f8243aeb7534ae9c8889fe8b7f42b9b9fa104f9dd4d473c9c02d4e0c69",
     "assessmentSha256": "660da1a4a8b9737f61475a7e81e141f6a4dcebab3cc5ae58b962f801cc987b5d",
     "questions": [
       {
@@ -55515,7 +55515,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/48-distributed-fsdp-ddp",
-    "translationSha256": "0ae859b62a187f0d43cd156713e16c3390ff29fa01720ca92863288e9c47ec89",
+    "translationSha256": "944523e5243396916a51f23d20599bb056a807762642e0695079254739f3d92d",
     "assessmentSha256": "b47b3a089bdbc4d491deecbd03b619369d95620d3f5175d37bdbd61965ae76de",
     "questions": [
       {
@@ -57085,7 +57085,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/58-vision-encoder-patches",
-    "translationSha256": "05661b3edd8e66a4adc77e8c70ed1496a1f2d45e8ebf5ab58aea2583661b9301",
+    "translationSha256": "f611b303eeb12b939daad88b97a8c1f68d7fe3fe907b42148514cb6e4c42c39b",
     "assessmentSha256": "13578035ef41dadf9500bd10a1d8477c7d2fd1757df150c505b6ae6884599882",
     "questions": [
       {
@@ -58812,7 +58812,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/69-end-to-end-rag-system",
-    "translationSha256": "b7cc57600dca01d76fcd4cb3daa65654b4e865ebf94f1e2723cf272341cfca77",
+    "translationSha256": "d7d4f1ce104aba4475e3ddcf35f33736e85cfb96f0b272fdfecea06780324274",
     "assessmentSha256": "d8ba81bce43180a76de39f4669de5743d4c58ce371a196091cebade5e88ac4ab",
     "questions": [
       {
@@ -59754,7 +59754,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/75-end-to-end-eval-runner",
-    "translationSha256": "ed527a13d869e301c9ecc58b02557b0b01d7a7d52af0fc083db7ff969aaac2ff",
+    "translationSha256": "28a8302ba542e178a2bf24fc2e392fccd41a7143981d706c5dfa6505d0bde044",
     "assessmentSha256": "efdb2d884d48249bf7e9213c887ef2d45aeedcc620e93bb9b27db8757ec1579d",
     "questions": [
       {
@@ -60696,7 +60696,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/81-end-to-end-distributed-train",
-    "translationSha256": "18bb51f8f9bdf859e52244821020d9af77b02d9d730dbaf5341e894bb63320bf",
+    "translationSha256": "528ca49e273d61f1e4a14d45973d60da460f63dedd4ef5d0a736ba738bafbb46",
     "assessmentSha256": "b2d13d5c51ffc8e1cea405c807a9ed17f3eb8edde8f00a1055fadfc6fc84f345",
     "questions": [
       {
@@ -61167,7 +61167,7 @@
   },
   {
     "lessonId": "practice/19-capstone-projects/84-refusal-evaluation",
-    "translationSha256": "7672cf989787bf2f533f7dda877be280d0e78422f5ae5d4fe7a2f2790ddb9b4a",
+    "translationSha256": "fc0870eca6105abbb2fd3e9107d7b7e28904027138d7a4d17c9a3f935f8ef51a",
     "assessmentSha256": "c185fc9b2a58649ef79562eeb640cf17c0021eb505db32b00e2933c69ef182b4",
     "questions": [
       {
