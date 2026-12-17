@@ -1,0 +1,16 @@
+{
+  "theory/chapter-16-simd-and-gpu-programming/00-why-c-and-how-ml-frameworks-work": [
+    ["3. 在行优先存储的矩阵上，分别按行和按列遍历并比较速度。", "<!-- u3:python=3 -->\n\n3. 在行优先存储的矩阵上，分别按行和按列遍历并比较速度。"],
+    ["前 15 章里", "前 18 章里"],
+    ["**Triton**（第 16 章文件 05）", "**Triton**（本章第 03 篇）"],
+    ["**Pallas**（第 16 章文件 05）。它提供类似 Python 的内核编写方式，并由 JAX/XLA 编译，适合在 JAX 生态内编写 GPU 内核。", "**Pallas**（本章第 03 篇）。它提供类似 Python 的内核编写方式，并由 JAX/XLA 编译，可在 JAX 生态内编写 GPU 和 TPU 内核。"],
+    ["- 本文介绍了 Python 接口与底层硬件之间的执行层。后续文件依次讨论：\n    - **文件 01**：CPU、GPU 架构和内存系统\n    - **文件 02–03**：CPU SIMD 编程，包括 ARM NEON 和 x86 AVX\n    - **文件 04**：用 CUDA 编写运行在 GPU 上的程序\n    - **文件 05**：Triton、Pallas 等更高层的 GPU 内核编程工具", "- 本文介绍了 Python 接口与底层硬件之间的执行层。后续各篇继续深入硬件与内核软件栈。\n- **第 01 篇**介绍 CPU 执行、SIMD 向量单元、屋顶线模型与芯片架构。\n- **第 02 篇**介绍 GPU 架构和 CUDA，从 warp、共享内存分块到 Hopper 与 Blackwell 原语。\n- **第 03 篇**介绍以 Python 为先的内核 DSL 与专用芯片，包括 Triton、ThunderKittens、CuTe DSL、TileLang、Google TPU 和 JAX Pallas。\n- **第 04 篇**介绍跨平台 GPU 计算，包括 Vulkan、WebGPU、Apple Metal/MLX 和 AMD ROCm/HIP。\n- **第 05–07 篇**提供 19 个可编译 CUDA 实作教程，覆盖向量、统计、矩阵、稀疏内核、深度学习和强化学习；本地 Python 学习路径通过上游追溯这些非 Python 实作。"]
+  ],
+  "theory/chapter-16-simd-and-gpu-programming/01-hardware-fundamentals": [
+    ["第 13 章介绍", "第 16 章介绍"],
+    ["这个原理适用于 CPU、SIMD 单元", "这个原理与第 16 章的 CPU 流水线一致，也适用于 SIMD 单元"],
+    ["文件 04–05 会详细介绍 GPU。GPU 含有大量并行计算单元，重点优化总体吞吐量，并通过调度其他线程来隐藏部分延迟。NVIDIA 提供 CUDA 生态；AMD 提供 ROCm；Intel 的产品线包括 Arc GPU 和 Gaudi 加速器。", "本章第 02–04 篇会详细介绍 GPU，第 05–07 篇提供 CUDA 实作教程。GPU 含有大量并行计算单元，重点优化总体吞吐量，并通过调度其他线程隐藏部分延迟。NVIDIA 提供 CUDA 生态；AMD 提供 ROCm 和 HIP；Intel 的产品面向客户端与数据中心，包括 Arc GPU 和 Gaudi 加速器。"],
+    ["第 16 章文件 05 会继续介绍", "本章第 03 篇会继续介绍"],
+    ["- **热设计功耗（TDP）**是芯片或系统散热设计使用的额定指标，不等于芯片可消耗的最大持续功率。原文以笔记本 CPU 15 W、服务器 CPU 250 W 和 NVIDIA B200 700 W 举例；这些数字只能作量级示意，具体数值需按型号和功率配置核对。", "- **热设计功耗（TDP）**是芯片或系统散热设计使用的额定指标。新版原文以笔记本 CPU 约 15 W、服务器 CPU 约 250 W、NVIDIA H100 SXM 700 W 和 B200 最高 1,000 W 说明量级。**编者注：**TDP 不是所有场景下实际功率或绝对最大功率的同义词；应按具体型号、封装和功率配置核对。"]
+  ]
+}

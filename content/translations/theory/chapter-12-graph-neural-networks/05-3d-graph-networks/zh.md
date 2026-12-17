@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 12 - graph neural networks/05. 3d graph networks.md
+  path: chapter 15 - graph neural networks/05. 3d graph networks.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 845efba69aad2e1a123900f0b9d9c39acfa37d18852ac3cf4cdb476c0a01b186
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 14e6594a2c2b113f890559800ed3e074ff29b6dc5df5190f420a4928c95bdd43
 status: reviewed
 ---
 # 三维图网络
 
-*三维图网络把 GNN 扩展到含有空间几何的数据上，并正确处理旋转和平移。本篇介绍几何图、SE(3)/E(n) 等变性、SchNet、DimeNet、EGNN、张量场网络，以及这些方法在分子性质预测、蛋白质结构、材料科学和药物发现中的应用。*
+*三维图网络把 GNN 扩展到含有空间几何的数据上，并正确处理旋转和平移。本篇介绍几何图、SE(3)/E(n) 等变性、SchNet、DimeNet、EGNN、张量场网络、EquiformerV2，以及这些方法在分子性质预测、蛋白质结构、材料科学和药物发现中的应用。*
 
 - 第 3、4 篇中的 GNN 处理抽象图：节点带有特征，边表示连接关系，但图中没有三维空间的概念。社交网络就是一例。许多重要的 GNN 应用则涉及**物理三维空间**中的数据，例如分子、蛋白质、晶体和点云。在这些任务中，节点的位置包含关键信息，普通抽象图不会保留这些信息。
 
@@ -22,7 +22,7 @@ status: reviewed
 
 - 在分子图中，节点表示原子，带有元素类型、电荷等特征；边表示化学键。三维位置 $\mathbf{r}_i$ 是原子坐标，可以通过量子力学计算或实验测量得到，例如 X 射线晶体学和冷冻电镜（cryo-EM）。
 
-- 在点云中（例如来自激光雷达或三维扫描仪的数据，见第 8、11 章），每个点都是一个带位置的节点，也可附带颜色、强度等特征。连接邻近点后，可以构造 $k$ 近邻图（kNN 图）或半径图。
+- 在点云中（例如来自激光雷达或三维扫描仪的数据，见第 8、14 章），每个点都是一个带位置的节点，也可附带颜色、强度等特征。连接邻近点后，可以构造 $k$ 近邻图（kNN 图）或半径图。
 
 - 消息传递中常用的几何量包括：
 
@@ -133,9 +133,13 @@ $$(\mathbf{f}^{\ell_1} \otimes \mathbf{f}^{\ell_2})^{\ell_{\text{out}}} = \sum_{
 
 - **Equiformer**（Liao 和 Smidt，2023）把等变球张量特征与 Transformer 注意力结合，构成 SE(3) 等变图 Transformer。注意力分数由不变量计算，值的聚合则作用于等变张量特征。
 
+- **EquiformerV2**（Liao 等，2024）针对球张量 Transformer 的扩展瓶颈。完整 $SO(3)$ Clebsch–Gordan 张量积在球谐最高阶数 $L_{\max}$ 增大时成本很高，早期模型常限于 $L_{\max}\le 2$。它使用 **eSCN 卷积**（Passaro 与 Zitnick，2023），将每条边的局部 $z$ 轴对齐原子间向量 $\mathbf{r}_{ij}$，把相应 $SO(3)$ 卷积化为绕单轴的较轻 **$SO(2)$ 线性变换**，使 $L_{\max}=4$ 或 $6$ 的表示更可行。
+
+- 为稳定高阶深层网络，它结合**注意力再归一化**、**可分离 $S^2$ 激活**和**可分离层归一化**，分别调整注意力尺度、在球面采样点施加非线性，以及独立处理标量与高阶不可约表示。原文报告其在 OC20、OC22 催化表面能量与原子力预测上的高精度；精度仍取决于数据与配置。
+
 ## 应用
 
-- **分子性质预测**：根据分子的三维结构预测能量、力、偶极矩、HOMO–LUMO 能隙、毒性和溶解度等。这是三维 GNN 的成熟应用方向。QM9、OC20 等数据集上已有模型取得较高精度；具体精度取决于数据集、目标性质和模型，不能一概称为“化学精度”。
+- **分子性质预测**：根据分子的三维结构预测能量、力、偶极矩、HOMO–LUMO 能隙、毒性和溶解度等。这是三维 GNN 的成熟应用方向。QM9、OC20 等数据集上已有模型取得较高精度；具体精度取决于数据集、目标性质和模型，不能一概称为“化学精度”。**编者注：**毒性和溶解度不是单纯由量子化学能量决定的性质，通常还需要数据集标签和化学/生物学上下文。
 
 - **分子动力学加速**：用密度泛函理论（DFT）计算原子间作用力的成本很高，原文以电子数 $n$ 给出 $O(n^3)$ 的量级估算。训练三维 GNN 预测力，可以在分子动力学模拟中减少对 DFT 的调用；原文报告的加速范围为 $10^3$–$10^6$，实际速度和精度取决于系统、训练数据与模拟条件。这样可以模拟更大的系统和更长的时间尺度。
 
@@ -144,6 +148,8 @@ $$(\mathbf{f}^{\ell_1} \otimes \mathbf{f}^{\ell_2})^{\ell_{\text{out}}} = \sum_{
 - **材料科学与催化**：晶体材料具有周期性三维结构。GNN 可对重复晶胞建模，并预测带隙、形成能和机械强度等性质。Open Catalyst Project 的 OC20/OC22 基准用于评估 GNN 对催化表面吸附能的预测，以加快新型可再生能源催化剂的筛选。
 
 - **药物发现**：三维 GNN 可预测药物分子与目标蛋白的结合方式。结合亲和力取决于药物与蛋白结合口袋之间的三维形状互补性和化学相互作用。DiffDock 使用等变 GNN 和扩散模型（第 8 章）预测结合姿态，即药物在蛋白结合口袋中的三维位置与方向。
+
+- 分子性质预测与小分子设计进一步见第 23 章；蛋白结构、逆折叠和 AlphaFold 等结构预测体系见第 24 章 BioAI。周期材料的图建模需处理周期边界；OC20/OC22 包括催化表面吸附任务。DiffDock 的等变扩散结合了第 8 章的生成方法与第 23、24 章的结构生物学流程。**编者注：**结合姿态不等同于结合亲和力；原文所列 $10^3$–$10^6$ 倍分子动力学加速和接近 DFT 的精度是特定比较条件下的结果，不能保证任意分布外体系同样成立，毒性与溶解度也不是直接的量子化学能量目标。
 
 ## 图生成
 
@@ -166,6 +172,50 @@ $$(\mathbf{f}^{\ell_1} \otimes \mathbf{f}^{\ell_2})^{\ell_{\text{out}}} = \sum_{
 ## 编程任务（使用 CoLab 或 笔记本）
 
 1. 使用原子间距离构建一个简单的不变3D消息传递层。将其应用于小分子（水：H-O-H），并验证输出对旋转是不变的。
+**PyTorch**
+
+```python
+import torch
+
+# Water molecule: O at origin, two H atoms
+positions = torch.tensor([[0.0, 0.0, 0.0],     # O
+                          [0.96, 0.0, 0.0],    # H1
+                          [-0.24, 0.93, 0.0]]) # H2
+
+# Node features: [atomic number]
+features = torch.tensor([[8.0], [1.0], [1.0]])
+
+# Compute pairwise distances (invariant)
+def pairwise_distances(pos):
+    diff = pos[:, None, :] - pos[None, :, :]
+    return torch.sqrt(torch.sum(diff ** 2, dim=-1) + 1e-8)
+
+# Simple distance-based message passing
+def invariant_message_pass(features, positions):
+    dists = pairwise_distances(positions)
+    # RBF expansion with 4 centres
+    centres = torch.tensor([0.5, 1.0, 1.5, 2.0])
+    rbf = torch.exp(-5.0 * (dists[:, :, None] - centres[None, None, :]) ** 2)
+
+    # Message: features weighted by distance-dependent filter
+    messages = torch.einsum("ij,jd->id", rbf.sum(dim=-1), features)
+    return messages
+
+output1 = invariant_message_pass(features, positions)
+
+# Rotate the molecule by 90 degrees around z-axis
+R = torch.tensor([[0, -1, 0], [1, 0, 0], [0, 0, 1]], dtype=torch.float32)
+rotated_positions = (R @ positions.T).T
+
+output2 = invariant_message_pass(features, rotated_positions)
+
+print(f"Original output:\n{output1}")
+print(f"\nRotated output:\n{output2}")
+print(f"\nInvariant: {torch.allclose(output1, output2, atol=1e-5)}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -208,6 +258,40 @@ print(f"\nInvariant: {jnp.allclose(output1, output2, atol=1e-5)}")
 ```
 
 2. 计算三个原子之间的键角，并验证它对旋转是不变的。
+**PyTorch**
+
+```python
+import math
+import torch
+
+def bond_angle(r_i, r_j, r_k):
+    """Angle at node j between edges j->i and j->k."""
+    v1 = r_i - r_j
+    v2 = r_k - r_j
+    cos_angle = torch.dot(v1, v2) / (torch.linalg.norm(v1) * torch.linalg.norm(v2))
+    return torch.arccos(torch.clamp(cos_angle, -1.0, 1.0))
+
+# Three atoms
+r1 = torch.tensor([1.0, 0.0, 0.0])
+r2 = torch.tensor([0.0, 0.0, 0.0])
+r3 = torch.tensor([0.0, 1.0, 0.0])
+
+angle_original = bond_angle(r1, r2, r3)
+print(f"Original angle: {math.degrees(angle_original.item()):.1f}°")
+
+# Apply random rotation
+R = torch.tensor([[ 0.36, 0.48, -0.80],
+                  [-0.80, 0.60,  0.00],
+                  [ 0.48, 0.64,  0.60]])
+r1_rot, r2_rot, r3_rot = R @ r1, R @ r2, R @ r3
+
+angle_rotated = bond_angle(r1_rot, r2_rot, r3_rot)
+print(f"Rotated angle:  {math.degrees(angle_rotated.item()):.1f}°")
+print(f"Invariant: {torch.allclose(angle_original, angle_rotated, atol=1e-4)}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -238,6 +322,53 @@ print(f"Invariant: {jnp.allclose(angle_original, angle_rotated, atol=1e-4)}")
 ```
 
 3. 展示等变的位置更新（EGNN 风格）。使用按距离加权的相对位置向量更新节点位置，并验证旋转前后的输出满足等变关系。
+**PyTorch**
+
+```python
+import torch
+
+def egnn_position_update(positions, features):
+    """Simple EGNN-style equivariant position update."""
+    n = positions.shape[0]
+    new_positions = torch.zeros_like(positions)
+
+    for i in range(n):
+        shift = torch.zeros(3)
+        for j in range(n):
+            if i != j:
+                r_ij = positions[i] - positions[j]
+                d_ij = torch.linalg.norm(r_ij)
+                # Weight based on distance (simple: inverse distance)
+                weight = 1.0 / (d_ij + 1.0)
+                # Scale by feature similarity
+                feat_sim = torch.dot(features[i], features[j])
+                shift = shift + weight * feat_sim * r_ij
+        new_positions[i] = positions[i] + 0.1 * shift
+
+    return new_positions
+
+# 3 atoms
+pos = torch.tensor([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
+feat = torch.tensor([[1.0, 0.5], [0.5, 1.0], [0.8, 0.3]])
+
+# Update positions
+pos_new = egnn_position_update(pos, feat)
+
+# Now rotate input, update, and check if output is rotated consistently
+R = torch.tensor([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+pos_rot = (R @ pos.T).T
+pos_new_from_rot = egnn_position_update(pos_rot, feat)
+
+# Should be the same as rotating the original output
+pos_new_then_rot = (R @ pos_new.T).T
+
+print(f"Update then rotate:\n{torch.round(pos_new_then_rot, decimals=4)}")
+print(f"\nRotate then update:\n{torch.round(pos_new_from_rot, decimals=4)}")
+print(f"\nEquivariant: {torch.allclose(pos_new_then_rot, pos_new_from_rot, atol=1e-4)}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -283,3 +414,5 @@ print(f"\nEquivariant: {jnp.allclose(pos_new_then_rot, pos_new_from_rot, atol=1e
 ```
 
 **说明：**任务 2、3 的代码各检查一个固定旋转，只能作为示例验证；一般性的旋转不变性或等变性来自公式对任意旋转的性质。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2015%20-%20graph%20neural%20networks/05.%203d%20graph%20networks.md)中追溯。

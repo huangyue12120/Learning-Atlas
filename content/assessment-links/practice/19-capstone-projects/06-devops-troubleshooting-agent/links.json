@@ -1,58 +1,58 @@
 {
   "lessonId": "practice/19-capstone-projects/06-devops-troubleshooting-agent",
   "translationSha256": "b9978cbcbd6d11af2d1d29b1219be94f3699ee84236070e6fde453b5f3920d6a",
-  "assessmentSha256": "621556081f3f46c9a8b447fedc13c9cf1e99b94106102acd0b0cd8179583b289",
-  "reviewedBy": "Codex 按用户修复授权逐题核对选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-07",
+  "assessmentSha256": "d2e6694118fb9ce87e5da1b180830f5b52a37f11748db9576a78852be2f6dc0c",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "06-devops-troubleshooting-agent-pre-1",
       "status": "reviewed",
       "headingId": "concept",
       "quote": "默认允许的动作是只读操作。破坏性动作（缩容、回滚、删除 Pod）需要 Slack 审批",
-      "reviewNote": "默认只读支持收集诊断证据，同时把高影响写操作放到单独审批路径。授予管理员权限会改变课程要求的权限边界。"
+      "reviewNote": "默认只读、破坏工具单独审批支持索引 1；不是集群管理员权限。"
     },
     {
       "id": "06-devops-troubleshooting-agent-pre-2",
       "status": "reviewed",
       "headingId": "concept",
       "quote": "节点是 K8s 对象（Pod、Deployment、Service、Node、HPA、PVC）和遥测来源",
-      "reviewNote": "图把 Kubernetes 资源关联到运行位置和观测证据，使排查可以沿资源依赖追踪。单纯列指标或重启事件缺少这些关系。"
+      "reviewNote": "K8s 对象、遥测及归属/调度/观测边支持索引 0；非平面重启列表。"
     },
     {
       "id": "06-devops-troubleshooting-agent-check-3",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "每个假设的分数 = 新近度 * 特异性 * 图路径长度的倒数 * 引用数量。",
-      "reviewNote": "排序应体现证据的支持程度，而非文字生成顺序。课程的证据评分结合时间、定位精度、路径与引用信号。"
+      "reviewNote": "评分公式含新近度、特异性、逆路径长度及引用数，支持索引 3；选项非声称穷尽全部信号。"
     },
     {
       "id": "06-devops-troubleshooting-agent-check-4",
       "status": "reviewed",
       "headingId": "concept",
       "quote": "审计日志记录智能体“考虑过”的每条命令，而不只是执行过的命令，这样审阅过程才能捕获险些发生的事故。",
-      "reviewNote": "未执行的候选命令也能暴露策略缺口和危险决策倾向。只记录执行结果会漏掉被后续门禁拦截的险情。"
+      "reviewNote": "考虑过而未执行命令暴露险情，支持索引 3；非 Slack API 要求。"
     },
     {
       "id": "06-devops-troubleshooting-agent-check-5",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "只有 Slack 卡片获得人工批准后，智能体才能调用它们。",
-      "reviewNote": "批准令牌把高影响工具的调用与明确授权绑定。告警、分支保护和模型投票都不能替代本课规定的工具执行授权。"
+      "reviewNote": "人工 Slack 批准后才能调用破坏工具，支持索引 0；需令牌实际绑定动作，不由模型投票替代。"
     },
     {
       "id": "06-devops-troubleshooting-agent-post-6",
       "status": "reviewed",
       "headingId": "交付",
       "quote": "从告警到 Slack 简报的 p50 小于 5 分钟",
-      "reviewNote": "课程把 p50 time-to-hypothesis 定为 5 分钟以内，计时从告警到简报。该指标衡量中位响应速度，并不保证每次都达到相同延迟。"
+      "reviewNote": "评分表 p50 小于五分钟支持索引 3 的五分钟目标；严格边界原文为小于，不是每请求保证。"
     },
     {
       "id": "06-devops-troubleshooting-agent-post-7",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "构建 20 个场景：OOMKill 级联、DNS 抖动、HPA 震荡、PVC 写满",
-      "reviewNote": "课程要求在 20 个合成场景上测量根因定位，覆盖多种资源和控制故障。单次演示无法覆盖这套验收范围。"
+      "reviewNote": "构建步骤列出 20 个合成场景，支持索引 1；不等于随机生产告警。"
     }
   ]
 }

@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/00-setup-and-tooling/07-docker-for-ai",
   "translationSha256": "b2b3d6a2d2e670ff6b1678e189c987e463bf6a796a40c8f755a982a36d3b0458",
-  "assessmentSha256": "f6b701c8c2c2fcd920083d97b693ae75eea074d5be7f59c2878b7c3181cd2ffe",
-  "reviewedBy": "Codex 逐题语义核对；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "4e722f016be2c900203d6896dc629ef4e1751309b5012fefb7b59363ea20ac9c",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "container-vm",
       "status": "reviewed",
       "headingId": "概念",
       "quote": "共享宿主 OS 内核而非运行自己的内核",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。补充题干适用条件或修正解析中的绝对化说法。"
+      "reviewNote": "概念段说明容器共享宿主/后端虚拟机内核，而 VM 运行独立客体内核；候选正确项索引 2。Windows/macOS Docker Desktop 运行于后端 VM，不能把容器误称为在宿主 OS 上原生共享内核。"
     },
     {
       "id": "dockerfile",
       "status": "reviewed",
       "headingId": "核心词汇",
       "quote": "逐层构建镜像的指令。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；保留数值、命令或已有平衡选项，未为凑长度改写。"
+      "reviewNote": "核心词汇定义 Dockerfile 为逐层构建镜像的指令；候选正确项索引 1。缓存层是构建结果，不是 Dockerfile 本身的执行环境。"
     },
     {
       "id": "volumes",
       "status": "reviewed",
       "headingId": "第-5-步-数据和模型的-volume-mount",
       "quote": "容器删除或重建时，未挂载的可写层数据会丢失",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。补充题干适用条件或修正解析中的绝对化说法。"
+      "reviewNote": "volume 步骤说明容器删除或重建时未挂载的可写层数据不再保留；候选正确项索引 0。解析明确停止同一容器本身不会删除数据，故题目范围是重建间持久化。"
     },
     {
       "id": "nvidia-toolkit",
       "status": "reviewed",
       "headingId": "关键术语",
       "quote": "通过 `--gpus` 标志向容器暴露宿主 GPU 的运行时 hook",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "术语表说明 NVIDIA Container Toolkit 通过运行时 hook 与 --gpus 暴露宿主 GPU；候选正确项索引 2。它不安装驱动或替代宿主 CUDA 驱动配置。"
     },
     {
       "id": "compose-network",
       "status": "reviewed",
       "headingId": "第-6-步-多服务-ai-应用的-docker-compose",
       "quote": "Docker Compose 自动创建共享网络",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "Compose 步骤说明服务共享自动创建的网络，容器可用服务名解析彼此；候选正确项索引 3。qdrant 是网络内主机名，不应使用容器 IP 或 localhost 访问另一服务。"
     }
   ]
 }

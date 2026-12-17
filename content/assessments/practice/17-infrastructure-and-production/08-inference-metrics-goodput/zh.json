@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/08-inference-metrics-goodput/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "0e12df338317843484644b68a690af8ba3f9be38505b093a56ce7fe2a32c0ac3"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "e27dd0096fe78d7ed167e4ed07ca50e5cdb7d37877b5d6b3aa3dbfecaac8b3be"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "哪些组成部分主导 TTFT（首 token 时间）？",
       "options": [
-        "权重的磁盘 I/O",
-        "队列时间、网络请求时间和 prefill 时间",
-        "Tokenizer 的 GIL 开销",
-        "仅 decode 前向计算时间"
+        "每次请求重新加载模型权重的磁盘 I/O",
+        "排队、网络请求和 prefill 时间",
+        "分词器 GIL 开销和输出反分词",
+        "生成最后一个输出词元的 decode 前向时间"
       ],
       "correct": 1,
       "explanation": "正确：TTFT = 排队时间 + 网络请求时间 + prefill 时间，长提示词时由 prefill 主导。它不由权重磁盘 I/O、tokenizer GIL 或仅 decode 前向决定。"
@@ -26,44 +26,44 @@
       "stage": "check",
       "question": "本课称哪项指标才是真正对产品重要的指标？",
       "options": [
-        "Goodput：同时满足所有 SLO 约束的请求比例",
-        "每秒 token 的汇总吞吐量",
-        "平均 ITL",
-        "GPU 占空比"
+        "Goodput：同时满足全部 SLO 的请求比例",
+        "所有副本合计的每秒词元吞吐量",
+        "整轮基准所有请求的平均 ITL",
+        "整个副本池的平均 GPU 忙碌比例"
       ],
       "correct": 0,
-      "explanation": "正确：goodput——同时满足所有 SLO 约束的请求比例——才是真正对产品重要的指标；高吞吐、低 goodput 意味着词元无法按时送达用户。汇总吞吐、平均 ITL、GPU 占空比都不能回答“用户是否达标”。"
+      "explanation": "本课把同时满足全部 SLO 的请求比例称为 goodput。编者注：其他资料也可能用每秒合格请求数定义 goodput；比较数据前要统一分母和计时口径。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "为什么平均值不是报告 LLM 延迟的正确统计量？",
       "options": [
-        "LLM 延迟分布通常右偏，用户会遇到被平均值掩盖的 P99 长尾",
-        "流式响应无法计算平均值",
-        "平均值只适用于 prefill，不适用于 decode",
-        "GenAI-Perf 不支持平均值"
+        "延迟常右偏，平均值会掩盖用户遇到的 P99 长尾",
+        "分块输出的流式响应无法计算平均值",
+        "GenAI-Perf 和 LLMPerf 的报告不支持平均值",
+        "平均值只对 prefill 有定义，对 decode 步骤无定义"
       ],
       "correct": 0,
-      "explanation": "正确：LLM 延迟分布右偏，用户会遇到被平均值掩盖的 P99 长尾，所以要报 P50/P90/P99 而非平均。流式仍可求平均，平均并非只适用于 prefill，也不是工具不支持。"
+      "explanation": "平均值不足以表达长尾，应同时报告适合 SLO 的百分位数。编者注：平均值仍是有效统计量，不必禁止报告。"
     },
     {
       "id": "q4",
       "stage": "check",
-      "question": "为什么同一轮运行中 GenAI-Perf 和 LLMPerf 的 TPOT 会不同？",
+      "question": "在本课所比较的指标定义中，哪项计时口径差异会导致 TPOT 数值不同？",
       "options": [
-        "它们采样了不同的请求",
-        "GenAI-Perf 只能在 Blackwell 上运行",
-        "LLMPerf 使用微秒而 GenAI-Perf 使用毫秒",
-        "GenAI-Perf 将 TTFT 排除在 ITL 计算之外，而 LLMPerf 将其计入，因此工具选择会改变数值"
+        "两工具从数据集抽取不同请求，令每轮词元平均值不同",
+        "GenAI-Perf 只能在 Blackwell 运行，因此内核不同",
+        "LLMPerf 用微秒、GenAI-Perf 用毫秒，导致数值不同",
+        "本课对比的定义中，一个排除 TTFT，另一个将其计入"
       ],
       "correct": 3,
-      "explanation": "正确：GenAI-Perf 把 TTFT 排除在 ITL 计算外、LLMPerf 计入，所以同一轮运行两者 TPOT 不同。不是采样不同请求、不限 Blackwell，也不是单位差异。"
+      "explanation": "是否排除首词元时间、分母是否为输出词元数减一，都会改变单词元计时。编者注：应核对所用工具版本和公式，不把冻结课程对比当作所有版本的永久定义。"
     },
     {
       "id": "q5",
       "stage": "post",
-      "question": "对于长输出（超过 500 token）的请求，哪项指标主导端到端延迟？",
+      "question": "在输出很长、后续词元生成时间占主导的场景中，端到端延迟的主要项是什么？",
       "options": [
         "网络响应时间",
         "TPOT × 输出长度",
@@ -71,20 +71,20 @@
         "冷启动时间"
       ],
       "correct": 1,
-      "explanation": "正确：对超过 500 词元的长输出，E2E≈TTFT+TPOT×输出长度，由 TPOT×输出长度主导。网络、TTFT、冷启动都不是长输出的主导项。"
+      "explanation": "主要项是后续词元生成时间，近似为 TPOT 乘输出长度。编者注：更精确可写为 TTFT + TPOT × (输出词元数 − 1)；超过 500 词元本身不能保证该项压过极长 prefill 或排队。"
     },
     {
       "id": "q6",
       "stage": "post",
-      "question": "对于 2026 年的 70B 聊天模型，哪组指标最符合本课建议的面向用户 SLO？",
+      "question": "本课为 70B 聊天模型列举的消费者侧 SLO 目标是哪组？",
       "options": [
-        "只看 P50，不看更高百分位数",
-        "TTFT P99 800 ms、TPOT P99 25 ms、少于 300 token 输出的 E2E P99 3 s，goodput ≥ 99%",
+        "TTFT P50 800 ms、TPOT P50 25 ms、E2E P50 3 s，不看更高百分位",
+        "TTFT P99 800 ms、TPOT P99 25 ms、少于 300 词元输出的 E2E P99 3 s，goodput ≥ 99%",
         "TTFT P99 8 s、TPOT P99 200 ms、goodput 50%",
         "平均 TTFT 10 ms、平均 TPOT 1 ms"
       ],
       "correct": 1,
-      "explanation": "正确：课程给面向用户的 70B 聊天 SLO 是 TTFT P99 800 ms、TPOT P99 25 ms、<300 词元输出 E2E P99 3 s、goodput ≥ 99%。只看 P50、放宽到 8 s/200 ms/50%，或平均 10 ms/1 ms 都不符合建议。"
+      "explanation": "题目要求识别课程列举的目标组合。编者注：这不是对所有 70B 产品的推荐；各项尾延迟和联合达标率应分别测量，不能把多个 P99 相加得到 E2E P99。"
     }
   ]
 }

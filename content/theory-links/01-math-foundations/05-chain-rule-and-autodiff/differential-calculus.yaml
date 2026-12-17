@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/01-math-foundations/05-chain-rule-and-autodiff/docs/en.md
-  revision: f7aadc1d61a9fbbe2bdb107d1e2bf0a6caeea299
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 0ec6ec8f8e98d36719b21d5fe1a78c787261864eb5689b776a8d76391b04fc3f
   anchor:
     heading: The Chain Rule
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 03 - calculus/01. differential calculus.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 5026e325536c7c906a5f26aacae1af74d82ccd0b0c1dcc335a59bb5fa7e35b8f
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 1b4cbb79e5ebe57fced0136edf9b56dd008869129e6082f2919fdf6d6bc7ec70
   anchor:
     heading: Differential Calculus
     slug: differential-calculus

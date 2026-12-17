@@ -4,8 +4,8 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/14-agent-engineering/13-langgraph-stateful-graphs/docs/en.md
-  revision: 7c3323508a5186739feecd76838ba1ae962c736f
-  sha256: eff89296945c389b50c9491488940eebee8dc61756ea274a2b1a094709fb4951
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 5184eaf6768ad51488ead88a1dacc65b7ca7a95f73344da7ae5784eba0aca8ca
 status: reviewed
 ---
 
@@ -98,7 +98,7 @@ python3 code/main.py
 
 ## 使用
 
-- **LangGraph**——参考实现，适合生产。使用 create_react_agent、create_supervisor，或自行构建图。
+- **LangGraph**——参考实现，适合生产。使用 `create_react_agent`（自 LangGraph 1.0 起弃用，推荐改用 `langchain.agents.create_agent`）、`create_supervisor`，或自行构建图。
 - **AutoGen v0.4**（第 14 节）——适合高并发场景的 actor 模型替代方案。
 - **Claude Agent SDK**（第 17 节）——带内置 session store 的托管 harness。
 - **自定义实现**——当需要精确控制状态形状或检查点后端时。

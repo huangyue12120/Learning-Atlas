@@ -2,21 +2,21 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 16 - SIMD and GPU programming/03. x86 and AVX.md
+  path: chapter 16 - computing and OS/07. x86 and AVX.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 493990827ceb9ded28ab07eddc120e6d3cf59355f0cf0c85b8075a22dc61f3c1
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 779de6b3c63140935199ab9152f458e2f6c53bee757c26574b08df48384a98c9
 status: reviewed
 ---
 # x86 与 AVX
 
-*Intel 和 AMD 的 x86 处理器主导着大多数机器学习训练所在的数据中心服务器。本文介绍 x86 SIMD 的演进、AVX/AVX2 内在函数编程、AVX-512、用于矩阵运算的 Intel AMX、内存对齐、性能陷阱和性能剖析，帮助你充分发挥全球最常见服务器 CPU 的性能。*
+*Intel 和 AMD 的 x86 处理器主导着大多数机器学习训练所在的数据中心服务器。承接本章第 06 篇的 ARM SIMD，本文介绍 x86 SIMD 的演进、AVX/AVX2 内在函数编程、AVX-512、Intel AVX10、用于矩阵运算的 Intel AMX、内存对齐、性能陷阱和性能剖析，帮助你充分发挥全球最常见服务器 CPU 的性能。*
 
-- 如果你的训练运行在云 VM (AWS, GCP, Azure) 上，它很可能正在 x86 处理器上进行。 即便 GPU 密集型训练也有 CPU 瓶颈：数据加载、预处理、梯度聚合和检查点都由 CPU 完成。 通过使用 x86 SIMD 进行优化，可以显著减少端到端的训练时间。
+- 第 06 篇介绍了 ARM 的 NEON、SVE 与 SME2，现在转向支撑许多云 VM（AWS、GCP、Azure）的 x86 生态。即便训练主要使用 GPU，主机 CPU 仍负责数据加载、预处理、分词和检查点等关键阶段。用 AVX/AMX 优化适用路径，可以改善端到端吞吐；收益取决于瓶颈所在。
 
 ## x86 SIMD 的演进
 
-- x86 SIMD 通过不断增加的向量寄存器宽度而演进：
+- x86 SIMD 从更宽的向量寄存器逐步扩展到专用二维矩阵块：
 
 | 代数 | 年份 | 寄存器宽度 | 寄存器数 | 主要特性 |
 |---|---|---|---|---|
@@ -24,17 +24,18 @@ status: reviewed
 | SSE | 1999 | 128 位 | 8 (xmm0-7) | 4 个浮点数，有专用的寄存器 |
 | SSE2 | 2001 | 128 位 | 8/16 | 2 个双精度浮点数，整数操作支持 |
 | AVX | 2011 | 256 位 | 16 (ymm0-15) | 8 个浮点数，三操作数指令 |
-| AVX2 | 2013 | 256 位 | 16 | 256 位整数运算、FMA、gather 操作 |
+| AVX2 | 2013 | 256 位 | 16 | 256 位整数运算、gather 操作；FMA3 需单独检测 |
 | AVX-512 | 2017 | 512 位 | 32 (zmm0-31) | 16 个浮点数，掩码寄存器，scatter 操作 |
-| AMX | 2023 | Tile 寄存器 | 8 个 tile | 矩阵乘法 (BF16, INT8) |
+| AMX | 2023 | 二维 tile 寄存器 | 8 个（tmm0–7） | BF16、INT8 矩阵乘法，后续扩展 FP16/FP8 |
+| AVX10 | 2024+ | 256/512 位 | 32 个（ymm/zmm） | 统一、版本化的 AVX-512 后继架构 |
 
-- 每一代都让向量化代码的理论吞吐量翻倍。使用 SSE 内在函数编写的代码可以在 2001 年以来的 x86 CPU 上运行。AVX2 需要 2013 年或更新的 CPU。AVX-512 可用于 Intel Xeon 和部分消费级芯片。AMX 是最新一代扩展（Sapphire Rapids 及以后）。
+- 演进总体提高了向量吞吐，但不保证每代或每段程序翻倍。原文概述 SSE2 在现代 x86-64 上的基础地位、2013 年后普及的 AVX2、Xeon 与 AMD Zen 4/5 上的 AVX-512、从 Sapphire Rapids 起的 AMX，以及统一 Intel 后续向量路线的 AVX10。**编者注：**具体扩展须按型号和运行时特性检测，不能把上市年份当作普遍支持保证。
 
 - **向后兼容性**: x86 SSE 寄存器 (xmm) 是 AVX 寄存器的下半部分 (ymm)，而 ymm 又是 AVX-512 寄存器的下半部分 (zmm)。 旧的 SSE 代码可以在新的 CPU 上运行，无需修改。
 
 ## AVX2 编程
 
-- AVX2 使用 256 位寄存器 (YMM)，同时处理 8 个浮点数或 4 个双精度数。 这是可移植高性能代码的“黄金标准”：几乎所有现代 x86 CPU（2013+）都支持它。
+- AVX2 使用 256 位寄存器 (YMM)，同时处理 8 个浮点数或 4 个双精度数。 AVX2 在现代 x86 上很常见，但仍需核验处理器与系统支持；使用 FMA3 的示例还须单独核验 FMA 支持。
 
 ### 内在函数命名约定
 
@@ -127,7 +128,7 @@ float dot_avx2(const float* a, const float* b, int n) {
 ```
 
 - **为什么横向归约如此笨拙**：SIMD 面向纵向操作（通道 0 对通道 0、通道 1 对通道 1）。横向操作（跨通道求和）并不契合这种硬件结构，因此点积结尾需要一段固定而笨拙的归约代码；向量化主循环本身则很简洁。
-- **性能**：与 NEON 版本（文件 02）相比，AVX2 每轮处理 8 个浮点数，而 NEON 只有 4 个。 对于长向量，它比 NEON 快 2 倍 (忽略内存带宽限制)。
+- **性能**：与 NEON 版本（本章第 06 篇）相比，AVX2 每轮处理 8 个浮点数，而 NEON 只有 4 个。 这只说明通道数翻倍，不代表吞吐或速度翻倍；实际性能还取决于指令吞吐、频率、内存带宽和微架构。
 
 ### 实际例子：AVX2 Softmax (简化)
 
@@ -180,11 +181,16 @@ __m512 relu = _mm512_maskz_mov_ps(mask, a);       // zero out negative lanes = R
 
 - **掩码寄存器** (`__mmask16`) 是 AVX-512 最强大的功能。 每个位控制一个通道是否参与运算。 这取代了标量清理循环：最后一个迭代使用掩码，只有有效的通道处于活动状态，无需单独的标量循环处理任意长度的向量。
 
-- **AVX-512 时钟频率限制**：在许多 Intel CPU 上，使用 AVX-512 指令会导致 CPU 临时降低时钟频率 (以便保持散热限制)。 这意味着 AVX-512 在短时间内并不总是比 AVX2 快 — 频率惩罚有时会大于更宽的通道。 对于持续工作负载 (如矩阵乘法)，AVX-512 胜出。 对于混合代码 (一些 SIMD，一些标量) ，时钟转换可能会造成影响。
+- **AVX-512 降频**在较早 Xeon 上较明显，重型 512 位指令可能为满足散热限制而降低时钟。新版原文强调较新 Xeon 与 AMD EPYC Zen 4/5 已减少这类惩罚。**编者注：**是否降频及净收益仍与芯片、指令组合和功率配置有关，应测量持续数值循环与标量/向量混合负载，不能仅由寄存器宽度判断。
+
+### Intel AVX10
+
+- 传统 AVX-512 的问题之一是 **ISA 碎片化**：`AVX512F`、`AVX512BW`、`AVX512VL`、`AVX512VNNI` 等特性标志分散；部分混合客户端因能效核缺少相应能力而禁用 AVX-512。
+- **AVX10**用编号版本统一向量架构路线。原文把 Xeon 6 Granite Rapids 性能核上的 **AVX10.1**作为承接既有 512 位指令的过渡，把面向后续处理器（如 Diamond Rapids）的 **AVX10.2**描述为加入 AI 数据转换、媒体指令及 256/512 位支持；同时介绍 **APX** 将通用寄存器从 16 个扩为 32 个。**编者注：**这些是冻结原文的架构路线说明，不构成对任意当前产品可用性的保证。
 
 ## 英特尔 AMX：矩阵乘法硬件加速
 
-- **AMX** (Advanced Matrix eXtensions) 增加了专用的矩阵乘法单元。它使用 **tile**（瓦片）进行操作，而不是 SIMD 向量，每个 tile 是一个 2D 数据块（最多 16 行 × 64 字节）。
+- **AMX**（Advanced Matrix Extensions）为 Xeon 核心增加专用二维矩阵引擎，可与 ARM SME2（本章第 06 篇）和 NVIDIA Tensor Cores（第 19 章）对照。八个架构 **tile 寄存器** `tmm0`–`tmm7` 各存最多 16 行 × 64 字节，即 1 KB。
 
 ```cpp
 #include <immintrin.h>
@@ -197,9 +203,9 @@ _tile_dpbf16ps(2, 0, 1);           // tile 2 += tile 0 * tile 1 (BF16 matmul, FP
 _tile_stored(2, c_ptr, stride_c);  // store tile 2 to C
 ```
 
-- AMX 可以用一条指令完成一个 16×32 × 32×16 的矩阵乘法。这相当于一次性执行数百个 FMA 操作，专门用于 Transformer 推理中的小矩阵乘法（注意力分数计算、MLP 层）。
+- `_tile_dpbf16ps` 可执行 $16 \times 32$ 与 $32 \times 16$ 的 BF16 矩阵乘法并以 FP32 累加，适合稠密投影和注意力层。**编者注：**一条架构指令不等于一个时钟周期；tile 配置、操作系统授权及累加器初始化仍须完整处理，示例不是独立可运行程序。
 
-- AMX 支持 BF16（bfloat16）和 INT8，与 ML 推理所用精度相符。结合 AVX-512 处理其他运算，配备 AMX 的 CPU（Intel Sapphire Rapids、Emerald Rapids）运行 Transformer 推理时可与入门级 GPU 竞争。
+- 原文列出 AMX 从 Sapphire Rapids/Emerald Rapids 的 BF16、INT8，扩展到 Xeon 6 Granite Rapids 的 FP16，以及后续 Diamond Rapids 的 FP8。推理引擎通常用 AMX 做稠密 GEMM，用 AVX-512/AVX10 做逐元素激活、归一化与 softmax，使服务器 CPU 能处理部分中型模型和低延迟推荐任务；具体精度与性能取决于型号和软件。
 
 > **编者注：** 上面的 AMX 代码是指令示意，运行前还需完成操作系统权限、tile 配置、累加 tile 初始化以及 B 矩阵的数据布局准备；它不是可直接独立执行的完整示例。
 
@@ -223,7 +229,7 @@ alignas(32) float data[1024];
 
 ## 性能陷阱
 
-- **AVX-SSE 过渡惩罚**: 在较老的 Intel CPU (预 Skylake) 上，切换 AVX (256 位) 和 SSE (128 位) 指令会产生一个惩罚 (~70 个时钟周期)。这就是为什么你应该在从函数返回之前使用 `_mm256_zeroupper()` (或 `vzeroupper` 指示) 来清除 YMM 寄存器中上方的 128 位。现代 CPU (Skylake+) 没有这个惩罚。
+- **AVX-SSE 过渡惩罚**: 在较老的 Intel CPU (预 Skylake) 上，切换 AVX (256 位) 和 SSE (128 位) 指令会产生一个惩罚 (~70 个时钟周期)。这就是为什么你应该在从函数返回之前使用 `_mm256_zeroupper()` (或 `vzeroupper` 指示) 来清除 YMM 寄存器中上方的 128 位。较新的微架构可能减轻某些过渡代价，但不能按代际断言为零；混用传统 SSE 与宽 AVX 时遵循 ABI 和编译器约定，并按目标机器测量。
 
 - **寄存器压力**：AVX2 有 16 个 YMM 寄存器。如果内核使用过多变量，编译器会把寄存器溢出到栈内存，严重损害性能。应保持内层循环简单，减少同时存活的变量。
 
@@ -254,6 +260,8 @@ sum0 = _mm256_add_ps(sum0, sum2);
 
 - 这就是用**循环展开**隐藏延迟。因为这些 FMA 写入不同寄存器，CPU 可以连续发射它们。这是数值代码中影响最大的微优化之一。
 
+> **编者注：**对齐加载与非对齐加载示例中的同名变量声明是二选一，不能放进同一作用域。对齐基准还应在计时后输出或校验累加结果，否则优化器可能删除计时循环。
+
 ## 性能分析
 
 - **性能计数器** 提供硬件级别的测量：
@@ -273,7 +281,7 @@ vtune -collect memory-access -- ./my_program   # memory bandwidth analysis
     - **IPC**（每周期指令数）：衡量 CPU 的利用效率。IPC > 2 通常较好；IPC < 1 往往意味着内存停顿或分支预测错误。
     - **缓存未命中率**：较高的 L1/L2 未命中率说明数据局部性较差，应重新组织数据访问模式。
     - **分支预测错误率**：高于 5% 表明分支难以预测。如有可能，可改为无分支代码（SIMD 比较 + 混合）。
-    - **实际 FLOPS 与 Roofline 的比值**: 将你的测量结果与 Roofline 模型 (文件 01) 进行比较。如果低于 Roofline，还有优化空间。
+    - **实际 FLOPS 与 Roofline 的比值**: 将你的测量结果与 Roofline 模型（第 19 章第 01 篇） 进行比较。如果低于 Roofline，还有优化空间。
 
 ## 编码任务（使用 g++ 或 clang++ 在 x86 上进行编译 — Intel/AMD）
 

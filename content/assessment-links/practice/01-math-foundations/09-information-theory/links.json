@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/01-math-foundations/09-information-theory",
   "translationSha256": "11fe3413423dc666cbcd14b72f735437c529252a101bbef864828809fb48e81e",
-  "assessmentSha256": "230cacc8e110bed90e3fbe8249c255074596ca47e8be89066b0259d70103aeae",
-  "reviewedBy": "Codex 逐题核对题干、四个选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "cd806c2b5d66431bca4d2accf21d2b97750c62d54a7da789017d97cf3bb87c5c",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "entropy",
       "status": "reviewed",
       "headingId": "熵-平均惊奇",
       "quote": "熵是一个分布所有可能结果的期望惊奇。",
-      "reviewNote": "H(P)=-sum p(x)log p(x) 是所有结果的平均惊奇；均匀分布熵高，结果更不确定。"
+      "reviewNote": "熵小节定义 H(P) 为分布结果惊奇度的期望，支持索引 3；具体数值依赖对数底数，且与物理热力学熵的单位解释不同。"
     },
     {
       "id": "cross-entropy",
       "status": "reviewed",
       "headingId": "为什么交叉熵是分类损失",
       "quote": "最后一行就是交叉熵损失。最小化交叉熵 = 最大化模型下训练数据的似然。",
-      "reviewNote": "H(P,Q) 度量真实标签分布 P 与预测分布 Q 的编码失配，是分类的标准损失。"
+      "reviewNote": "分类损失小节将交叉熵最小化与最大化训练标签似然联系起来，支持索引 2；此处指分类概率预测，不是潜空间解码、权重惩罚或连续目标回归。"
     },
     {
       "id": "kl",
       "status": "reviewed",
       "headingId": "kl-散度-分布之间的距离",
       "quote": "交叉熵等于熵加 KL 散度。由于训练期间真实分布的熵是常量，最小化交叉熵就等同于最小化 KL 散度。",
-      "reviewNote": "H(P,Q)=H(P)+D_KL(P||Q)；训练中 P 不变，故最小化交叉熵即最小化 KL。"
+      "reviewNote": "正文关系式 H(P,Q)=H(P)+D_KL(P||Q) 且固定训练标签分布 P 时 H(P) 对模型参数为常数，支持索引 0。等价性以目标分布固定及可计算交叉熵为前提，KL 并非始终为零。"
     },
     {
       "id": "perplexity",
       "status": "reviewed",
       "headingId": "困惑度",
       "quote": "困惑度为 50 的语言模型，平均而言就像它必须从 50 个可能的下一个词元中均匀选择一样困惑。",
-      "reviewNote": "困惑度是交叉熵的指数；越低表示下一 token 预测越好。"
+      "reviewNote": "困惑度小节将其解释为交叉熵的指数，并用 50 个等可能 token 作直观比喻，支持索引 2；它是整个评估语料上的几何平均不确定性，不表示每句或每位置恰有 50 个候选。"
     },
     {
       "id": "mi",
       "status": "reviewed",
       "headingId": "互信息-深入理解",
       "quote": "皮尔逊相关系数只能捕捉线性关系，MI 则能捕捉任何依赖关系，",
-      "reviewNote": "互信息捕捉线性、非线性和非单调的依赖；Pearson 只量化线性关联。"
+      "reviewNote": "互信息深入理解段明确指出 MI 可捕捉线性、非线性与非单调依赖，而 Pearson 相关系数只量化线性关联，支持索引 3。有限样本中的 MI 估计仍受估计器、样本量和特征处理影响。"
     }
   ]
 }

@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/16-multi-agent-and-swarms/03-communication-protocols/docs/en.md
-  revision: 7a181b46332db6d2e1274c798e851bf978a008a9
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 736ef386c6e6899469883d7b0183f2a490374c1c6d5cbc9ab9fa6b4649de562b
 status: reviewed
 ---

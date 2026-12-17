@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/00-setup-and-tooling/04-apis-and-keys/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "f5a83b3b50b2beb361d8e46a5509db0fd296988ca447af7d84fe5aff7e5d2b81"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "c66227cc119da684baf16a696ad23608a9af1e8e7919897152d9a63b858779b8"
   },
   "status": "reviewed",
   "questions": [
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "超过 API 的速率限制时会发生什么？",
       "options": [
-        "服务器必定排队，无需客户端重试",
-        "通常返回 429，等待后按退避策略重试",
-        "永久吊销 key，必须创建新账户",
-        "静默丢弃请求，不返回任何错误"
+        "请求自动排队，稍后由服务器处理",
+        "服务器返回 HTTP 429，需等待后重试",
+        "API key 被吊销，必须创建新 key",
+        "API 静默丢弃请求，不返回任何响应"
       ],
       "correct": 1,
       "explanation": "速率限制会返回 HTTP 429（Too Many Requests）。通常需要等待后以指数退避重试；限流用于防止滥用并确保公平使用。"

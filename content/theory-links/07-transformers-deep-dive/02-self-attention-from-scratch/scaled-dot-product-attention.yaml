@@ -3,8 +3,8 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/07-transformers-deep-dive/02-self-attention-from-scratch/docs/en.md
-  revision: f7aadc1d61a9fbbe2bdb107d1e2bf0a6caeea299
-  sha256: cbac89a4606c12e6dbcfdc1c68844732107a7e279377b0f3f5c6a37e213fd4db
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: c4acefbef70501ae3dbf55f6aec698e5610446bf737879002d2ec8ed3c261a6c
   anchor:
     heading: The Concept
     slug: the-concept
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/04. transformers and language models.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 0dba3191925b7d5492b3890becde9e8d23166499af7efedbea04a31e6a173ca6
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 306de139ea3f099e04cfa3cc8d75b643aedcf0f8d73036c35fd2fae3baca8882
   anchor:
     heading: Transformers and Language Models
     slug: transformers-and-language-models

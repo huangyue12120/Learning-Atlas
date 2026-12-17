@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/01-math-foundations/08-optimization",
   "translationSha256": "e6bbfb9610031d260e04b4aa4749b8dc06a91a7697e9fe6e26732ca45fdc150b",
-  "assessmentSha256": "2935a0933c0a8cedd5fa0b472e72318d1c300538d3f5b2df0237827546e540bd",
-  "reviewedBy": "Codex 逐题核对题干、四个选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "382ea0f502d34bb27b1d62062fe14e5d050d6f427e39ca60a931c739b1d3ee66",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "optimization",
       "status": "reviewed",
       "headingId": "gradient-descent",
       "quote": "优化是找使函数最小（或最大）的输入。",
-      "reviewNote": "训练就是优化：损失衡量错误，优化寻找使其最小的权重。"
+      "reviewNote": "梯度下降小节将优化定义为寻找使函数最小或最大的输入，题干结合训练损失限定为寻找较小损失的权重，支持索引 0；硬件加速和压缩参数属于不同优化目标。"
     },
     {
       "id": "large-lr",
       "status": "reviewed",
       "headingId": "问题",
       "quote": "步长过大会越过山谷、在两侧反弹甚至发散",
-      "reviewNote": "每一步会跨过谷底，损失可能上升而非下降。"
+      "reviewNote": "学习率段说明步长过大可能越过谷底、反弹或发散，支持索引 1。具体轨迹取决于目标曲率、初始化和算法；并非任何大于某固定值的学习率都必然发散。"
     },
     {
       "id": "adam",
       "status": "reviewed",
       "headingId": "adam-自适应学习率",
       "quote": "Adam（Adaptive Moment Estimation，自适应矩估计）为每个权重跟踪两样东西：",
-      "reviewNote": "一阶矩估计方向，二阶矩估计大小；除以二阶矩平方根让大梯度权重走小步。"
+      "reviewNote": "Adam 小节说明其跟踪梯度的一阶矩与平方梯度的二阶矩，并据此调整逐参数步长，支持索引 2；二阶矩不等于损失 Hessian 或精确二阶导数。"
     },
     {
       "id": "noise",
       "status": "reviewed",
       "headingId": "batch-sgd-与-mini-batch",
       "quote": "噪声并非纯缺点：它能推动优化器越过浅局部极小和鞍点。",
-      "reviewNote": "随机扰动可把优化器推出无噪声方法会停住的区域。"
+      "reviewNote": "mini-batch SGD 小节明确指出随机梯度噪声有时可帮助离开浅局部极小或鞍点，支持索引 1。‘有时’是可能性而非保证逃逸或全局收敛；噪声也可能妨碍稳定收敛。"
     },
     {
       "id": "cosine",
       "status": "reviewed",
       "headingId": "学习率调度",
       "quote": "lr_min+0.5(lr_max-lr_min)(1+cos(pi*t/T))",
-      "reviewNote": "早期大步加速，后期小步细调。"
+      "reviewNote": "学习率调度公式从 lr_max 平滑衰减至 lr_min，支持索引 1；这是给定周期 T 的半余弦退火形式，实际是否重启或循环需由具体调度器另行设定。"
     }
   ]
 }

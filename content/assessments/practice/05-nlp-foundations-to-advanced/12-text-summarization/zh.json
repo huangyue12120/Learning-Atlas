@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/05-nlp-foundations-to-advanced/12-text-summarization/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "1a6b08138c8927d5e9be598fa5cd3a6a58b7463f2097173a8dd1a348e38e42ec"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "6203ec68247ed5eec7f131d7cca4935fc2fe6737bb811bca49953711769c7464"
   },
   "status": "reviewed",
   "questions": [
@@ -13,12 +13,12 @@
       "stage": "pre",
       "question": "抽取式摘要和抽象式摘要在行为上的关键区别是什么？",
       "options": [
-        "抽取式摘要只支持多语言",
-        "抽取式摘要从原文逐字摘取句子；抽象式摘要会生成新文本，因此可能产生幻觉",
-        "抽取式摘要使用 TF-IDF，抽象式摘要使用 Word2Vec",
-        "抽取式摘要比抽象式摘要更慢"
+        "抽取式逐字复制原文句子，抽象式生成新的表述",
+        "抽取式使用 TF-IDF，抽象式使用 Word2Vec",
+        "抽取式只能处理多语言文本，抽象式不能",
+        "抽取式要给每句排序，因此比抽象式更慢"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "抽取式摘要逐字提取原文句子；抽象式摘要会重写内容，因此存在产生幻觉的风险。"
     },
     {
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "ROUGE 衡量什么？",
       "options": [
-        "词元级困惑度",
-        "嵌入相似度",
-        "系统摘要与参考摘要之间的 n-gram 和最长公共子序列重叠",
-        "阅读所需时间"
+        "语言模型赋给摘要的词元级困惑度",
+        "摘要与源文本之间的嵌入相似度",
+        "与参考摘要之间的 n-gram 和最长公共子序列重叠",
+        "根据词数和音节数估计的阅读时间"
       ],
       "correct": 2,
       "explanation": "ROUGE-1、ROUGE-2 和 ROUGE-L 分别衡量与参考摘要的一元词、二元词和最长公共子序列重叠。"
@@ -39,12 +39,12 @@
       "stage": "check",
       "question": "TextRank 如何给抽取式摘要中的句子打分？",
       "options": [
-        "在句子相似度构成的图上运行类似 PageRank 的迭代，边的权重由句子相似度决定",
-        "根据句子与问题的嵌入余弦相似度",
-        "与参考摘要比较",
-        "按原始词数排序"
+        "按原始词数打分，最长句排名最前",
+        "逐句与人工参考摘要比较",
+        "在句子相似度图上运行类似 PageRank 的迭代",
+        "按句子与文档标题的嵌入余弦相似度打分"
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "TextRank 在句子相似度图上运行 PageRank；与其他句子连接越紧密的句子，得分越高。"
     },
     {
@@ -52,49 +52,49 @@
       "stage": "check",
       "question": "计算 ROUGE 时为什么要启用词干提取？",
       "options": [
-        "否则“running”和“run”会被视为不同词元，ROUGE 会低估真实重叠",
-        "词干提取会统一大小写",
-        "rouge-score 包强制要求词干提取",
-        "为了加快 ROUGE"
+        "缩小词表以加快 ROUGE 计算",
+        "rouge-score 必须启用词干提取才能运行",
+        "否则 running 和 run 会被当作不同词元",
+        "词干提取统一大小写，使 The 与 the 匹配"
       ],
-      "correct": 0,
-      "explanation": "词干提取可以合并词形变化，使 ROUGE 能够计入语义上相近的词形。"
+      "correct": 2,
+      "explanation": "适当的词干提取能让部分词形变体计入词面重叠。编者注：是否启用须固定并报告，英语词干规则不适用于所有语言，也不能把所有合并后的词都保证为语义等价。"
     },
     {
       "id": "text-summarization-05-5",
       "stage": "check",
-      "question": "2026 年，哪类指标专门通过 NLI 蕴含关系检测摘要幻觉？",
+      "question": "哪类评估方法以检查摘要主张是否受到原文支持为目标？",
       "options": [
-        "使用 NLI 比较原文与摘要主张的事实一致性检查（例如 FactCC 或 RAGAS faithfulness）",
-        "BLEU",
-        "chrF",
-        "ROUGE-L"
+        "FactCC 等事实一致性检查，以及基于自然语言推断的支持度判断",
+        "在源文本与摘要之间计算 BLEU",
+        "在源文本与摘要之间计算 chrF",
+        "在源文本与摘要之间计算 ROUGE-L"
       ],
       "correct": 0,
-      "explanation": "基于 NLI 的事实一致性评分会标记摘要中那些无法由原文蕴含的主张。"
+      "explanation": "事实一致性方法检查摘要内容与来源是否一致，而词面重叠指标不能单独完成这种检查。编者注：FactCC 是用合成扰动数据训练的一致性模型，不应与任意通用 NLI 模型或所有 faithfulness 实现混同；这些评分也不能保证发现全部幻觉。"
     },
     {
       "id": "text-summarization-05-6",
       "stage": "post",
-      "question": "为什么合规相关内容更偏好抽取式摘要？",
+      "question": "需要保留原文措辞的摘要场景中，抽取式方法有什么优势？",
       "options": [
-        "抽取式摘要支持更长的输出",
-        "输出直接来自原文，从而消除了抽象式生成的幻觉类别",
-        "它速度更快",
-        "它的 ROUGE 分数更高"
+        "输出长度上限一定比抽象式模型大",
+        "受监管文档按定义会得到更高 ROUGE",
+        "无需复核最终文本，因此速度更快",
+        "直接摘取原文，避免生成新措辞造成的一类事实错误"
       ],
-      "correct": 1,
-      "explanation": "逐字摘取不会凭空创造内容；在事实性受到监管的场景中，这一点很重要。"
+      "correct": 3,
+      "explanation": "抽取式方法保留来源措辞，减少生成新内容的风险。编者注：摘取也可能断章取义、遗漏限定条件或拼接出误导语境；逐字复制不保证摘要完整、真实或满足任何合规要求。"
     },
     {
       "id": "text-summarization-05-7",
       "stage": "post",
       "question": "下面哪一种属于需要监控的抽象式摘要幻觉？",
       "options": [
-        "句子过长",
-        "实体替换（如把“John Smith”写成“John Brown”）、数字漂移、极性翻转或事实捏造",
-        "标点漂移",
-        "删除停用词"
+        "长句超过解码器的最大输出长度",
+        "实体替换、数字漂移、极性翻转或捏造事实",
+        "逗号在相邻分句间移动的标点变化",
+        "解码器从摘要中删除停用词"
       ],
       "correct": 1,
       "explanation": "实体替换、数字漂移、极性翻转和捏造事实是抽象式摘要的典型失败模式。"
@@ -104,13 +104,13 @@
       "stage": "post",
       "question": "什么时候会选择 Pegasus 检查点，而不是 BART-large-CNN？",
       "options": [
-        "评估 BLEU 时",
-        "需要抽取式输出时",
-        "对于科学摘要等领域，Pegasus 的 gap-sentence 预训练目标更贴合任务时",
-        "输入很短时"
+        "要用 BLEU 评估摘要的译文时",
+        "需要直接复制源文本的抽取式输出时",
+        "科学摘要等任务中，掩去重要句子的预训练目标可能更贴合需求时",
+        "只要输入很短且摘要必须是一句话"
       ],
       "correct": 2,
-      "explanation": "Pegasus 的 gap-sentence 目标擅长长文本领域摘要，例如 PubMed 摘要。"
+      "explanation": "Pegasus 的 gap-sentence 预训练目标以被移除的重要句子作为生成目标，可作为摘要任务的模型候选。编者注：应选择适合领域和长度的检查点并实测；预训练目标不能保证任意 Pegasus 检查点都优于 BART-large-CNN。"
     }
   ]
 }

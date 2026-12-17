@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "607815920a1fd675a659f08292beea730fd300c4c1eec0bee621da7c45cb9a6c"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "ee97ab3d3cfc7b122b65f6f41b1bf2a1b3d0054e3afa1283172dbf9c8e98a474"
   },
   "status": "reviewed",
   "questions": [
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "2025 年 7 月 10 日 GPAI Code of Practice 的三章是什么？",
       "options": [
-        "能力、控制、合规",
+        "能力、控制、合规报告",
         "透明度、版权、安全与安保",
-        "隐私、偏差、水印",
-        "训练、推理、部署"
+        "隐私、偏差、水印与溯源",
+        "训练数据、推理、部署阶段"
       ],
       "correct": 1,
       "explanation": "正确答案是“透明度、版权、安全与安保”。GPAI 行为准则三章是透明度、版权、安全与安保。能力/控制/合规、隐私/偏差/水印、训练/推理/部署都不是这三章。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "英国 AISI 在 2025 年 2 月改名为 AI Security Institute 表示什么？",
       "options": [
-        "范围收窄到前沿能力安全，淡化算法偏差和言论自由框架",
-        "英国停止前沿评估",
-        "与 EU AI Office 合并",
-        "扩展到算法偏差"
+        "安全焦点收窄到前沿能力，淡化偏差与言论自由框架",
+        "英国前沿评估工作关闭，人员转入公务员体系",
+        "与 EU AI Office 合并，为两个地区开展联合前沿评估",
+        "扩展到所有公共服务中的算法偏差和言论自由工作"
       ],
       "correct": 0,
       "explanation": "正确答案是“范围收窄到前沿能力安全，淡化算法偏差和言论自由框架”。英国 AISI 更名为 AI Security Institute 收窄了范围，聚焦前沿能力安全，淡化算法偏差与言论自由。它并非停止前沿评估、与 EU AI Office 合并或扩展到算法偏差。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "美国 CAISI（2025 年 6 月）改名反映怎样的政策方向？",
       "options": [
-        "强制前沿模型开源",
-        "与 FDA 合并",
-        "转向 pro-growth AI 政策，重视标准与创新支持，降低对部署前评估的强调",
-        "更严格的部署前安全评估"
+        "强制开放超过指定算力阈值的前沿模型",
+        "与 FDA 合并，把所有 AI 系统作为医疗产品监管",
+        "转向促进增长的 AI 政策，并减少对部署前评估的强调",
+        "加强部署前安全评估，须先获得政府强制签核"
       ],
       "correct": 2,
       "explanation": "正确答案是“转向 pro-growth AI 政策，重视标准与创新支持，降低对部署前评估的强调”。美国把 NIST AI Safety Institute 改为 CAISI，反映转向促进增长的 AI 政策、重标准与创新、少强调部署前评估。它不是强制开源、与 FDA 合并或更严格的部署前评估。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "韩国 AI Framework Act（2026 年 1 月生效）的核心义务是什么？",
       "options": [
-        "完全照搬 EU AI Act",
-        "全面禁止外国 AI 提供商",
-        "所有生成模型必须开放权重",
-        "第 12 条在 MSIT 下设 AISI，并要求外国公司本地代表、高影响系统风险评估和安全措施"
+        "照搬 EU AI Act，包括相同四级风险、罚款，并在首尔设欧盟执法办公室",
+        "全面禁止外国 AI 提供商在韩国运营，并封锁海外模型 API、应用商店和云区域",
+        "强制所有超过规模阈值的生成模型开放权重，并公开审计全部训练数据",
+        "第 12 条在 MSIT 下设 AISI，并要求本地代表、高影响 AI 风险评估和安全措施"
       ],
       "correct": 3,
       "explanation": "正确答案是“第 12 条在 MSIT 下设 AISI，并要求外国公司本地代表、高影响系统风险评估和安全措施”。韩国 AI 基本法第 12 条在 MSIT 下设 AISI，并要求外国公司设本地代表、对高影响系统做风险评估并采取安全措施。它不是照搬 EU AI Act、禁止外国提供商或强制开放权重。"

@@ -4,13 +4,13 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 08 - computer vision/03. object detection and segmentation.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 0cfccb0b2895b622597e0866cfdda64da28aa1646b8738bc1dc509921311607e
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: a279a47fbb44514d91d421424f8ce9ffb925c40aaa5663e1f7b1b4c0c05d13b5
 status: reviewed
 ---
 # 目标检测与分割
 
-*目标检测会定位图像中的每个对象并判断其类别；分割则为每个像素分配标签。本文介绍 IoU、mAP、锚框、R-CNN 系列、YOLO、SSD、特征金字塔网络，以及语义分割、实例分割和全景分割（U-Net、Mask R-CNN、SAM）及其评测指标。*
+*目标检测定位图像中的对象并判断类别，分割为每个像素分配标签。本文介绍 IoU、mAP、锚框、R-CNN、YOLO、SSD、特征金字塔网络、实时端到端 Transformer 检测器（DETR、RT-DETR、RF-DETR）、语义/实例/全景分割（U-Net、Mask R-CNN）、可提示的图像与视频分割（SAM、SAM 2）及评测指标。*
 
 - 图像分类（文件 02）回答“图像里有什么？”。目标检测要回答更具体的问题：“图像里有哪些对象？它们分别在哪里？”
 
@@ -96,6 +96,12 @@ $$\text{FL}(p_t) = -\alpha_t (1 - p_t)^\gamma \log(p_t)$$
 
 - **CornerNet**将对象表示为一对角点（左上角和右下角）。它分别预测两种角点的热图，并通过**关联嵌入**将对应角点配对成边界框。该方法不需要锚框，也能处理形状各异的对象。
 
+- **端到端 Transformer 检测器**进一步去掉锚框和手工设计的非极大值抑制（NMS）。**DETR**（DEtection TRansformer，Carion 等，2020）把检测表述为集合预测：解码器将固定数量的可学习对象查询映射为边界框和类别，再用**匈牙利算法**进行预测与标注间的一对一二分图匹配。每个标注最多匹配一个查询，训练因此抑制重复预测，无需 NMS。早期 DETR 收敛慢，密集特征上的全局注意力也使其难以达到实时速度。
+
+- **RT-DETR**（Zhao 等，2023）通过**高效混合编码器**缩小速度差距：只在最深层、词元少且语义丰富的特征图上计算尺度内自注意力，再用轻量卷积路径完成跨尺度融合。**IoU 感知查询选择**从兼具较高分类置信度与预测框 IoU 的编码器特征初始化查询，而不是使用静态随机嵌入。每层解码器都可直接预测框，因此推理时可裁减层数，在无需重训的情况下权衡精度与延迟。
+
+- **RF-DETR**（Roboflow，2025）将实时 Transformer 检测进一步用于迁移学习与边缘部署。它采用 DINOv2 等预训练 ViT 主干（见文件 04）、轻量投影器和浅层 DETR 解码器，提高自定义领域微调的样本效率。通过**权重共享神经架构搜索（NAS）**探索输入分辨率、图像块配置和解码器深度，可寻找精度—延迟的 Pareto 前沿，而不必从头训练每种配置。类似的无 NMS 架构也可扩展到实例分割和关键点估计。**编者注：**具体支持的任务及主干取决于模型版本，不能把家族的可扩展性视为每个检测检查点都具备所有任务能力。
+
 - **语义分割**为图像中的每个像素分配一个类别标签。与输出边界框的目标检测不同，语义分割会生成稠密的像素级标签图。例如，街景中的每个像素都可以被标记为道路、人行道、汽车、行人、建筑物或天空等类别。
 
 ![语义分割示例：街景输入图像及其像素级标签图，不同颜色代表不同类别](../images/semantic_segmentation.svg)
@@ -138,9 +144,76 @@ $$\text{PQ} = \underbrace{\frac{\sum_{(p,g) \in \text{TP}} \text{IoU}(p,g)}{|\te
 
 - 实时分割的发展趋势是避免使用计算量大的编码器—解码器结构，转而在网络中尽量维持足够的空间分辨率，以牺牲部分精度换取大幅降低的延迟。
 
+- **可提示的基础分割模型**不再只识别固定类别，而是按交互提示分割对象。**SAM**（Kirillov 等，2023）把昂贵的视觉计算与交互分开：大型 ViT 编码器对图像运行一次，生成稠密嵌入；轻量提示编码器接收前景/背景点击、框或粗掩码，快速掩码解码器据此提取对象。单次点击可能有歧义，例如点击衬衫可能指衣服或整个人，模型会输出多个候选掩码及质量分数供下游选择。
+
+- **SAM 2**（Ravi 等，2024）用**流式记忆增强 Transformer**将提示分割扩展到视频，并把静态图像视为单帧视频。它逐帧因果处理，而不一次载入整段视频。层次图像编码器提取当前帧特征；**记忆注意力（Memory Attention）**以这些特征为查询、历史**记忆库**为键和值执行交叉注意力。掩码解码器预测当前对象掩码，也可接收本帧的新提示；随后**记忆编码器**融合掩码和视觉特征，为后续帧生成记忆。
+
+- SAM 2 结合近期帧空间记忆、带提示帧记忆和紧凑的**对象指针**来跟踪目标。近期记忆带时间位置嵌入以表达短期运动，用户标注帧为对象身份提供锚点；对象指针概括高层身份，帮助目标在遮挡或暂时离开画面后重新定位。用户在帧 $t$ 修正掩码，可影响后续 $t+1, t+2, \ldots$ 帧，而无需全局重新优化。处理单张图像时记忆库为空。**编者注：**上游用两条 FIFO 队列概括记忆管理；实际实现会分别选择条件帧与近期非条件帧，并受配置限制，不能推断所有带提示帧都遵循同一种 FIFO 或任意视频的总存储都恒定。
+
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 从头实现 IoU 计算和非极大值抑制（NMS），将 NMS 应用于一组互相重叠的边界框，并将结果可视化。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+def compute_iou(box1, box2):
+    """Compute IoU between two boxes [x1, y1, x2, y2]."""
+    x1 = torch.maximum(box1[0], box2[0])
+    y1 = torch.maximum(box1[1], box2[1])
+    x2 = torch.minimum(box1[2], box2[2])
+    y2 = torch.minimum(box1[3], box2[3])
+
+    intersection = torch.clamp(x2 - x1, min=0.0) * torch.clamp(y2 - y1, min=0.0)
+    area1 = (box1[2] - box1[0]) * (box1[3] - box1[1])
+    area2 = (box2[2] - box2[0]) * (box2[3] - box2[1])
+    union = area1 + area2 - intersection
+    return intersection / (union + 1e-6)
+
+def nms(boxes, scores, iou_threshold=0.5):
+    """Non-Maximum Suppression."""
+    order = torch.argsort(scores, descending=True).tolist()
+    keep = []
+
+    while order:
+        idx = order.pop(0)
+        keep.append(idx)
+        order = [j for j in order if compute_iou(boxes[idx], boxes[j]) < iou_threshold]
+    return keep
+
+boxes = torch.tensor([
+    [50, 60, 150, 160],
+    [55, 65, 155, 165],
+    [52, 58, 148, 158],
+    [200, 100, 300, 200],
+    [205, 105, 305, 205],
+], dtype=torch.float32)
+scores = torch.tensor([0.95, 0.80, 0.70, 0.90, 0.60])
+
+keep = nms(boxes, scores, iou_threshold=0.5)
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+colors = ['#3498db', '#e74c3c', '#27ae60', '#9b59b6', '#f39c12']
+for ax, title, indices in zip(axes, ['Before NMS', 'After NMS'], [range(len(boxes)), keep]):
+    ax.set_xlim(0, 400); ax.set_ylim(0, 300)
+    ax.set_aspect('equal'); ax.invert_yaxis()
+    ax.set_title(title)
+    for i in indices:
+        b = boxes[i].tolist()
+        rect = patches.Rectangle((b[0], b[1]), b[2] - b[0], b[3] - b[1],
+                                  linewidth=2, edgecolor=colors[i], facecolor='none')
+        ax.add_patch(rect)
+        ax.text(b[0], b[1] - 5, f'{scores[i].item():.2f}', color=colors[i], fontsize=10)
+
+plt.tight_layout(); plt.show()
+print(f"Kept {len(keep)} of {len(boxes)} boxes after NMS")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -215,6 +288,84 @@ print(f"Kept {len(keep)} of {len(boxes)} boxes after NMS")
 ```
 
 2. 实现一个简化的区域提议网络（RPN）：给定一张特征图，生成多个尺度和宽高比的锚框，并预测目标性分数与边界框偏移量。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn as nn
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+def generate_anchors(feature_h, feature_w, stride, scales, ratios):
+    """Generate anchor boxes for each position on the feature map."""
+    anchors = []
+    for y in range(feature_h):
+        for x in range(feature_w):
+            cx = (x + 0.5) * stride
+            cy = (y + 0.5) * stride
+            for s in scales:
+                for r in ratios:
+                    w = s * math.sqrt(r)
+                    h = s / math.sqrt(r)
+                    anchors.append([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2])
+    return torch.tensor(anchors, dtype=torch.float32)
+
+class SimpleRPN(nn.Module):
+    def __init__(self, channels, n_anchors):
+        super().__init__()
+        self.cls_head = nn.Conv2d(channels, n_anchors, kernel_size=1)
+        self.reg_head = nn.Conv2d(channels, n_anchors * 4, kernel_size=1)
+
+    def forward(self, feature_map):
+        cls_scores = torch.sigmoid(self.cls_head(feature_map))
+        box_offsets = self.reg_head(feature_map)
+        return cls_scores.permute(0, 2, 3, 1).reshape(-1), box_offsets.permute(0, 2, 3, 1).reshape(-1, 4)
+
+feature_h, feature_w, channels = 4, 4, 16
+stride = 16
+scales = [32, 64, 128]
+ratios = [0.5, 1.0, 2.0]
+n_anchors_per_pos = len(scales) * len(ratios)
+
+torch.manual_seed(42)
+feature_map = torch.randn(1, channels, feature_h, feature_w)
+rpn = SimpleRPN(channels, n_anchors_per_pos)
+
+anchors = generate_anchors(feature_h, feature_w, stride, scales, ratios)
+with torch.no_grad():
+    scores, offsets = rpn(feature_map)
+
+print(f"Feature map: {feature_h}x{feature_w}, stride={stride}")
+print(f"Anchors per position: {n_anchors_per_pos}")
+print(f"Total anchors: {len(anchors)}")
+print(f"Objectness scores shape: {tuple(scores.shape)}")
+print(f"Box offsets shape: {tuple(offsets.shape)}")
+
+fig, ax = plt.subplots(figsize=(6, 6))
+img_size = feature_h * stride
+ax.set_xlim(0, img_size); ax.set_ylim(0, img_size)
+ax.invert_yaxis(); ax.set_aspect('equal')
+
+pos_idx = feature_h // 2 * feature_w + feature_w // 2
+colors = ['#3498db', '#e74c3c', '#27ae60']
+for i, s in enumerate(scales):
+    for j, r in enumerate(ratios):
+        idx = pos_idx * n_anchors_per_pos + i * len(ratios) + j
+        a = anchors[idx].tolist()
+        rect = patches.Rectangle((a[0], a[1]), a[2] - a[0], a[3] - a[1],
+                                  linewidth=1.5, edgecolor=colors[i],
+                                  facecolor='none', linestyle=['--', '-', ':'][j])
+        ax.add_patch(rect)
+
+ax.scatter([img_size / 2], [img_size / 2], c='red', s=50, zorder=5)
+ax.set_title(f'Anchors at centre position\n3 scales × 3 ratios = {n_anchors_per_pos}')
+ax.grid(True, alpha=0.3)
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -296,6 +447,71 @@ plt.tight_layout(); plt.show()
 ```
 
 3. 为一维分割（二元标注一维信号）实现一个带跳跃连接的简化 U-Net 编码器—解码器。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+class UNet1D(nn.Module):
+    """Simplified 1D U-Net with 2 encoder/decoder levels."""
+    def __init__(self):
+        super().__init__()
+        self.enc1 = nn.Conv1d(1, 1, kernel_size=5, padding=2)
+        self.enc2 = nn.Conv1d(1, 1, kernel_size=5, padding=2)
+        self.bottleneck = nn.Conv1d(1, 1, kernel_size=3, padding=1)
+        self.dec2 = nn.Conv1d(1, 1, kernel_size=5, padding=2)
+        self.dec1 = nn.Conv1d(1, 1, kernel_size=5, padding=2)
+
+    def forward(self, x):
+        e1 = F.relu(self.enc1(x))
+        e2 = F.relu(self.enc2(e1[..., ::2]))
+        b = F.relu(self.bottleneck(e2[..., ::2]))
+        d2 = F.relu(self.dec2(F.interpolate(b, size=e2.shape[-1], mode='linear', align_corners=False) + e2))
+        d1 = self.dec1(F.interpolate(d2, size=e1.shape[-1], mode='linear', align_corners=False) + e1)
+        return d1
+
+n = 128
+t = torch.linspace(0, 4 * math.pi, n)
+signal = torch.sin(t) + 0.5 * torch.sin(3 * t)
+labels = (signal > 0.5).float()
+
+torch.manual_seed(42)
+model = UNet1D()
+opt = torch.optim.SGD(model.parameters(), lr=0.05)
+
+x_in = signal.view(1, 1, n)
+for _ in range(500):
+    opt.zero_grad()
+    logits = model(x_in).view(n)
+    loss = F.binary_cross_entropy_with_logits(logits, labels)
+    loss.backward()
+    opt.step()
+
+with torch.no_grad():
+    pred = torch.sigmoid(model(x_in).view(n))
+
+fig, axes = plt.subplots(3, 1, figsize=(12, 7), sharex=True)
+axes[0].plot(t.numpy(), signal.numpy(), color='#3498db', linewidth=1.5)
+axes[0].set_title('Input Signal'); axes[0].set_ylabel('Value')
+
+axes[1].fill_between(t.numpy(), 0, labels.numpy(), alpha=0.3, color='#27ae60')
+axes[1].set_title('Ground Truth Labels'); axes[1].set_ylabel('Label')
+
+axes[2].plot(t.numpy(), pred.numpy(), color='#e74c3c', linewidth=1.5)
+axes[2].fill_between(t.numpy(), 0, (pred > 0.5).float().numpy(), alpha=0.2, color='#e74c3c')
+axes[2].set_title('U-Net Prediction'); axes[2].set_ylabel('Probability'); axes[2].set_xlabel('t')
+plt.tight_layout(); plt.show()
+
+print(f"Final loss: {loss.item():.4f}")
+print(f"Pixel accuracy: {((pred > 0.5).float() == labels).float().mean().item():.2%}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -384,3 +600,5 @@ plt.tight_layout(); plt.show()
 print(f"Final loss: {loss_fn(params, signal, labels):.4f}")
 print(f"Pixel accuracy: {jnp.mean((pred > 0.5) == labels):.2%}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2008%20-%20computer%20vision/03.%20object%20detection%20and%20segmentation.md)中追溯。

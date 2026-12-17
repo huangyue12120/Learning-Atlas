@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "23856e10a6274d73099e1b472295ec001feb0a7fd7863a455fcb02514f1c4fd6"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "a61f48473cc55e0c9d3c5ef29c3ef8fc3074344e4205abdf1d8c91a5a51d1b34"
   },
   "status": "reviewed",
   "questions": [
@@ -13,23 +13,23 @@
       "stage": "pre",
       "question": "为什么生产环境中只在提示词里写“返回 JSON”还不够？",
       "options": [
-        "提示词太长",
-        "提示词无法描述模式",
-        "JSON 太冗长",
-        "前沿模型大多数时候会遵守，但仍有少量格式错误输出，而这部分就足以破坏下游解析器"
+        "加入完整 JSON 模式后提示词会过长",
+        "提示词完全无法用自然语言描述嵌套模式",
+        "模型多数时候遵守要求，但格式错误的输出会破坏解析器",
+        "JSON 太冗长，大部分输出额度都浪费在键名上"
       ],
-      "correct": 3,
-      "explanation": "只靠提示词的结构化输出在前沿模型上大约有八成成功率；生产系统需要更强的保证。"
+      "correct": 2,
+      "explanation": "只靠提示词不能保证每次输出都能通过解析和模式校验。编者注：原解析的约 80% 未给出模型、数据集与配置，不作为通用成功率；即使结构合法，也仍须验证字段含义、业务约束与权限。"
     },
     {
       "id": "structured-outputs-constrained-decoding-05-2",
       "stage": "pre",
       "question": "约束解码在每个生成步骤会修改什么？",
       "options": [
-        "logit 向量：屏蔽会使目标语法失效的词元，使采样只能选择合法延续",
-        "训练损失",
-        "分词器",
-        "KV cache"
+        "修改 logits，屏蔽会违反目标语法的词元",
+        "修改训练损失，为非法语法词元添加惩罚",
+        "修改分词器词表，删除违反语法的词元",
+        "修改 KV 缓存，驱逐违反语法的条目"
       ],
       "correct": 0,
       "explanation": "logit 处理器会把非法词元的分数设为 −∞，使 softmax 无法采样它们。"
@@ -39,78 +39,78 @@
       "stage": "check",
       "question": "为什么约束解码有时比自由生成更快？",
       "options": [
-        "模型更小",
-        "它完全跳过 softmax",
-        "它跳过反向传播",
-        "强制的骨架词元（例如 `{\"name\": \"`）可以直接输出而无需采样，同时合法词元的搜索空间也更小"
+        "语法规则替代若干解码层，使模型更小",
+        "跳过反向传播，每步生成都无需梯度计算",
+        "可直接输出已确定的骨架词元，并缩小合法候选空间",
+        "每步都只有一个合法词元，因而完全不需要 softmax"
       ],
-      "correct": 3,
-      "explanation": "确定的词元可以跳过采样，缩小合法候选集合也会降低解码成本。"
+      "correct": 2,
+      "explanation": "某些实现可对确定的文本片段采用快速路径，减少采样或模型调用。编者注：只缩小合法词元集合不一定减少完整模型前向计算；语法编译与掩码也有成本，不能保证约束解码总比自由生成快。"
     },
     {
       "id": "structured-outputs-constrained-decoding-05-4",
       "stage": "check",
-      "question": "哪种模式设计可以防止模型过早做出决定？",
+      "question": "本课建议尝试哪种字段顺序，以减少先输出答案造成的过早承诺？",
       "options": [
-        "把 `answer` 字段放在最前面",
-        "把推理字段放在答案或决策字段之前，让模型先思考再做决定",
-        "使用更短的键",
+        "把 answer 字段放在最前，尽早决定答案",
+        "把推理字段放在答案字段之前",
+        "缩短键名，减少每个字段占用的词元",
         "使用 snake_case"
       ],
       "correct": 1,
-      "explanation": "字段顺序本身就是逻辑：先放推理字段，可以让模型在锁定答案前完成思考。"
+      "explanation": "先生成分析字段、后生成答案，是本课提出的一种设计策略。编者注：字段顺序并不保证推理正确，也不能据可见分析验证模型的内部过程；应以任务效果、输出成本及信息安全要求决定是否采用。"
     },
     {
       "id": "structured-outputs-constrained-decoding-05-5",
       "stage": "check",
-      "question": "Outlines 等基于 FSM 的约束解码工具有什么局限？",
+      "question": "仅以有限状态机（FSM）表示语法的约束解码方案有什么表达能力限制？",
       "options": [
-        "它们只支持枚举值",
-        "它们把用户锁定在 OpenAI 上",
-        "递归模式必须被展平；真正的递归结构需要 XGrammar 等基于 CFG 的引擎",
-        "它们不是确定性的"
+        "只支持枚举值，不允许自由文本字符串字段",
+        "只能通过专有 logit-bias 接口使用 OpenAI 模型",
+        "不能直接表示无界递归，需限制深度或采用 CFG 等方案",
+        "FSM 随机选择状态，因此不是确定性的"
       ],
       "correct": 2,
-      "explanation": "有限状态机无法表示无界递归；上下文无关文法（CFG）引擎可以处理递归结构。"
+      "explanation": "有限状态机不能表达任意深度的配对嵌套；上下文无关文法可描述这类递归。编者注：限制的是形式表示能力，不是对某个工具所有版本的断言；Outlines 等工具可接入不同后端，不能一概认定其只支持 FSM。"
     },
     {
       "id": "structured-outputs-constrained-decoding-05-6",
       "stage": "post",
       "question": "为什么说 Instructor 不会修改 logits？",
       "options": [
-        "Instructor 把模式写入提示词，并解析或重试输出；logit 屏蔽由服务端完成，或者根本不执行",
-        "它会编辑提示词",
-        "它使用梯度更新",
-        "这是 Anthropic 强制要求的"
+        "在提示词后附上语法文件供服务器读取",
+        "通过模式请求、输出解析与重试处理结构，而非在客户端直接屏蔽 logits",
+        "每次调用都用梯度更新让模型适应模式",
+        "Anthropic 拒绝一切基于模式的请求，因此只能如此"
       ],
-      "correct": 0,
-      "explanation": "Instructor 依靠供应商提供的结构化输出，以及客户端校验和重试，而不是直接屏蔽 logits。"
+      "correct": 1,
+      "explanation": "本课将 Instructor 的供应商侧结构化输出与客户端校验、重试，同直接控制 logits 的本地解码区分开。编者注：具体模式依供应商和配置而异；服务端仍可能使用约束解码，不能把客户端不修改 logits 理解为整个链路都不屏蔽词元。"
     },
     {
       "id": "structured-outputs-constrained-decoding-05-7",
       "stage": "post",
       "question": "严格规定 `date='YYYY-MM-DD'` 这样的正则表达式可能引入什么问题？",
       "options": [
-        "它会破坏 JSON 解析",
-        "它不给未知值留下出口，模型可能编造日期，而不是返回 null 或哨兵值",
-        "它要求支持 CFG",
-        "正则表达式速度慢"
+        "字符串中的连字符必须转义，否则 JSON 无法解析",
+        "未知值没有合法出口，模型可能编造一个日期",
+        "正则无法表示四位年份，必须使用 CFG",
+        "正则很慢，每个生成词元都会多耗数秒"
       ],
       "correct": 1,
-      "explanation": "过于严格的语法会迫使模型编造值；对未知情况应始终允许 null 或哨兵值。"
+      "explanation": "若日期字段必填且只允许具体日期，系统在信息缺失时没有表达未知的方式。编者注：可按业务设计允许 null、未知哨兵或拒绝路径；格式匹配不保证日历有效性或事实正确，也不意味着模型必然编造。"
     },
     {
       "id": "structured-outputs-constrained-decoding-05-8",
       "stage": "post",
       "question": "什么时候应选择 vLLM guided decoding，而不是供应商的结构化输出 API？",
       "options": [
-        "只能在字节级 BPE 下使用",
-        "始终优先供应商 API",
-        "自托管推理、能够控制模型，并希望获得无需重试的 logit 级约束保证时",
-        "只适用于很小的模式"
+        "自托管服务，希望在解码层施加约束而不只依靠重试时",
+        "总用供应商 API，因为它一定比 logit 掩码保证更强",
+        "只要分词器采用字节级 BPE",
+        "只适合小模式，因为每增加一个字段掩码成本都会增长"
       ],
-      "correct": 2,
-      "explanation": "vLLM guided decoding 适合控制模型和服务栈的自托管场景，可提供 logit 级约束；供应商 API 则会把你绑定到其技术栈。"
+      "correct": 0,
+      "explanation": "可控制服务栈时，可评估 vLLM 的结构化输出能力和相应后端。编者注：语法约束不保证业务语义正确，也不消除超长截断、拒绝或服务错误；部署时仍须校验并处理失败，接口名称与支持范围按所用版本核对。"
     }
   ]
 }

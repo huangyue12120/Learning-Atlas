@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/10-llms-from-scratch/12-inference-optimization/docs/en.md
-  revision: bf7791e140768d8223d24e616bb60cbf07fea014
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: d502aa75594c7ba543a0093160c851ea1cd5982c529edcfc0efea9d0796a1cfc
 status: reviewed
 ---

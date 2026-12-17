@@ -1,0 +1,42 @@
+{
+  "19-capstone-projects/56-iteration-scheduler": {
+    "56-iteration-scheduler-pre-1": {"options": ["否则分支运行次数不同时，队列就无法排序。", "asyncio 要求使用 UCB 分数决定下一个等待的任务。", "有多个分支在执行时，UCB 比均值计算更快。", "贪心选择不会探索；UCB 在利用与探索之间取得平衡。"]},
+    "56-iteration-scheduler-pre-2": {"options": ["正无穷，因此未尝试的分支总会先被选中。", "所有其他分支的平均奖励，因此与它们并列。", "零，因此未尝试分支会一直等到其他分支都被剪枝。", "探索常数 c，因此未尝试分支获得相同分数。"]},
+    "56-iteration-scheduler-check-3": {"options": ["它为每个假设调用 asyncio.create_task，并对执行中任务集合等待 FIRST_COMPLETED。", "它在线程池执行器中运行每次 runner 调用，并在每批后等待所有线程。", "它用 sleep 阻塞事件循环，每秒轮询一次实验。", "它用每槽一个 worker 进程的多进程模式，共享假设队列。"]},
+    "56-iteration-scheduler-check-4": {"options": ["该分支每次收到结果且均值超过论文阈值时。", "达到剪枝下限且分支已完成最少运行次数时。", "仅在运行结束时，对平均奖励最高的分支触发一次。", "该分支的均值首次达到论文阈值时，且每个分支只触发一次。"]},
+    "56-iteration-scheduler-post-5": {"options": ["不会发生任何事；UCB 分数低于其他分支后最终会自行换选。", "系统会自动降低奖励下限，直到该分支均值再次超过下限。", "该分支会被标记为已剪枝，其余假设会从队列移除。", "调度器会抛出异常，并在下一次分派前停止运行。"]},
+    "56-iteration-scheduler-post-6": {"options": ["每个实验子进程都要遵守的内存和 CPU 上限。", "所有分支合计的论文触发数和剪枝数。", "每次分派前检查的槽位数和队列深度。", "max_experiments（总运行数）和 max_seconds（墙钟时间）。"]}
+  },
+  "19-capstone-projects/57-end-to-end-research-demo": {
+    "57-end-to-end-research-demo-pre-1": {"options": ["将调度器与基线运行作比较并报告加速比。", "在每个分支上调用真实语言模型并评价其撰写的论文。", "用一个类构建新框架，取代前面所有课程。", "通过普通 Python 导入组合前面课程中的基础组件。"]},
+    "57-end-to-end-research-demo-pre-2": {"options": ["importlib 比 import 更快，因为它会跳过模块缓存。", "每课都是独立的 code/ 文件夹，并非已安装的包。", "asyncio 要求用 importlib 从其他目录加载协程模块。", "课程共享模块名称，正常导入时会冲突。"]},
+    "57-end-to-end-research-demo-check-3": {"options": ["选择实验次数最多的分支，同数时选奖励较高者。", "选择最先触发的分支，同数时按最早触发时间。", "为公平起见随机选择，随机生成器使用调度器配置中的种子。", "选择平均奖励最高的分支，同分时按分支 ID 字母序。"]},
+    "57-end-to-end-research-demo-check-4": {"options": ["ValueError，由调度器在没有可排序结果时抛出。", "返回 None，写作器随后生成没有章节的论文。", "PaperValidationError，由写作器在缺少章节时抛出。", "NoTriggerError，以类型化错误在写作器运行前中止演示。"]},
+    "57-end-to-end-research-demo-post-5": {"options": ["比较每次运行后的进程常驻内存，以发现内存泄漏。", "断言两次运行选中的分支、奖励和论文章节 ID 完全相同。", "运行两次 asyncio，分别覆盖冷启动与热启动事件循环。", "证明调度器公平，让每个分支获得相同分派次数。"]},
+    "57-end-to-end-research-demo-post-6": {"options": ["仅包含最终 LaTeX 文件及与之一起编译的 BibTeX 书目。", "只含实验次数和状态字符串，没有分支细节或论文数据。", "包含每次 critic 调用和正文生成的模型提示与补全日志。", "包含 scheduler_report、best_branch、best_reward、critic_result、paper_manifest 和 stop_reason。"]}
+  },
+  "19-capstone-projects/58-vision-encoder-patches": {
+    "58-vision-encoder-patches-pre-1": {"options": ["PyTorch 要求使用 patch，因为 Conv2d 不能接收单像素输入。", "每像素一个词元会使注意力计算随词元数呈二次增长。", "Patch 会平均相邻像素，使图像质量更平滑。", "它避免使用分词器，因为文本词表不能索引像素值。"]},
+    "58-vision-encoder-patches-pre-2": {"options": ["Conv2d 会增加非线性。", "它们输出不同，因为卷积核会覆盖相邻 patch。", "Conv2d 是对每个 patch 执行相同线性投影的高效写法。", "Flatten 后不能转为向量，因此无法接线性层。"]},
+    "58-vision-encoder-patches-check-3": {"options": ["固定正弦/余弦信号可扩展到模型未见过的网格尺寸。", "随机初始化会导致同一个已训练模型每次运行都使用不同网格位置。", "它保证训练分辨率下准确率更高，因为 sin/cos 优于学习表。", "ViT 论文禁止学习式位置编码，要求使用固定正弦表。"]},
+    "58-vision-encoder-patches-check-4": {"options": ["224", "256", "196", "197"]},
+    "58-vision-encoder-patches-check-5": {"options": ["它通过缓存展开后的 patch 加速后续前向推理。", "经 patch 展平后不做投影的往返变换应与输入相等。", "它通过将 patch 嵌入正则化为恒等映射来提升准确率。", "ONNX 导出要求检查，否则拒绝追踪 unfold。"]},
+    "58-vision-encoder-patches-post-6": {"options": ["输出不会变化，因为两种位置嵌入都向每个 patch 添加相同信息。", "每一步都会随机重采样正弦位置。", "学习式位置嵌入在固定分辨率上更灵活；正弦位置可迁移到新分辨率。", "正弦位置嵌入需要更多参数。"]}
+  },
+  "19-capstone-projects/59-vit-transformer": {
+    "59-vit-transformer-pre-1": {"options": ["Pre-LN 更快，因为每个 block 少做一次 LayerNorm。", "Post-LN 更占内存，因为它保存两份残差激活。", "Pre-LN 常有利于深层梯度传播；是否需要预热以及训练稳定性仍取决于初始化、学习率和训练设置。", "Post-LN 已被专利保护，因此开源实现改用 Pre-LN。"]},
+    "59-vit-transformer-pre-2": {"options": ["12，由 head 数决定，使每个 head 能放进小型 GPU 的共享内存。", "96，由 ResNet-50 决定。", "768，因为 12 个 head 共用完整宽度投影并在之后拆分。", "64，决定每个 head 关注的宽度，让 12 个 head 并行工作。"]},
+    "59-vit-transformer-check-3": {"options": ["不需要：编码器是双向的，每个词元都可关注其他所有词元。", "训练时使用，以阻止每个 patch 读取后续 patch。", "需要，和 GPT 解码器一样，阻止 patch 按光栅顺序读取后续 patch。", "只用于 CLS 行，防止它读取排在后面的 patch。"]},
+    "59-vit-transformer-check-4": {"options": ["经过全部 12 个 block 后，CLS 的最终隐藏状态是整幅图像的学习式摘要向量，可供头部投影为 logits 或嵌入。", "它只表示最后一个 patch；注意力会把图像摘要移动到该位置。", "它是随机噪声：CLS 不接收梯度，保持初始值。", "它是输入嵌入的副本，因为残差连接会原样传递它。"]},
+    "59-vit-transformer-check-5": {"options": ["它会将 FLOPs 减半，因为更宽的层可以减少注意力头数。", "PyTorch 要求如此。", "自原始 Transformer 起沿用的经验选择；更小可能欠拟合，更大可能过拟合。", "它消除了注意力，因为更宽的层会在词元间混合信息。"]},
+    "59-vit-transformer-post-6": {"options": ["因果掩码，隐藏较晚 patch，使较早 patch 看不到它们。", "在每个 head 中旋转查询和键向量的 RoPE。", "Register token（DINOv2）：CLS 后添加若干学习向量以捕捉全局统计量。", "Mixture-of-experts，用路由专家层替换每个前馈层。"]}
+  },
+  "19-capstone-projects/60-projection-layer-modality-align": {
+    "60-projection-layer-modality-align-pre-1": {"options": ["视觉编码器会加密图像词元。", "图像词元的序列长度太短。", "它们使用不同文件格式，因为编码器把图像词元存为磁盘上的 JPEG 块。", "图像词元处于视觉预训练学得的基底中，与解码器词向量没有对齐关系。"]},
+    "60-projection-layer-modality-align-pre-2": {"options": ["禁止使用单层投影，因为单个线性映射无法改变向量维度。", "PyTorch 要求任何映射不同嵌入维度的模块都必须有两层。", "实践表明，两层线性投影间加入一个 GELU，足以对齐 CLIP 式特征与文本。", "冻结视觉编码器权重的许可证禁止更深投影。"]},
+    "60-projection-layer-modality-align-check-3": {"options": ["本课编码器是空桩，因此没有权重可更新。", "该 8600 万参数编码器不适合用小型模拟语料重训，而 130 万参数投影层可以用于对齐。", "冻结能缩短墙钟时间，因为反向传播跳过编码器，每步时间减半。", "PyTorch 不支持训练从检查点加载的编码器权重。"]},
+    "60-projection-layer-modality-align-check-4": {"options": ["无穷大。", "1.0", "0.0", "2.0"]},
+    "60-projection-layer-modality-align-check-5": {"options": ["它节省磁盘空间，因为其余 196 个词元不必写入特征缓存。", "PyTorch 会在编码器输出处自动求和词元，因此 CLS 是其中一个加数。", "编码器之后不再用到 patch 词元，所以任意一个词元都包含整幅图像信息。", "每个样本的描述对应一个向量，因此图像侧也需要一个；CLS 是编码器内置的摘要向量。"]},
+    "60-projection-layer-modality-align-post-6": {"options": ["LLaVA 1.5：冻结视觉编码器和 LLM，只训练两层 MLP 投影。", "PaLM：不包含视觉编码器或投影层的纯文本解码语言模型。", "AlphaFold：根据氨基酸序列预测三维坐标的蛋白质结构模型。", "Stable Diffusion：根据文本提示去噪图像的潜空间扩散模型。"]}
+  }
+}

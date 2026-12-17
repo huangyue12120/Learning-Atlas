@@ -2,9 +2,9 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 15 - production software engineering/02. git and repository management.md
+  path: chapter 18 - production software engineering/02. git and repository management.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
   sha256: 5126485a2947315627d503de7600aeff04b08d744ae3185227f716c43d39289d
 status: reviewed
 ---

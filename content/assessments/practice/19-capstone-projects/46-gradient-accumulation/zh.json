@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/46-gradient-accumulation/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "72122f2879450e6e54809a2e399f639aac3c984a57c92f40b91322dd47bc1a92"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "22573b97c7f8c9ed69bb03b9acdb31d5d266ae157335ab1dc85de3bba90f91a6"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "单进程中，梯度累积表达哪项有效批量关系？",
       "options": [
-        "micro_batch/accum_steps",
-        "仅等于 world_size",
-        "micro_batch+accum_steps",
-        "micro_batch×accum_steps"
+        "effective_batch = micro_batch / accum_steps",
+        "effective_batch = world_size only",
+        "effective_batch = micro_batch + accum_steps",
+        "effective_batch = micro_batch * accum_steps"
       ],
       "correct": 3,
       "explanation": "一次优化器更新累计多个微批梯度，因此有效样本数是两者乘积。若再用数据并行且各 rank 批量相同，还需乘 world_size。"
@@ -26,12 +26,12 @@
       "stage": "pre",
       "question": "为什么每个等大微批的损失在 backward 前除以 accum_steps？",
       "options": [
-        "只为了让绘制出来的损失曲线更平滑",
-        "为了阻止训练中任何可能出现的 NaN",
-        "仅为混合精度的 loss scaling 服务",
-        "梯度默认累加，除 N 恢复平均梯度尺度"
+        "它通过缩小每个微批的贡献来稳定 BatchNorm 运行统计。",
+        "等大微批的均值梯度会累加；除以 N 才对应整批均值，不除则梯度总和为 N 倍。",
+        "这只在混合精度下需要，因为 GradScaler 会乘每个梯度。",
+        "它能防止大批量的 softmax 内损失溢出 float16 范围。"
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": "在等大微批且每批损失取均值时，平均微批梯度等价于完整批次均值。最后不足一个窗口或微批大小不同时应按实际样本数加权。"
     },
     {
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "累积循环内什么时候执行 optimizer.step？",
       "options": [
-        "整个训练过程中不执行 step",
-        "每个累积窗口固定执行两次",
-        "每处理完一个微批立即执行",
-        "窗口最后一个微批反向完成后"
+        "循环中不执行；每个 epoch 结束时执行一次。",
+        "每个窗口执行两次：中点一次，末尾一次。",
+        "每个微批后执行，并将学习率除以 N。",
+        "仅在累积窗口的最后一个微批后执行。"
       ],
       "correct": 3,
       "explanation": "窗口内各微批在同一组参数上计算梯度，末尾只更新一次。若中途更新，后续梯度基于不同参数，就不再等价。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "真实 DDP 运行时，no_sync 应包住什么？",
       "options": [
-        "包住全部数据加载，不包模型计算",
+        "包住数据加载器，使每个 rank 无需等待其他 rank 即可读取分片。",
         "包住非末尾微批的前向与反向",
-        "只包住 optimizer.step 的参数更新",
-        "只包非末尾前向，反向仍逐次同步"
+        "包住优化器步骤，使所有 rank 完成后才广播参数更新。",
+        "包住前向过程，避免每个微批都跨设备汇集激活。"
       ],
       "correct": 1,
       "explanation": "no_sync 跳过非末尾微批的梯度通信；其上下文应覆盖对应前向和反向。这样每个有效批次只在最后同步一次。"
@@ -65,12 +65,12 @@
       "stage": "check",
       "question": "main.py 的 equivalence_check 验证什么？",
       "options": [
-        "多轮训练的损失必然收敛到同一最小值",
-        "累积后的所有参数梯度都会变为零",
-        "相同样本下，梯度与更新参数在容差内一致",
-        "任何累积步数都保持完全恒定的吞吐量"
+        "分块损失曲线比相同步数的单次全批运行收敛更快。",
+        "一次全批 backward 与将损失除以 N 的分块 backward 得到相同梯度和更新后参数。",
+        "每个累积窗口开始时运行 zero_grad 后，所有梯度缓冲区都恰为零。",
+        "随着 accum_steps 增加，每秒样本吞吐量仍保持在小容差内恒定。"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "测试比较最大绝对差，并使用本课 1e-4 容差。等价依赖相同初始参数、样本和合适的模型设置，不能忽略随机层等差异。"
     },
     {
@@ -78,12 +78,12 @@
       "stage": "post",
       "question": "累积步数增加时，吞吐与每次优化器更新耗时通常怎样变化？",
       "options": [
-        "模型每次前向更快，样本吞吐一直线性增加",
-        "样本吞吐和每次更新耗时都严格线性增加",
-        "吞吐趋近硬件上限，每次更新耗时随累积量增加",
-        "有效批量一增加，样本吞吐就必然下降"
+        "每秒样本数在接近硬件上限时趋于饱和，而每次优化器步骤的墙钟时间随 accum_steps 增长。",
+        "每秒样本数和每次优化器步骤耗时都会随 accum_steps 同时线性增长。",
+        "每次优化器步骤处理的样本更少，因此 accum 越大，每秒样本数越高。",
+        "有效批量越大，每个微批都会重复前向计算，因此每秒样本数会急剧下降。"
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "累积主要扩大每次更新的样本数，不直接提升单次微批计算速度。测量应区分样本每秒和优化器步每秒。"
     }
   ]

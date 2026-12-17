@@ -3,15 +3,75 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/03-deep-learning-core/04-activation-functions/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "38668d3321c585be793b23e6007ecdc5a0fa6e353238d0b60559fdccffea77bb"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "0b1b15e2d03cb69741b82bf48341a3ce967ade9fe5645732cb8ef7ce7dd1272e"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"activation-functions-03-1","stage":"pre","question":"为什么不能只用线性层（不使用激活函数）构建有用的深层网络？","options":["堆叠线性层最终等价于一个线性变换，深度不会带来额外能力","线性层太慢","线性层不能处理 batch 数据","线性层没有偏置"],"correct":0,"explanation":"y = W2(W1*x + b1) + b2 可以化简为 y = Ax + c。无论堆叠多少个线性层，结果都等价于一层线性变换；激活函数打破了这种可合并性。"},
-    {"id":"activation-functions-03-2","stage":"pre","question":"ReLU 激活函数的输出范围是什么？","options":["(-∞, ∞)","[0, ∞)","(0, 1)","(-1, 1)"],"correct":1,"explanation":"ReLU(x)=max(0,x)。负输入都输出 0，正输入原样通过，因此输出范围是 [0,∞)。"},
-    {"id":"activation-functions-03-3","stage":"post","question":"ReLU 网络中的“死神经元”问题是什么？","options":["偏置为零的神经元","计算速度过慢的神经元","输入永久为负、始终输出零且梯度也始终为零的神经元","产生 NaN 值的神经元"],"correct":2,"explanation":"如果 ReLU 神经元的加权输入由于初始化不当或负偏置而始终为负，它就会输出 0、梯度为 0。没有梯度就没有更新，神经元无法恢复。"},
-    {"id":"activation-functions-03-4","stage":"post","question":"现代 Transformer（如 GPT 和 BERT）的隐藏层默认使用哪种激活函数？","options":["Sigmoid","Tanh","GELU","ReLU"],"correct":2,"explanation":"GELU（Gaussian Error Linear Unit，高斯误差线性单元）是 Transformer 的默认激活函数。它提供平滑梯度、避免死神经元，并在语言模型中表现出优于 ReLU 的效果。"},
-    {"id":"activation-functions-03-5","stage":"post","question":"为什么 softmax 只用于输出层，而不用于隐藏层？","options":["它只适用于两个类别","它会导致梯度爆炸","它把向量转换为总和为 1 的概率分布，这适合分类输出，却不适合中间表示","它在隐藏层太慢"],"correct":2,"explanation":"softmax 把所有值归一化到 (0,1) 并使总和为 1，从而形成概率分布。隐藏层需要保留并变换信息，而不是把信息压缩成概率。"}
+    {
+      "id": "activation-functions-03-1",
+      "stage": "pre",
+      "question": "为什么不能只用线性层（不使用激活函数）构建有用的深层网络？",
+      "options": [
+        "堆叠线性层仍等价于一个线性变换，深度不会增加表达能力",
+        "每次矩阵乘法的成本随深度呈立方增长，因此线性层太慢",
+        "线性层每次只接受一个样本，因此无法处理批量数据",
+        "线性层没有偏置，因此无法表示数据中的偏移"
+      ],
+      "correct": 0,
+      "explanation": "y = W2(W1*x + b1) + b2 可以化简为 y = Ax + c。无论堆叠多少个线性层，结果都等价于一层线性变换；激活函数打破了这种可合并性。"
+    },
+    {
+      "id": "activation-functions-03-2",
+      "stage": "pre",
+      "question": "ReLU 激活函数的输出范围是什么？",
+      "options": [
+        "(-∞, ∞)",
+        "[0, ∞)",
+        "(0, 1)",
+        "(-1, 1)"
+      ],
+      "correct": 1,
+      "explanation": "ReLU(x)=max(0,x)。负输入都输出 0，正输入原样通过，因此输出范围是 [0,∞)。"
+    },
+    {
+      "id": "activation-functions-03-3",
+      "stage": "post",
+      "question": "ReLU 网络中的“死神经元”问题是什么？",
+      "options": [
+        "偏置为零、训练时无法移动激活阈值的神经元",
+        "计算过慢、拖停整层前向传播的神经元",
+        "加权输入持续为负，因此输出及局部梯度始终为零的神经元",
+        "因前一层输出溢出而产生 NaN 的神经元"
+      ],
+      "correct": 2,
+      "explanation": "当 ReLU 的加权输入始终为负时，输出及相对该输入的局部导数均为零，相关参数得不到这条路径的梯度更新。编者注：这是对当前样本和训练状态的描述；其他样本、上游参数变化或非梯度更新仍可能改变输入，不能无条件断言它永远无法恢复。"
+    },
+    {
+      "id": "activation-functions-03-4",
+      "stage": "post",
+      "question": "本课举例的经典 GPT-2 与 BERT，其前馈隐藏层采用哪种激活函数？",
+      "options": [
+        "Sigmoid",
+        "Tanh",
+        "GELU",
+        "ReLU"
+      ],
+      "correct": 2,
+      "explanation": "本题选择 GELU（Gaussian Error Linear Unit，高斯误差线性单元），对应课程中的 GPT-2 与 BERT 等经典模型。编者注：源题泛称现代 Transformer 的默认激活过于宽泛；采用 SwiGLU 等门控激活的模型也很常见，不能把 GELU 视为所有现代 Transformer 的统一默认值。"
+    },
+    {
+      "id": "activation-functions-03-5",
+      "stage": "post",
+      "question": "在本课普通前馈分类网络中，为什么通常把 softmax 用于类别输出，而不作为每个隐藏层的默认激活？",
+      "options": [
+        "它只能处理两个类别，而隐藏层通常超过两个单元",
+        "隐藏层宽度超过几百个单元时，它就会造成梯度爆炸",
+        "它生成总和为 1 的概率，适合类别输出，却不是普通隐藏表示的默认要求",
+        "它需要遍历整个 batch 维度，因此放在隐藏层太慢"
+      ],
+      "correct": 2,
+      "explanation": "softmax 将有限 logits 归一化为总和为 1 的概率分布，适合本课分类输出；普通前馈隐藏层通常不需要这种约束。编者注：源题的“隐藏层永不使用 softmax”并不成立，注意力权重及门控机制可在网络内部使用 softmax，本题已限定普通前馈分类网络。"
+    }
   ]
 }

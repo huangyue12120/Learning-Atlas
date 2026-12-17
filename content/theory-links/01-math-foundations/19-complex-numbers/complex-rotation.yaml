@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/01-math-foundations/19-complex-numbers/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 4a8ab5a6d4885e98555979cdd01d5de3701eecf7018678dd835f45a5aeba430b
   anchor:
     heading: Connection to 2D rotations
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 02 - matrices/04. linear transformations.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 2a7dd04f8268d8e3a8be7a7151676d434a4e8cd0ce47ced61755f96260da61c5
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: c735264a953328b5c29a68457b9248ced90fb2de4a296aa2adc9c4a0ac85f3c8
   anchor:
     heading: Linear Transformations
     slug: linear-transformations

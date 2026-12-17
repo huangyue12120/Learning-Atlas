@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/49-lm-eval-harness/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "5d3e1342fb0e52edd35e35b5409e24175d5cc1c6ba5da21206b0f9d38b473ca9"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "b600ac51c049ccce11e430143355d92e7e4c95bab9960849fc0195fb0806f4fd"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "本课 JSONL 任务样本的四个必需字段是什么？",
       "options": [
-        "id、prompt、targets、metric",
-        "name、score、payload、vendor",
-        "weights、bias、layers、heads",
-        "input、output、train、validation"
+        "id、prompt、targets、metric，以及可选的度量辅助数据 extras 字典。",
+        "model、temperature、seed、max_tokens，以及可选的采样 config 字典。",
+        "name、score、payload、vendor，以及可选的逐次调用计时 latency 字典。",
+        "input、output、label、grader，以及可选的标注员备注 notes 字典。"
       ],
       "correct": 0,
       "explanation": "任务记录把输入、参考集合和度量方式绑定，extras 可携带代码测试的 io_pairs。辅助数据不需要塞进模型提示词。"
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "为什么度量接口是 `(prediction, targets, extras) -> float`？",
       "options": [
-        "将所有指标都限制为整数，只能返回 0 或 1",
-        "让指标直接读取模型权重，而非使用预测文本",
+        "它需要模型对象，以便每个度量在预测含糊时重新查询模型。",
+        "它与 sklearn scorer 签名相同。",
         "统一支持多参考及辅助测试数据，返回 [0,1] 分数",
-        "没有接口理由，只是任意选择三个参数名称"
+        "它返回匹配词元的整数计数。"
       ],
       "correct": 2,
       "explanation": "targets 支持多个参考，extras 提供任务专用数据，浮点分数统一方向后便于聚合。接口无需知道模型内部结构。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "本课 code_exec 如何拦截示例中的 import 恶意预测？",
       "options": [
-        "启动独立容器，以操作系统沙箱隔离所有预测",
+        "每条预测都在禁网的新沙箱容器中运行，运行后销毁。",
         "删去导入器，使该 import 示例执行失败",
-        "不做任何限制，直接沿用完整的全局命名空间",
-        "拒绝任何含 def 的代码，不允许定义函数"
+        "它不设防，因为评测框架信任预测，并依靠墙钟超时阻止滥用。",
+        "它通过扫描源码，预先拒绝包含 def、import 或 exec 的预测。"
       ],
       "correct": 1,
       "explanation": "删除 __import__ 会拦住本课 import os 测试，但收缩 builtins 不是可靠的任意 Python 安全沙箱。运行不可信预测仍需进程、资源及系统隔离。"
@@ -53,9 +53,9 @@
       "question": "模型适配器抽象提供什么？",
       "options": [
         "封装厂商代码，保持任务、指标和报告契约",
-        "满足 Torch 对所有推理模型的强制接口要求",
-        "仅是无行为的包装，对替换模型没有作用",
-        "让任何模型都比直接调用时运行得更快"
+        "torch.nn 要求使用它，以便适配器在评分时能在 CPU 和 GPU 间移动。",
+        "它不影响运行时行为，只是重命名厂商字段以便排行榜显示模型名。",
+        "它通过跨任务缓存重复提示并共享 key cache 来加速模型。"
       ],
       "correct": 0,
       "explanation": "本课 ToyAdapter 与未来 HTTP 适配器共用 generate(prompts) 接口。统一边界允许替换模型，而不重写评分逻辑。"
@@ -65,12 +65,12 @@
       "stage": "check",
       "question": "排行榜 JSON 为什么携带 leaderboard.v1 等 schema 字符串？",
       "options": [
-        "显式标明格式版本，避免下游静默误解析",
-        "选择压缩文件的算法，减小排行榜大小",
-        "只用于提高按模型名称检索的数据库速度",
-        "每次随机生成，避免排行榜文件名称冲突"
+        "让搜索引擎索引排行榜页面，并按版本字符串排序。",
+        "它告诉加载器读取时根据版本后缀选择压缩编解码器。",
+        "它是每次运行生成的随机令牌，避免两个排行榜文件互相覆盖。",
+        "格式变化时递增版本，下游仪表盘据此分派处理，避免静默破坏。"
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "版本字段让仪表盘识别数据格式演变，避免字段含义变化而静默误读。它与训练检查点中的格式版本用途相似。"
     },
     {
@@ -78,12 +78,12 @@
       "stage": "post",
       "question": "overall_score 如何计算，比较两个运行时还应检查什么？",
       "options": [
-        "从全部预测中随机抽样，按样本结果评分",
-        "只把各任务正确数量相加，不做归一化",
-        "等权平均任务分数，再核查变化任务的预测",
-        "只取任务分数中的最高值，忽略其他任务"
+        "各任务 [0,1] 分数的平均值；还应比较分数变化任务的逐样本预测，因为汇总分数可能掩盖回归。",
+        "各任务正确数之和；比较时还应确认两次运行的任务规模相同。",
+        "任务最高分；比较时还应检查最高分来自哪个任务，因为其他任务不计入。",
+        "每个任务随机抽取 100 个样本；比较时还应确认两次运行的样本种子相同。"
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "任务平均给予每个任务相同权重，不一定等于全部样本等权。保存 include-per-example 证据可揭示汇总分数掩盖的局部回归。"
     }
   ]

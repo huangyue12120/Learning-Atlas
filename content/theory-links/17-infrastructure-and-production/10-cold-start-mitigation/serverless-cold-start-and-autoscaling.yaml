@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/10-cold-start-mitigation/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 34f063553b81495398de8768b8e36ed7e63b182152302b4995adbb690849c46c
   anchor:
     heading: The warm-pool math
@@ -21,9 +21,9 @@ card:
   check_question: "在交互式 TTFT SLA 下，为什么保留一个预热 GPU 副本可能比缩容到零更合理？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 18 - ML systems design/02. cloud computing.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: f1e6241f57575f368dac8f1ccd2c0ee93b6eb98e0f3d947cf36025d4473a9f5a
+  path: chapter 21 - ML systems design/02. cloud computing.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: f269a29eb8f528a6fa910db0836a933091e4be8c30ce2e5ba3345ce1a7a34cd8
   anchor:
     heading: Serverless
     slug: serverless

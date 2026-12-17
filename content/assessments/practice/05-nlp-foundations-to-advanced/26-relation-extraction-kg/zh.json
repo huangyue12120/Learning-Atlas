@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/05-nlp-foundations-to-advanced/26-relation-extraction-kg/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "57a89a51e040992cb0a7c2e1610dd67148d13f0385bf53b0014698e5181aa1c4"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "ceb0b3f8e021d6e5713af8ba0547bdb9ede331abdfef45e6224e3f2e1a4ee5b2"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "知识图谱的原子单位是什么？",
       "options": [
-        "一个词元",
-        "一个 POS 标签",
-        "一个（主语、关系、宾语）三元组",
-        "一个句子"
+        "词元与类型标签对",
+        "附在各词元上的词性标签",
+        "（主体、关系、客体）三元组",
+        "带情感标签的句子"
       ],
       "correct": 2,
       "explanation": "知识图谱以（主语、关系、宾语）三元组存储信息；多个三元组聚合后形成图。"
@@ -24,77 +24,77 @@
     {
       "id": "relation-extraction-kg-05-2",
       "stage": "pre",
-      "question": "在 2026 年的关系抽取中，AEVS 代表什么？",
+      "question": "本课称为 AEVS 的四步流程指什么？",
       "options": [
-        "Aggregated Entity-Value Schema（聚合实体-值模式）",
-        "Async Entity Validation Service（异步实体校验服务）",
-        "Auto-Encoder Vector Search（自编码器向量搜索）",
-        "Anchor-Extraction-Verification-Supplement（锚定—抽取—验证—补充）：定位证据片段、抽取三元组、对照来源验证，再补充覆盖范围"
+        "Aggregated Entity-Value Schema：存放三元组的表格布局",
+        "Async Entity Validation Service：检查三元组的异步队列",
+        "Auto-Encoder Vector Search：查找三元组的检索步骤",
+        "Anchor–Extraction–Verification–Supplement：锚定、抽取、验证、补充"
       ],
       "correct": 3,
-      "explanation": "AEVS 是 2026 年用于让关系抽取有据可依、缓解幻觉的框架。"
+      "explanation": "本课用 AEVS 概括先定位证据、抽取关系、对照来源验证，再补充覆盖的流程。编者注：原题没有提供足以确认其为 2026 年统一框架的来源，候选只将其作为本课命名，不宣称行业共识或消除幻觉的保证。"
     },
     {
       "id": "relation-extraction-kg-05-3",
       "stage": "check",
       "question": "为什么每个三元组都必须携带来源信息（文档 ID + 片段）？",
       "options": [
-        "SPARQL 强制要求来源信息",
-        "这样能加快抽取",
-        "来源信息会改变本体",
-        "来源信息让你可以审计三元组，并拒绝其证据片段与原文不匹配的幻觉"
+        "为每个来源增加属性，从而改变本体",
+        "便于审计三元组，并拒绝与原文不匹配的证据片段",
+        "让模型跳过重读文档，从而加速抽取",
+        "SPARQL 强制要求来源信息，否则不能查询三元组"
       ],
-      "correct": 3,
-      "explanation": "来源信息支持审计，也是 AEVS 风格幻觉检测的核心。"
+      "correct": 1,
+      "explanation": "文档标识和可定位片段便于核查抽取主张是否受到来源支持。编者注：片段确实存在只是必要检查之一，不证明它在语义上支持三元组，也不证明来源事实真实；应同时核对否定、时间和指代。"
     },
     {
       "id": "relation-extraction-kg-05-4",
       "stage": "check",
       "question": "关系的 canonicalization（规范化）做什么？",
       "options": [
-        "增加嵌入",
-        "删除三元组",
-        "把表面动词短语（如“出生于”“是……的当地人”）映射到固定属性 ID，使图可以被查询",
-        "翻译文档"
+        "为各关系短语添加嵌入，以便比较三元组",
+        "删除关系短语在语料中只出现一次的三元组",
+        "把 was born in 等表面短语映射到统一属性 ID",
+        "关系抽取前先把文档译成英语"
       ],
       "correct": 2,
-      "explanation": "规范化会把不同的改写归并到规范的知识图谱属性 ID。"
+      "explanation": "规范化将含义相同的关系表述映射到统一关系标识，便于查询。编者注：须保留语义差别，不能把出生地、籍贯、居住地等相关但不等价的关系无条件合并。"
     },
     {
       "id": "relation-extraction-kg-05-5",
       "stage": "check",
-      "question": "为什么关系抽取通常需要先做共指消解？",
+      "question": "抽取包含代词的跨句关系时，为什么可能需要共指信息？",
       "options": [
-        "必须先把“他创办了 Apple”中的代词解析为命名实体，再抽取三元组",
-        "共指消解会统一大小写",
-        "共指消解会提供位置",
-        "共指消解会增加嵌入"
+        "为每个三元组提供原文字符位置",
+        "给各提及添加嵌入，以便快速评分关系",
+        "统一大小写，使跨句实体名称匹配",
+        "需要识别 he founded Apple 中的 he 指向哪个实体"
       ],
-      "correct": 0,
-      "explanation": "没有共指消解时，关系抽取会把关系挂在代词上，而不是挂在它所指的命名实体上。"
+      "correct": 3,
+      "explanation": "识别代词的指向，可把关系连接到相应实体，而不只保留代词表面形式。编者注：这不意味着所有关系抽取都必须先运行独立共指模块；联合模型或单句显式实体场景可采用其他流程，共指错误也会传播。"
     },
     {
       "id": "relation-extraction-kg-05-6",
       "stage": "post",
       "question": "哪种选择用开放式信息抽取的召回率换取知识图谱的可查询性？",
       "options": [
-        "随机抽取三元组",
-        "只使用嵌入的图",
-        "先把开放式信息抽取的关系映射到封闭本体（例如 Wikidata 属性），再合并到知识图谱中",
-        "跳过 NER"
+        "合并入图前随机采样三元组",
+        "只用向量存储关系的嵌入图",
+        "合并前把开放抽取的关系映射到封闭本体",
+        "跳过 NER，直接从原始句子抽取关系"
       ],
       "correct": 2,
-      "explanation": "封闭本体让知识图谱具有稳定的查询接口；后续使用时，规范化步骤带来的收益足以抵消其成本。"
+      "explanation": "封闭本体可提供稳定的关系接口，但可能丢弃无法映射的关系或细节。编者注：开放式关系也能被查询，并非不可查询；规范化是否值得取决于应用需求，不能预先保证下游收益足以抵消成本。"
     },
     {
       "id": "relation-extraction-kg-05-7",
       "stage": "post",
       "question": "为什么许多生产知识图谱使用时间限定信息（开始/结束时间）？",
       "options": [
-        "RDF 强制要求",
-        "为了删除 NIL 实体",
-        "让 SPARQL 更快",
-        "许多关系都有时间范围（雇主、配偶、职务等）；时间限定可以避免把会过时的事实说成“永远成立”"
+        "RDF 拒绝没有时间区间的三元组，因此必须设置",
+        "删除带结束日期的三元组，以去除 NIL 实体",
+        "时间范围给每个三元组提供直接索引，使 SPARQL 必然更快",
+        "许多关系会随时间变化，时间限定可避免将过时主张当作永久事实"
       ],
       "correct": 3,
       "explanation": "有时间范围的关系需要限定信息（如 Wikidata 的 P580/P582），否则事实会悄悄过时。"
@@ -104,13 +104,13 @@
       "stage": "post",
       "question": "REBEL 是什么？",
       "options": [
-        "一种分词器",
-        "一个共指消解模型",
-        "一个 seq2seq 关系抽取器，输出已经使用 Wikidata 属性 ID 表示的三元组",
-        "一个向量数据库"
+        "将文本切成带关系标签片段的分词器",
+        "把代词链接到相关实体提及的共指模型",
+        "以序列到序列方式输出关系三元组的抽取模型",
+        "用稠密嵌入存储三元组的向量数据库"
       ],
       "correct": 2,
-      "explanation": "REBEL（Babelscape）是一个 seq2seq 关系抽取模型，在远程监督的 Wikidata 三元组上训练。"
+      "explanation": "REBEL 是基于序列到序列生成的关系抽取模型，训练数据与 Wikidata 远程监督有关。编者注：原题称默认输出已使用 Wikidata 属性 ID，表述不准确；常见输出使用线性化的实体和关系文本标签，若下游需要 P 编号，仍须另作映射与校验。"
     }
   ]
 }

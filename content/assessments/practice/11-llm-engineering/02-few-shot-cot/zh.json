@@ -3,15 +3,75 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/11-llm-engineering/02-few-shot-cot/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "385e992584b24e52bf0651455ab6d0bdb394490474ed5593b11227db62fdefff"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "e66cc1db25c5122e8aaae1575995715d9ee85cfe28c948d4a3d6823570dac691"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"few-shot-cot-11-1","stage":"pre","question":"zero-shot prompting 与 few-shot prompting 的关键区别是什么？","options":["zero-shot 只有指令；few-shot 会在实际问题前提供输入—输出示例","zero-shot 不使用 system prompt","few-shot 使用不同的模型","zero-shot 更快"],"correct":0,"explanation":"few-shot prompting 提供展示预期模式的完整示例，类似于先示范如何填写表格，再请对方填写自己的表格。"},
-    {"id":"few-shot-cot-11-2","stage":"pre","question":"Chain of Thought（思维链）prompting 做什么？","options":["要求模型在给出最终答案前展示中间推理步骤，从而提高多步问题的准确率","让模型生成更长的回答","把多次 API 调用串起来","把多个模型按顺序连接"],"correct":0,"explanation":"CoT prompt（例如“让我们一步一步思考”）为模型提供了逐步解决问题的“草稿纸”。在多步数学问题上，它通常能提高准确率。"},
-    {"id":"few-shot-cot-11-3","stage":"post","question":"Tree-of-Thought 与 Chain-of-Thought 有什么区别？","options":["它并行探索多条推理路径，并评估哪条路径最可能得到最佳答案","它使用树数据结构存储内容","它使用不同的模型","它只是更长的思维链"],"correct":0,"explanation":"CoT 只沿一条推理路径前进；Tree-of-Thought 会生成多个候选路径、评估它们（也可以由 LLM 评估），再选出最好的一条，适合第一条路径可能出错的问题。"},
-    {"id":"few-shot-cot-11-4","stage":"post","question":"选择 few-shot 示例时，最重要的因素是什么？","options":["选择最短的示例","选择覆盖不同情况、展示准确格式和目标推理模式的多样示例","尽可能使用更多示例","使用测试集中的示例"],"correct":1,"explanation":"示例质量比数量更重要。3–5 个多样、格式清晰并覆盖边界情况的示例，通常比 20 个重复示例更能教会模型目标模式，也更节省上下文。"},
-    {"id":"few-shot-cot-11-5","stage":"post","question":"模型拥有相同知识时，为什么 CoT prompting 仍能提高准确率？","options":["它使用了更多计算","它激活了隐藏的模型能力","它改变了模型权重","生成中间 token 会让最终答案拥有更大的有效上下文，模型可以根据自己之前的推理继续作答"],"correct":3,"explanation":"没有 CoT 时，模型需要直接跳到答案；使用 CoT 时，每个中间步骤都成为后续 token 的条件。模型通过逐步生成推理，逐渐构建最终答案。"}
+    {
+      "id": "few-shot-cot-11-1",
+      "stage": "pre",
+      "question": "zero-shot prompting 与 few-shot prompting 的关键区别是什么？",
+      "options": [
+        "零样本只给任务指令；少样本在实际问题前增加完整示例",
+        "零样本不使用 system 提示，而少样本必须用它保存示例",
+        "少样本使用在所给示例上微调过的另一个模型",
+        "零样本运行更小的蒸馏模型，所以速度更快"
+      ],
+      "correct": 0,
+      "explanation": "少样本提示通过上下文中的输入—输出示范展示目标模式，不要求为了这些示例更新模型权重。编者注：这里的零样本是没有任务示范，不表示不能提供背景或 system 指令；上下文长度和模型相同与否也不是二者的定义。"
+    },
+    {
+      "id": "few-shot-cot-11-2",
+      "stage": "pre",
+      "question": "Chain of Thought（思维链）prompting 做什么？",
+      "options": [
+        "让模型在答案前生成中间推理步骤，以辅助多步问题",
+        "提高每次调用的最大输出词元数，从而生成更长回答",
+        "串联多次 API 调用，把上一响应送入下一提示",
+        "串联多个模型，让后一个改进前一个的输出"
+      ],
+      "correct": 0,
+      "explanation": "思维链提示鼓励生成中间步骤，让后续生成利用这些步骤，可能帮助多步任务。编者注：上游给出的 GPT-4o 在 GSM8K 上从 78% 到 91% 未附可复核设置，不沿用为保证收益；效果取决于模型和任务，公开步骤也不保证忠实反映内部计算或全部正确。"
+    },
+    {
+      "id": "few-shot-cot-11-3",
+      "stage": "post",
+      "question": "Tree-of-Thought 与 Chain-of-Thought 有什么区别？",
+      "options": [
+        "探索多个推理路径，并评估哪些路径更可能导向好答案",
+        "用树结构保存每次调用的提示与输出",
+        "使用在决策树而非文本上训练的另一个模型",
+        "只是最终答案前步骤更多的长思维链"
+      ],
+      "correct": 0,
+      "explanation": "Tree-of-Thought 将中间思路作为搜索节点，生成、评价并选择或回溯候选路径。编者注：它不要求所有路径并行运行，也不保证找到全局最优答案；评价器错误与搜索预算都会影响结果，不能简单等同于多生成几段文本。"
+    },
+    {
+      "id": "few-shot-cot-11-4",
+      "stage": "post",
+      "question": "选择 few-shot 示例时，最重要的因素是什么？",
+      "options": [
+        "使用最短示例，以给上下文留下最多空间",
+        "选择覆盖不同情况且准确展示目标格式的多样示例",
+        "尽可能增加示例，直到填满上下文窗口",
+        "直接使用测试集中的示例，让模型看到同类输入"
+      ],
+      "correct": 1,
+      "explanation": "示例的正确性、相关性、多样性和格式一致性都比单纯堆数量重要。编者注：上游用 3–5 个优质示例对比 20 个重复示例作直观说明，并非通用最优数量；评估集不能作为提示示例泄漏给模型，应另外准备示范并实测选择效果。"
+    },
+    {
+      "id": "few-shot-cot-11-5",
+      "stage": "post",
+      "question": "即使模型权重不变，生成中间步骤为什么仍可能帮助多步问题？",
+      "options": [
+        "每个词元使用更多计算，使每次前向传播整体更准确",
+        "开启模型平时关闭、只有被要求推理才激活的隐藏能力",
+        "在当前会话期间临时改变模型权重",
+        "中间词元扩展后续上下文，使最终答案可依据先前生成的推理"
+      ],
+      "correct": 3,
+      "explanation": "自回归模型的后续词元依赖已生成的中间步骤，因此可分阶段构建答案，生成更多步骤也会增加总计算。编者注：这不表示每次前向传播必然更准确，也不表示直接回答只能用一个词元；错误步骤可能传播，收益不是必然的。"
+    }
   ]
 }

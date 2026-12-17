@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,6 +25,7 @@ FRONT_MATTER = re.compile(r"\A---\r?\n.*?\r?\n---\r?\n", re.DOTALL)
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 SOURCE_REPOSITORY = re.compile(r"^\s*repository:\s*(\S+)\s*$", re.MULTILINE)
 SOURCE_PATH = re.compile(r"^\s*path:\s*(.+?)\s*$", re.MULTILINE)
+SOURCE_REVISION = re.compile(r"^\s*revision:\s*(\S+)\s*$", re.MULTILINE)
 FENCE = re.compile(r"^```([^\n]*)\n(.*?)^```\s*$", re.MULTILINE | re.DOTALL)
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
@@ -199,7 +201,7 @@ def differences(source: Structure, translation: Structure, translation_markdown:
     return errors
 
 
-def source_for(translation: Path) -> Path:
+def source_for(translation: Path) -> tuple[Path, str | None]:
     front_matter = translation.read_text(encoding="utf-8")
     repository_match = SOURCE_REPOSITORY.search(front_matter)
     path_match = SOURCE_PATH.search(front_matter)
@@ -210,7 +212,37 @@ def source_for(translation: Path) -> Path:
     repository = UPSTREAM_REPOSITORIES.get(repository_match.group(1))
     if not repository:
         raise ValueError(f"unknown source.repository: {repository_match.group(1)}")
-    return repository / path_match.group(1)
+    revision_match = SOURCE_REVISION.search(front_matter)
+    return repository / path_match.group(1), revision_match.group(1) if revision_match else None
+
+
+def source_text(source: Path, revision: str | None) -> str:
+    if revision:
+        repository = next((root for root in UPSTREAM_REPOSITORIES.values() if source.is_relative_to(root)), None)
+        if repository is not None:
+            relative = source.relative_to(repository).as_posix()
+            try:
+                return subprocess.check_output(
+                    ["git", "--no-lazy-fetch", "-C", str(repository), "show", f"{revision}:{relative}"],
+                    stderr=subprocess.PIPE,
+                ).decode("utf-8")
+            except subprocess.CalledProcessError as error:
+                raise ValueError(f"source file does not exist at {revision}: {source}") from error
+    if not source.is_file():
+        raise ValueError(f"source file does not exist: {source}")
+    return source.read_text(encoding="utf-8")
+
+
+def projected_u3_source(source: Path, revision: str | None, document: str) -> str:
+    if revision != "106eb29316ccc119d56becef3eba1d23dd107cae":
+        return document
+    theory_repository = UPSTREAM_REPOSITORIES["maths-cs-ai-compendium"]
+    if not source.is_relative_to(theory_repository):
+        return document
+    sys.path.insert(0, str(ROOT / "review" / "issue-40-u3"))
+    import prepare
+
+    return prepare.project_tabs(document)
 
 
 def main() -> int:
@@ -222,14 +254,38 @@ def main() -> int:
     for translation in translations:
         display_path = translation.relative_to(ROOT) if translation.is_relative_to(ROOT) else translation
         try:
-            source = source_for(translation)
-            if not source.is_file():
-                raise ValueError(f"source file does not exist: {source}")
+            source, revision = source_for(translation)
+            translation_text = translation.read_text(encoding="utf-8")
+            source_document = source_text(source, revision)
+            source_document = projected_u3_source(source, revision, source_document)
+            structural_translation = translation_text
+            if revision == "106eb29316ccc119d56becef3eba1d23dd107cae" and source.is_relative_to(
+                UPSTREAM_REPOSITORIES["maths-cs-ai-compendium"]
+            ):
+                structural_translation = OMITTED_NON_PYTHON.sub(
+                    lambda match: f"```{match[1]}\n```" if match[1] != "python" else match[0],
+                    translation_text,
+                )
             errors = differences(
-                structure(source.read_text(encoding="utf-8")),
-                structure(translation.read_text(encoding="utf-8")),
-                translation.read_text(encoding="utf-8"),
+                structure(source_document),
+                structure(structural_translation),
+                structural_translation,
             )
+            if revision == "106eb29316ccc119d56becef3eba1d23dd107cae" and source.is_relative_to(
+                UPSTREAM_REPOSITORIES["maths-cs-ai-compendium"]
+            ):
+                source_python = [
+                    content for language, content in FENCE.findall(source_document)
+                    if language.strip() == "python"
+                ]
+                translation_python = [
+                    content for language, content in FENCE.findall(translation_text)
+                    if language.strip() == "python"
+                ]
+                if [example.rstrip() for example in source_python] != [
+                    example.rstrip() for example in translation_python
+                ]:
+                    errors.append("Python examples differ from frozen U3 target or are reordered")
         except (OSError, ValueError) as error:
             errors = [str(error)]
         if errors:

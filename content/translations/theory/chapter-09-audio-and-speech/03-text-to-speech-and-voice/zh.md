@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/03. text to speech and voice.md
+  path: chapter 10 - audio and speech/03. text to speech and voice.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 3636c9a2e0d4c76110cacd027928d23dfad312063d641c1b9b0a3cde4184be02
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 7b04dfba58e54a491e0731527679a4514348f2457ecb6f05e177a51f9e6bb7fe
 status: reviewed
 ---
 # 文本转语音与语音技术
 
-*文本转语音（TTS）把书面文本转换为自然语音，相当于反向运行 ASR 流程。本文介绍 TTS 流水线、Tacotron、WaveNet、HiFi-GAN、语音克隆、语音转换和语音活动检测（VAD）。*
+*文本转语音（TTS）把书面文本转换为自然语音。本文介绍文本规范化、G2P、声学模型和声码器，涵盖 Tacotron、WaveNet、HiFi-GAN、现代神经音频编解码器（DAC、Mimi）、流匹配与非自回归零样本 TTS（Voicebox、F5-TTS、CosyVoice、MaskGCT）、全双工语音模型 Moshi、语音克隆、语音转换与 VAD。*
 
 - 文件 01 介绍了信号处理工具，包括波形、频谱图、梅尔滤波器组和 MFCC；文件 02 则把语音转换成了文本。现在沿相反方向处理：输入文本，合成自然语音。这就是**文本转语音**（TTS），也是语音转换、语音克隆和语音活动检测等技术的基础。
 
@@ -114,6 +114,10 @@ $$e_{i,j} = w^T \tanh(W_s s_{i-1} + W_h h_j + W_f f_{i,j} + b)$$
 
 - VALL-E 使用两个模型：**自回归模型**（AR）逐个生成第一层码本词元；**非自回归模型**（NAR）以第一层和其他层的信息为条件，并行预测其余码本层。音频编解码器语言模型可以进行零样本语音克隆：只需 3 秒样本，就能复现说话人的声音、音色甚至情绪。
 
+- **现代神经音频编解码器**把连续声音变为紧凑、高保真的离散分层词元流，而非直接在原始 24 kHz 波形上进行语言建模。典型结构由编码器、**残差向量量化（RVQ）**和神经解码器组成；RVQ 中每层码本继续量化上一层留下的残差。
+
+- **Descript Audio Codec（DAC）**（Kumar 等，2023）采用因子分解、$\ell_2$ 归一化码本查找和周期性 Snake 激活，改善早期编解码器的码本塌缩与金属音伪影，在低码率下重建语音、音乐和环境声。**Mimi**（Défossez 等，Kyutai，2024）针对实时语音语言模型，以因果方式运行在 **12.5 Hz 帧率**（每帧 80 ms，约 1.1 kbps）。第一量化器通过与 WavLM 的余弦蒸馏学习语音和词等**语义词元**，其余 RVQ 层编码音色、房间声学和波形细节等**声学词元**。低帧率显著缩短序列，便于实时建模长对话；码率仍随码本配置变化。
+
 - **StyleTTS**（Li 等，2022）和 **StyleTTS 2** 把语音内容与风格分开建模。风格编码器从参考音频提取风格向量，其中包含说话人身份、韵律和录音条件。推理时，模型可以从学到的先验分布中采样风格，也可以把参考语音的风格迁移过来。StyleTTS 2 用第 08 章介绍的扩散模型生成多样、自然的韵律先验。
 
 - **Kokoro**（2024）是一款轻量、高质量的开源 TTS 模型，参数量约 8,200 万，自然度表现突出。它采用受 StyleTTS 2 启发的架构，以扩散模型作为风格先验，并使用经过微调的 ISTFTNet 声码器。ISTFTNet 直接预测短时傅里叶变换（STFT）系数（见文件 01），而不是原始波形。Kokoro 的模型规模远小于 VALL-E，却能为英语、日语、法语、韩语和中文合成接近真人的语音，说明精心筛选训练数据并设计高效架构也能取得好效果。它体积小，适合本地和边缘设备部署。
@@ -136,7 +140,17 @@ $$e_{i,j} = w^T \tanh(W_s s_{i-1} + W_h h_j + W_f f_{i,j} + b)$$
 
 - **KittenTTS** 是紧凑、快速的 TTS 模型，面向高效和低资源部署。它优先降低延迟和模型体积，适用于边缘设备和嵌入式设备；代价是合成自然度有所下降。
 
-- 现代 TTS 正沿两种路线发展：一类是**音频编解码器语言模型**（VALL-E、Orpheus、Fish Speech），把语音生成视为离散音频代码的下一词元预测，借助大语言模型的规模规律；另一类是**基于归一化流或扩散的模型**（VITS、StyleTTS 2、Kokoro），通过迭代过程生成连续的梅尔频谱图或波形。编解码器语言模型擅长零样本克隆和情绪表达；这类模型通常更小、速度更快。两类模型都在快速接近真人语音的自然度。
+- **流匹配与非自回归零样本 TTS**将视觉生成中的连续 ODE 思路（第 08 章文件 04）用于语音。条件流匹配学习从高斯噪声到目标梅尔频谱图的速度场，一些系统以约 10–32 次 ODE 求值并行生成整段声学特征，而非逐帧自回归或数百步扩散，从而降低零样本克隆延迟。
+
+- **Voicebox**（Le 等，2023）以**音频填空**训练非自回归流匹配 Transformer：根据周围音频和文本补全被遮蔽的梅尔片段，同一模型可做零样本 TTS、句中编辑和去噪。**F5-TTS**（Chen 等，2024）去掉音素时长预测器和强制对齐器，以填充词元把字符序列扩到目标音频长度，使用带 ConvNeXt 文本细化的 DiT，根据几秒参考语音补全频谱。**编者注：**目标总时长仍需提供或估计；“无需对齐器”不表示不需要任何时长信息。
+
+- **CosyVoice**（Du 等，2024）结合离散语义规划与连续流匹配：语言模型把文本和风格信息转为监督语义语音词元，条件流匹配模块再结合说话人嵌入生成梅尔频谱，交给声码器，支持多语言克隆与表现力控制。**MaskGCT**（Wang 等，2025）采用两阶段**掩码生成编解码 Transformer**：先按文本预测被遮蔽的语义词元，再根据语义词元并行迭代预测多码本声学词元，无需显式文本—语音对齐。
+
+- **全双工语音到语音模型**尝试替代传统 **ASR → LLM → TTS 级联**。级联即使逐环节流式运行，也会叠加延迟（上游以每轮约 1–3 秒举例），中间文本还会损失情绪、讽刺、笑声和韵律。**编者注：**级联并非必然半双工，也可以实现打断与重叠处理；这里比较的是常见实现，不是架构上的不可能性。
+
+- **Moshi**（Défossez 等，Kyutai，2024）在每个 80 ms Mimi 帧同时建模用户输入音频与助理输出音频，实现原生全双工对话，报告延迟约 200 ms。其 **Temporal Transformer**（7B 主干）建模跨帧对话历史，小型 **Depth Transformer**在帧内预测多个码本的声学词元；**Inner Monologue**流稍早于自身音频生成时间对齐文本，为内容和发音提供锚点，同时支持重叠说话、打断、简短回应和情感语调。更广泛的多模态架构见第 13 章。**编者注：**延迟依赖部署环境，文本锚点也不保证事实一定正确。
+
+- 现代语音合成可从三类互补方案理解：利用离散词元缩放的**编解码器语言模型**（VALL-E、Orpheus、Fish Speech）；快速、无需显式对齐的**非自回归流匹配与掩码编解码模型**（Voicebox、F5-TTS、CosyVoice、MaskGCT）；以及统一听说的**原生全双工语音模型**（Moshi）。它们推动系统从机械朗读向自然实时对话发展，但并不意味着所有语言、声音与场景都已达到真人水平。
 
 - **韵律建模**控制语音的“旋律”，包括音高、时长、能量、节奏和语调。即使每个音位发音清楚，韵律不自然也会让合成语音听起来平淡、机械。单调的 GPS 导航语音与有表现力的有声书朗读，差别就在韵律。
 
@@ -192,6 +206,119 @@ $$e_{i,j} = w^T \tanh(W_s s_{i-1} + W_h h_j + W_f f_{i,j} + b)$$
 ## 编程任务（使用 Colab 或笔记本）
 
 - **任务 1：用 Griffin–Lim 从梅尔频谱图重建波形。** 实现 Griffin–Lim 迭代相位重建算法，把梅尔频谱图还原为波形。这个练习展示了声码器面临的频谱反演问题，也说明了神经声码器的作用。
+
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Generate a synthetic waveform (sum of harmonics simulating a vowel)
+sr = 16000
+duration = 1.0
+t = torch.linspace(0, duration, int(sr * duration))
+f0 = 220.0  # fundamental frequency
+waveform = (
+    0.6 * torch.sin(2 * math.pi * f0 * t)
+    + 0.3 * torch.sin(2 * math.pi * 2 * f0 * t)
+    + 0.1 * torch.sin(2 * math.pi * 3 * f0 * t)
+)
+
+# Compute STFT
+n_fft = 1024
+hop_length = 256
+window = torch.hann_window(n_fft, periodic=False)
+
+def stft(signal, n_fft, hop_length, window):
+    """Compute Short-Time Fourier Transform."""
+    frames = signal.unfold(0, n_fft, hop_length) * window
+    return torch.fft.rfft(frames, n=n_fft)
+
+def istft(stft_matrix, hop_length, window, length):
+    """Compute inverse STFT with overlap-add."""
+    n_fft = (stft_matrix.shape[1] - 1) * 2
+    frames = torch.fft.irfft(stft_matrix, n=n_fft) * window.unsqueeze(0)
+    output = torch.zeros(length)
+    for i in range(frames.shape[0]):
+        start = i * hop_length
+        end = start + n_fft
+        if end <= length:
+            output[start:end] += frames[i]
+    return output
+
+# Forward STFT
+S = stft(waveform, n_fft, hop_length, window)
+magnitude = torch.abs(S)
+
+# Mel filterbank
+n_mels = 80
+mel_low = 0.0
+mel_high = 2595.0 * math.log10(1.0 + (sr / 2.0) / 700.0)
+mel_points = torch.linspace(mel_low, mel_high, n_mels + 2)
+hz_points = 700.0 * (10.0 ** (mel_points / 2595.0) - 1.0)
+freq_bins = torch.floor((n_fft + 1) * hz_points / sr).to(torch.int32)
+
+mel_filterbank = torch.zeros((n_mels, n_fft // 2 + 1))
+for m in range(n_mels):
+    f_left, f_center, f_right = int(freq_bins[m]), int(freq_bins[m + 1]), int(freq_bins[m + 2])
+    if f_center > f_left:
+        k = torch.arange(f_left, f_center, dtype=torch.float32)
+        mel_filterbank[m, f_left:f_center] = (k - f_left) / max(f_center - f_left, 1)
+    if f_right > f_center:
+        k = torch.arange(f_center, f_right, dtype=torch.float32)
+        mel_filterbank[m, f_center:f_right] = (f_right - k) / max(f_right - f_center, 1)
+
+# To mel and back (pseudo-inverse)
+mel_spec = magnitude @ mel_filterbank.T
+magnitude_reconstructed = (mel_spec @ torch.linalg.pinv(mel_filterbank.T)).clamp_min(1e-7)
+
+# Griffin-Lim algorithm
+def griffin_lim(magnitude, n_iter, hop_length, window, signal_length):
+    """Iterative phase reconstruction."""
+    n_fft = (magnitude.shape[1] - 1) * 2
+    torch.manual_seed(42)
+    phase = torch.empty_like(magnitude).uniform_(-math.pi, math.pi)
+
+    for _ in range(n_iter):
+        complex_spec = torch.polar(magnitude, phase)
+        signal = istft(complex_spec, hop_length, window, signal_length)
+        reanalysis = stft(signal, n_fft, hop_length, window)
+        phase = torch.angle(reanalysis)
+
+    complex_spec = torch.polar(magnitude, phase)
+    return istft(complex_spec, hop_length, window, signal_length)
+
+reconstructed = griffin_lim(
+    magnitude_reconstructed, n_iter=60, hop_length=hop_length,
+    window=window, signal_length=len(waveform)
+)
+
+# Plot comparison
+fig, axes = plt.subplots(3, 1, figsize=(12, 8))
+
+axes[0].plot(t[:1000], waveform[:1000], color='#3498db', linewidth=0.8)
+axes[0].set_title('Original Waveform')
+axes[0].set_ylabel('Amplitude')
+
+axes[1].imshow(torch.log1p(mel_spec.T), aspect='auto', origin='lower', cmap='magma')
+axes[1].set_title('Mel Spectrogram (intermediate representation)')
+axes[1].set_ylabel('Mel bin')
+
+axes[2].plot(t[:1000], reconstructed[:1000], color='#e74c3c', linewidth=0.8)
+axes[2].set_title('Griffin-Lim Reconstructed Waveform (60 iterations)')
+axes[2].set_xlabel('Time (s)')
+axes[2].set_ylabel('Amplitude')
+
+plt.tight_layout()
+plt.show()
+
+mse = torch.mean((waveform[:len(reconstructed)] - reconstructed[:len(waveform)]) ** 2)
+print(f"MSE between original and reconstructed: {mse.item():.6f}")
+print("Note: phase information loss through mel inversion causes artifacts.")
+```
+
+**JAX**
 
 ```python
 import jax
@@ -313,6 +440,91 @@ print("Note: phase information loss through mel inversion causes artifacts.")
 ```
 
 - **Task 2: Duration predictor (FastSpeech-style).** Train a small convolutional duration predictor that maps phoneme embeddings to durations. This is the core component enabling non-autoregressive TTS.
+
+**PyTorch**
+
+```python
+import torch
+import torch.nn as nn
+import matplotlib.pyplot as plt
+
+# Simulate phoneme sequences with ground-truth durations
+def generate_synthetic_data(n_samples=200, max_phonemes=30, embed_dim=64):
+    """Generate synthetic phoneme embeddings and durations."""
+    torch.manual_seed(42)
+    lengths = torch.randint(5, max_phonemes, (n_samples,))
+    base_emb = torch.randn(max_phonemes, embed_dim)
+    embeddings = base_emb.unsqueeze(0).expand(n_samples, -1, -1).clone()
+
+    idx = torch.arange(max_phonemes)
+    base_dur = torch.where(idx % 2 == 0, 8.0, 4.0)
+    noise = torch.randn(n_samples, max_phonemes) * 1.5
+    dur = torch.clamp(base_dur.unsqueeze(0) + noise, 1.0, 20.0)
+    masks = (idx.unsqueeze(0) < lengths.unsqueeze(1)).float()
+    durations = dur * masks
+    return embeddings, durations, masks
+
+embeddings, durations, masks = generate_synthetic_data()
+
+class DurationPredictor(nn.Module):
+    """2-layer 1D convolution + linear projection."""
+
+    def __init__(self, embed_dim=64, hidden_dim=128, kernel_size=3):
+        super().__init__()
+        self.conv1 = nn.Conv1d(embed_dim, hidden_dim, kernel_size, padding=kernel_size // 2)
+        self.conv2 = nn.Conv1d(hidden_dim, hidden_dim, kernel_size, padding=kernel_size // 2)
+        self.linear = nn.Linear(hidden_dim, 1)
+
+    def forward(self, x):
+        # x: (batch, seq, embed)
+        h = torch.relu(self.conv1(x.transpose(1, 2)))
+        h = torch.relu(self.conv2(h))
+        return self.linear(h.transpose(1, 2)).squeeze(-1)
+
+torch.manual_seed(0)
+model = DurationPredictor()
+optimizer = torch.optim.SGD(model.parameters(), lr=1e-3)
+losses = []
+
+for epoch in range(300):
+    optimizer.zero_grad()
+    log_dur_pred = model(embeddings)
+    log_dur_true = torch.log(durations.clamp_min(1.0))
+    loss = ((log_dur_pred - log_dur_true) ** 2 * masks).sum() / masks.sum()
+    loss.backward()
+    optimizer.step()
+    losses.append(loss.item())
+
+# Evaluate on a sample
+with torch.no_grad():
+    dur_pred = torch.exp(model(embeddings[:1])[0])
+dur_true = durations[0]
+valid_len = int(masks[0].sum().item())
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+axes[0].plot(losses, color='#3498db', linewidth=1.5)
+axes[0].set_xlabel('Epoch')
+axes[0].set_ylabel('MSE Loss (log-duration)')
+axes[0].set_title('Duration Predictor Training')
+axes[0].set_yscale('log')
+
+x_pos = torch.arange(valid_len)
+width = 0.35
+axes[1].bar(x_pos - width / 2, dur_true[:valid_len], width, color='#27ae60',
+            label='Ground truth', alpha=0.8)
+axes[1].bar(x_pos + width / 2, dur_pred[:valid_len], width, color='#e74c3c',
+            label='Predicted', alpha=0.8)
+axes[1].set_xlabel('Phoneme index')
+axes[1].set_ylabel('Duration (frames)')
+axes[1].set_title('Duration Prediction vs Ground Truth')
+axes[1].legend()
+
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
 
 ```python
 import jax
@@ -438,6 +650,103 @@ plt.show()
 ```
 
 - **Task 3: Simple neural vocoder with upsampling convolutions.** Build a minimal HiFi-GAN-style generator that upsamples a mel spectrogram to a waveform using transposed convolutions and residual blocks.
+
+**PyTorch**
+
+```python
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+class ResidualBlock(nn.Module):
+    """Dilated 1D convolution residual block with LeakyReLU."""
+
+    def __init__(self, channels, kernel_size, dilation):
+        super().__init__()
+        pad = (kernel_size - 1) * dilation // 2
+        self.conv1 = nn.Conv1d(channels, channels, kernel_size, padding=pad, dilation=dilation)
+        self.conv2 = nn.Conv1d(channels, channels, kernel_size, padding=kernel_size // 2)
+
+    def forward(self, x):
+        h = F.leaky_relu(x, negative_slope=0.1)
+        h = self.conv1(h)
+        h = F.leaky_relu(h, negative_slope=0.1)
+        h = self.conv2(h)
+        return x + h
+
+class MiniHiFiGAN(nn.Module):
+    """Minimal HiFi-GAN-style neural vocoder generator."""
+
+    def __init__(self, n_mels=80, upsample_rates=(8, 8, 4), channels=128):
+        super().__init__()
+        self.input_conv = nn.Conv1d(n_mels, channels, kernel_size=7, padding=3)
+        self.ups = nn.ModuleList()
+        self.resblocks = nn.ModuleList()
+
+        in_ch = channels
+        for rate in upsample_rates:
+            out_ch = in_ch // 2
+            k_size = rate * 2
+            self.ups.append(
+                nn.ConvTranspose1d(in_ch, out_ch, k_size, stride=rate, padding=rate // 2)
+            )
+            self.resblocks.append(
+                nn.ModuleList([
+                    ResidualBlock(out_ch, 3, 1),
+                    ResidualBlock(out_ch, 3, 3),
+                ])
+            )
+            in_ch = out_ch
+
+        self.output_conv = nn.Conv1d(in_ch, 1, kernel_size=7, padding=3)
+
+    def forward(self, mel):
+        # mel: (batch, time, n_mels) -> waveform: (batch, time * prod(rates), 1)
+        h = self.input_conv(mel.transpose(1, 2))
+        for up, blocks in zip(self.ups, self.resblocks):
+            h = up(F.leaky_relu(h, negative_slope=0.1))
+            for blk in blocks:
+                h = blk(h)
+        out = torch.tanh(self.output_conv(F.leaky_relu(h, negative_slope=0.1)))
+        return out.transpose(1, 2)
+
+# Create a synthetic mel spectrogram (simulating a vowel)
+n_mels = 80
+n_frames = 50
+mel = torch.zeros((1, n_frames, n_mels))
+mel[:, :, 5:15] = 1.0
+mel[:, :, 20:25] = 0.6
+
+torch.manual_seed(42)
+gen = MiniHiFiGAN(n_mels=n_mels, upsample_rates=(8, 8, 4), channels=128)
+with torch.no_grad():
+    waveform = gen(mel)
+
+print(f"Input mel shape:  {tuple(mel.shape)}")
+print(f"Output waveform shape: {tuple(waveform.shape)}")
+print(f"Upsample factor: {8 * 8 * 4} = {8 * 8 * 4}x")
+
+fig, axes = plt.subplots(2, 1, figsize=(12, 6))
+
+axes[0].imshow(mel[0].T, aspect='auto', origin='lower', cmap='magma')
+axes[0].set_title('Input Mel Spectrogram')
+axes[0].set_ylabel('Mel bin')
+axes[0].set_xlabel('Frame')
+
+waveform_np = waveform[0, :, 0].numpy()
+axes[1].plot(waveform_np[:2000], color='#9b59b6', linewidth=0.5)
+axes[1].set_title('Generator Output Waveform (untrained - random noise)')
+axes[1].set_ylabel('Amplitude')
+axes[1].set_xlabel('Sample')
+
+plt.tight_layout()
+plt.show()
+print("Note: The output is noise because the generator is untrained.")
+print("In practice, adversarial + mel loss training shapes this into speech.")
+```
+
+**JAX**
 
 ```python
 import jax
@@ -580,6 +889,108 @@ print("In practice, adversarial + mel loss training shapes this into speech.")
 
 - **Task 4: Voice activity detection with a simple RNN.** Train a small GRU-based VAD model on synthetic audio features to classify frames as speech or silence.
 
+**PyTorch**
+
+```python
+import torch
+import torch.nn as nn
+import matplotlib.pyplot as plt
+
+# Generate synthetic log-mel energy features with speech/silence labels
+def generate_vad_data(n_sequences=100, n_frames=200, n_features=40):
+    """Simulate log-mel features: speech regions are higher energy with structure."""
+    torch.manual_seed(123)
+    all_features, all_labels = [], []
+    decay = torch.exp(-torch.arange(n_features, dtype=torch.float32) / 15.0)
+
+    for _ in range(n_sequences):
+        label = torch.zeros(n_frames)
+        n_segments = int(torch.randint(2, 6, ()))
+        for _ in range(n_segments):
+            start = int(torch.randint(0, n_frames - 20, ()))
+            length = int(torch.randint(10, 50, ()))
+            label[start : min(start + length, n_frames)] = 1.0
+
+        noise = torch.randn(n_frames, n_features) * 0.3
+        speech_pattern = torch.outer(label, decay)
+        features = speech_pattern * 2.0 + noise + 0.1
+        all_features.append(features)
+        all_labels.append(label)
+
+    return torch.stack(all_features), torch.stack(all_labels)
+
+features, labels = generate_vad_data()
+train_features, train_labels = features[:80], labels[:80]
+test_features, test_labels = features[80:], labels[80:]
+
+class GruVad(nn.Module):
+    """Simple GRU-based VAD model."""
+
+    def __init__(self, input_dim=40, hidden_dim=64):
+        super().__init__()
+        self.gru = nn.GRU(input_dim, hidden_dim, batch_first=True)
+        self.out = nn.Linear(hidden_dim, 1)
+
+    def forward(self, x):
+        h, _ = self.gru(x)
+        return self.out(h).squeeze(-1)
+
+torch.manual_seed(0)
+model = GruVad(input_dim=40, hidden_dim=64)
+optimizer = torch.optim.SGD(model.parameters(), lr=5e-3)
+criterion = nn.BCEWithLogitsLoss()
+losses = []
+
+for epoch in range(200):
+    optimizer.zero_grad()
+    logits = model(train_features)
+    loss = criterion(logits, train_labels)
+    loss.backward()
+    optimizer.step()
+    losses.append(loss.item())
+    if epoch % 50 == 0:
+        print(f"Epoch {epoch}: loss = {loss.item():.4f}")
+
+# Evaluate on test set
+with torch.no_grad():
+    test_logits = model(test_features)
+    test_probs = torch.sigmoid(test_logits)
+    test_preds = (test_probs > 0.5).float()
+    accuracy = (test_preds == test_labels).float().mean()
+print(f"\nTest accuracy: {accuracy.item():.4f}")
+
+# Visualise a test example
+idx = 0
+fig, axes = plt.subplots(3, 1, figsize=(14, 7))
+
+axes[0].imshow(test_features[idx].T, aspect='auto', origin='lower', cmap='magma')
+axes[0].set_title('Log-Mel Energy Features')
+axes[0].set_ylabel('Mel bin')
+
+axes[1].fill_between(range(200), test_labels[idx], alpha=0.4, color='#27ae60',
+                     label='Ground truth')
+axes[1].plot(test_probs[idx], color='#e74c3c',
+             linewidth=1.5, label='Predicted probability')
+axes[1].axhline(0.5, color='gray', linestyle='--', linewidth=0.8)
+axes[1].set_ylabel('Speech probability')
+axes[1].legend()
+axes[1].set_title('VAD Predictions')
+
+axes[2].fill_between(range(200), test_labels[idx], alpha=0.4, color='#27ae60',
+                     label='Ground truth')
+axes[2].fill_between(range(200), test_preds[idx], alpha=0.4, color='#f39c12',
+                     label='Predicted (threshold=0.5)')
+axes[2].set_ylabel('Speech / Silence')
+axes[2].set_xlabel('Frame')
+axes[2].legend()
+axes[2].set_title('VAD Binary Decision')
+
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -719,3 +1130,5 @@ axes[2].set_title('VAD Binary Decision')
 plt.tight_layout()
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2010%20-%20audio%20and%20speech/03.%20text%20to%20speech%20and%20voice.md)中追溯。

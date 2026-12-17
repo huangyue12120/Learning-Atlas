@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 12 - graph neural networks/03. graph neural networks.md
+  path: chapter 15 - graph neural networks/03. graph neural networks.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: a48fe60ffc376a89155eb9009c7395c63219a358431c2565301075a66fd74bdb
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 6e8ed9936f476c0b6a9094938d3943faf6e92cb55756c3817c94cc759a189472
 status: reviewed
 ---
 # 图神经网络
@@ -190,6 +190,43 @@ $$\text{Attention}(i, j) = \left(W_{\tau(i)}^Q \mathbf{h}_i\right)^T \cdot \frac
 
 1. 从头实现一层 GCN，使用归一化邻接矩阵处理一个小图，并观察节点特征如何变得平滑。
 
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+
+# Graph: 5 nodes, simple chain with a branch
+A = torch.tensor([[0, 1, 0, 0, 0],
+                  [1, 0, 1, 0, 0],
+                  [0, 1, 0, 1, 1],
+                  [0, 0, 1, 0, 0],
+                  [0, 0, 1, 0, 0]], dtype=torch.float32)
+
+# Add self-loops
+A_hat = A + torch.eye(5)
+D_inv_sqrt = torch.diag(1.0 / torch.sqrt(A_hat.sum(dim=1)))
+A_norm = D_inv_sqrt @ A_hat @ D_inv_sqrt
+
+# Node features: one-hot identity
+H = torch.eye(5)
+
+# Weight matrix (random initialisation)
+torch.manual_seed(0)
+W = torch.randn(5, 3) * 0.5
+
+# GCN layer: H' = ReLU(A_norm @ H @ W)
+H_new = F.relu(A_norm @ H @ W)
+
+print("Original features (one-hot):")
+print(H)
+print("\nAfter GCN layer:")
+print(torch.round(H_new, decimals=3))
+print("\nNotice: connected nodes now have similar representations")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -226,6 +263,32 @@ print("\nNotice: connected nodes now have similar representations")
 
 2. 实现 GIN 风格的求和聚合，并与 GCN 风格的平均聚合比较。原文代码声称两组邻居的均值相同、求和可以区分它们，但当前数值并不符合这一说法。
 
+**PyTorch**
+
+```python
+import torch
+
+# Two different neighbourhood multisets that have the same mean
+# Node A: neighbours have features [1, 1, 1, 1]  (four neighbours, all 1)
+# Node B: neighbours have features [2, 2]          (two neighbours, all 2)
+
+neighbours_A = torch.tensor([[1.0], [1.0], [1.0], [1.0]])
+neighbours_B = torch.tensor([[2.0], [2.0]])
+
+# Mean aggregation
+mean_A = neighbours_A.mean(dim=0)
+mean_B = neighbours_B.mean(dim=0)
+print(f"Mean A: {mean_A}, Mean B: {mean_B}, Same: {torch.allclose(mean_A, mean_B)}")
+
+# Sum aggregation
+sum_A = neighbours_A.sum(dim=0)
+sum_B = neighbours_B.sum(dim=0)
+print(f"Sum A:  {sum_A},  Sum B:  {sum_B},  Same: {torch.allclose(sum_A, sum_B)}")
+print("\nSum distinguishes these multisets; mean does not!")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -251,6 +314,43 @@ print("\nSum distinguishes these multisets; mean does not!")
 **说明：**按原代码，A 的平均值为 1、B 的平均值为 2；两者的和都是 4。因此代码显示平均值能区分这两组，而求和不能。若要实现题目所述对比，可将 `neighbours_B` 改为两个 `[1.0]`：此时两组平均值都是 1，求和则分别为 4 和 2。
 
 3. 展示过度平滑现象。反复应用归一化邻接矩阵，观察节点特征如何趋同。
+
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Random graph
+A = torch.tensor([[0, 1, 1, 0, 0, 0],
+                  [1, 0, 1, 0, 0, 0],
+                  [1, 1, 0, 1, 0, 0],
+                  [0, 0, 1, 0, 1, 1],
+                  [0, 0, 0, 1, 0, 1],
+                  [0, 0, 0, 1, 1, 0]], dtype=torch.float32)
+
+A_hat = A + torch.eye(6)
+D_inv_sqrt = torch.diag(1.0 / torch.sqrt(A_hat.sum(dim=1)))
+A_norm = D_inv_sqrt @ A_hat @ D_inv_sqrt
+
+# Initial features: distinct per node
+H = torch.tensor([[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [-1, -1]], dtype=torch.float32)
+
+distances = []
+for k in range(20):
+    H = A_norm @ H
+    # Measure how distinct the features are (std across nodes)
+    spread = torch.std(H, dim=0, correction=0).mean().item()
+    distances.append(spread)
+
+plt.plot(distances, "o-")
+plt.xlabel("Number of message-passing rounds")
+plt.ylabel("Feature spread (std across nodes)")
+plt.title("Over-Smoothing: Features Converge with Depth")
+plt.show()
+```
+
+**JAX**
 
 ```python
 import jax.numpy as jnp
@@ -286,3 +386,5 @@ plt.show()
 ```
 
 **说明：**示例中的图是固定构造的，并非随机生成。对称归一化邻接矩阵反复作用后，节点表示会趋向低维结构，但未必逐项收敛为完全相同的数值。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2015%20-%20graph%20neural%20networks/03.%20graph%20neural%20networks.md)中追溯。

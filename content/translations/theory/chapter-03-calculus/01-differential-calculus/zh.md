@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 03 - calculus/01. differential calculus.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 5026e325536c7c906a5f26aacae1af74d82ccd0b0c1dcc335a59bb5fa7e35b8f
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 1b4cbb79e5ebe57fced0136edf9b56dd008869129e6082f2919fdf6d6bc7ec70
 status: reviewed
 ---
 # 微分学
@@ -142,6 +142,30 @@ $$\lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)}$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 画出常见的函数。将 $x^2$、$\sin(x)$ 和 $e^x$ 一起绘制，以直观地理解不同公式产生的形状。尝试改变参数（例如 $2x^2$ 和 $\sin(2x)$），观察曲线如何变化。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+x = torch.linspace(-3, 3, 300)
+
+fig, axes = plt.subplots(1, 3, figsize=(12, 3))
+axes[0].plot(x.numpy(), (x**2).numpy(), color="#e74c3c")
+axes[0].set_title("x²  (parabola)")
+axes[1].plot(x.numpy(), torch.sin(x).numpy(), color="#3498db")
+axes[1].set_title("sin(x)  (wave)")
+axes[2].plot(x.numpy(), torch.exp(x).numpy(), color="#27ae60")
+axes[2].set_title("eˣ  (exponential)")
+for ax in axes:
+    ax.axhline(0, color="gray", linewidth=0.5)
+    ax.axvline(0, color="gray", linewidth=0.5)
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -163,6 +187,21 @@ plt.show()
 ```
 
 2. 使用JAX的自动微分功能计算$f(x) = x^3 - 2x + 1$在多个点上的导数。与分析导数$f'(x) = 3x^2 - 2$进行比较。
+**PyTorch**
+
+```python
+import torch
+
+f = lambda x: x**3 - 2 * x + 1
+
+for val in [0.0, 1.0, 2.0, -1.0]:
+    x = torch.tensor(val, requires_grad=True)
+    (auto,) = torch.autograd.grad(f(x), x)
+    print(f"x={val:5.1f}  autodiff: {auto.item():.4f}  analytical: {3*val**2 - 2:.4f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -175,6 +214,23 @@ for x in [0.0, 1.0, 2.0, -1.0]:
 ```
 
 3. 通过数值方法验证链式法则。定义 $f(x) = \sin(x^2)$，用 `jax.grad` 计算导数，并与解析结果 $2x\cos(x^2)$ 比较。
+**PyTorch**
+
+```python
+import math
+import torch
+
+f = lambda x: torch.sin(x**2)
+
+for val in [0.5, 1.0, 2.0]:
+    x = torch.tensor(val, requires_grad=True)
+    (auto,) = torch.autograd.grad(f(x), x)
+    analytical = 2 * val * math.cos(val**2)
+    print(f"x={val:.1f}  autodiff: {auto.item():.6f}  analytical: {analytical:.6f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -189,6 +245,28 @@ for x in [0.5, 1.0, 2.0]:
 ```
 
 4. 可视化导数。在同一张图上绘制 $f(x) = x^3 - 3x$ 和其导数 $f'(x) = 3x^2 - 3$。注意 $f'(x) = 0$ 对应 $f$ 的峰值和谷值。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+f = lambda x: x**3 - 3 * x
+
+x = torch.linspace(-2.5, 2.5, 200, requires_grad=True)
+y = f(x)
+(dy,) = torch.autograd.grad(y.sum(), x)
+
+plt.plot(x.detach().numpy(), y.detach().numpy(), label="f(x)")
+plt.plot(x.detach().numpy(), dy.detach().numpy(), label="f'(x)", linestyle="--")
+plt.axhline(0, color="gray", linewidth=0.5)
+plt.legend()
+plt.title("A function and its derivative")
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -206,3 +284,5 @@ plt.legend()
 plt.title("A function and its derivative")
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2003%20-%20calculus/01.%20differential%20calculus.md)中追溯。

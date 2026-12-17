@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/15-autonomous-systems/10-claude-code-permission-modes/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 90c49f2e0dad684f8742841bd2dbc505a1e1dfe24681d09359e3f5997b667bec
   anchor:
     heading: Where this ladder lives in your workflow
@@ -21,9 +21,9 @@ card:
   check_question: "如果任务只需修改工作区文件，为什么不应直接使用可访问宿主机一切资源的 root 权限？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 13 - computing and OS/03. operating systems.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 87293bf78b1f48a83f4de5c840a7596c16fb96c863b31be4dcb6666480a552a0
+  path: chapter 16 - computing and OS/03. operating systems.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 644cd433af0c6e02f827ffb07837de228b0e1736295443369e437abf8c458f3e
   anchor:
     heading: Security Basics
     slug: security-basics

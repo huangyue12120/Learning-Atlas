@@ -1,51 +1,51 @@
 {
   "lessonId": "practice/19-capstone-projects/64-chunking-strategies-advanced",
   "translationSha256": "4e9c44887e097fbca7f8677ed21f08aee809d5146b54803af3e69d5f76603102",
-  "assessmentSha256": "b51318a7158f4834ee525d0f7d0aa5cb749146be6735ef23b1615a84fdc118fd",
-  "reviewedBy": "Codex 按用户修复授权逐题核对选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-07",
+  "assessmentSha256": "f8e1130e5d291893ebff183aa9d7e891819b036a9529e2f5ce3230b434766704",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "64-chunking-strategies-advanced-pre-1",
       "status": "reviewed",
       "headingId": "问题",
       "quote": "若固定窗口把阈值从周围上下文切开",
-      "reviewNote": "编者注：破碎片段不必然不可恢复，重叠、多块联合和重建上下文可能补救；分块质量设置信息边界，但不是所有下游方法都绝无修复能力。"
+      "reviewNote": "重新核对修订后的题干、四项与解析：索引2限定上下文可能丢失，并明确重叠或多片段可补救；问题小节支持此风险，不再声称绝对无法恢复。"
     },
     {
       "id": "64-chunking-strategies-advanced-pre-2",
       "status": "reviewed",
       "headingId": "不运行-benchmark-也能选择默认策略",
       "quote": "不确定时选择递归切分",
-      "reviewNote": "递归切分逐级尝试分隔符，能应对结构不一致的区域；这是起点，仍应在实际语料评估，而非通用最优策略。"
+      "reviewNote": "不确定选递归支持索引2的起点，不是通用最优。"
     },
     {
       "id": "64-chunking-strategies-advanced-check-3",
       "status": "reviewed",
       "headingId": "recall-k-如何衡量边界",
       "quote": "检查 top-k 块是否与 gold span 重叠",
-      "reviewNote": "本课使用任意重叠命中，再对查询平均；部分重叠未必覆盖完整答案，应与更严格覆盖指标区分。"
+      "reviewNote": "任意gold跨度重叠支持索引3；不代表完整答案覆盖。"
     },
     {
       "id": "64-chunking-strategies-advanced-check-4",
       "status": "reviewed",
       "headingId": "不应隐藏的失败模式",
       "quote": "固定窗口切开代码或 YAML 标识符",
-      "reviewNote": "字符边界不理解语法结构；重叠或结构切分可以缓解，不能声称所有固定窗口都会嵌入成噪声。"
+      "reviewNote": "字符切断标识符支持索引0的典型风险，不保证所有固定窗变噪声。"
     },
     {
       "id": "64-chunking-strategies-advanced-check-5",
       "status": "reviewed",
       "headingId": "语义聚类",
       "quote": "在与中心的相似度低于阈值时切开。",
-      "reviewNote": "本课用当前 chunk 的向量质心与下一句比较，低于阈值则开启新块；阈值与嵌入版本应记录。"
+      "reviewNote": "下一句与运行质心余弦低于阈值支持索引0。"
     },
     {
       "id": "64-chunking-strategies-advanced-post-6",
       "status": "reviewed",
       "headingId": "不应隐藏的失败模式",
       "quote": "更换该模型也会改变块。应单独固定分块模型与检索模型，或同时重建索引。",
-      "reviewNote": "边界依赖分块用的嵌入模型；应分别固定分块模型与检索模型，升级时检查兼容性并按需重建。"
+      "reviewNote": "切块模型改变边界支持索引1；分块与检索模型分别固定。"
     }
   ]
 }

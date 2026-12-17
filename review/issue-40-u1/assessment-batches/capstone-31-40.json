@@ -1,0 +1,68 @@
+{
+  "19-capstone-projects/31-tokenized-dataset-sliding-window": {
+    "31-tokenized-dataset-sliding-window-pre-1": {"options": ["(B, T) 输入 ID 与左移一位的 (B, T) 目标", "词表上的 (B, V) one-hot 向量", "输入 ID 位于对角线上的 (B, T, T) 注意力掩码", "(B, 2) 输入 ID 与标签对"]},
+    "31-tokenized-dataset-sliding-window-check-4": {"options": ["使用相同种子时使打乱顺序可复现", "无需为长短不一的尾批填充", "在单机上启用多 GPU 数据并行", "通过预取下一批数据加快加载"]},
+    "31-tokenized-dataset-sliding-window-post-5": {"options": ["每个窗口丢弃一个 ID 以节省 GPU 显存", "从输入窗口中移除一个特殊词元", "这是 PyTorch 张量索引和视图的特殊行为", "构造向后移一位的下一词元损失目标"]},
+    "31-tokenized-dataset-sliding-window-post-6": {"options": ["丢弃尾部数据可保持样本等长，因此不需要损失掩码", "丢弃的数据会在下一轮打乱窗口时恢复", "填充会改变词表大小和嵌入表", "模型嵌入层不支持填充词元"]}
+  },
+  "19-capstone-projects/32-token-positional-embeddings": {
+    "32-token-positional-embeddings-check-2": {"options": ["对拼接后的向量再做一次线性投影", "逐元素取词元与位置向量的最大值", "逐元素相加，并将位置向量广播到批次", "沿特征轴拼接，使 d_model 翻倍"]},
+    "32-token-positional-embeddings-post-5": {"options": ["使位置 p+k 的向量可由位置 p 的向量线性变换得到", "因为单独使用 cos 无法可靠地反向传播", "因为单独使用 sin 在长上下文窗口中不具周期性", "使嵌入表的参数量翻倍"]},
+    "32-token-positional-embeddings-post-6": {"options": ["前向计算未使用的行按链式法则得到零梯度", "优化器会跳过先前训练步骤中未见过的行", "PyTorch 只存储张量中的非零梯度", "数据加载器用稀疏数据结构存储词元 ID"]}
+  },
+  "19-capstone-projects/33-multihead-self-attention": {
+    "33-multihead-self-attention-pre-1": {"options": ["它等价于三个 Linear(D, D) 层，但只执行一次矩阵乘法", "它通过共享偏置减少模型参数量", "它强制 Q、K、V 投影共享权重", "它免去了 softmax 中的因果掩码"]},
+    "33-multihead-self-attention-check-4": {"options": ["在打分前将未来位置的键向量乘以零", "将对角线以上的分数设为负无穷", "每一步都从输入序列移除未来词元", "用不同注意力头处理未来位置"]},
+    "33-multihead-self-attention-post-6": {"options": ["每个批次样本、每个注意力头中，各查询关注哪些键位置", "每个头中查询向量与值向量之间的余弦相似度", "每个头在各位置的下一个词元输出 logits", "每个头的 Q、K、V 切片各有多少参数"]}
+  },
+  "19-capstone-projects/34-transformer-block": {
+    "34-transformer-block-pre-1": {"options": ["带残差连接的 RNN 编码器和解码器", "带残差连接的嵌入查表与 softmax", "带残差连接的多头因果注意力和逐位置 MLP", "带跳跃连接的卷积与循环门控"]},
+    "34-transformer-block-check-2": {"options": ["Pre-LN 使用不同的注意力计算，先于归一化计算分数", "Pre-LN 只适用于编码器，因为解码器需要在残差后归一化", "Pre-LN 保留未归一化的残差路径，有利于深层梯度传播", "Post-LN 在 GPU 上更快，因为它能把归一化融合进残差加法"]},
+    "34-transformer-block-check-3": {"options": ["每个训练步骤随机丢弃序列中的词元", "将 logits 上三角设为负无穷", "归一化注意力分数，使每行和为一", "选取批次中最长的序列并填充其他序列"]},
+    "34-transformer-block-check-4": {"options": ["将查询与键投影合并，从而绕过 softmax", "通过在投影中混合注意力头改变模型表达能力", "完全移除注意力子层周围的残差连接", "一个 3*d_model 线性层用一次矩阵乘法替代三次，并匹配 GPT-2"]},
+    "34-transformer-block-post-5": {"options": ["残差恒等路径上，因为这会破坏深层梯度流", "前馈扩展层内部、两个线性层之间", "注意力 softmax 输出上、乘以值矩阵之前", "第二个 MLP 线性层之后、残差相加之前"]},
+    "34-transformer-block-post-6": {"options": ["buffer 只在 GPU 上运行，使掩码在调用间不留在 CPU", "buffer 会加密，因此检查点中的掩码不会被篡改", "buffer 能提高掩码分数 softmax 的数值精度", "掩码只依赖最大上下文长度，因此可预先构建并在调用时切片"]}
+  },
+  "19-capstone-projects/35-gpt-model-assembly": {
+    "35-gpt-model-assembly-pre-1": {"options": ["词表 30000、上下文 512、d_model 512、6 个头、6 层", "词表 50257、上下文 1024、d_model 768、12 个头、12 层", "词表 50000、上下文 4096、d_model 4096、32 个头、32 层", "词表 100000、上下文 2048、d_model 1024、16 个头、24 层"]},
+    "35-gpt-model-assembly-check-2": {"options": ["词元嵌入与 LM head 共享同一个参数张量", "两个形状相同、每一步都会复制的不同张量", "在各层与输出投影之间共享一个偏置项", "对注意力头施加约束，使查询和键权重绑定"]},
+    "35-gpt-model-assembly-check-3": {"options": ["每一步都输入运行序列最后 context_length 个词元", "每一步采样新词元前都将上下文截断到一半", "每一步都在右侧补零到最大上下文长度", "每一步都从提示词重新开始并完整解码"]},
+    "35-gpt-model-assembly-check-4": {"options": ["数据集要求这样做，因为词元频率服从偏斜的 Zipf 定律", "top-k 采样需要被过滤的投影层使用较小权重", "两者都接入残差相加，较小标准差有助于稳定深层尺度", "通过低精度存储这两个权重矩阵节省内存"]},
+    "35-gpt-model-assembly-post-5": {"options": ["选择解码每一步采样时使用的优化器学习率", "softmax 前缩放 logits；T<1 使分布更尖锐，T>1 使其更平缓", "按词元缩放首个 Transformer block 前的嵌入", "在输出头加入 dropout，使重复采样产生变化"]},
+    "35-gpt-model-assembly-post-6": {"options": ["选取 logits 最低的 k 个，再在其中均匀采样", "保留最高的 k 个 logits，将其余设为负无穷后再做 softmax", "移除所有小于零的 logits，再对剩余值重新归一化采样", "将每个 logit 截断到 k，把更大的值压到 k"]}
+  },
+  "19-capstone-projects/36-training-loop-eval": {
+    "36-training-loop-eval-pre-1": {"options": ["交叉熵要求张量相同，移位可以让数据类型一致", "通过将每轮梯度更新次数减半来加快优化器", "这是 AdamW 对目标张量应用权重衰减的必要条件", "训练目标是预测下一词元；不移位时模型只会复制输入"]},
+    "36-training-loop-eval-pre-2": {"options": ["它在关闭 dropout 和梯度的情况下运行固定验证批次", "它每批次根据验证损失更新模型权重", "它对批次两半各计算一次梯度", "它在留出的模型权重副本上运行优化器"]},
+    "36-training-loop-eval-check-3": {"options": ["矩阵形参数施加衰减；尺度、偏移和偏置不衰减", "对 LayerNorm 的尺度和偏移衰减，以保持激活值范围", "对所有参数一视同仁，包括偏置和尺度向量", "只对 LM head 衰减，因为它持有最大的输出投影矩阵"]},
+    "36-training-loop-eval-check-4": {"options": ["每隔固定步数将学习率减半的阶梯函数", "全程保持峰值学习率，不预热也不衰减", "先在预热步数内线性升至最大值，再余弦衰减至最小学习率", "整个过程中从最小学习率指数增长至最大值"]},
+    "36-training-loop-eval-check-5": {"options": ["它免除了大峰值学习率所需的预热", "异常批次可能导致梯度激增；裁剪可以限制更新", "它通过将激活值保持在较小范围来加速矩阵乘法", "它释放被裁剪层的梯度，从而降低内存使用"]},
+    "36-training-loop-eval-post-6": {"options": ["JSONL 易于检索且逐条写入；pickle 状态会依赖代码布局", "JSONL 更快，因为每条记录都在训练循环外解析", "优化器状态加载器要求用 JSONL 才能恢复运行", "JSONL 在每一步比 pickle 优化器张量占用更少 GPU 显存"]}
+  },
+  "19-capstone-projects/37-loading-pretrained-weights": {
+    "37-loading-pretrained-weights-pre-1": {"options": ["GPT-2 发布文件中的名称与本地名称不同，因此加载器需要映射", "Safetensors 文件已加密，必须先解码张量名称", "预训练张量与本地参数使用相同的名称前缀规则", "PyTorch 要求提供名称映射后 load_state_dict 才能接受检查点"]},
+    "37-loading-pretrained-weights-check-2": {"options": ["所有权重张量都要转置，包括嵌入和 LayerNorm 尺度", "c_attn、c_proj 和 c_fc 使用 conv1d 布局，因此加载器调用 .t()", "嵌入以 nn.Embedding 的转置形式存储", "只有 LayerNorm 尺度以相对本地参数转置的形式存储"]},
+    "37-loading-pretrained-weights-check-3": {"options": ["文件太大，无法放入单个 safetensors 文件，因此被丢弃", "它由随权重压缩包附带的另一个文件加载", "它运行时由最终层归一化输出的 logits 计算得到", "权重绑定：LM head 与 wte 共享存储，因此可通过别名重建"]},
+    "37-loading-pretrained-weights-check-4": {"options": ["将较小张量补零，直到两个形状匹配", "由 load_state_dict 抛出 RuntimeError 并终止进程", "记录到 LoadReport.shape_mismatch 并拒绝赋值", "截断较大张量，直到形状完全匹配"]},
+    "37-loading-pretrained-weights-post-5": {"options": ["真实文件不是 safetensors 格式，需要自定义转换器", "真实权重经过加密，需要发布方提供许可证密钥", "演示必须离线运行，而桩数据使用真实命名规则", "Safetensors 无法存储超过固定单张量大小限制的数据"]},
+    "37-loading-pretrained-weights-post-6": {"options": ["测量加载权重前后在 CPU 上的推理速度", "设置供两次生成共同使用的随机种子", "将加载前后样本对比作为排查加载或映射问题的线索，不能仅凭文本相同认定全部张量漏载", "预热 GPU 缓存和内核，使首个真实批次运行更快"]}
+  },
+  "19-capstone-projects/38-classifier-finetuning": {
+    "38-classifier-finetuning-check-2": {"options": ["普通均值会忽略批次维，并对所有样本求平均。", "即使没有填充位置，均值池化也按约定必须使用掩码。", "Transformer 输出在数学上无法对序列轴直接求均值。", "填充位置会加入无关隐藏状态，稀释池化向量。"]},
+    "38-classifier-finetuning-check-3": {"options": ["它只优化可训练参数子集，因此仅训练头部和全量微调可共用同一路径。", "它会让 PyTorch 对冻结参数继续执行自动微分，以便记录日志。", "主体冻结时它会静默忽略头部，以节省优化器内存。", "这是 Adam 构造器的要求，因为它会拒绝冻结参数。"]}
+  },
+  "19-capstone-projects/39-instruction-tuning-sft": {
+    "39-instruction-tuning-sft-pre-1": {"options": ["模型缺少关于巴黎及其他欧洲首都的事实知识。", "模型具备语言建模行为，但没有遵循指令的交互约定。", "模型需要更大的词表才能正确表示 capital 一词。", "必须重置基础模型，并用更大的原始语料重新预训练。"]},
+    "39-instruction-tuning-sft-check-2": {"options": ["PyTorch 会按序列长度归一化，因此被掩码位置会在总体上抵消。", "ignore_index=-100 会被遵循：这些位置的损失和梯度均为零。", "交叉熵会从批次损失中静默丢弃任何负目标值。", "自动微分会自动将这些位置的模型输出设为 NaN。"]},
+    "39-instruction-tuning-sft-check-3": {"options": ["这是可选优化；同位置使用标签也可以。", "自动排除最后一个填充位置。", "因为位置 i 的模型输出预测位置 i+1 的词元。", "使张量在整理批次后尺寸相同。"]},
+    "39-instruction-tuning-sft-check-4": {"options": ["没有掩码时模型无法学习边界词元。", "优化器在几个 epoch 内过拟合回答词元。", "损失包含特殊词元时交叉熵会不稳定。", "大部分梯度信号都用于预测指令。"]},
+    "39-instruction-tuning-sft-post-5": {"options": ["模型针对每个提示生成回答的平均序列长度。", "模型对参考答案的逐词元平均交叉熵。", "与参考答案比较的词元级 F1，可计入部分重叠。", "在完整指令与回答上计算的留出集损失。"]},
+    "39-instruction-tuning-sft-post-6": {"options": ["无需改动：SFT 模型总能直接处理多轮对话。", "为每轮添加角色标记，并只对训练中的助手轮次计算损失。", "将损失改为对每轮助手 logits 计算均方误差。", "扩大词表，为每个新增轮次标记添加独立词元。"]}
+  },
+  "19-capstone-projects/40-dpo-from-scratch": {
+    "40-dpo-from-scratch-pre-1": {"options": ["只有奖励差值重要；同时加到两个奖励上的量会抵消。", "必须先单独拟合 r，再训练策略。", "Bradley-Terry 模型需要一个不会消失的归一化常数 Z(x)。", "Sigmoid 与奖励的极大似然估计不兼容。"]},
+    "40-dpo-from-scratch-check-3": {"options": ["只有 beta 非零且策略偏离足够大时才会如此。", "不会，除非显式用 no_grad 禁用了梯度。", "会：参考策略会随策略更新而漂移，因此需要刷新。", "不会：参考模型被冻结，其对数概率只需计算一次。"]},
+    "40-dpo-from-scratch-post-5": {"options": ["长度偏差：较长序列累计更多负对数概率，因此会受到长度惩罚。", "优化器对策略头使用了错误的学习率，导致其漂移。", "参考模型没有正确冻结，因此其对数概率随策略漂移。", "beta 太低，导致策略远离参考模型。"]},
+    "40-dpo-from-scratch-post-6": {"options": ["它完全无需参考模型，因此显存减半。", "它不像 sigmoid 损失那样饱和，因此在带噪标签下更稳健。", "它不需要 beta 参数，因为目标间隔固定为 1。", "它在所有位置都与原方法数学等价，只是名称不同。"]}
+  }
+}

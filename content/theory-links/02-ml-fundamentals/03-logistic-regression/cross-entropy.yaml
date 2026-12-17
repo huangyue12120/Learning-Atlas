@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/02-ml-fundamentals/03-logistic-regression/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 45a90a012447f086f062a721c4ca524e272f7c8ae1e863ca405845bc0551de38
   anchor:
     heading: Binary Cross-Entropy Loss
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 05 - probability/05. information theory.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 8d2c18d291775e88e92e471f6b485aee0ce8d0d88b24df1cb2ca448b9a671fc4
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: ed7b298d284b17e82f05c21cbad60ea885aa5c5e0b09695a1e0aee801c46cae8
   anchor:
     heading: Information Theory
     slug: information-theory

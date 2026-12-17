@@ -1,0 +1,74 @@
+{
+  "01-math-foundations/11-singular-value-decomposition/svd-decomposition.yaml": {
+    "candidateSha256": "372dfd32a7a3bb57c1aefd380baa7de231a9d8c8547eb18b1773e6cb8746d7f3",
+    "disposition": "retain-after-revision",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践几何小节与理论SVD分解、秩、截断和伪逆相符；卡片将源文旋转的简写修正为可含反射的正交变换。自检只问零奇异值及不可逆方向，不声称伪逆恢复丢失信息。"
+  },
+  "06-speech-and-audio/02-spectrograms-mel-features/stft-mel-mfcc.yaml": {
+    "candidateSha256": "13d1b36ccd11c8f1bfb4bac220ee4568fa4fea8be1982192706f362cb4574075",
+    "disposition": "retain-after-revision",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践概念与DSP理论均含分帧、窗、FFT、梅尔及DCT流程和时频折衷；卡片Hann对应实践，理论也列Hann，不把理论MFCC示例Hamming当唯一窗。幅度谱平方才是功率；现代波形模型不被排除。"
+  },
+  "07-transformers-deep-dive/02-self-attention-from-scratch/scaled-dot-product-attention.yaml": {
+    "candidateSha256": "59f4138fa583e7dbf92505b902de4eb66e2f759078390aaf72fdc2f4be5d23c3",
+    "disposition": "retain",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "两源公式softmax(QKᵀ/√d_k)V、按键轴归一化及形状相符；尺度直觉依分量方差和相关性假设，不是任意Q/K分布的方差定理。自检定位softmax轴错误，不涉及FlashAttention性能保证。"
+  },
+  "10-llms-from-scratch/01-tokenizers/subword-tokenisation.yaml": {
+    "candidateSha256": "42ae59f0f9c23ed335c4b6bf4acfc0d988115fc8ed016956c91615e2ce80ee96",
+    "disposition": "retain-after-revision",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践BPE主实现与理论子词/WordPiece/Unigram背景对应；卡片比较任务不是宣称实现全部算法。字符覆盖有字符集前提，字节覆盖仍需可逆预处理；fertility分母与语言需一致，扩大词表对序列长度只是通常趋势。"
+  },
+  "10-llms-from-scratch/15-speculative-decoding-eagle3/speculative-rejection-sampling.yaml": {
+    "candidateSha256": "723f93187f8e4d7b608628d157c05b4515387ebdc69a31687e35a6708bfd584c",
+    "disposition": "retain",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践Leviathan不变量给出接受/残差与KV回滚，理论Speculative Decoding支持draft/verify及分布保持背景；残差精确规则由实践支撑，不把理论简化速度式当证明。3.0–6.5倍限原课实验，不写入卡片作普遍承诺。"
+  },
+  "10-llms-from-scratch/34-gradient-checkpointing/activation-recomputation.yaml": {
+    "candidateSha256": "9dd2eadeac394d2fc987b4bf3377d3cfd1e98e3d49816b16feb2a8032714bae5",
+    "disposition": "retain",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践成本模型与理论内存/激活重计算段对应，明确区别故障恢复检查点。理论未论证全部选择性策略；候选关键点已改为边界激活和重跑暂存共同决定峰值，不保证显存随间隔单调下降，须实测峰值和step时间。保持draft。"
+  },
+  "11-llm-engineering/16-langgraph-state-machines/state-machine-orchestration.yaml": {
+    "candidateSha256": "7066ddc4e8f9aff9015bd85efbe1fc361abe53853cd9b44071329fec214a1c36",
+    "disposition": "hold-for-u2-rebinding",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践四能力支持reducer/checkpoint/条件边/人工介入；所链接理论仅涉及分布式训练同步和故障恢复，不能充分支撑本课状态机概念。独立验收决定暂缓：U2改绑状态机、工作流或持久执行笔记后重新进行双来源审核；无适合理论则不发布。保持draft，不随其余十条集成。"
+  },
+  "14-agent-engineering/01-the-agent-loop/autoregressive-agent-loop.yaml": {
+    "candidateSha256": "207cedf5e42765f90f5c989fc6612423168c331bdabf04ade11aa17547efc5fa",
+    "disposition": "retain-after-revision",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践上下文/决策/工具/观察/停止与理论自回归条件生成对应；工具消息协议及AST安全边界来自实践，不是理论正文API。自检重复动作是缺证据的可能后果而非必然；温度与停止条件影响轨迹不保证循环收敛。"
+  },
+  "14-agent-engineering/13-langgraph-stateful-graphs/state-graph-orchestration.yaml": {
+    "candidateSha256": "b870ab9301b8ab87205ee0f6eb5cd2a6deaaceb0564d3ea9d2f66305e9c637ed",
+    "disposition": "hold-for-u2-rebinding",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践概念节支撑状态图与恢复，但理论笔记重点为图表示、遍历和最短路，不足以支撑持久执行、检查点或人工介入。独立验收决定暂缓：U2改绑状态机、工作流或持久执行理论后重审；无适合理论则不发布。保持draft，不把仅有拓扑背景视为正式关联通过。"
+  },
+  "17-infrastructure-and-production/04-vllm-serving-internals/pagedattention-continuous-batching.yaml": {
+    "candidateSha256": "edba620eaa94f6dbf73b83822a72c153348855218b546ffd279ef6d69945b082",
+    "disposition": "retain",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践KV页表小节与理论PagedAttention and vLLM、连续批处理及prefill/decode对应；卡片不绑定固定块大小或吞吐倍数。64/16块及显式KV字节配置例外保留在实践，不以旧理论版本覆盖新引擎参数。"
+  },
+  "17-infrastructure-and-production/06-sglang-radixattention/prefix-cache-and-prompt-ordering.yaml": {
+    "candidateSha256": "d80635797f1fc0ee602152d57b456f46ccc018d01cd74d2d2dee42e7f6bded8c",
+    "disposition": "retain",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践ordering小节和理论Prefix Caching支持连续词元前缀复用；调度/驱逐不是同一机制，卡片限定需实测策略。源v0.5.23默认fcfs不等于lpm；不从论文旧无缓存基线外推当前vLLM性能。"
+  },
+  "17-infrastructure-and-production/28-self-hosted-serving-selection/inference-frameworks-for-serving-selection.yaml": {
+    "candidateSha256": "29e63f260488e4b9064e249407fe93823fb4b74b220f826a71b9cad9cb946b86",
+    "disposition": "retain",
+    "reviewedAt": "2026-12-13",
+    "reviewNote": "实践五引擎小节与理论框架表支持机制与部署分层；TGI维护状态等时间敏感信息以冻结实践为准，旧理论不背书新发布日期。GGUF/HF不是每个引擎无转换可互换格式；选择须按实际权重支持、硬件和负载实测。"
+  }
+}

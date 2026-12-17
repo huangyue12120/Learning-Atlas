@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/15-batch-apis/docs/en.md
-  revision: 3f9715c62a3bedcffb68a260f1a65ee2dd9cc10a
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 8f0830eead1c5643e3e5d93c26ac5827a3c68800d07dc69c9c9c7f3cea99ac52
   anchor:
     heading: Workload triage
@@ -21,9 +21,9 @@ card:
   check_question: "什么简单的用户体验判断可以帮助你把一项工作分流到 batch？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 18 - ML systems design/03. large scale infrastructure.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 841b9c77948b5562ca325220c837cf0ded6c3c88e452745191849ad678ecfd61
+  path: chapter 21 - ML systems design/03. large scale infrastructure.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 97e9933a19b4319b68b00cabdec6df06d8df9f47df6d0ed9b295ec22328e7956
   anchor:
     heading: Batch Processing
     slug: batch-processing

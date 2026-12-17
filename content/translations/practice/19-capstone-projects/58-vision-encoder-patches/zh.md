@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/58-vision-encoder-patches/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 8632eb2d21b609c00fc93c7f805e54de22338f2828826839fd01391810009954
 status: reviewed
 ---

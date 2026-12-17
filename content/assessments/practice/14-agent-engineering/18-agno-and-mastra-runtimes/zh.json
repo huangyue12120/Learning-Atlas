@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/18-agno-and-mastra-runtimes/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "ca939374ff585854a162cf980e2cfd40c7e07870614aab34939b4d99e2c5d77d"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "1152f4c6f593ecc0ea983049e64f9164e44baf710c3363545e2dd49d556882cd"
   },
   "status": "reviewed",
   "questions": [
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "Agno 推荐的生产部署形态是什么？",
       "options": [
-        "一个长期运行的有状态 daemon",
-        "只有 serverless cron worker",
-        "一个无状态、按 session 作用域划分的 FastAPI 后端；每个请求启动新的 Agent，session 状态存放在数据库中",
-        "一个只支持 WebSocket 的服务器"
+        "长期有状态守护进程，在请求间把 Agent 和 Session 留在内存",
+        "按计划运行并将结果写入 S3 的无服务器 cron Worker",
+        "无状态、按 Session 组织的 FastAPI 后端，请求新建 Agent，状态存数据库",
+        "只支持 WebSocket，每条连接持有一个 Agent 直到关闭"
       ],
       "correct": 2,
       "explanation": "每个请求都使用无状态的 FastAPI；session 状态外置到数据库中。"
@@ -58,46 +58,46 @@
         "每个 Agent 约 10 分钟和 4 GiB"
       ],
       "correct": 1,
-      "explanation": "Agno 文档给出的数字是每个 Agent 约 2 微秒和 3.75 KiB。"
+      "explanation": "本题识别课程引用的约 2 微秒、3.75 KiB 实例化数字。编者注：这是特定基准及测量口径，不包括完整模型权重、远程调用、工具、持久存储或整次 Agent 运行成本，不能当成部署容量保证。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "Mastra 的 Unified Model Router 提供什么？",
       "options": [
-        "一个向量数据库层",
-        "一个跨多个服务商、面向数千个模型的统一客户端接口",
-        "一个图 checkpointer",
-        "一个用于工具调用的队列"
+        "跨多个服务商、面向大量模型的统一客户端接口",
+        "保存和检索 Agent 记忆的向量数据库层",
+        "在步骤间保存工作流状态的图检查点组件",
+        "按序重试失败请求的工具调用队列"
       ],
-      "correct": 1,
-      "explanation": "Mastra 的 Unified Model Router 覆盖 94 个服务商的 3300 多个模型。"
+      "correct": 0,
+      "explanation": "统一路由为不同服务商的模型提供共同调用入口。编者注：冻结课程的具体模型与服务商数量具有时间性，统一入口也不意味着工具、推理、上下文限制等语义完全相同。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "什么时候因为追求性能本身而选择 Agno 是错误的理由？",
       "options": [
-        "使用 Langfuse 时",
-        "每个请求只有一次缓慢的 Agent 调用，且开销不是瓶颈时",
-        "使用 Python 3.13 时",
-        "部署到 AWS 时"
+        "使用 Langfuse 追踪时",
+        "每个请求被一次缓慢的 Agent 调用主导、框架开销不是瓶颈时",
+        "使用 Python 3.13 时，因为新解释器消除了 Agno 开销",
+        "部署 AWS 时，因为 Lambda 冷启动总会掩盖框架开销"
       ],
       "correct": 1,
-      "explanation": "2 微秒的优势在聊天扇入规模下才重要；对于每个请求只有一次缓慢调用的场景并不重要。"
+      "explanation": "如果主要耗时在模型或工具调用，微秒级实例化差异通常不是首要瓶颈。编者注：应测量实际负载和并发分布；不能以课程微基准代替端到端性能分析。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "在 fork Mastra 之前，哪些许可范围需要仔细阅读？",
       "options": [
-        "没有 license 文件",
-        "ee/ 目录是 source-available 而不是 Apache 2.0，且限制商业使用",
-        "整个 Mastra 都是 GPL",
-        "Mastra 要求 CLA，但不需要审查许可"
+        "没有许可证文件，因此未授权且不能 fork",
+        "ee/ 目录是 source-available，课程说明其不适用 Apache 2.0 且有商业限制",
+        "全部 Mastra 都是 GPL，因此任何 fork 都必须按 GPL 发布",
+        "只需签 CLA，无需查看 fork 所涉许可证"
       ],
       "correct": 1,
-      "explanation": "Mastra 除 ee/ 外采用 Apache 2.0；ee/ 是 source-available，fork 前应检查相关限制。"
+      "explanation": "本题强调应区分普通源码与 ee/ 的许可范围。编者注：这是冻结课程的许可摘要，不是法律意见或当前授权确认；具体文件及用途应依据对应版本的许可证原文核验。"
     }
   ]
 }

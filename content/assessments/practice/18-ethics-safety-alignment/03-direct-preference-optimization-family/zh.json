@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "297b53aba3ccc2ddc896513ffd858c59731dd379f3287eeedd7779844a09684e"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "f83b72f29cd59278264a008cc6cfc5642dcb5edaf60f8655c29c5bfae04e804b"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "DPO 为什么可以跳过显式奖励模型？",
       "options": [
-        "偏好数据不需要标量奖励",
-        "DPO 在第二个优化循环中隐式训练完整奖励模型",
-        "带 KL 的 RLHF 闭式最优解可把奖励写成策略对数比，从而代入 Bradley–Terry 损失",
-        "Bradley–Terry 偏好与奖励函数无关"
+        "偏好标签不携带标量奖励信息，因此损失函数不需要奖励",
+        "DPO 在第二个内层优化循环中隐式训练自己的奖励模型",
+        "带 KL 的 RLHF 最优解可将奖励表示为策略对数比，并代入损失",
+        "Bradley–Terry 偏好概率与奖励无关"
       ],
       "correct": 2,
       "explanation": "正确答案是“带 KL 的 RLHF 闭式最优解可把奖励写成策略对数比，从而代入 Bradley–Terry 损失”。DPO 利用带 KL 的 RLHF 目标的闭式最优解，把奖励表示成策略与参考的对数比，直接代入 Bradley-Terry 损失，因此无需单独训练奖励模型。它并不是“在第二个循环隐式训练完整 RM”，偏好与奖励函数也并非无关。"
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "IPO 主要解决 DPO 的哪种失败模式？",
       "options": [
-        "必须使用成对数据",
-        "依赖参考策略",
-        "chosen 回复的长度偏差",
-        "极小偏好概率导致隐式奖励差距无界"
+        "依赖冻结的参考策略，训练显存因此翻倍",
+        "长度偏差：chosen 回复比 rejected 回复长",
+        "每个训练样本都必须有成对的 chosen/rejected 数据",
+        "极小偏好概率导致隐式奖励间隔无界"
       ],
       "correct": 3,
       "explanation": "正确答案是“极小偏好概率导致隐式奖励差距无界”。DPO 的隐式奖励间隔无界，很弱的偏好也能产生任意大的间隔；IPO 用恒等映射加平方误差把间隔限定在 `1/(2 beta)`。长度偏差是 SimPO 解决的问题，“必须成对”“依赖参考策略”不是 IPO 针对的失败模式。"
@@ -39,10 +39,10 @@
       "stage": "check",
       "question": "什么情况下会选择 KTO 而不是 DPO？",
       "options": [
-        "只有非成对的可取/不可取单条标签，并希望使用损失厌恶效用",
-        "只有成对数据且偏好间隔很强",
-        "必须保证隐式奖励零漂移",
-        "希望完全移除 KL 惩罚"
+        "只有未配对的理想/不理想标签，并希望使用损失厌恶效用时",
+        "拥有成对的 chosen/rejected 数据，且每对偏好差距很大时",
+        "必须保证每个训练样本的隐式奖励完全不漂移时",
+        "希望完全移除 KL 惩罚和参考模型时"
       ],
       "correct": 0,
       "explanation": "正确答案是“只有非成对的可取/不可取单条标签，并希望使用损失厌恶效用”。KTO 放弃成对结构，可用不成对的二元“理想/不理想”标签，并采用前景理论的损失厌恶效用。成对强偏好更适合 DPO/SimPO；KTO 并不保证零漂移，也不移除 KL 惩罚。"
@@ -52,12 +52,12 @@
       "stage": "check",
       "question": "相对于 DPO，SimPO 的独特性质是什么？",
       "options": [
-        "移除参考策略，并按序列长度归一化对数似然",
-        "使用带 NLL 的赔率比损失",
-        "把 Bradley–Terry 的 log-sigmoid 换成恒等映射",
-        "保留参考策略并新增间隔"
+        "保留参考策略，并在损失中加入固定目标间隔",
+        "使用赔率比损失，并在 chosen 回复上结合 NLL 项",
+        "移除 Bradley–Terry log-sigmoid，将间隔映射为恒等函数",
+        "移除参考策略，并按长度归一化对数似然奖励"
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "正确答案是“移除参考策略，并按序列长度归一化对数似然”。SimPO 不用参考策略，并对对数似然做长度归一化，从而消除利用长度偏差的动机。赔率比加 NLL 是 ORPO，“把 log-sigmoid 换成恒等映射”是 IPO，“保留参考策略”与 SimPO 的设计相反。"
     },
     {
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "DPO 中 BPO 针对的“退化 chosen 回复”问题是什么？",
       "options": [
-        "chosen 在推理时以低概率采样",
-        "chosen 回复变得比 rejected 更长",
-        "只要 rejected 的对数概率下降更快，DPO 就可能让 chosen 的绝对对数概率也下降",
-        "chosen 不在参考策略的支持集内"
+        "推理时 chosen 回复的采样概率很低",
+        "训练期间 chosen 回复变得比 rejected 回复更长",
+        "只要 rejected 的对数概率下降更快，DPO 就可能同时压低 chosen 的对数概率",
+        "chosen 回复完全不在参考策略的支持集内"
       ],
       "correct": 2,
       "explanation": "正确答案是“只要 rejected 的对数概率下降更快，DPO 就可能让 chosen 的绝对对数概率也下降”。被选回答退化指 DPO 维持排序 `y_w > y_l`，但只要被拒回答降得更快，被选回答的绝对对数概率也可能下降，BPO 加一行修正来惩罚这种下移。其余选项描述的是采样概率或支持集问题，不是该退化现象。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "Rafailov 等人关于直接对齐算法缩放规律的研究显示什么？",
       "options": [
-        "DPO 会过度优化而 IPO 与 SimPO 不会",
-        "直接对齐算法从设计上消除了 Goodhart",
-        "成对数据超过十万后过度优化消失",
-        "直接对齐算法在金标准奖励上同样出现先升后降的过度优化形状"
+        "DPO 会在较大的 KL 预算下过度优化，而 IPO 和 SimPO 完全不会",
+        "由于不训练奖励模型，直接对齐算法在设计上消除了 Goodhart 效应",
+        "成对数据超过 10 万例后，过度优化就会消失",
+        "直接对齐算法与 RLHF 一样，会在金标准奖励上出现先升后降的过度优化"
       ],
       "correct": 3,
       "explanation": "正确答案是“直接对齐算法在金标准奖励上同样出现先升后降的过度优化形状”。Rafailov 等人在多数据集、多 KL 预算上发现 DAA 的金标准曲线与 Gao 等人先升后降的形状相同，说明 DAA 没有逃离古德哈特。“DPO 过优而 IPO/SimPO 不会”“从设计上消除 Goodhart”“十万样本后消失”都与该结论相反。"

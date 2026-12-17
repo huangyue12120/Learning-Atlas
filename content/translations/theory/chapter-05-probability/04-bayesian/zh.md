@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 05 - probability/04. bayesian.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: f6225ca0de169e09fcc8a03f9eed9beae3484d9020409f9f7580c463dbd524a3
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 42d18a6a256c115528fc552dbb124e9398877ff7ac281a55a0954de2547e6ba0
 status: reviewed
 ---
 # 贝叶斯方法与序列模型
@@ -53,7 +53,7 @@ $$\hat{p}_{\text{MAP}} = \frac{\alpha + h - 1}{\alpha + \beta + h + t - 2}$$
 **编者注：**若后验参数不满足上述条件，众数可能位于区间边界，不能直接套用该公式。
 - 在这个例子中，使用 Beta(2, 2) 先验、7 次正面和 3 次反面时：$\hat{p}_{\text{MAP}} = \frac{2 + 7 - 1}{2 + 2 + 10 - 2} = \frac{8}{12} = 0.667$。
 
-- 可以看到，MAP 估计（0.667）相比 MLE（0.7）更接近 0.5。先验起到了正则化作用。在机器学习中，L2 正则化（权重衰减）与对权重使用高斯先验的 MAP 估计完全等价。
+- 可以看到，MAP 估计（0.667）相比 MLE（0.7）更接近 0.5。先验起到了正则化作用。**编者注：**零均值各向同性高斯权重先验的负对数项对应 L2 惩罚，需按似然的求和或均值约定匹配系数。原文把 L2 正则化与权重衰减一概视为完全等价；这一更新等价关系适用于普通 SGD 等特定情形，不适用于一般自适应优化器中的解耦权重衰减。
 
 - **完整贝叶斯推断**比 MAP 更进一步：它不寻找单个最佳 $\theta$，而是维护整个后验分布 $P(\theta | D)$。因此得到的不仅是点估计，还有不确定性度量。
 
@@ -69,7 +69,7 @@ $$\hat{p}_{\text{MAP}} = \frac{\alpha + h - 1}{\alpha + \beta + h + t - 2}$$
 $$P(X_{t+1} | X_t, X_{t-1}, \ldots, X_1) = P(X_{t+1} | X_t)$$
 - 以天气为例：明天的天气取决于今天的天气，而不直接依赖上周的天气。这是一个简化假设，但很有用。
 
-- 马尔可夫链有一个有限的状态集合和一个**转移矩阵** $T$，其中条目 $T_{ij}$ 表示从状态 $i$ 到状态 $j$ 的概率。每行的总和为 1。
+- 本文讨论有限状态、时间齐次的马尔可夫链，用固定的**转移矩阵** $T$ 表示，其中条目 $T_{ij}$ 是从状态 $i$ 到状态 $j$ 的概率。每行元素非负且总和为 1。**编者注：**马尔可夫链本身不限于有限状态，也不必时间齐次；这些是当前矩阵示例的设定。
 
 ![天气马尔可夫链：下雨、晴天和多云状态及其转移概率](../images/markov_chain.svg)
 
@@ -80,7 +80,7 @@ $$P(X_{t+1} | X_t, X_{t-1}, \ldots, X_1) = P(X_{t+1} | X_t)$$
 T = \begin{pmatrix} 0.3 & 0.4 & 0.3 \\ 0.2 & 0.5 & 0.3 \\ 0.4 & 0.3 & 0.3 \end{pmatrix}
 ```
 
-- 如果今天是下雨（状态向量 $\mathbf{s}_0 = [1, 0, 0]$），明天的天气概率分布是 $\mathbf{s}_1 = \mathbf{s}_0 T = [0.3, 0.4, 0.3]$。两天后： $\mathbf{s}_2 = \mathbf{s}_0 T^2$。这使用了第一章中的矩阵乘法。
+- 如果今天是下雨（状态向量 $\mathbf{s}_0 = [1, 0, 0]$），明天的天气概率分布是 $\mathbf{s}_1 = \mathbf{s}_0 T = [0.3, 0.4, 0.3]$。两天后： $\mathbf{s}_2 = \mathbf{s}_0 T^2$。这使用了矩阵乘法。**编者注：**上游此处写“第 1 章”，但矩阵乘法位于第 2 章；第 1 章是向量。
 
 - 满足适当条件的马尔可夫链会收敛到**平稳分布** $\pi$，使得 $\pi T = \pi$。例如，对有限状态链，不可约且非周期可保证从任意初始状态收敛到唯一平稳分布。**编者注：**原文的收敛结论并不适用于所有马尔可夫链。MCMC（马尔可夫链蒙特卡洛）利用这类链从目标分布抽样，是贝叶斯机器学习中的常用方法。
 
@@ -145,6 +145,43 @@ $$P(\mathbf{y} | \mathbf{x}) = \frac{1}{Z(\mathbf{x})} \exp\!\left(\sum_t \left[
 ## 编程任务（使用 CoLab 或笔记本）
 
 1. 为硬币抛掷实验实现 MLE 和 MAP。比较不同先验和数据量下的 MAP 估计。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Data: observed coin flips
+heads, tails = 7, 3
+
+# MLE
+p_mle = heads / (heads + tails)
+print(f"MLE: {p_mle:.4f}")
+
+# MAP with Beta prior
+for alpha, beta in [(1, 1), (2, 2), (5, 5), (10, 10)]:
+    p_map = (alpha + heads - 1) / (alpha + beta + heads + tails - 2)
+    print(f"MAP (Beta({alpha},{beta})): {p_map:.4f}")
+
+# Visualise posterior for Beta(2,2) prior
+theta = torch.linspace(0.01, 0.99, 200)
+a_post, b_post = 2 + heads, 2 + tails
+posterior = torch.distributions.Beta(a_post, b_post).log_prob(theta).exp()
+
+plt.figure(figsize=(8, 4))
+plt.plot(theta.numpy(), posterior.numpy(), color="#e74c3c", linewidth=2, label=f"Posterior Beta({a_post},{b_post})")
+plt.axvline(p_mle, color="#3498db", linestyle="--", label=f"MLE = {p_mle:.2f}")
+plt.axvline((a_post - 1) / (a_post + b_post - 2), color="#e74c3c", linestyle="--", label=f"MAP = {(a_post-1)/(a_post+b_post-2):.3f}")
+plt.xlabel("θ (coin bias)")
+plt.ylabel("Density")
+plt.title("Posterior distribution after 7H, 3T with Beta(2,2) prior")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -181,6 +218,46 @@ plt.show()
 ```
 
 2. 为天气模型构建马尔可夫链并进行模拟。分别通过模拟和求解 $\pi T = \pi$ 计算平稳分布。
+**PyTorch**
+
+```python
+import torch
+
+# Transition matrix: R, S, C
+T = torch.tensor([
+    [0.3, 0.4, 0.3],
+    [0.2, 0.5, 0.3],
+    [0.4, 0.3, 0.3],
+])
+states = ["Rainy", "Sunny", "Cloudy"]
+
+# Simulate 100,000 steps
+torch.manual_seed(42)
+n_steps = 100_000
+state = 0  # start rainy
+counts = torch.zeros(3)
+
+for _ in range(n_steps):
+    state = int(torch.multinomial(T[state], num_samples=1).item())
+    counts[state] += 1
+
+sim_stationary = counts / n_steps
+print("Simulated stationary distribution:")
+for s, p in zip(states, sim_stationary):
+    print(f"  {s}: {p:.4f}")
+
+# Analytical: find left eigenvector with eigenvalue 1
+eigenvalues, eigenvectors = torch.linalg.eig(T.T)
+idx = torch.argmin(torch.abs(eigenvalues - 1.0))
+pi = eigenvectors[:, idx].real
+pi = pi / pi.sum()
+print("\nAnalytical stationary distribution:")
+for s, p in zip(states, pi):
+    print(f"  {s}: {p:.4f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -219,7 +296,56 @@ for s, p in zip(states, pi):
     print(f"  {s}: {p:.4f}")
 ```
 
-3. 实现雨伞 HMM 的维特比算法，并对观测序列进行解码。
+3. 实现雨伞 HMM 的维特比算法，并对观测序列进行解码。**编者注：**下例以非空观测序列为前提，直接相乘仅适合这种短序列演示；长序列通常需要对数域实现以避免下溢。最优路径的联合概率不等于整段观测的似然，后者需对所有隐藏路径求和。
+**PyTorch**
+
+```python
+import torch
+
+# HMM parameters
+states = ["Rainy", "Sunny"]
+obs_names = ["Umbrella", "No umbrella"]
+
+trans = torch.tensor([[0.7, 0.3],   # R->R, R->S
+                      [0.4, 0.6]])  # S->R, S->S
+
+emit = torch.tensor([[0.9, 0.1],    # R->U, R->noU
+                     [0.2, 0.8]])   # S->U, S->noU
+
+init = torch.tensor([0.5, 0.5])
+
+# Observations: U=0, noU=1
+observations = [0, 0, 1]  # Umbrella, Umbrella, No umbrella
+
+def viterbi(obs, init, trans, emit):
+    n_states = len(init)
+    T = len(obs)
+    V = torch.zeros((T, n_states))
+    path = torch.zeros((T, n_states), dtype=torch.long)
+
+    # Initialisation
+    V[0] = init * emit[:, obs[0]]
+
+    # Recursion
+    for t in range(1, T):
+        probs = V[t - 1].unsqueeze(1) * trans
+        best_probs, best_prev = probs.max(dim=0)
+        V[t] = best_probs * emit[:, obs[t]]
+        path[t] = best_prev
+
+    # Backtrack
+    best = [int(torch.argmax(V[-1]).item())]
+    for t in range(T - 1, 0, -1):
+        best.insert(0, int(path[t, best[0]].item()))
+    return best, V
+
+decoded, scores = viterbi(observations, init, trans, emit)
+print("Observations:", [obs_names[o] for o in observations])
+print("Decoded:     ", [states[s] for s in decoded])
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -266,6 +392,38 @@ print("Decoded:     ", [states[s] for s in decoded])
 ```
 
 4. 观察随着抛掷次数增加，后验分布如何变化。从均匀的 Beta(1,1) 先验开始，每观察一次抛掷结果就更新一次。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+theta = torch.linspace(0.01, 0.99, 300)
+torch.manual_seed(7)
+
+# True bias = 0.65
+flips = torch.bernoulli(torch.full((50,), 0.65))
+
+plt.figure(figsize=(10, 5))
+a, b = 1.0, 1.0  # Beta(1,1) = uniform
+
+for n_obs in [0, 1, 5, 10, 25, 50]:
+    h = int(flips[:n_obs].sum().item())
+    t = n_obs - h
+    y = torch.distributions.Beta(a + h, b + t).log_prob(theta).exp()
+    plt.plot(theta.numpy(), y.numpy(), linewidth=2, label=f"n={n_obs} (h={h})")
+
+plt.axvline(0.65, color="black", linestyle=":", alpha=0.5, label="true p=0.65")
+plt.xlabel("θ")
+plt.ylabel("Density")
+plt.title("Bayesian updating: posterior narrows with more data")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -297,3 +455,5 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2005%20-%20probability/04.%20bayesian.md)中追溯。

@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 16 - SIMD and GPU programming/01. hardware fundamentals.md
+  path: chapter 19 - CUDA and GPU programming/01. hardware fundamentals.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 52a4be5d15da937eaa42892d49fa46ec78f76ce1d8a1e9741212b84e754e590f
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 7fb9edba46bd3f40559518a6d0d612d5652bacc6d0caecb7e3a57f489078687c
 status: reviewed
 ---
 # 硬件基础
@@ -30,7 +30,7 @@ $$P \propto C \cdot V^2 \cdot f$$
 
 ## 现代 CPU 怎样执行指令
 
-- 现代 CPU 核心远比第 13 章介绍的简单“取指、译码、执行”模型复杂。处理器会用多种机制同时推进多条指令：
+- 现代 CPU 核心远比第 16 章介绍的简单“取指、译码、执行”模型复杂。处理器会用多种机制同时推进多条指令：
 
 - **超标量执行**：CPU 配有多个执行单元，例如算术逻辑单元（ALU）、浮点运算单元（FPU）和加载/存储单元。只要指令之间没有数据依赖，核心就能在同一周期执行多条指令。原文举出的每周期 4 到 6 条只是某些核心的示例，实际数量取决于微架构和指令类型。
 
@@ -122,7 +122,7 @@ $$\text{可达 FLOPS} = \min\left(\text{峰值 FLOPS}, \; \text{带宽} \times \
 
 - 这也是 GPU 常用于大批量机器学习训练、CPU 常用于交互和操作系统任务的原因之一。操作系统也会使用并行计算，GPU 也能处理响应时间敏感的任务；选择取决于具体工作负载。
 
-- **流水线**可以在等待一条指令完成时继续接收后续指令。若一条指令需要 5 个周期，而流水线每个周期都能启动一条新指令，稳态吞吐量可达到每周期 1 条，尽管每条指令仍需 5 个周期完成。这个原理适用于 CPU、SIMD 单元、内存控制器和 GPU 核心。
+- **流水线**可以在等待一条指令完成时继续接收后续指令。若一条指令需要 5 个周期，而流水线每个周期都能启动一条新指令，稳态吞吐量可达到每周期 1 条，尽管每条指令仍需 5 个周期完成。这个原理与第 16 章的 CPU 流水线一致，也适用于 SIMD 单元、内存控制器和 GPU 核心。
 
 ## 芯片架构概览
 
@@ -156,17 +156,17 @@ $$\text{可达 FLOPS} = \min\left(\text{峰值 FLOPS}, \; \text{带宽} \times \
 
 ### GPU（NVIDIA、AMD、Intel）
 
-- 文件 04–05 会详细介绍 GPU。GPU 含有大量并行计算单元，重点优化总体吞吐量，并通过调度其他线程来隐藏部分延迟。NVIDIA 提供 CUDA 生态；AMD 提供 ROCm；Intel 的产品线包括 Arc GPU 和 Gaudi 加速器。
+- 本章第 02–04 篇会详细介绍 GPU，第 05–07 篇提供 CUDA 实作教程。GPU 含有大量并行计算单元，重点优化总体吞吐量，并通过调度其他线程隐藏部分延迟。NVIDIA 提供 CUDA 生态；AMD 提供 ROCm 和 HIP；Intel 的产品面向客户端与数据中心，包括 Arc GPU 和 Gaudi 加速器。
 
 ### TPU（Google）
 
-- TPU 是 Google 为机器学习设计的专用集成电路（ASIC）。其脉动阵列针对矩阵乘法等运算优化，第 16 章文件 05 会继续介绍。
+- TPU 是 Google 为机器学习设计的专用集成电路（ASIC）。其脉动阵列针对矩阵乘法等运算优化，本章第 03 篇会继续介绍。
 
 ## 功耗与散热限制
 
 - 芯片性能受到功耗和散热预算限制：
 
-- **热设计功耗（TDP）**是芯片或系统散热设计使用的额定指标，不等于芯片可消耗的最大持续功率。原文以笔记本 CPU 15 W、服务器 CPU 250 W 和 NVIDIA B200 700 W 举例；这些数字只能作量级示意，具体数值需按型号和功率配置核对。
+- **热设计功耗（TDP）**是芯片或系统散热设计使用的额定指标。新版原文以笔记本 CPU 约 15 W、服务器 CPU 约 250 W、NVIDIA H100 SXM 700 W 和 B200 最高 1,000 W 说明量级。**编者注：**TDP 不是所有场景下实际功率或绝对最大功率的同义词；应按具体型号、封装和功率配置核对。
 
 - **暗硅（dark silicon）**描述受功耗和温度限制、无法同时以高负载运行的部分晶体管或计算单元。芯片会通过电源门控和动态调频等方式管理功耗；这不是晶体管真的会熔化。
 
@@ -244,6 +244,41 @@ g++ -O3 -march=native -o bench bench.cpp
 
 1. 计算常见机器学习运算的算术强度，并判断它们更可能受内存带宽还是计算能力限制。
 
+**PyTorch**
+
+```python
+import torch
+
+def arithmetic_intensity(flops, bytes_transferred):
+    return flops / bytes_transferred
+
+dtype_bytes = torch.tensor(0.0, dtype=torch.float32).element_size()
+
+# Element-wise ReLU: 1 comparison per element, read + write
+n = 1024
+relu_flops = n  # 1 op per element
+relu_bytes = 2 * n * dtype_bytes  # read input + write output (float32)
+print(f"ReLU: {arithmetic_intensity(relu_flops, relu_bytes):.2f} FLOPS/byte → memory-bound")
+
+# Matrix multiply: 2*n^3 ops, read 2*n^2 + write n^2 floats
+matmul_flops = 2 * n**3
+matmul_bytes = 3 * n**2 * dtype_bytes  # read A + read B + write C
+print(f"Matmul ({n}×{n}): {arithmetic_intensity(matmul_flops, matmul_bytes):.0f} FLOPS/byte → compute-bound")
+
+# Layer norm: ~5n ops (mean, var, normalise), read + write
+ln_flops = 5 * n
+ln_bytes = 2 * n * dtype_bytes
+print(f"LayerNorm: {arithmetic_intensity(ln_flops, ln_bytes):.2f} FLOPS/byte → memory-bound")
+
+# Convolution 3x3: 2*9*C_in*C_out*H*W, read kernel + feature map + write output
+C_in, C_out, H, W = 64, 128, 32, 32
+conv_flops = 2 * 9 * C_in * C_out * H * W
+conv_bytes = (9 * C_in * C_out + C_in * H * W + C_out * H * W) * dtype_bytes
+print(f"Conv3x3: {arithmetic_intensity(conv_flops, conv_bytes):.0f} FLOPS/byte → compute-bound")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -278,6 +313,36 @@ print(f"Conv3x3: {arithmetic_intensity(conv_flops, conv_bytes):.0f} FLOPS/byte �
 
 2. 展示数据规模增加时，逐元素 Python 循环与 NumPy 向量化运算的差异。
 
+**PyTorch**
+
+```python
+import torch
+import time
+
+for n in [1000, 10000, 100000, 1000000, 10000000]:
+    a = torch.randn(n, dtype=torch.float32)
+    b = torch.randn(n, dtype=torch.float32)
+    a_list = a[:min(n, 100000)].tolist()
+    b_list = b[:min(n, 100000)].tolist()
+
+    # "Sequential" (Python loop)
+    start = time.time()
+    c = [a_list[i] * b_list[i] for i in range(len(a_list))]  # cap at 100K for sanity
+    seq_time = time.time() - start
+    if n > 100000:
+        seq_time *= n / 100000  # extrapolate
+
+    # "Parallel" (PyTorch, uses SIMD + multithreading internally)
+    start = time.time()
+    c = a * b
+    par_time = time.time() - start
+
+    print(f"n={n:>10,}  sequential={seq_time:.4f}s  parallel={par_time:.6f}s  "
+          f"speedup={seq_time/par_time:.0f}x")
+```
+
+**JAX**
+
 ```python
 import numpy as np
 import time
@@ -304,3 +369,5 @@ for n in [1000, 10000, 100000, 1000000, 10000000]:
 
 
 - 这段程序对大于 100,000 个元素的循环只实测前 100,000 个，再按线性比例外推；外推不一定准确。NumPy 的乘法可能使用 SIMD，但这个逐元素运算不保证使用多线程，所以它比较的是 Python 逐元素循环与 NumPy 原生向量化实现，不能笼统称为“串行对并行”对照。结果还受列表分配、数组分配、计时分辨率和预热影响。若要比较实际性能，应使用 `time.perf_counter()`、多轮测量，并让两种实现处理相同数量的数据。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2019%20-%20CUDA%20and%20GPU%20programming/01.%20hardware%20fundamentals.md)中追溯。

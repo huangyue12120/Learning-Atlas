@@ -1,0 +1,122 @@
+{
+  "19-capstone-projects/51-literature-retrieval": {
+    "inputSha256": "287d82cca349f9f1c612281e97b9ee32a00e01e73afea7d9172bc5eec1a3d7f6",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "51-literature-retrieval-pre-1": {"reviewNote": "词法和引用图补充不同漏召支持索引3；并非保证全覆盖。"},
+      "51-literature-retrieval-pre-2": {"reviewNote": "三跳放大和漂移支持索引1的两跳配置；不是普适最优。"},
+      "51-literature-retrieval-check-3": {"reviewNote": "平滑IDF在df=N为log(1+0.5/(N+0.5))支持索引3；小N时接近零仅为相对描述。"},
+      "51-literature-retrieval-check-4": {"reviewNote": "稳定论文ID合并支持索引1，标题不唯一。"},
+      "51-literature-retrieval-check-5": {"reviewNote": "两跳0.3支持索引1；配置分数不等于相关概率。"},
+      "51-literature-retrieval-check-6": {"reviewNote": "构造索引后查询复用支持索引1；语料更新仍须刷新。"}
+    }
+  },
+  "19-capstone-projects/52-experiment-runner": {
+    "inputSha256": "dcc0a1f2feffcf9bf9b242dc75b2ff01fa328067c20128c743b9f9d23cec6fa2",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "52-experiment-runner-pre-1": {"reviewNote": "独立地址空间和信号支持索引1；子进程非完整恶意代码沙箱。"},
+      "52-experiment-runner-pre-2": {"reviewNote": "非零轮询间隔支持索引1的软限制；可瞬时超限。"},
+      "52-experiment-runner-check-3": {"reviewNote": "非零退出优先标crash支持索引1，即使先前有指标。"},
+      "52-experiment-runner-check-4": {"reviewNote": "最后满足全部键的JSON行支持索引2，不是最后任意日志行。"},
+      "52-experiment-runner-check-5": {"reviewNote": "单参数扫描控制组合数支持索引0；会漏交互效应。"},
+      "52-experiment-runner-check-6": {"reviewNote": "种子契约要求实验实际使用，原保证确定性选项过度；改为建立可复现接口，并保留环境和非确定性限制。"}
+    }
+  },
+  "19-capstone-projects/53-result-evaluator": {
+    "inputSha256": "425b5d566729e5c4f621a7328dc2491ac6ed56a25b9f5652cb9f7db3eebeb22b",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "53-result-evaluator-pre-1": {"reviewNote": "同种子同数据配对支持索引2；统计推断仍有样本与分布前提。"},
+      "53-result-evaluator-pre-2": {"reviewNote": "指标优劣方向支持索引1的符号统一。"},
+      "53-result-evaluator-check-3": {"reviewNote": "先实用阈值再显著性支持索引0；noise为实现标签非零效应证明。"},
+      "53-result-evaluator-check-4": {"reviewNote": "对数后再计算改进支持索引3的变换步骤；选项须去掉自动可跨指标比较的保证，明确阈值依公式。"},
+      "53-result-evaluator-check-5": {"reviewNote": "少于两个有效配对返回None支持索引3。"},
+      "53-result-evaluator-check-6": {"reviewNote": "非ok候选失败支持索引0，不择取成功子样本报改进。"}
+    }
+  },
+  "19-capstone-projects/54-paper-writer": {
+    "inputSha256": "4b24d24603abc11bda5f11bb93247a95a40490485510dfddfbf7ec3745859126",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "54-paper-writer-pre-1": {"reviewNote": "骨架先行验证槽位、引用与目录支持索引3，不证明正文质量。"},
+      "54-paper-writer-pre-2": {"reviewNote": "稳定实验图ID支持索引0；路径规范化不是PDF编译。"},
+      "54-paper-writer-check-3": {"reviewNote": "声明引用键约束支持索引2；文件存在性非本层强制检查。"},
+      "54-paper-writer-check-4": {"reviewNote": "callable替换保持管线支持索引0，隔离正文与结构。"},
+      "54-paper-writer-post-5": {"reviewNote": "三文件输出支持索引0；不包括已编译PDF。"},
+      "54-paper-writer-post-6": {"reviewNote": "下游读manifest支持索引0，无需解析LaTeX。"}
+    }
+  },
+  "19-capstone-projects/55-critic-loop": {
+    "inputSha256": "1ae772fb127bc10b14f46616130d852bbdbe8ba51424a48ea9003340ce152e3b",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "55-critic-loop-pre-1": {"reviewNote": "固定五维结构支持索引3的跨轮比较；数字格式不证明评分正确。"},
+      "55-critic-loop-pre-2": {"reviewNote": "目标、平台、预算优先级支持索引3。"},
+      "55-critic-loop-check-3": {"reviewNote": "单轮噪声支持索引1的两轮启发式，不证明无法再改进。"},
+      "55-critic-loop-check-4": {"reviewNote": "草稿与Suggestion列表支持索引3。"},
+      "55-critic-loop-post-5": {"reviewNote": "trace字段支持索引3；与建议数量摘要共同解释修订过程。"},
+      "55-critic-loop-post-6": {"reviewNote": "连续低提升或硬预算支持索引2；有建议不等于目标达成。"}
+    }
+  },
+  "19-capstone-projects/56-iteration-scheduler": {
+    "inputSha256": "ed6f0f929724c8e812c63359f0a92b99ad23675197af2d4c1becae68bc2f48d3",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "56-iteration-scheduler-pre-1": {"reviewNote": "探索较少尝试分支支持索引3；非任意任务最优性保证。"},
+      "56-iteration-scheduler-pre-2": {"reviewNote": "runs=0取正无穷支持索引0；并发还须考虑在途任务。"},
+      "56-iteration-scheduler-check-3": {"reviewNote": "FIRST_COMPLETED在途集合支持索引0，完成后补槽。"},
+      "56-iteration-scheduler-check-4": {"reviewNote": "阈值加尚未触发标志支持索引3的一次事件；非可发表判断。"},
+      "56-iteration-scheduler-post-5": {"reviewNote": "最少试验后低分移出后续调度支持索引2；在途取消需另看实现。"},
+      "56-iteration-scheduler-post-6": {"reviewNote": "实验总数与墙钟预算支持索引3；检查粒度非内核级截止。"}
+    }
+  },
+  "19-capstone-projects/57-end-to-end-research-demo": {
+    "inputSha256": "fb63bd00421720b4c746079c5b78e7c73a4c42b3f0ac47213a5185c46ca2072d",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "57-end-to-end-research-demo-pre-1": {"reviewNote": "普通Python导入组合原语支持索引3，不另造框架。"},
+      "57-end-to-end-research-demo-pre-2": {"reviewNote": "按路径和独立模块名加载支持索引1；私人工作区需保留依赖布局。"},
+      "57-end-to-end-research-demo-check-3": {"reviewNote": "奖励均值与ID字母序平局支持索引3。"},
+      "57-end-to-end-research-demo-check-4": {"reviewNote": "NoTriggerError在writer前抛出支持索引3。"},
+      "57-end-to-end-research-demo-post-5": {"reviewNote": "两次清单对照支持索引1的本演示确定性，不外推外部模型。"},
+      "57-end-to-end-research-demo-post-6": {"reviewNote": "六个报告字段逐项支持索引3。"}
+    }
+  },
+  "19-capstone-projects/58-vision-encoder-patches": {
+    "inputSha256": "3b588c9be410151492364d99cff6aaa9b0616781f45799f8f3bce4c38109b36e",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "58-vision-encoder-patches-pre-1": {"reviewNote": "注意力词元数平方支持索引1；50176像素位置与150528通道标量分开。"},
+      "58-vision-encoder-patches-pre-2": {"reviewNote": "相同滤波器点积支持索引2；权重布局及bias须对应。"},
+      "58-vision-encoder-patches-check-3": {"reviewNote": "新网格可生成编码支持索引0；不保证质量或泛化不降。"},
+      "58-vision-encoder-patches-check-4": {"reviewNote": "14平方加CLS为197支持索引3。"},
+      "58-vision-encoder-patches-check-5": {"reviewNote": "逆排列精确重建支持索引1；不包含有损投影。"},
+      "58-vision-encoder-patches-post-6": {"reviewNote": "无训练参数可生成新网格支持索引2；可学习表插值及质量需另评估。"}
+    }
+  },
+  "19-capstone-projects/59-vit-transformer": {
+    "inputSha256": "8b6b82dc7c15de79281d8f6ca89adbbc610dfb954419d737eae3d9b163a0b4b8",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "59-vit-transformer-pre-1": {"reviewNote": "正文只支持Pre-LN常有梯度优势；正确选项无需预热和Post-LN六层必发散须改，保留原索引2。"},
+      "59-vit-transformer-pre-2": {"reviewNote": "768/12=64支持索引3，非词元轴长度。"},
+      "59-vit-transformer-check-3": {"reviewNote": "双向图像编码支持索引0；与自回归文本解码分开。"},
+      "59-vit-transformer-check-4": {"reviewNote": "CLS最终摘要支持索引0；不是固定复制patch。"},
+      "59-vit-transformer-check-5": {"reviewNote": "4倍为经验配置支持索引2；更小欠拟合、更大过拟合只可能而非必然。"},
+      "59-vit-transformer-post-6": {"reviewNote": "CLS后4个学习词元支持索引2的register结构；收益仍需实验。"}
+    }
+  },
+  "19-capstone-projects/60-projection-layer-modality-align": {
+    "inputSha256": "1879ad38f7f3f07fbbdd57ded80244e8588c3b2310e341321107f27dec2f6069",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "60-projection-layer-modality-align-pre-1": {"reviewNote": "视觉与文本表示基底未天然对齐支持索引3，即使维数相同。"},
+      "60-projection-layer-modality-align-pre-2": {"reviewNote": "两层加GELU支持索引2的课程方案；足够性依任务和数据。"},
+      "60-projection-layer-modality-align-check-3": {"reviewNote": "重组件冻结、轻桥训练支持索引1；非所有VLM永久冻结主干。"},
+      "60-projection-layer-modality-align-check-4": {"reviewNote": "非零反向向量cos=-1得2支持索引3。"},
+      "60-projection-layer-modality-align-check-5": {"reviewNote": "图像级单向量与CLS摘要支持索引3；patch已参与编码交互。"},
+      "60-projection-layer-modality-align-post-6": {"reviewNote": "仅桥接变化支持索引0对应LLaVA预训练思路，不等同完整训练。"}
+    }
+  }
+}

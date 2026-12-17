@@ -231,7 +231,9 @@ P(\text{sentence}) &= P(\text{word}_1) \cdot P(\text{word}_2) \cdot \ldots \cdot
 \end{aligned}
 ```
 
-对数概率解决了这个问题。乘法变为加法。
+先计算各项的对数概率，再把乘法变为加法，就能避免小概率连乘造成的下溢。
+
+> **编者注（题库核对）：** 正概率的对数在实数域中有限；零概率的对数按扩展实数记为负无穷。概率若已在浮点计算中下溢为零，事后取对数无法恢复；可利用 log-softmax 等在对数域直接计算。
 
 ```math
 \begin{aligned}
@@ -243,7 +245,7 @@ P(\text{sentence}) &= P(\text{word}_1) \cdot P(\text{word}_2) \cdot \ldots \cdot
 
 规则：
 - log(a * b) = log(a) + log(b)
-- 对数概率始终 <= 0（因为 0 < P <= 1）
+- 当 0 < P ≤ 1 时，对数概率 ≤ 0；P = 0 的边界见上方编者注。
 - 越负表示可能性越低
 - 交叉熵损失是正确类别概率的负对数
 

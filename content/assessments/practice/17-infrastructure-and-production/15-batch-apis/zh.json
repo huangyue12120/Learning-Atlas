@@ -3,15 +3,15 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/15-batch-apis/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "542281e7a517b0f15633c2cc662bb6423bb9e84ef1937cbbe369ea6cdeb18929"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "ecf33c6b246dfd2885d3bbfa7fdb533de171f6a139dd6184b1aaff6a9e88561c"
   },
   "status": "reviewed",
   "questions": [
     {
       "id": "q1",
       "stage": "pre",
-      "question": "2026 年 OpenAI、Anthropic 和 Google 的 Batch API 共同提供什么？",
+      "question": "本课为三家供应商 Batch API 列举的共同报价模式是什么？",
       "options": [
         "90% 折扣、7 天周转",
         "50% 折扣、24 小时周转",
@@ -19,7 +19,7 @@
         "低于 1K 词元时免费"
       ],
       "correct": 1,
-      "explanation": "本课指出 OpenAI、Anthropic、Google 的 batch API 共享同一模式：输入输出统一 50% 折扣、约 24 小时周转。90% 折扣 7 天、10% 折扣 1 小时、低于 1K 词元免费都不是这个共同条款。"
+      "explanation": "课程列举约 50% 折扣与 24 小时处理窗口。编者注：这是冻结课程的比较，不保证当前所有模型和服务条款相同。"
     },
     {
       "id": "q2",
@@ -27,25 +27,25 @@
       "question": "本课所说的“24 小时周转”实际保证什么？",
       "options": [
         "24 小时是缓存 TTL",
-        "供应商承诺在 24 小时内返回，典型 P50 约为 2–6 小时",
-        "batch 总是恰好耗时 24 小时",
-        "只有低于 1K 请求的 batch 才符合"
+        "课程描述为 24 小时内返回，且列举 P50 约 2–6 小时",
+        "每批都恰好耗时 24 小时，到截止时间才返回",
+        "只对低于 1000 请求的批次适用，更大批次没有这一窗口"
       ],
       "correct": 1,
-      "explanation": "“24 小时周转”是“承诺在 24 小时内返回”的 SLA，而非耗时 24 小时；供应商在离峰窗口调度，典型 P50 约 2–6 小时。它不是缓存 TTL、不会恰好耗时 24 小时，也不限于低于 1K 请求的 batch。"
+      "explanation": "处理窗口不等于固定执行时长。编者注：实际有过期、失败或部分结果的处理规则，不能将窗口描述扩展为每条请求成功完成的合同 SLA；2–6 小时也不是普遍保证。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "在共享系统提示词的工作负载上，batch 与缓存叠加相对同步未缓存账单会怎样？",
       "options": [
-        "只有模型位于 Vertex 时才有效",
-        "成本可以降到同步未缓存基线的约 10%",
-        "成本增加 50%",
-        "没有影响，因为缓存会自动发生"
+        "只有 Vertex 能叠加两种折扣",
+        "在课程所举共享前缀场景中，可能约为同步未缓存成本的 10%",
+        "费用增加 50%",
+        "没有影响，因为批处理报价已自动含缓存"
       ],
       "correct": 1,
-      "explanation": "在共享系统提示词词的工作负载上，batch 的 50% 折扣叠加缓存输入约 10 倍的便宜，可把成本降到同步未缓存基线的约 10%。成本不会增加 50%、也不止限于 Vertex 模型，缓存更不会自动发生。"
+      "explanation": "批处理和可缓存输入可能共同减少费用。编者注：约 10% 需要具体输入输出比例和写入费用支持，五折与十分之一相乘对同一计费项是 5%，不能直接当成整单比例。"
     },
     {
       "id": "q4",
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "不同供应商之间有什么输出 schema 陷阱？",
       "options": [
-        "所有供应商使用相同的 OpenAI JSONL 格式",
-        "Batch 文件格式因供应商而异（OpenAI JSONL、Anthropic JSONL、Vertex BigQuery/GCS），可移植客户端需要适配器",
-        "Vertex 只接受 Parquet",
-        "Anthropic 不支持 JSONL"
+        "所有供应商都采用相同 OpenAI JSONL 格式，只是结果顺序不同",
+        "各供应商的批文件格式不同，可移植客户端需要分别适配",
+        "Vertex 只收 Parquet，拒绝其他客户端提供的所有 JSONL",
+        "Anthropic 不支持 JSONL，只接受压缩 CSV 上传"
       ],
       "correct": 1,
       "explanation": "各供应商的 batch 文件格式不同（OpenAI JSONL、Anthropic JSONL、Vertex 的 BigQuery/GCS），所以可移植客户端要为每家写适配器。并非所有供应商都用相同 JSONL、Vertex 也不是只接受 Parquet、Anthropic 支持 JSONL。"
@@ -78,13 +78,13 @@
       "stage": "post",
       "question": "根据本课，把工作分流到 batch 的最简单规则是什么？",
       "options": [
-        "提示词少于 1K 词元就 batch",
-        "如果用户不会注意到 24 小时交付，就总是 batch（并叠加缓存）",
-        "只有网关要求时才 batch",
-        "只要使用工具就 batch"
+        "提示少于 1000 词元时使用批处理，以免付缓存写入溢价",
+        "若用户可接受 24 小时延迟，可考虑批处理并评估缓存叠加",
+        "仅网关要求或供应商限流时使用批处理",
+        "只要使用工具就走批处理，因为批作业内工具调用免费"
       ],
       "correct": 1,
-      "explanation": "本课的分流规则看的是 SLA 而非技术细节：只要用户不会注意到 24 小时交付，就 batch 并叠加缓存。按提示词长度、网关要求或是否用工具来决定都不是课文给出的判据。"
+      "explanation": "先按时效需求判断是否适合异步处理，再评估兼容接口和成本。编者注：须同时考虑失败重试、任务依赖和供应商的缓存规则，不能仅凭可等待就保证折扣叠加。"
     }
   ]
 }

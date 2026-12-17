@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/22-load-testing-llm-apis/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "e8787b920cd79563403538d45d650012effd8c742e0dad8649ba9df645f61715"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "5c9aa80927588c2d07dfd4a13b425da89594aabab1943a9943778eff9b07a2ce"
   },
   "status": "reviewed",
   "questions": [
@@ -13,23 +13,23 @@
       "stage": "pre",
       "question": "基于 Locust 的 LLM 压力测试有什么 GIL 陷阱？",
       "options": [
-        "客户端 tokenizer 在 Python GIL 下运行，会排在请求生成之后，夸大报告的词元间延迟",
-        "Locust 需要 CUDA",
-        "Locust 只能运行在 Windows 上",
-        "Locust 不支持 HTTP"
+        "Locust 不支持 HTTP，因此无法测量流式词元响应",
+        "负载端分词或 GIL 竞争可能拖慢请求生成，抬高观测的词元间延迟",
+        "负载生成主机必须有 CUDA",
+        "工作进程依赖 Win32 socket，因此只能在 Windows 运行"
       ],
-      "correct": 0,
-      "explanation": "Locust 的 tokenization 在 Python GIL 下于客户端运行，高并发时排在请求生成之后，堆积会抬高报告的词元间延迟，使瓶颈看似在服务器实则在客户端。Locust 不需要 CUDA、不限 Windows、也支持 HTTP。"
+      "correct": 1,
+      "explanation": "应先排除负载端瓶颈，避免把客户端耗时误判成服务端延迟。编者注：是否受 GIL 限制取决于分词器实现和并发模型，并非所有 Locust 分词都持有 GIL。"
     },
     {
       "id": "q2",
       "stage": "check",
       "question": "什么是提示词均一性陷阱？",
       "options": [
-        "均一提示词总会让服务器变慢",
-        "从真实分布采样会低估长提示词",
-        "循环使用同一提示词会让前缀缓存看起来像完整并发解码，从而夸大报告吞吐量",
-        "均一提示词必须使用流式请求"
+        "相同请求争用同一 KV 块，因此固定提示总会拖慢服务器",
+        "真实分布采样会低估长提示并掩盖尾延迟",
+        "循环同一提示使前缀命中很高，可能虚增代表性吞吐结果",
+        "相同提示必须流式返回，否则服务器拒绝重复请求"
       ],
       "correct": 2,
       "explanation": "循环发送同一条提示词会让前缀缓存命中趋近 100%，看似在并发解码大量请求，从而夸大报告吞吐量；真实流量有可变长度和多样前缀。它不是说均一提示词总会拖慢服务器、从真实分布采样会低估长提示词，也不要求流式。"
@@ -52,36 +52,36 @@
       "stage": "check",
       "question": "本课建议如何构建真实的提示词分布？",
       "options": [
-        "每次请求生成随机字符",
-        "始终使用同一提示词以最大化缓存命中",
-        "手写 5 个提示词后打乱",
-        "从真实分布按均值和标准差采样（例如使用 LLMPerf 的 --mean-input-tokens / --stddev-input-tokens），或回放真实流量"
+        "用固定随机种子生成达到目标输入长度的随机字符",
+        "始终同一提示以预热缓存，让吞吐可比",
+        "手写五条提示后打乱",
+        "按目标分布采样长度和内容，或在许可范围回放真实流量"
       ],
       "correct": 3,
-      "explanation": "本课建议按真实分布的均值和标准差采样提示词（如 LLMPerf 的 --mean-input-tokens / --stddev-input-tokens），或直接回放真实流量，以覆盖可变长度和多样前缀。随机字符、固定同一提示词、手写 5 条打乱都无法代表真实分布。"
+      "explanation": "应覆盖真实输入输出长度、前缀复用和到达模式。编者注：均值和标准差不能唯一确定分布，也不能代表语义多样性，应检查分位数、长尾与缓存特征。"
     },
     {
       "id": "q5",
       "stage": "post",
-      "question": "哪种 2026 工具组合最适合 CI/CD SLA 闸门和 Kubernetes 原生分布式运行？",
+      "question": "本课为 CI/CD 门禁与 Kubernetes 分布式负载列举的组合是什么？",
       "options": [
-        "只用 guidellm",
-        "只用 Vegeta",
-        "k6 v2026.1.0 搭配已 GA 的 k6 Operator 1.0（TestRun / PrivateLoadZone CRD）",
-        "原版 Locust 2.43.3"
+        "在 Kubernetes 外单工作站单进程运行 guidellm",
+        "只用 shell 驱动 Vegeta 访问静态 HTTP 列表",
+        "k6 配合 k6 Operator 的 TestRun / PrivateLoadZone 等资源",
+        "未经适配的 Locust 2.43.3"
       ],
       "correct": 2,
-      "explanation": "k6 本身是编译型、无 GIL、流式感知，配合已 GA 的 k6 Operator 1.0（TestRun/PrivateLoadZone CRD）可做 Kubernetes 原生分布式运行，最适合 CI/CD SLA 闸门。只用 guidellm、只用 Vegeta、或原版 Locust 2.43.3 都不满足这两项需求。"
+      "explanation": "课程列举 k6 与 Operator 的组合。编者注：不据课程写法确认 v2026.1.0、1.0 GA 等版本或流式能力，实际词元计时需要验证所用实现，其他工具也能经配置满足部分目标。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "浸泡负载模式能捕获哪种故障？",
       "options": [
-        "冷启动尾延迟",
-        "tokenizer 的 GIL 竞争",
-        "数小时运行后的内存泄漏、连接池漂移和可观测性溢出",
-        "缓存驱逐风暴"
+        "扩容最初几分钟的冷启动尾延迟",
+        "负载端高并发分词的 GIL 竞争",
+        "连续数小时的内存泄漏、连接池漂移与观测数据溢出",
+        "突发负载填满前缀缓存引起的驱逐风暴"
       ],
       "correct": 2,
       "explanation": "浸泡模式让服务在稳态下连续跑 4–8 小时，专门暴露数小时后才显现的内存泄漏、连接池漂移和可观测性溢出。冷启动尾延迟、tokenizer GIL 竞争、缓存驱逐风暴是其他实验/陷阱捕捉的问题。"

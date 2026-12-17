@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 04 - statistics/04. hypothesis testing.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 942dcb7250f6076ab531d4238d4ab79fca45b42621d5d59baa136cfdb506d3d4
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: dbd0a70e9dc9cb4b97ca670a635264964375037ba4c185e7a865b0b187b0d378
 status: reviewed
 ---
 # 假设检验
@@ -112,6 +112,30 @@ $$\chi^2 = \sum \frac{(O_i - E_i)^2}{E_i}$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 对文本中提到的螺栓工厂例子执行z检验。计算测试统计量、p值，并做出决策。
+**PyTorch**
+
+```python
+import torch
+
+x_bar = 10.3    # sample mean
+mu_0 = 10.0     # null hypothesis value
+sigma = 0.9     # known population std
+n = 36          # sample size
+alpha = 0.05
+
+# Test statistic
+z = (x_bar - mu_0) / (sigma / torch.sqrt(torch.tensor(float(n))))
+print(f"z = {z:.4f}")
+
+# p-value (two-tailed) using the standard normal CDF
+normal = torch.distributions.Normal(0.0, 1.0)
+p_value = 2 * (1 - normal.cdf(torch.abs(z)))
+print(f"p-value = {p_value:.4f}")
+print(f"Reject H₀? {bool(p_value <= alpha)}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -134,6 +158,30 @@ print(f"Reject H₀? {p_value <= alpha}")
 ```
 
 2. 模拟 I 型错误：当 $H_0$ 为真时，统计检验会以多大比例错误地拒绝它？运行 10,000 次实验，并检查拒绝率是否接近 $\alpha$。
+**PyTorch**
+
+```python
+import torch
+
+torch.manual_seed(0)
+mu_0 = 50.0
+sigma = 10.0
+n = 30
+alpha = 0.05
+n_experiments = 10_000
+
+samples = mu_0 + sigma * torch.randn(n_experiments, n)
+z = (samples.mean(dim=1) - mu_0) / (sigma / torch.sqrt(torch.tensor(float(n))))
+normal = torch.distributions.Normal(0.0, 1.0)
+p_values = 2 * (1 - normal.cdf(torch.abs(z)))
+rejection_rate = (p_values <= alpha).float().mean().item()
+
+print(f"Rejection rate: {rejection_rate:.4f}")
+print(f"Expected (α):   {alpha}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -159,6 +207,33 @@ print(f"Expected (α):   {alpha}")
 ```
 
 3. 比较两个组的 t 检验和 Mann–Whitney U 检验。生成均值略有差异的数据，观察各检验的结果。
+**PyTorch**
+
+```python
+import torch
+
+torch.manual_seed(99)
+group_a = torch.randn(25) * 5 + 100
+group_b = torch.randn(25) * 5 + 103  # slightly higher mean
+
+# Two-sample t-test (equal variance assumed)
+n_a, n_b = len(group_a), len(group_b)
+mean_a, mean_b = group_a.mean(), group_b.mean()
+pooled_var = (
+    (n_a - 1) * group_a.var(correction=0) + (n_b - 1) * group_b.var(correction=0)
+) / (n_a + n_b - 2)
+se = torch.sqrt(pooled_var * (1 / n_a + 1 / n_b))
+t_stat = (mean_a - mean_b) / se
+print(f"T-test statistic: {t_stat:.4f}")
+
+# Mann-Whitney: count how often group_a values beat group_b values
+u_stat = torch.sum(group_a[:, None] < group_b[None, :])
+print(f"Mann-Whitney U:   {u_stat}")
+print(f"\nGroup A mean: {mean_a:.2f}, Group B mean: {mean_b:.2f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -183,4 +258,6 @@ print(f"Mann-Whitney U:   {u_stat}")
 print(f"\nGroup A mean: {mean_a:.2f}, Group B mean: {mean_b:.2f}")
 ```
 
-**编者注：**这段代码只计算并打印 t 统计量和 U 统计量，没有计算 p 值或作出显著性判定，不能据此判断哪种检验检出了差异。
+**编者注：**这段代码只计算并打印 t 统计量和 U 统计量，没有计算 p 值或作出显著性判定，不能据此判断哪种检验检出了差异。合并方差的分子应使用以 $n-1$ 为分母的无偏样本方差；这里两个版本却使用以 $n$ 为分母的方差，因此会低估标准误并放大 t 统计量的绝对值。U 的成对比较也未为相等值计入半分，只适用于没有并列值的演示；此处计数方向对应另一组的 U，单侧检验须先约定方向。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2004%20-%20statistics/04.%20hypothesis%20testing.md)中追溯。

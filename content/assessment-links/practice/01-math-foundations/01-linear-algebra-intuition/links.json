@@ -1,38 +1,44 @@
 {
   "lessonId": "practice/01-math-foundations/01-linear-algebra-intuition",
   "translationSha256": "9e17fefe112c3cd68a3d16bc0a16ef2c65001d531b904d965d38b08e317d2f92",
-  "assessmentSha256": "2a4ced1f1242e7156d95375de2fa804eee660647e8bd637b8fe01a2786bd0211",
-  "reviewedBy": "Codex 逐题核对题干、解析与当前正文；不代表全题库人工审查完成",
+  "assessmentSha256": "68bae376b300d96a4642a57e065cfa4b9a54ac3508d442a3176e01edaed361e0",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
   "links": [
     {
       "id": "dot-product",
       "status": "reviewed",
       "headingId": "the-dot-product-measures-similarity",
-      "quote": "两个向量的点积能反映它们的方向有多接近。"
+      "quote": "两个向量的点积能反映它们的方向有多接近。",
+      "reviewNote": "点积小节说明符号反映方向对齐，支持候选正确索引 1；原始点积同时受向量长度影响，若比较余弦相似度还需归一化。"
     },
     {
       "id": "embedding",
       "status": "reviewed",
       "headingId": "vectors-are-points-and-directions",
-      "quote": "一个词 → 由 768 个数字构成的向量，即它在嵌入空间中的“含义”"
+      "quote": "一个词 → 由 768 个数字构成的向量，即它在嵌入空间中的“含义”",
+      "reviewNote": "正文将 embedding 描述为把词等离散对象表示为向量，支持候选正确索引 3；768 维只是示例规模，不是所有模型的固定维度。"
     },
     {
       "id": "linear-independence",
       "status": "reviewed",
       "headingId": "线性无关",
-      "quote": "v1 和 v2 线性无关，二者都不是对方的标量倍数或线性组合。"
+      "quote": "v1 和 v2 线性无关，二者都不是对方的标量倍数或线性组合。",
+      "reviewNote": "线性无关定义及其具体例子给出 v3=2v1+v2，支持候选正确索引 0；三向量因此线性相关，但不据此声称任意三维向量组必然相关。"
     },
     {
       "id": "matrix-rank",
       "status": "reviewed",
       "headingId": "基与秩",
-      "quote": "矩阵的秩等于线性无关列的数量，也等于线性无关行的数量。"
+      "quote": "矩阵的秩等于线性无关列的数量，也等于线性无关行的数量。",
+      "reviewNote": "基与秩小节将秩解释为独立列向量数并关联独立信息维数，支持候选正确索引 0；秩也等于独立行数，题目问主要含义而非计算复杂度。"
     },
     {
       "id": "lora",
       "status": "reviewed",
       "headingId": "延伸理解-概念在-ai-中的位置",
-      "quote": "LoRA 值得单独说明。它把权重更新分解为低秩矩阵，从而微调大语言模型。"
+      "quote": "LoRA 值得单独说明。它把权重更新分解为低秩矩阵，从而微调大语言模型。",
+      "reviewNote": "LoRA 段明确以两个较小低秩矩阵表示权重更新，支持候选正确索引 0；题目考查更新参数化，不等同于量化、剪枝或只训练输出头。"
     }
-  ]
+  ],
+  "reviewedAt": "2026-12-13"
 }

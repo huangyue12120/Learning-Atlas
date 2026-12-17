@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/05. unified multimodal architectures.md
+  path: chapter 13 - multimodal learning/05. unified multimodal architectures.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 43cace9aa08c04a4bc8361291850b51ac4d26dffcbabb779e2019adf67442f8b
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: e95a6b3b00c7778e97187406455c037298e3dab5ef16986f0144c238d586bb36
 status: reviewed
 ---
 # 统一多模态架构
 
-*统一多模态架构用单一系统取代多个专用模型，让系统能够处理文本、图像、音频和视频，完成理解、推理与生成。本文介绍任意到任意模型（CoDi、NExT-GPT）、原生多模态大语言模型（Gemini、GPT-4o）、多模态词元化策略，以及统一架构面临的权衡。*
+*统一多模态架构用单一系统取代多个专用模型，让系统能够处理文本、图像、音频和视频，完成理解、推理与生成。本文介绍任意到任意模型（CoDi、NExT-GPT）、原生多模态大语言模型（Gemini、GPT-4o）、混合自回归与流匹配模型（Transfusion、Show-o、BAGEL）、多模态词元化、智能体，以及潜在和交互式世界模型（V-JEPA 2、Genie、Cosmos）。*
 
 ## 为何需要统一架构
 
@@ -60,7 +60,7 @@ $$f_\theta : \mathcal{P}(\mathcal{M}) \rightarrow \mathcal{P}(\mathcal{M})$$
     - **共享 Transformer 主干** $T_\theta$ 使用自注意力处理所有输入模态的拼接或交错嵌入。
     - **模态解码器** $D_m$ 把主干输出的嵌入还原为模态 $m$ 的原生格式，例如文本词元、图像像素或音频波形。
 
-- 文本编码器通常是嵌入查找表 $E_\text{text}(w) = \mathbf{W}_e[w]$，其中 $w$ 是词元索引，与第 07 章 Transformer 的做法相同。图像编码器通常使用 **Vision Transformer**（ViT），把图像切分为图块，再对各图块进行线性投影（见第 08 章）。音频编码器会计算梅尔频谱图，再使用卷积前端或 Audio Spectrogram Transformer（AST）处理（见第 09 章）。
+- 文本编码器通常是嵌入查找表 $E_\text{text}(w) = \mathbf{W}_e[w]$，其中 $w$ 是词元索引，与第 07 章 Transformer 的做法相同。图像编码器通常使用 **Vision Transformer**（ViT），把图像切分为图块，再对各图块进行线性投影（见第 08 章）。音频编码器会计算梅尔频谱图，再使用卷积前端或 Audio Spectrogram Transformer（AST）处理（见第 10 章）。
 
 - 共享主干是一个标准 Transformer，能对所有模态词元执行自注意力。给定拼接后的输入序列 $\mathbf{H} = [\mathbf{h}_1^{m_1}, \ldots, \mathbf{h}_{n_1}^{m_1}, \mathbf{h}_1^{m_2}, \ldots, \mathbf{h}_{n_2}^{m_2}]$，每个词元都可以关注序列中的其他词元，不受模态限制：
 
@@ -100,11 +100,29 @@ $$\tilde{\mathbf{h}}_i^m = \mathbf{h}_i^m + \mathbf{e}_m + \mathbf{p}_i$$
 
 - **词元预算**是一个重要设计因素。若一张图像占 256 个词元，文字说明占 50 个词元，图像占用的词元数约为文本的五倍。模型需要在分辨率（词元越多、细节越丰富）和上下文长度（词元越多、内存和计算成本越高）之间权衡。**词元合并**会逐步合并相似词元；**自适应词元化**则对简单区域使用较少词元、对复杂区域使用较多词元。这些方法可以控制词元开销。
 
+## 混合自回归与扩散统一模型
+
+- Chameleon 等早期模型把所有模态纳入离散下一个词元预测。有限码本会丢失纹理，严格从左到右生成图块也难兼顾全局一致性；纯扩散模型则不擅长可变长语言、代码和逻辑推理。
+
+- **混合统一模型**让同一个 Transformer 对离散文本使用自回归交叉熵，对 VAE 或 3D 因果视频 VAE 的连续视觉潜变量使用去噪或流匹配：
+
+$$\mathcal{L}_{\text{hybrid}} = \mathcal{L}_{\text{AR}}(\text{text}) + \lambda \, \mathcal{L}_{\text{flow/diff}}(\text{visual})$$
+
+- **混合注意力掩码**让文本因果地关注前文；图像块内的图块双向互相关注，并关注此前文本和图像。输出遇到图像起始词元后切换到多步去噪或流积分，图像完成后继续生成文本。
+
+- 三个模型家族体现了这一思路的演进。
+
+- **Transfusion**（Zhou 等，2024，Meta AI）在混合图文序列上从头训练，对文本预测下一个词元，对 VAE 图像潜变量做连续扩散。原文报告其扩展实验以较少计算获得了较好的生成质量，同时保留语言建模能力。
+
+- **Show-o / Show-o2**（Xie 等，2024、2025）分别把自回归语言建模与离散扩散、3D 因果 VAE 空间上的连续流匹配结合，在单一主干中处理图像理解、文生图和视频生成。
+
+- **BAGEL**（Deng 等，2025，ByteDance Seed）用 **Mixture-of-Transformers（MoT）**缓解理解所需的语义不变性与生成所需的空间、颜色精度之间的冲突。理解和生成采用专用前馈与投影参数，跨多模态上下文通过共享注意力交互；交错网页、视频与推理轨迹训练支持多轮图像编辑、新视角合成和视觉分步规划。
+
 ## 训练流程：分阶段预训练与联合微调
 
 - 多模态模型需要逐步学习。从随机初始化开始同时训练所有模态，往往难以收敛。主流做法是**分阶段训练**，按顺序培养更复杂的跨模态能力。
 
-- **阶段 1：单模态预训练。**每个模态编码器分别在大规模单模态数据集上训练。文本主干使用标准语言建模目标（下一个词元预测），在数万亿个文本词元上预训练（见第 07 章）。视觉编码器使用图像分类或自监督目标（MAE、DINO）预训练（见第 08 章）。音频编码器则使用语音识别或音频分类数据预训练（见第 09 章）。这一阶段会得到能力较强的单模态特征提取器。
+- **阶段 1：单模态预训练。**每个模态编码器分别在大规模单模态数据集上训练。文本主干使用标准语言建模目标（下一个词元预测），在数万亿个文本词元上预训练（见第 07 章）。视觉编码器使用图像分类或自监督目标（MAE、DINO）预训练（见第 08 章）。音频编码器则使用语音识别或音频分类数据预训练（见第 10 章）。这一阶段会得到能力较强的单模态特征提取器。
 
 - **阶段 2：跨模态对齐。**将预训练编码器连接到共享主干，再用图像—文本对、音频—转录文本对等成对多模态数据训练模型，目标可以是对比式或生成式。这一阶段可以冻结编码器权重以保留单模态知识，只更新投影层和主干。本章第 01 篇介绍的 CLIP 式对齐也可以在此阶段融入统一模型。
 
@@ -208,21 +226,53 @@ $$\mathcal{L}_\text{world} = \mathbb{E}\left[\sum_{m \in \mathcal{M}} \lambda_m 
 
 ![世界模型示意图：动作更新潜在状态，各解码器预测未来视觉帧、音频波形和语义描述](../images/multimodal_world_model.svg)
 
-- Yann LeCun 提出的 **JEPA**（联合嵌入预测架构）提供了一种世界模型框架，避免直接预测像素带来的问题。直接预测原始像素会把模型容量耗费在具体纹理等无关细节上；JEPA 则在嵌入空间中预测。模型学习一个编码器，把观察结果映射为嵌入，再学习一个预测器预测未来嵌入：
+- Yann LeCun 提出的 **JEPA**（联合嵌入预测架构）提供了一种世界模型框架，避免直接预测像素带来的问题。直接预测原始像素会把模型容量耗费在枝叶细微闪动、相机噪声等无关细节上；JEPA 则在嵌入空间中预测。模型学习一个编码器，把观察结果映射为嵌入，再学习一个预测器预测未来嵌入：
 
 $$\hat{\mathbf{z}}_{t+1} = h_\psi(\mathbf{z}_t, a_t), \quad \mathbf{z}_t = \text{Enc}(s_t)$$
 
-- 该方法比较嵌入表示，而不是原始观察，因此对**感知混叠**更稳健：不同像素配置可能对应同一语义状态。对多模态世界模型来说，这种方法很有潜力，因为它直接在统一架构提供的共享嵌入空间中运行。
+- **V-JEPA / V-JEPA 2**（Meta FAIR，2024、2025）把潜在预测推广到视频和控制。模型掩码未标注视频中的时空块，预测由缓慢更新目标编码器产生的缺失区域表示。V-JEPA 2 在超过一百万小时网络视频上预训练；其动作条件版本 **V-JEPA 2-AC** 冻结视觉编码器，再用 DROID 中少于 62 小时的机器人交互训练轻量动作条件预测器。给定目标照片，机械臂可在潜空间展开候选动作，选择预测嵌入最接近目标的轨迹，不必解码像素或设置任务专用奖励。**编者注：**原文所述零样本规划是限定实验设定的结果，并非任意机器人与环境均有保证。
 
-- 世界模型有多种实际用途。在**基于模型的强化学习**中，智能体先用世界模型“想象”采取某项动作的后果，再决定是否执行，从而减少与真实环境的交互次数（见第 11 章的基于模型强化学习）。在**自动驾驶**中，世界模型预测不同转向决策下未来几秒的场景变化。在**机器人**领域，世界模型可以让机器人先在内部演练操作步骤，再真正执行。
+- 世界模型有多种实际用途。在**基于模型的强化学习**中，智能体先用世界模型“想象”采取某项动作的后果，再决定是否执行，从而减少与真实环境的交互次数（见第 14 章的基于模型强化学习）。在**自动驾驶**中，世界模型预测不同转向决策下未来几秒的场景变化。在**机器人**领域，世界模型可以让机器人先在内部演练操作步骤，再真正执行。
 
-- 世界模型研究正转向能实时运行并响应任意用户动作的**交互式世界模型**，相当于完全从数据中学习通用模拟器。Google DeepMind 的 Genie 2 展示了这种能力：模型只需一张图像，就能生成可交互、可控制的 3D 环境供用户探索。世界模型与统一多模态架构逐渐汇合后，单个模型有望跨模态完成感知、预测、模拟和行动。
+- 与 V-JEPA 2 的潜在预测并行，**交互式生成世界模型**尝试逐像素实时渲染可控环境。Google DeepMind 的 **Genie 2 / Genie 3** 从单张提示图生成可玩 3D 世界，进一步探索保持物理、交互和短期场景记忆的持续模拟。**NVIDIA Cosmos** 是开放权重的世界基础模型平台，结合 3D 因果视频词元化器与自回归、扩散世界模型，用于机器人和自动驾驶的数字孪生与合成轨迹（见第 14 章）。潜在模型侧重快速规划，生成模型侧重逼真模拟；原文描述的是研究方向和系统能力，不代表物理一致性已获普遍保证。
 
 ## 编程任务（使用 Colab 或笔记本）
 
 **任务 1：实现简单的多模态词元交错器**
 
 - 编写一个函数，接收文本和一个小型二维数组作为虚拟图像，把二者的词元化表示及模态嵌入组合成一条扁平序列。
+
+**PyTorch**
+
+```python
+import torch
+
+# Simulate multimodal tokenisation: text tokens + "image patch" tokens
+def interleave_modalities(text_tokens, image_patches, embed_dim=32):
+    """Interleave text and image tokens with learned modality embeddings."""
+    n_text = text_tokens.shape[0]
+    n_img = image_patches.shape[0]
+    # Random projection matrices (stand-ins for real encoders)
+    W_text = torch.randn(text_tokens.shape[-1], embed_dim) * 0.02
+    W_img = torch.randn(image_patches.shape[-1], embed_dim) * 0.02
+    # Modality embeddings: one for text, one for image
+    mod_emb = torch.randn(2, embed_dim) * 0.02
+    text_embs = text_tokens @ W_text + mod_emb[0]  # (n_text, embed_dim)
+    img_embs = image_patches @ W_img + mod_emb[1]   # (n_img, embed_dim)
+    # Interleave: [IMG] tokens first, then [TEXT] tokens (like LLaVA)
+    combined = torch.cat([img_embs, text_embs], dim=0)
+    print(f"Combined sequence: {n_img} image + {n_text} text = {combined.shape[0]} tokens")
+    return combined
+
+# Try it: 5 text tokens (dim 16) and 4 image patches (dim 64)
+torch.manual_seed(0)
+text = torch.randn(5, 16)
+image = torch.randn(4, 64)
+seq = interleave_modalities(text, image)
+# Experiment: change embed_dim, swap the interleaving order, add a third modality
+```
+
+**JAX**
 
 ```python
 import jax
@@ -258,6 +308,44 @@ seq = interleave_modalities(text, image)
 **任务 2：可视化跨模态注意力模式**
 
 - 创建一条合成多模态序列并计算自注意力分数，观察图像词元如何关注文本词元，反之亦然。
+
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def cross_modal_attention(n_text=6, n_img=4, d=32):
+    """Compute and visualise attention between text and image tokens."""
+    torch.manual_seed(42)
+    # Simulate token embeddings for two modalities
+    text_embs = torch.randn(n_text, d)
+    img_embs = torch.randn(n_img, d)
+    seq = torch.cat([img_embs, text_embs], dim=0)  # (n_img+n_text, d)
+    # Learned Q, K projections
+    Wq = torch.randn(d, d) * 0.1
+    Wk = torch.randn(d, d) * 0.1
+    Q, K = seq @ Wq, seq @ Wk
+    scores = Q @ K.T / math.sqrt(d)
+    attn = F.softmax(scores, dim=-1)
+    # Plot
+    labels = [f"img_{i}" for i in range(n_img)] + [f"txt_{i}" for i in range(n_text)]
+    fig, ax = plt.subplots(figsize=(7, 6))
+    im = ax.imshow(attn.detach().numpy(), cmap="viridis")
+    ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, rotation=45, fontsize=8)
+    ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels, fontsize=8)
+    ax.set_xlabel("Key (attended to)"); ax.set_ylabel("Query (attending from)")
+    ax.set_title("Cross-modal self-attention map")
+    plt.colorbar(im, ax=ax, shrink=0.8)
+    plt.tight_layout(); plt.show()
+
+cross_modal_attention()
+# Experiment: increase d, add a causal mask, observe how attention patterns change
+```
+
+**JAX**
 
 ```python
 import jax
@@ -295,6 +383,46 @@ cross_modal_attention()
 **任务 3：模拟带模态专用损失加权的分阶段训练**
 
 - 演示不同模态的损失权重如何影响简单的多模态训练循环。观察平衡损失能否避免某一种模态主导训练。
+
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+def staged_training_sim(steps=200):
+    """Simulate multimodal training with adjustable modality loss weights."""
+    torch.manual_seed(7)
+    # Two 'modalities' with different loss scales (text loss ~10x larger than image loss)
+    losses_text, losses_img = [], []
+    param = torch.tensor([0.0, 0.0])  # Shared param updated by both modality losses
+    lr = 0.05
+    # Try changing these weights to see the effect on convergence balance
+    lambda_text, lambda_img = 1.0, 5.0  # upweight the weaker modality
+
+    for step in range(steps):
+        noise_t = torch.randn(()) * 0.3
+        noise_i = torch.randn(()) * 0.1
+        loss_t = (param[0] - 3.0) ** 2 + noise_t       # text target = 3.0
+        loss_i = 0.1 * (param[1] - 1.0) ** 2 + noise_i # image target = 1.0 (smaller scale)
+        # Weighted combined gradient
+        grad_t = lambda_text * 2 * (param[0] - 3.0)
+        grad_i = lambda_img * 0.2 * (param[1] - 1.0)
+        param = param - lr * torch.stack([grad_t, grad_i])
+        losses_text.append(loss_t.item()); losses_img.append(loss_i.item())
+
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.plot(losses_text, label=f"Text loss (weight={lambda_text})", alpha=0.7)
+    ax.plot(losses_img, label=f"Image loss (weight={lambda_img})", alpha=0.7)
+    ax.set_xlabel("Training step"); ax.set_ylabel("Loss"); ax.legend()
+    ax.set_title("Modality loss balancing during staged training")
+    plt.tight_layout(); plt.show()
+
+staged_training_sim()
+# Experiment: set lambda_img=1.0 and watch image loss converge much slower
+```
+
+**JAX**
 
 ```python
 import jax
@@ -334,3 +462,5 @@ staged_training_sim()
 ```
 
 **说明：**注释称一个共享参数同时接受两种模态损失的更新，但代码用文本梯度更新 param[0]，用图像梯度更新 param[1]。两种模态没有共同更新同一个参数，因此这段模拟无法说明一种模态压过另一种模态。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2013%20-%20multimodal%20learning/05.%20unified%20multimodal%20architectures.md)中追溯。

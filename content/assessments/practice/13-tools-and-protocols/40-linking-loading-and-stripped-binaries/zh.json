@@ -3,17 +3,101 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/quiz.json",
-    "revision": "f7aadc1d61a9fbbe2bdb107d1e2bf0a6caeea299",
-    "sha256": "97827a47b453992f508567d771a1303fa43e9fabc175d93987508b54b1bc145e"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "25c2d7246539b977c40afe13c7f5636f870d8294c907cc260af804240279925d"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"link-load-q1","stage":"pre","question":"一个可重定位目标文件在每次调用上都携带 R_X86_64_PLT32，包括对同一次链接中另一个目标文件里已定义函数的调用。这条记录对最终可执行文件说明了什么？","options":["每次调用都会走一个 PLT 条目","该目标文件是用 -fno-plt 构建的","该函数在一个共享库中","只说明该字段是一个调用位移；当符号在输入中已定义时，链接编辑器把 PLT32 降级为一个直接距离，只为未定义符号制造 PLT 条目"],"correct":3,"explanation":"自 binutils 2.31 和 LLVM 7 起，编译器在所有调用上都发出 PLT32。决策属于链接编辑器，这正是为什么本课的计划在同一个目标文件中找到四次直接调用和两个 PLT 符号。"},
-    {"id":"link-load-q2","stage":"check","question":"在 tiny-dyn-x86_64 中，puts 的 .got.plt 槽在文件里保存 0x206，而 puts@plt 从 0x200 开始，带 jmpq *slot(%rip)。第一次调用时会发生什么？","options":["程序跳到 0x206，即它自己 PLT 条目内部的 pushq $0，然后跳到 PLT0，PLT0 通过 GOT+16 进入动态链接器；解析器处理 R_X86_64_JUMP_SLOT puts 并把真实地址写进该槽","程序崩溃，因为 0x206 不在 libc 中","调用由链接编辑器解析，该槽未被使用","该槽已经保存 puts 的地址，因为链接编辑器读过 libc.so.6"],"correct":0,"explanation":"psABI 5.2 说该槽最初保存紧随其后那条 pushq 的地址。第一次调用走经过 PLT0 和解析器的长路径，之后每次调用走一次间接跳转。"},
-    {"id":"link-load-q3","stage":"check","question":"ledger_main 中 0x100004038 处的那个字在文件里读作 0x8010000000000007。它是什么？","options":["一个代码签名哈希","一个指向内核内存的指针","一条链式修正项：第 63 位表示绑定，next 字段是 2 个四字节单位，序号 7 命名来自第二个库的 _puts；dyld 在加载时用 _puts 的地址替换这个字","_puts 的桩的地址"],"correct":2,"explanation":"dyld_chained_ptr_64_bind 打包了 ordinal:24、addend:8、next:12 和 bind:1。导入表条目 7 是 _puts，库序号 2，即 /usr/lib/libSystem.B.dylib。"},
-    {"id":"link-load-q4","stage":"check","question":"在 tiny-x86_64.exe 中，RVA 0x2040 处的 IAT 保存 0x2058 和 0x2060，它们是 .rdata 内部的 RVA。为什么这些不是 puts 和 exit 的地址？","options":["这些函数被导出了，所以不需要导入","puts 和 exit 是按序号调用的","IAT 在映像被绑定之前与导入查找表相同；这些值是 hint/name 条目，Windows 加载器在加载时用 64 位地址改写 IAT","映像损坏了"],"correct":2,"explanation":"PE Format 页面说 IAT 在绑定之前与查找表一致，之后被改写为 32 位或 64 位地址。每个条目第 63 位清零表示通过一个 hint/name 条目按名字导入。"},
-    {"id":"link-load-q5","stage":"check","question":"不带选项的 strip 之后，nm 对 libledger.stripped.dylib 打印不出任何符号。一个全新的 main.c 仍然能链接到它，程序也能运行。为什么？","options":["该 dylib 被签名了","strip 只是对 nm 隐藏符号","这些函数被内联进了 main","链接编辑器和 dyld 读取 LC_DYLD_EXPORTS_TRIE 中的导出 trie，strip 把它保留了下来，而 LC_SYMTAB 不被用于绑定"],"correct":3,"explanation":"本课表明 LC_SYMTAB 有 0 条记录，而 dyld_info -exports 仍在它们的偏移处列出那四个函数。只有全局符号为动态链接服务，trie 携带它们。"},
-    {"id":"link-load-q6","stage":"post","question":"在 static-arm64-O2.stripped 上，对 stp x29, x30, [sp, #-0x10]! 的扫描找到 5 中取 0 个函数，对 sub sp, sp, #imm 的扫描找到 5 中取 1 个。LC_FUNCTION_STARTS 找到 5 中取 5。如何解释这种差异？","options":["漏掉的那四个函数不是真正的函数","LC_FUNCTION_STARTS 是由 nm 重建的","序言扫描只报告编译器发出的东西：clang 先写 sub sp，然后带一个正偏移写 stp，而四个叶函数完全没有栈帧，同时链接编辑器为每个函数写了起点表、strip 把它保留了下来","这些扫描是在错误的节上运行的"],"correct":2,"explanation":"在 -O0 下 sub sp 扫描找到全部五个，因为每个函数都有栈帧。在 -O2 下 percent_change、grade、total 和 grade_label 都是叶函数，所以只有起点表和 bl 目标能找到它们。"},
-    {"id":"link-load-q7","stage":"post","question":"grade 和 grade_label 在 -O2 下的 FLIRT 形状签名有相同的 32 字节模式和相同的、覆盖四个字节的 CRC16。匹配器如何为这两个函数正确命名？","options":["它挑选文件中的第一个签名","它做不到，于是两个都留作未命名","它比较两个函数不同处的一个尾部字节，字节 44 在 grade 中是 0x20、在 grade_label 中是 0x28，而它们的长度是 60 和 72","它使用去除符号二进制文件的符号表"],"correct":2,"explanation":"Hex-Rays 记录了同样的顺序：模式、CRC16，然后是尾部字节和被引用的名字。grade_label 内联了 grade，所以前 36 个字节是共享的，只有尾部把它们分开。"}
+    {
+      "id": "link-load-q1",
+      "stage": "pre",
+      "question": "一个可重定位目标文件在每次调用上都携带 R_X86_64_PLT32，包括对同一次链接中另一个目标文件里已定义函数的调用。这条记录对最终可执行文件说明了什么？",
+      "options": [
+        "每次调用都经过 PLT 条目，包括同一次链接中其他目标文件已定义的函数",
+        "目标文件用 -fno-plt 构建，所以每个调用已经是直达目标的位移",
+        "函数位于共享库中，所以最终链接必须经过 PLT 条目",
+        "这里只表明调用位移；若符号可在输入中直接绑定，链接器可将其解析为直接调用"
+      ],
+      "correct": 3,
+      "explanation": "本课夹具中，同一链接的四个定义解析为直接调用，两个导入符号使用 PLT。编者注：PLT32 本身不证明最终一定有 PLT；源文的“所有调用”和“输入中定义就直接绑定”是教学简写，实际还依赖编译选项、符号可见性、可抢占性与链接方式，不能推广到所有同名定义或间接调用。"
+    },
+    {
+      "id": "link-load-q2",
+      "stage": "check",
+      "question": "在 tiny-dyn-x86_64 中，puts 的 .got.plt 槽在文件里保存 0x206，而 puts@plt 从 0x200 开始，带 jmpq *slot(%rip)。第一次调用时会发生什么？",
+      "options": [
+        "程序崩溃，因为 0x206 不在 libc 中，首次跳转会出错",
+        "调用由静态链接编辑器解析",
+        "跳到 0x206 的 pushq $0，经 PLT0 进入动态链接器，解析器把 puts 地址写入槽位",
+        "槽位已经保存 puts 的地址"
+      ],
+      "correct": 2,
+      "explanation": "在题设传统延迟绑定 PLT 夹具中，槽位起初指向紧随间接跳转的 pushq，首次调用经 PLT0 和解析器回填地址，后续可经槽位直接跳转。编者注：立即绑定等配置可能在首次调用前就解析；不同 PLT 布局也不能机械套用本题偏移。"
+    },
+    {
+      "id": "link-load-q3",
+      "stage": "check",
+      "question": "ledger_main 中 0x100004038 处的那个字在文件里读作 0x8010000000000007。它是什么？",
+      "options": [
+        "dyld 映射段之前验证页面所用的代码签名哈希",
+        "dyld 调用内核系统调用表所用的内核地址指针",
+        "链式修正项：位 63 表示 bind，序号 7 指向 _puts，dyld 在加载时写入其地址",
+        "_puts 桩的地址，dyld 不改写它而以延迟方式调用"
+      ],
+      "correct": 2,
+      "explanation": "本题使用 dyld_chained_ptr_64_bind 编码；其导入表索引 7 对应 _puts，库序号 2 对应 /usr/lib/libSystem.B.dylib。编者注：文件中的编码字不是已解析的运行时指针；字段解释绑定该 pointer format，不能用同一位布局解释所有 Mach-O 链式修正格式。"
+    },
+    {
+      "id": "link-load-q4",
+      "stage": "check",
+      "question": "在 tiny-x86_64.exe 中，RVA 0x2040 处的 IAT 保存 0x2058 和 0x2060，它们是 .rdata 内部的 RVA。为什么这些不是 puts 和 exit 的地址？",
+      "options": [
+        "这些函数由该映像本身导出",
+        "puts 和 exit 按序号导入",
+        "加载前 IAT 镜像 hint/name RVA 查找表，加载器再用实际地址覆盖它",
+        "映像损坏，加载器会拒绝它，因此这些值完全不能解释"
+      ],
+      "correct": 2,
+      "explanation": "本课未绑定的 PE32+ 夹具中，IAT 起初与导入查找表一致，各项高位为零，通过 hint/name RVA 按名导入；加载器解析后写入地址。编者注：不能把文件中的 RVA 当作进程虚拟地址，也不能将该初始布局推广到所有已绑定映像；32 位 PE 的项宽与高位位置另行判断。"
+    },
+    {
+      "id": "link-load-q5",
+      "stage": "check",
+      "question": "不带选项的 strip 之后，nm 对 libledger.stripped.dylib 打印不出任何符号。一个全新的 main.c 仍然能链接到它，程序也能运行。为什么？",
+      "options": [
+        "dylib 的代码签名另存一套符号名供链接器读取",
+        "strip 仅向 nm 隐藏符号，LC_SYMTAB 仍保留完整符号表供链接器使用",
+        "编译新 main 时已将函数内联，所以无需符号",
+        "链接器和 dyld 读取 strip 保留的导出 trie；此夹具的绑定不依赖 LC_SYMTAB"
+      ],
+      "correct": 3,
+      "explanation": "本课 Mach-O 夹具的 LC_SYMTAB 为零条，导出 trie 仍列出四个导出函数，所以新 main 能链接并运行。编者注：结论绑定此文件及工具行为，不代表所有 strip 选项或对象格式都会保留相同元数据，也不代表所有动态链接均忽略符号表。"
+    },
+    {
+      "id": "link-load-q6",
+      "stage": "post",
+      "question": "在 static-arm64-O2.stripped 上，对 stp x29, x30, [sp, #-0x10]! 的扫描找到 5 中取 0 个函数，对 sub sp, sp, #imm 的扫描找到 5 中取 1 个。LC_FUNCTION_STARTS 找到 5 中取 5。如何解释这种差异？",
+      "options": [
+        "漏掉的四个不是真函数，起点表误把对齐填充列为函数",
+        "LC_FUNCTION_STARTS 由 nm 重建",
+        "扫描只能找到实际发出的序言；四个叶函数没有栈帧，而起点表覆盖此夹具的五个函数",
+        "扫描用错了节，只有五个函数中的一个位于 __text"
+      ],
+      "correct": 2,
+      "explanation": "本课 -O2 夹具中四个叶函数没有被扫描的栈帧序言，只有一个函数匹配 sub sp；保留的 LC_FUNCTION_STARTS 列出了五个函数。编者注：叶函数并非一律没有栈帧，序言与起点元数据的完整性都依赖构建；不能从此夹具推出任意去符号二进制均可恢复全部函数。"
+    },
+    {
+      "id": "link-load-q7",
+      "stage": "post",
+      "question": "grade 和 grade_label 在 -O2 下的 FLIRT 形状签名有相同的 32 字节模式和相同的、覆盖四个字节的 CRC16。匹配器如何为这两个函数正确命名？",
+      "options": [
+        "挑选签名文件中的第一项，把两个函数都命名为它",
+        "无法区分，因为 CRC 相同，两个函数都保持未命名",
+        "比较有差异的尾部字节：偏移 44 在 grade 中为 0x20，在 grade_label 中为 0x28",
+        "从已去符号二进制的符号表读取原函数名"
+      ],
+      "correct": 2,
+      "explanation": "本课 FLIRT 形状的匹配器先比较模式与 CRC16，再用尾部字节消歧；grade_label 内联了 grade，所以前 36 字节相同。编者注：签名匹配是函数识别证据，不是行为等价或无碰撞的证明；仍须绑定签名库、构建与匹配范围。"
+    }
   ]
 }

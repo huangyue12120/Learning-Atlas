@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/00-setup-and-tooling/10-terminal-and-shell/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "00c0be831d9e151204e13fd407cabee982e97a5edcca5ebfa6a088ee3c36599e"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "a1e7e353325b7ff6777d083c410b1eb9b09ff1527b05a206d4996144d0f7f195"
   },
   "status": "reviewed",
   "questions": [
@@ -13,12 +13,12 @@
       "stage": "pre",
       "question": "Shell 命令中的管道操作符 `|` 做什么？",
       "options": [
-        "让两条命令独立并行运行",
-        "把两个文件连接成一个文件",
-        "把前一命令的 stdout 接到后一命令的 stdin",
-        "将前一命令的输出直接写入磁盘文件"
+        "将前一命令的 stdout 接入后一命令的 stdin",
+        "将两个文件连接成一个并打印结果",
+        "将命令输出写入文件，替换原有内容",
+        "并行运行两个命令并合并它们的输出"
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "管道将命令连接为流水线。例如 `cat log.txt | grep error` 将 log.txt 内容作为 grep 输入，再由 grep 筛选含 error 的行。"
     },
     {
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "关闭启动进程的终端时，正在运行的进程通常会怎样？",
       "options": [
-        "暂停到同一用户打开新终端为止",
-        "自动变成不受终端影响的后台服务",
-        "通常收到 SIGHUP，并按默认动作终止",
-        "自动迁移给 systemd 继续管理"
+        "暂停，直到你打开新的终端会话",
+        "自动转为系统服务",
+        "收到 SIGHUP，并按默认动作终止",
+        "和之前一样继续在后台运行"
       ],
       "correct": 2,
       "explanation": "关闭终端会向子进程发送 SIGHUP，默认使其终止；tmux、nohup 或 screen 可避免此情况。"
@@ -39,12 +39,12 @@
       "stage": "post",
       "question": "相较于对长训练任务使用 `nohup command &`，tmux 的关键优势是什么？",
       "options": [
-        "会在训练失败后自动重启进程",
-        "必定比 nohup 使用更少的 CPU",
-        "可脱离后重连，并查看多个交互窗格",
-        "会自动压缩输出日志以节省磁盘"
+        "压缩进程输出以节省磁盘空间",
+        "运行时比 nohup 使用更少的 CPU 和内存",
+        "训练任务崩溃后自动重启",
+        "可脱离、重新连接并查看实时输出"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "tmux 创建可脱离并在之后重新连接的持久会话，可在多个 pane 查看实时输出；nohup 只能写日志，无法交互或重新接入。"
     },
     {
@@ -52,12 +52,12 @@
       "stage": "post",
       "question": "`python train.py > output.log 2>&1` 实现什么？",
       "options": [
-        "只把标准错误写到 output.log",
-        "以双倍内存启动一次训练任务",
-        "运行两次训练并只记录第二次",
-        "把标准输出和标准错误写到同一文件"
+        "运行 train.py 两次，将第二次的日志写到 output.log",
+        "将 train.py 的 stdout 和 stderr 都写到 output.log",
+        "以两倍默认内存分配运行 train.py",
+        "运行 train.py，只将错误写到 output.log"
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": "`> output.log` 将 stdout 重定向到文件，`2>&1` 将 stderr 送到 stdout 的相同位置，因此正常输出和错误会写入同一文件。"
     },
     {

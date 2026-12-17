@@ -3,15 +3,15 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/10-cold-start-mitigation/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "45d3463dd3726a826c8a2a296dc7378087524672295159055ddca56caef1256a"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "1ebd17ecbd935970d1ca61e83e21e422cf31f0ebda6e2b4dae8c211071a8ebc0"
   },
   "status": "reviewed",
   "questions": [
     {
       "id": "q1",
       "stage": "pre",
-      "question": "对于没有任何缓解措施的新节点，70B 模型的冷启动通常需要多久？",
+      "question": "本课为未做冷启动优化的 70B 新节点列举了哪个启动时间量级？",
       "options": [
         "3–8 分钟",
         "超过 1 小时",
@@ -19,20 +19,20 @@
         "30–60 秒"
       ],
       "correct": 0,
-      "explanation": "本课把节点供给、镜像拉取、权重载入 HBM 和引擎初始化相加，70B 模型未做缓解时约 220–510 秒，即 3–8 分钟。超过 1 小时、少于 10 秒、30–60 秒都与课文给出的分解时间不符。"
+      "explanation": "课程示例为约 3–8 分钟。编者注：这是节点、镜像、权重和初始化耗时的教学量级，实际受模型大小、镜像缓存、存储、网络和硬件影响。"
     },
     {
       "id": "q2",
       "stage": "check",
       "question": "本课建议使用哪项 AWS 功能预先植入容器镜像，从而省掉第二步的镜像拉取？",
       "options": [
-        "Bottlerocket 双卷架构（由 EC2NodeClass 引用）",
-        "Spot fleet 放置",
-        "仅 EBS 卷快照",
-        "ECS task definition"
+        "由 EC2NodeClass 引用的 Bottlerocket 双卷架构",
+        "在每个节点预取镜像的 Spot fleet 放置组",
+        "开机后手动为每个节点附加 EBS 快照",
+        "带镜像拉取缓存设置的 ECS 任务定义"
       ],
       "correct": 0,
-      "explanation": "Bottlerocket 双卷架构把预拉取镜像的数据卷做成快照，由 EC2NodeClass 引用，新节点启动时权重已在本地 NVMe，从而消除镜像拉取步骤。Spot fleet、EBS 仅卷快照、ECS task definition 都不是本课用于预植入镜像的功能。"
+      "explanation": "课程用预先准备的数据卷快照减少镜像拉取工作。编者注：快照恢复与数据读取仍可能有成本，也不能从双卷架构直接推断权重已在本地 NVMe。"
     },
     {
       "id": "q3",
@@ -45,20 +45,20 @@
         "实时迁移"
       ],
       "correct": 0,
-      "explanation": "Modal 的 GPU 内存快照在首次加载后对 GPU 状态做 checkpoint，重启时直接反序列化到 HBM，最接近“几秒内启动一块热 GPU”。NVMe 到 DRAM 分层加载、Run:ai Model Streamer、实时迁移都是别的层次，不提供这种直接反序列化到 HBM 的能力。"
+      "explanation": "课程把 GPU 内存快照作为保存模型加载后状态、缩短恢复时间的方案。编者注：支持范围和恢复速度取决于服务版本、模型及快照约束，不承诺所有任务都能在几秒内启动。"
     },
     {
       "id": "q4",
       "stage": "check",
-      "question": "为什么实时迁移在节点之间传输输入 token，而不是 KV 缓存？",
+      "question": "在本课的请求迁移方案中，为何传输输入词元并重算 KV，而不直接搬运 KV 缓存？",
       "options": [
-        "KV 缓存已加密，无法移动",
-        "实时迁移是 GDPR 要求",
-        "输入 token 的熵更大",
-        "在目标节点重新计算 KV，比通过网络传输 GB 级 KV 缓存更便宜"
+        "KV 缓存使用节点专属加密密钥，无法共享给目标节点",
+        "GDPR 要求实时迁移，且禁止移动注意力缓存",
+        "输入词元熵更大，因此比 KV 张量更容易压缩传输",
+        "在该场景中，目标端重算比跨网络搬运 GB 级 KV 更便宜"
       ],
       "correct": 3,
-      "explanation": "输入词元只有千字节，在已加载模型的目标端重新计算 KV，比经网络搬运 GB 级 KV 缓存更便宜，所以实时迁移传输词元而非 KV。KV 缓存并非因加密不可移动，迁移也不是 GDPR 要求，输入词元熵更大的说法与课文无关。"
+      "explanation": "课程选择传输较小的词元状态，在已有模型的目标端重算 KV。编者注：这是特定迁移策略，长上下文、高速互联或专用 KV 传输方案可能改变权衡。"
     },
     {
       "id": "q5",
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "为什么本课说冷启动缓解必须跨层叠加，而不能只选一个工具？",
       "options": [
-        "Modal 拥有整个栈",
-        "五个层次都已经捆绑在 vLLM 中",
-        "这是监管要求",
-        "没有单层能消除节点预配、镜像拉取、权重加载和引擎初始化的全部步骤；叠加才能压缩每一步"
+        "Modal 拥有整个技术栈，其他层会与其调度器冲突",
+        "五个层次都捆绑在 vLLM 中，一个开关即可启用全部",
+        "SOC 2 对所有自动扩缩容 GPU 负载都规定了这一要求",
+        "没有单层能消除所有步骤，组合方案才能分别压缩各阶段耗时"
       ],
       "correct": 3,
       "explanation": "冷启动由节点供给、镜像拉取、权重加载、引擎初始化多步构成，没有单层能一次消除全部步骤，只有叠加各层才能逐步压缩。Modal 并非拥有整个栈、五层也未全部捆绑进 vLLM，更不是监管要求。"

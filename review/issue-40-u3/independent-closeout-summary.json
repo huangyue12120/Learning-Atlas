@@ -1,0 +1,29 @@
+{
+  "reviewedOn": "2026-12-15",
+  "reviewer": "Codex independent closeout (maintainer-authorized)",
+  "packet": "/tmp/atlas-u3-review-20261215-r44",
+  "u1Packet": "/tmp/atlas-u1-acceptance-20261215-r44",
+  "theories": {
+    "total": 104,
+    "targetAccepted": 95,
+    "archivesPreserved": 9
+  },
+  "associations": {
+    "reviewed": 311,
+    "acceptForU5": 308,
+    "excludeFromU5": 3
+  },
+  "pythonRerun": {
+    "total": 569,
+    "passed": 522,
+    "failed": 36,
+    "timeout": 11
+  },
+  "acceptanceArtifact": "review/issue-40-u3/acceptance-independent-closeout.json",
+  "requireComplete": {
+    "command": "python3 review/issue-40-u3/check_packet.py /tmp/atlas-u3-review-20261215-r44 --u1-packet /tmp/atlas-u1-acceptance-20261215-r44 --acceptance review/issue-40-u3/acceptance-independent-closeout.json --require-complete",
+    "theories": 104,
+    "associations": 311,
+    "errors": []
+  }
+}

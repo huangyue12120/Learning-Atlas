@@ -1,12 +1,77 @@
 {
-  "kind":"practice-assessment",
-  "source":{"repository":"ai-engineering-from-scratch","path":"phases/04-computer-vision/07-semantic-segmentation-unet/quiz.json","revision":"39ea8a1c6d0b61f071226eff7ede4d4105fed820","sha256":"c833642777a50ead23d456b4886d3e208bd86cc3c022e155abd86915f3ad64e4"},
-  "status":"reviewed",
-  "questions":[
-    {"id":"semantic-segmentation-unet-04-1","stage":"pre","question":"为什么 U-Net 需要在 encoder 和 decoder 之间使用 skip connection？","options":["因为转置卷积需要额外输入","为了匹配 PyTorch 的形状约定","encoder 压缩空间细节以获得上下文；decoder 没有高分辨率特征图就无法恢复清晰边界，而 skip 正好提供这些特征","加快训练"],"correct":2,"explanation":"没有 skip 时，decoder 只能从低分辨率 bottleneck 生成 H×W 预测，难以定位清晰边缘。skip 把 encoder 的高分辨率细节与 decoder 的高语义特征结合起来。"},
-    {"id":"semantic-segmentation-unet-04-2","stage":"pre","question":"一个分割任务有 99% 背景像素和 1% 肿瘤像素。使用普通交叉熵训练达到 99% 像素准确率，发生了什么？","options":["损失函数实现错误","模型已经收敛","模型把每个像素都预测为背景；像素准确率被多数类主导，忽略了真正关心的类别","优化器失败"],"correct":2,"explanation":"在不平衡分割数据上，像素准确率没有意义。模型只预测背景就能得到 99%，却会输出空的肿瘤掩码；应结合 Dice loss，并报告每个前景类的 IoU/Dice。"},
-    {"id":"semantic-segmentation-unet-04-3","stage":"post","question":"哪种任务类型能把同一类别的不同汽车彼此区分开？","options":["两者输出相同","语义分割","实例分割","都不能——这需要检测模型"],"correct":2,"explanation":"语义分割只给每个像素类别，接触的同类目标会合并成一块；实例分割还保留实例 ID，因此能分别输出每辆车、每个人的掩码。"},
-    {"id":"semantic-segmentation-unet-04-4","stage":"post","question":"把 U-Net 的双线性上采样 + 3×3 卷积换成 kernel_size=2、stride=2 的 ConvTranspose2d 后，输出出现棋盘伪影。为什么？","options":["PyTorch 的转置卷积有缺陷","学习率太低","当 kernel_size 不能被 stride 整除时，不同输出像素收到的输入贡献不均等，形成周期性的棋盘图案","转置卷积前必须加 BatchNorm"],"correct":2,"explanation":"转置卷积的感受野在不同输出位置重叠不均会产生棋盘伪影。可以使用 stride 的整数倍卷积核（如 kernel=4、stride=2），或使用双线性上采样加卷积。"},
-    {"id":"semantic-segmentation-unet-04-5","stage":"post","question":"在 10 类分割任务上报告 mIoU=0.78，为什么还应公布每类 IoU？","options":["均值 IoU 会掩盖单类失败；0.78 可能来自 8 类为 0.9、2 类为 0.3，这与所有类别都接近 0.78 的部署含义完全不同","PyTorch 要求每类 IoU","只有医学图像需要","每类 IoU 总是高于 mIoU"],"correct":0,"explanation":"平均值压缩了各类别分数的分布。两个弱类别可能让系统无法完成目标任务，所以应始终把每类指标与均值一起发布。"}
+  "kind": "practice-assessment",
+  "source": {
+    "repository": "ai-engineering-from-scratch",
+    "path": "phases/04-computer-vision/07-semantic-segmentation-unet/quiz.json",
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "bd98d2ead43fb2e55e92119739ceb037eee7154afa90a86b6b4af3dedbd4ad19"
+  },
+  "status": "reviewed",
+  "questions": [
+    {
+      "id": "semantic-segmentation-unet-04-1",
+      "stage": "pre",
+      "question": "为什么 U-Net 需要在 encoder 和 decoder 之间使用 skip connection？",
+      "options": [
+        "转置卷积需要额外输入才能确定输出尺寸",
+        "encoder 与 decoder 深度不同时，PyTorch 的形状约定要求如此",
+        "decoder 需要 encoder 的高分辨率特征来恢复清晰边界",
+        "让 decoder 跳过图像中的简单区域，从而加快推理"
+      ],
+      "correct": 2,
+      "explanation": "没有 skip 时，decoder 只能从低分辨率 bottleneck 生成 H×W 预测，难以定位清晰边缘。skip 把 encoder 的高分辨率细节与 decoder 的高语义特征结合起来。"
+    },
+    {
+      "id": "semantic-segmentation-unet-04-2",
+      "stage": "pre",
+      "question": "分割任务有 99% 背景和 1% 肿瘤像素。使用普通交叉熵训练后仅报告 99% 像素准确率，这可能掩盖哪种失败？",
+      "options": [
+        "所有像素都预测为背景，多数类主导了像素准确率",
+        "交叉熵实现错误，产生虚假的高分",
+        "模型已收敛，并且肿瘤像素也分割正确",
+        "优化器没有更新权重，因此输出近似随机"
+      ],
+      "correct": 0,
+      "explanation": "全部预测背景即可获得 99% 像素准确率，却完全漏掉肿瘤，应检查前景 IoU、Dice、召回和掩码。编者注：只凭 99% 不能断言模型一定全部预测背景；题目询问可能被汇总指标掩盖的失败。像素准确率不是毫无意义，但不足以单独评估这种不平衡任务。"
+    },
+    {
+      "id": "semantic-segmentation-unet-04-3",
+      "stage": "post",
+      "question": "哪种任务类型能把同一类别的不同汽车彼此区分开？",
+      "options": [
+        "两种任务输出相同",
+        "语义分割",
+        "实例分割",
+        "两者都不能，这需要检测模型"
+      ],
+      "correct": 2,
+      "explanation": "语义分割只给每个像素类别，接触的同类目标会合并成一块；实例分割还保留实例 ID，因此能分别输出每辆车、每个人的掩码。"
+    },
+    {
+      "id": "semantic-segmentation-unet-04-4",
+      "stage": "post",
+      "question": "转置卷积上采样可能出现棋盘伪影。下面哪项描述了应检查的空间不均匀机制，而不是软件 bug 或优化器问题？",
+      "options": [
+        "不同输出位置收到的输入贡献不均衡，产生周期性棋盘图案",
+        "PyTorch 的 ConvTranspose2d 有 bug，会破坏 stride=2 时相间的输出像素",
+        "学习率太低，导致上采样权重仍接近随机初始化",
+        "转置卷积前必须加 BatchNorm，才能消除周期图案"
+      ],
+      "correct": 0,
+      "explanation": "输出位置间不均匀的重叠或不同相位的学习权重都可能引入周期图案。编者注：源题给定 kernel_size=2、stride=2，它们整除且不重叠，不能以“核不能被步幅整除”直接解释该例。整数倍核尺寸也不保证没有伪影；可以比较 resize+conv 等方案，但仍需实际检查输出。本题改问一般机制，不假装源例已满足不均匀重叠条件。"
+    },
+    {
+      "id": "semantic-segmentation-unet-04-5",
+      "stage": "post",
+      "question": "在 10 类分割任务上报告 mIoU=0.78，为什么还应公布每类 IoU？",
+      "options": [
+        "均值会掩盖单类失败，0.78 可能来自八类 0.9 和两类 0.3",
+        "PyTorch 的指标 API 要求先报告逐类 IoU，才能报告任何均值",
+        "这是医学成像所需，因为其中微小结构最常见",
+        "逐类 IoU 总高于 mIoU，所以这样报告让分数更好看"
+      ],
+      "correct": 0,
+      "explanation": "平均值压缩了各类别分数的分布。两个弱类别可能让系统无法完成目标任务，所以应始终把每类指标与均值一起发布。"
+    }
   ]
 }

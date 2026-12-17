@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/12-video-understanding-pipeline/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: e0469150ccabaf0967fd3f8464afcab319c66157718fc5bd75d0489480c2e647
   anchor:
     heading: Concept
@@ -21,9 +21,9 @@ card:
   check_question: "若一个动作只持续 0.2 秒，而采样间隔为 1 秒，时间词元本身能保证找回动作吗，为什么？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/03. image and video tokenisation.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: d36271e5fb3af4873c60838206b32911f6e02667ede19b85f0ae1c2887cf5ef5
+  path: chapter 13 - multimodal learning/03. image and video tokenisation.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 44837ee9bfbdc3d50492139129f45fcf3527ea8a84949c871e11b04690d93380
   anchor:
     heading: Video Tokenisation
     slug: video-tokenisation

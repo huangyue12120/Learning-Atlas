@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/12-edge-inference/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: f91c89c85f37de64cdcb0fb249481a2c168c51beae2a67eafce6f9f6c89cdf1d
   anchor:
     heading: Bandwidth is the real ceiling
@@ -21,9 +21,9 @@ card:
   check_question: "为什么边缘推理选型不能只看芯片标称 TOPS，而要先估算内存带宽和完整内存预算？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/04. edge inference.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: f32813ef8142c3e5f8b99576ed24f1d8f4fb5e0626b4456f16e22d4a4cce37da
+  path: chapter 20 - AI inference/04. edge inference.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 53b3f131c6c1fa27e28bcf024d4f156a4f8b530abbf17d4f6d9bcf6fd3d9cd50
   anchor:
     heading: Edge Constraints
     slug: edge-constraints

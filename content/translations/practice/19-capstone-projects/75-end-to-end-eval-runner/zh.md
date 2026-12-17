@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/75-end-to-end-eval-runner/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 467d2ec758f5cc27cd542a84c0393e3f1094db8d92b04e6a5837633dbab18174
 status: reviewed
 ---

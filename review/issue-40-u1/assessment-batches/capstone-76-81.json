@@ -1,0 +1,286 @@
+{
+  "19-capstone-projects/76-collective-ops-from-scratch": {
+    "76-collective-ops-from-scratch-pre-2": {
+      "options": [
+        "它通过网卡卸载归约，和真实集群上的 NCCL 一样",
+        "它使用相同的线路模式：按环顺序发送点对点消息，区别仅在传输介质",
+        "它在 CUDA 核心上运行，并使用 NCCL 在真实集群上为归约启动的相同内核",
+        "它使用与 NCCL 在真实集群上对每条消息都应用的相同编解码器压缩消息"
+      ]
+    },
+    "76-collective-ops-from-scratch-check-3": {
+      "options": [
+        "一个分块的完整归约和，即张量的 1/N",
+        "来自两个环形邻居的两个分块的归约和",
+        "第一步之前仍未归约的完整张量",
+        "还没有；归约值会在 gather 阶段到达"
+      ]
+    },
+    "76-collective-ops-from-scratch-check-4": {
+      "options": [
+        "在 PyTorch 中树形传输是强制的，因为 c10d 后端会拒绝直接点对点发送",
+        "源节点有两个以上排队的未完成消息时，直接发送会丢包",
+        "每轮持有数据的节点数可翻倍，树深约 log2(N)，降低顺序发送的轮次",
+        "树形传输能减少内存，因为叶子 rank 不必持有张量副本"
+      ]
+    },
+    "76-collective-ops-from-scratch-check-5": {
+      "options": [
+        "Gloo 比手写环算法更快",
+        "Gloo 提供集合通信语义的参考；相同输入在规定容差内一致可发现实现错误",
+        "Gloo 无需设置，因此无需进程组或 rendezvous 也能执行相同集合通信",
+        "Gloo 会自动写入 JSONL，课程随后逐行对比其内容与队列网格日志"
+      ]
+    },
+    "76-collective-ops-from-scratch-post-6": {
+      "options": [
+        "在大型集群中：log2(N) 跳数在所有消息大小下都胜过环",
+        "消息较大时，因为树形传输让每个字节经过的链路少于环形传输",
+        "消息较小或链路延迟较高时；log2(N) 跳数优于环的带宽项",
+        "从不；无论消息大小，环形传输的带宽项都更低"
+      ]
+    }
+  },
+  "19-capstone-projects/77-data-parallel-ddp": {
+    "77-data-parallel-ddp-pre-1": {
+      "options": [
+        "广播能节省内存，因为 rank 1 到 N-1 无需分配自己的初始权重",
+        "广播比设置随机种子快，因为它避免每个 rank 都运行随机数生成器",
+        "PyTorch 禁止分布式任务使用相同随机种子，并会在进程组设置时抛错",
+        "相同随机种子初始化仍可能产生浮点精度级别的偏差；广播可保证权重逐字节相同"
+      ]
+    },
+    "77-data-parallel-ddp-pre-2": {
+      "options": [
+        "在每个参数梯度上执行 allreduce-SUM，并除以 world_size",
+        "什么也不做；每个 rank 根据本地梯度分别更新，下一轮再同步权重",
+        "保存梯度检查点，以便故障 rank 从上一步重启",
+        "从 rank 0 广播 logits，让所有 rank 在下一个批次计算相同损失"
+      ]
+    },
+    "77-data-parallel-ddp-check-3": {
+      "options": [
+        "因为 gloo 不支持 allreduce-MEAN，所以需要在用户代码中补上除法",
+        "world_size 未知",
+        "各 rank 可本地除以 world_size，与先求和再取均值的数学结果一致",
+        "当梯度缓冲区的元素数少于 world_size 时，除法会产生 NaN"
+      ]
+    },
+    "77-data-parallel-ddp-check-4": {
+      "options": [
+        "把多个小型 allreduce 合并成较大的操作，降低通信开销",
+        "通过在每个参数的梯度归约后立即删除它，释放梯度内存",
+        "把梯度量化为 int8",
+        "跳过本步中没有收到任何梯度的参数所属 bucket 的反向传播"
+      ]
+    },
+    "77-data-parallel-ddp-check-5": {
+      "options": [
+        "在训练过程中从 gloo 切换到 NCCL，而无需重建进程组",
+        "在评估循环中关闭 DDP，让包装模型在没有进程组的单个 rank 上运行",
+        "通过允许每个 rank 独立反向传播而不等待组内最慢 rank，调试挂起问题",
+        "累积 K 个 microbatch 的梯度时，需在其中 K-1 个 microbatch 上跳过反向传播后的 allreduce；no_sync 用于包住这段暂停"
+      ]
+    },
+    "77-data-parallel-ddp-post-6": {
+      "options": [
+        "这是使用 gloo 的唯一方式",
+        "单进程更快，因为它避免 gloo 多 rank 通信的 socket 和 allreduce 延迟",
+        "它能节省内存，因为所有 rank 共享一份模型和优化器状态",
+        "它提供逐步参考基线，用于在浮点容差内核对 DDP 的平均梯度与参数更新"
+      ]
+    }
+  },
+  "19-capstone-projects/78-zero-parameter-sharding": {
+    "78-zero-parameter-sharding-pre-1": {
+      "options": [
+        "优化器状态对模型质量比参数更重要",
+        "DeepSpeed 强制采用这种做法，因为其引擎要等到一个训练步骤之后才会切分参数",
+        "优化器状态是最大的内存项，且只在训练步骤中访问",
+        "参数更容易切分"
+      ]
+    },
+    "78-zero-parameter-sharding-pre-2": {
+      "options": [
+        "没有额外通信；每个 rank 都用完整副本独立更新，不进行通信",
+        "从 rank 0 广播梯度，再汇集更新后的参数",
+        "对梯度执行一次 allreduce，再广播更新后的参数",
+        "每步对梯度执行 reduce_scatter，再对更新后的参数分片执行 allgather"
+      ]
+    },
+    "78-zero-parameter-sharding-check-3": {
+      "options": [
+        "这只是 NCCL 环形调度的巧合，此处恰好发送相同字节数",
+        "两者并不相同，因为 ZeRO 会让每个张量传输两倍于 DDP 的字节数",
+        "ZeRO 使用压缩将每条消息缩小到与 DDP 相同的大小",
+        "带宽上 allreduce 等价于 reduce_scatter 加 allgather；ZeRO 将它拆分成两个阶段"
+      ]
+    },
+    "78-zero-parameter-sharding-check-5": {
+      "options": [
+        "从每个 rank 移除优化器状态，并在每步根据梯度重新计算",
+        "reduce_scatter 后也丢弃非本分片梯度，释放梯度内存且带宽不变",
+        "没有额外变化；阶段编号仅表示分片写入磁盘的顺序",
+        "切换到 NCCL 后端，因为 ZeRO-1 无法使用缺少 reduce_scatter 的后端"
+      ]
+    },
+    "78-zero-parameter-sharding-post-6": {
+      "options": [
+        "不需要；因为每个 rank 都保存完整优化器状态副本，所有权可以推断",
+        "这只是外观信息；所有权只打印在训练日志中，加载状态时会忽略",
+        "这是为了压缩，因为所有权映射可让每个分片针对相邻 rank 做增量编码",
+        "没有所有权信息，重启时无法读取保存状态；每个分片必须恢复到正确的 rank"
+      ]
+    }
+  },
+  "19-capstone-projects/79-pipeline-parallel": {
+    "79-pipeline-parallel-pre-1": {
+      "options": [
+        "在两个阶段之间传递激活值、并停留在网卡发送缓冲区中的网络数据包",
+        "NCCL 的一个错误：相邻阶段交换张量时会阻塞点对点发送",
+        "流水线开始和结束时的空闲时间，此时阶段分别等待第一个和最后一个 microbatch",
+        "激活缓冲区内存泄漏，每个阶段必须持有的 microbatch 越多，泄漏就越大"
+      ]
+    },
+    "79-pipeline-parallel-pre-2": {
+      "options": [
+        "硬件限制：运行开始时 GPU 分配器为每个 microbatch 预留一个激活内存块",
+        "编译器限制：图编译器按 microbatch 展开调度，并保留每个副本",
+        "原始 GPipe 调度的错误：每个 microbatch 反向传播后仍多保留一份激活值",
+        "所有 M 个 microbatch 的激活值都要保留到对应的反向传播完成；排空阶段开始前不会释放"
+      ]
+    },
+    "79-pipeline-parallel-check-3": {
+      "options": [
+        "吞吐更高：1F1B 通过交错前向与反向传播消除了气泡",
+        "气泡相同，但激活内存有界；microbatch 0 到达最后阶段后，其反向传播便开始",
+        "模型更小：1F1B 将一半层放在每个 rank 上",
+        "气泡更小，因为 1F1B 更早开始反向传播，从而缩短启动时的空闲爬坡期"
+      ]
+    },
+    "79-pipeline-parallel-check-4": {
+      "options": [
+        "内存对齐：相同计算量能保证每张 GPU 保存相同字节数的权重",
+        "更美观：相同计算量会让调度图中的时间线更平整",
+        "最慢阶段决定每个周期的速度，其他阶段会等待；嵌入层参数很多但计算量较少",
+        "更容易编码，因为按计算量拆分不需要对各层进行性能分析或建立成本模型"
+      ]
+    },
+    "79-pipeline-parallel-check-5": {
+      "options": [
+        "气泡增大：每个阶段发送前都要额外等待一个周期",
+        "传输变慢，因为 NCCL stream 调度器会在每个 rank 上串行化发送与接收",
+        "线路上的死锁；常见修复方法是让偶数和奇数 rank 使用相反的发送/接收顺序",
+        "内存泄漏：未匹配的发送会使激活缓冲区一直存活"
+      ]
+    },
+    "79-pipeline-parallel-post-6": {
+      "options": [
+        "只减少激活内存，因为两种方法都会在反向传播前释放每个 microbatch 的激活值",
+        "没有额外收益；两种方法切分的是同一份优化器状态",
+        "每个 rank 仅持有一个阶段的参数；并在该阶段内把优化器状态切分为每 rank 的 1/N",
+        "压缩激活值，并在每个阶段 rank 上把优化器状态量化为 int8"
+      ]
+    }
+  },
+  "19-capstone-projects/80-checkpoint-sharded-resume": {
+    "80-checkpoint-sharded-resume-pre-1": {
+      "options": [
+        "所有状态都要经由 rank 0；写入带宽只有单条链路而非汇总带宽，因此 TB 级写入会耗时数小时",
+        "需要专用硬件，因为 rank 0 的网卡必须比作业中所有其他 rank 更快",
+        "会占用过多 CPU，因为 rank 0 必须序列化并压缩其他每个 rank 的模型分片",
+        "训练日志看起来不美观，因为 rank 0 会为汇集的每个分片打印一行"
+      ]
+    },
+    "80-checkpoint-sharded-resume-pre-2": {
+      "options": [
+        "记录 world_size、schema 版本、每个分片的 SHA-256 和分片所有权，让加载器在加载前验证",
+        "写入各分片的节点主机名，以便文件缺失时加载器可通过 SSH 获取",
+        "保存时每个分片抽取的随机数，以便加载器在恢复时检测种子是否变化",
+        "每个分片的文件系统名称和挂载选项，以便加载器选择匹配的读取缓冲大小"
+      ]
+    },
+    "80-checkpoint-sharded-resume-check-3": {
+      "options": [
+        "PyTorch 要求使用它；若目标路径已存在，保存函数就会报错",
+        "速度更快，因为临时文件放在 RAM 盘上，再复制到目标位置",
+        "节省内存，因为重命名会释放临时文件占用的页缓存",
+        "同一文件系统内的原子替换避免读者看到半写文件；替换前临时写入失败不会覆盖旧文件"
+      ]
+    },
+    "80-checkpoint-sharded-resume-check-4": {
+      "options": [
+        "通过跳过自上次保存以来未变的分片，减慢训练循环",
+        "网络攻击，因为哈希使用只有 rank 0 持有的密钥对每个分片进行认证",
+        "分片写入不完整或已损坏；加载前验证哈希可在其进入模型状态前发现截断文件",
+        "加载器内存泄漏；读取后释放每个分片缓冲区"
+      ]
+    },
+    "80-checkpoint-sharded-resume-check-5": {
+      "options": [
+        "把 4-rank 分片布局载入 8-rank 会静默错配分片，因此操作者必须使用重平衡路径",
+        "硬件要求这样做，因为作业启动时驱动会把每个 GPU 固定连接到特定分片索引",
+        "这样更容易编写，因为加载器不必处理 world size 变化的情况",
+        "这只是外观问题；该检查只改变加载器退出时打印的错误信息"
+      ]
+    },
+    "80-checkpoint-sharded-resume-post-6": {
+      "options": [
+        "压缩：把较旧检查点合并成压缩归档，以节省卷空间",
+        "美观：输出目录中的近期检查点列表更简短，便于运维人员查看",
+        "不会；生产环境会保留每个检查点，以便以后可以重放任意历史步骤",
+        "不轮换会在运行中耗尽磁盘，导致下一次检查点写入失败；删除最旧文件可限定磁盘使用量"
+      ]
+    }
+  },
+  "19-capstone-projects/81-end-to-end-distributed-train": {
+    "81-end-to-end-distributed-train-pre-1": {
+      "options": [
+        "组合本身是一项独立属性：单元测试都通过，集成时仍可能死锁、发散或泄漏内存",
+        "只是外观；capstone 只会为课程增加一页总结，不会测试任何新行为",
+        "会更慢；capstone 依次重跑所有早期测试，因此其运行时间可作为更好的基准",
+        "更容易评分，因为演示会自动为每位学生打印等级并发布"
+      ]
+    },
+    "81-end-to-end-distributed-train-pre-2": {
+      "options": [
+        "步骤速度超过固定阈值、GPU 峰值利用率超过 90%，并在 20 步后达到验证准确率",
+        "每秒词元数超过阈值、链路带宽在上限的 5% 以内，且第 20 步损失低于 1.0",
+        "检测 GPU 型号、NCCL 版本、驱动版本、互连和集群拓扑",
+        "损失在无 NaN 情况下到达第 20 步，各 rank 参数范数一致，优化器内存符合 ZeRO-1 公式，且第 10 步检查点可恢复"
+      ]
+    },
+    "81-end-to-end-distributed-train-check-3": {
+      "options": [
+        "ZeRO-1 公式要求必须使用 GPT",
+        "让演示输出更醒目，因为 GPT 在末尾会打印比 MLP 更长的词元样本",
+        "GPT 加入了 MLP 无法体现的嵌入梯度形状以及 softmax 与交叉熵边界情况",
+        "更快，因为相同参数量的微型 GPT 比 MLP 用更少步骤完成训练"
+      ]
+    },
+    "81-end-to-end-distributed-train-check-4": {
+      "options": [
+        "进程在首次产生 NaN 损失后用信号终止自己，以节省集群时间",
+        "固定训练 20 步，完成时以退出码 0 结束，不需要人工干预；死锁需由 CI 外部超时发现",
+        "崩溃恢复：任一 rank 故障时，演示会从最近检查点重启并继续",
+        "手动：损失曲线变平后由运维人员输入停止命令，因为没有步数上限"
+      ]
+    },
+    "81-end-to-end-distributed-train-check-5": {
+      "options": [
+        "ZeRO 取代 DDP 包装器，因此每个 rank 各自持有权重副本并跳过广播",
+        "两者同时使用：DDP 执行完整梯度 allreduce，随后 ZeRO-1 又对相同缓冲区执行 reduce_scatter",
+        "初始化时使用类似 DDP 的广播；ZeRO-1 的 reduce_scatter 加 allgather 取代 optimizer.step 和梯度 allreduce",
+        "仅使用 DDP 并关闭 ZeRO-1，因此每个 rank 都持有完整优化器状态并在本地执行 optimizer.step"
+      ]
+    },
+    "81-end-to-end-distributed-train-post-6": {
+      "options": [
+        "训练日志看起来更整齐，因为检查点时间与集群节点的墙上时钟对齐",
+        "更快，因为读取时钟比在训练循环中比较步数计数器开销小",
+        "NCCL 要求这样做；其 watchdog 会中止超过固定时间未写文件的作业",
+        "步骤耗时会随序列长度和 microbatch 数变化；按墙钟保存可约束故障时可能丢失的训练时间"
+      ]
+    }
+  }
+}

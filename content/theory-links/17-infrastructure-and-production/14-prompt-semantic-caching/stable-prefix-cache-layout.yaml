@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/14-prompt-semantic-caching/docs/en.md
-  revision: 3f9715c62a3bedcffb68a260f1a65ee2dd9cc10a
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 115c4b454ca9dea2e42f6235b591e06962a123f4b72b2815db8b0bf177298a79
   anchor:
     heading: The dynamic content anti-pattern
@@ -21,9 +21,9 @@ card:
   check_question: "为什么把当前时间和 request ID 放进可缓存前缀会让命中率迅速下降？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/05. scaling and deployment.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: a18d9bcb15892ca2aa52e72346cc599df3709e3096673b8cd1f8145e93f3a31b
+  path: chapter 20 - AI inference/05. scaling and deployment.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 695ff898fb5b69a52d17da09b01a3dbb7f9df6071791ad8897e376e2897bd144
   anchor:
     heading: Prefix Caching
     slug: prefix-caching

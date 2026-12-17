@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/05-nlp-foundations-to-advanced/15-topic-modeling/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 82868c70477f50c5f1716313b51e8060c3800802260b2675e76e3af297a59e01
   anchor:
     heading: "Step 2: BERTopic (production)"
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 06 - machine learning/01. classical machine learning.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: c6006efac1536fd074e17c3c5dea9781c0e5c44c3780f7448bbc2e11918e7f54
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 85c5bcd7c8dffbfba943efcd5300d57f68967ac0f85d14e39f46dbb4432569d6
   anchor:
     heading: Classical Machine Learning
     slug: classical-machine-learning

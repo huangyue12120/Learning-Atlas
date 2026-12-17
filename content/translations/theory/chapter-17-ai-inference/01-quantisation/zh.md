@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/01. quantisation.md
+  path: chapter 20 - AI inference/01. quantisation.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: d4f8131dbcb120ce518005d0ba6814466873b4ae50d7e5228260cd0e95e1ef55
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: e17279a4704ea31b0fb86d0e8f5c93f1f3ba92591fc7449159ab93476c1a0a9a
 status: reviewed
 ---
 # 量化（Quantisation）
 
-*量化通过降低模型权重和激活值的表示精度，减少模型占用，并可能提高运行速度、降低成本。本文介绍数值格式、训练后量化、量化感知训练、仅权重量化方法（GPTQ、AWQ）、激活量化、混合精度和 KV cache 量化。*
+*量化通过降低模型权重和激活值的表示精度，减少模型占用，并可能提高运行速度、降低成本。本文介绍数值格式、训练后量化、量化感知训练、仅权重量化方法（GPTQ、AWQ）、激活量化、MXFP4/NVFP4 微缩放格式、QuaRot/SpinQuant 旋转平滑、混合精度和 KV cache 量化。*
 
 - 70B 参数模型若以 FP16 保存权重，理论上需要约 140 GB（十进制）；仅按 4 bit/参数估算，INT4 权重约需 35 GB。实际模型还要存放缩放因子、量化元数据、KV cache 和运行时缓冲区，因此模型不一定能装进单张显卡。通过量化并配合足够显存、多卡或主机内存卸载，可以降低部署门槛。
 - 核心取舍是：精度降低通常能减少存储和内存传输量，也可能提高吞吐量、降低能耗；但量化误差可能损害模型质量。效果取决于模型、量化方法、硬件和推理实现。
@@ -24,7 +24,7 @@ status: reviewed
 
 ## 数值格式
 
-- 第 13 章（计算机体系结构）介绍了 IEEE 754 浮点数。下表列出机器学习中常见的数值格式：
+- 第 16 章（计算机体系结构）介绍了 IEEE 754 浮点数。下表列出机器学习中常见的数值格式：
 
 ![FP32 到三值格式的位布局，展示符号位、指数位和尾数位，以及每个参数的内存占用](../images/precision_formats_memory.svg)
 
@@ -36,6 +36,7 @@ status: reviewed
 | BF16 | 16 | 8 | 7 | ±3.4×10³⁸ | 训练；范围与 FP32 相同 |
 | FP8 E4M3 | 8 | 4 | 3 | 约 ±448 | 前向计算（Hopper 及更新架构） |
 | FP8 E5M2 | 8 | 5 | 2 | 约 ±57344 | 梯度；范围更宽 |
+| FP4 E2M1 | 4 | 2 | 1 | ±6（配合分块缩放） | 微缩放 4-bit 推理（Blackwell 等） |
 | INT8 | 8 | — | — | -128 至 127 | 训练后量化推理 |
 | INT4 | 4 | — | — | -8 至 7 | 仅权重量化 |
 | INT2 / 三值 | 约 2 | — | — | {-1, 0, 1} | 极低位宽量化 |
@@ -78,6 +79,8 @@ $$\hat{x} = \text{scale} \times (x_q - \text{zero\_point})$$
 
 ### PTQ 实践
 
+**PyTorch**
+
 ```python
 # Simplified PTQ with PyTorch (conceptual)
 import torch
@@ -100,6 +103,33 @@ weight_reconstructed = dequantise(weight_q, scale)
 error = (weight - weight_reconstructed).abs().mean()
 print(f"Mean absolute error: {error:.6f}")
 print(f"Compression: {weight.numel() * 4 / (weight_q.numel() * 1 + 4):.1f}x")  # +4 bytes for scale
+```
+
+**JAX**
+
+```python
+# Simplified PTQ with JAX (conceptual)
+import jax
+import jax.numpy as jnp
+
+def quantise_tensor_symmetric(tensor, bits=8):
+    qmax = 2 ** (bits - 1) - 1  # 127 for INT8
+    scale = jnp.max(jnp.abs(tensor)) / qmax
+    quantised = jnp.clip(jnp.round(tensor / scale), -qmax, qmax).astype(jnp.int8)
+    return quantised, scale
+
+def dequantise(quantised, scale):
+    return quantised.astype(jnp.float32) * scale
+
+# Quantise a weight matrix
+weight = jax.random.normal(jax.random.PRNGKey(0), (512, 512))  # pretrained weight
+weight_q, scale = quantise_tensor_symmetric(weight, bits=8)
+weight_reconstructed = dequantise(weight_q, scale)
+
+# Quantisation error
+error = jnp.abs(weight - weight_reconstructed).mean()
+print(f"Mean absolute error: {error:.6f}")
+print(f"Compression: {weight.size * 4 / (weight_q.size * 1 + 4):.1f}x")  # +4 bytes for scale
 ```
 
 - INT8 PTQ 在许多模型上可以保持接近原模型的效果，但准确率变化取决于模型、数据集、量化粒度和评估指标，不能保证低于 1%。INT4 的效果更依赖方法；仅权重量化通常比直接对权重和激活都做低位宽量化更稳妥。
@@ -180,18 +210,21 @@ $$y_j = \sum_i W_{ij} \cdot x_i = \sum_{i: W_{ij}=+1} x_i - \sum_{i: W_{ij}=-1} 
 
 - 三值权重可减少权重乘法，但整体推理仍需要累加、缩放以及其他运算，速度取决于专用内核和硬件。低位宽训练也不保证质量与 FP16 相同；结果取决于模型规模、训练方法和任务。
 
-### 微缩放（MX）格式
+### 微缩放格式（MXFP4 与 NVFP4）
 
-- **微缩放（MX）**格式采用分块缩放：一组元素共用缩放指数，每个元素使用较低位宽的数值表示。OCP 等组织已发布相关格式规范；AMD、Arm、Intel、Meta、Microsoft、NVIDIA 和 Qualcomm 等厂商及软件生态涉及相关支持，实际可用性依产品代际和实现而异。
+- FP4 的 **E2M1** 编码分配 1 位符号、2 位指数和 1 位尾数，只能表示 $\pm\{0,0.5,1,1.5,2,3,4,6\}$ 共 16 种编码。若整个张量只用一个缩放因子，粗糙网格容易造成较大误差。
+- **微缩放（Microscaling）**把相邻元素划成小块，每块共用局部缩放因子，使其数值尽量落在有效网格内。Blackwell 原生支持 MXFP4 和 NVFP4；开放 MX 标准也用于 AMD CDNA 4 等平台。
 
-| 格式 | 每块共享缩放值 | 元素位数 | 平均位数/元素（块含 32 个元素时） | 说明 |
-|--------|----------------|-------------|--------------------|----|
-| MXFP8 | 8-bit | 8（E4M3 或 E5M2） | 约 8.25 | FP8 元素加共享缩放值 |
-| MXFP6 | 8-bit | 6 | 约 6.25 | 6-bit 浮点元素 |
-| MXFP4 | 8-bit | 4 | 约 4.25 | 4-bit 浮点元素 |
-| MXINT8 | 8-bit | 8（整数） | 约 8.25 | 共享缩放值的 INT8 |
+| 格式 | 元素编码 | 块大小 | 缩放因子格式 | 平均位数/元素 | 硬件生态 |
+| --- | --- | --- | --- | --- | --- |
+| MXFP8 | 8-bit E4M3/E5M2 | 32 | 8-bit UE8M0，二次幂 | 约 8.25 | OCP 开放标准 |
+| MXFP6 | 6-bit E3M2/E2M3 | 32 | 8-bit UE8M0，二次幂 | 约 6.25 | OCP 开放标准 |
+| MXFP4 | 4-bit E2M1 | 32 | 8-bit UE8M0，二次幂 | 约 4.25 | OCP；Blackwell、AMD MI355X |
+| NVFP4 | 4-bit E2M1 | 16 | FP8 E4M3 局部缩放及 FP32 全局缩放 | 约 4.50 | NVIDIA Blackwell |
 
-- 表中的平均位数计入每 32 个元素共用一个 8-bit 缩放值，不计其他对齐或容器开销。MX 格式能否提供更高精度或吞吐量，取决于元素格式、缩放策略和硬件支持；不能据此断言它会取代所有 FP8 或 INT8 格式。
+- **MXFP4**由 OCP 微缩放标准定义，每 32 个元素共享无符号 8 位指数 `UE8M0`，缩放值限于 $2^{-127}$ 至 $2^{127}$ 的二次幂。实现轻量、跨厂商，但块内单个离群值仍可能迫使指数跳变，浪费其余 31 个值的精度。
+- **NVFP4**将块缩至 16 个元素，并使用两级缩放。局部 E4M3 因子含 3 位尾数，允许非二次幂尺度；张量级 FP32 因子让局部尺度处于可表示范围。较小块和更灵活尺度有助于降低误差。
+- **编者注：**平均位数未计容器对齐，NVFP4 的全局 FP32 开销也未单列。原文所述接近 16-bit 质量、相较 FP8 两倍吞吐和一半权重存储是特定模型与原生硬件上的目标或结果，不是无损或端到端速度保证。
 
 ### FP8 训练
 
@@ -211,11 +244,23 @@ $$y_j = \sum_i W_{ij} \cdot x_i = \sum_{i: W_{ij}=+1} x_i - \sum_{i: W_{ij}=-1} 
 - 激活值随输入变化，量化难度通常高于固定权重。少数通道的离群值可能拉大共享量化范围，降低其他通道的有效分辨率；离群值的幅度和分布因模型而异。
 - **SmoothQuant**（Xiao 等，2022）通过通道缩放，将部分量化难度从离群值较多的激活值转移到较易处理的权重。将激活值乘以 $1/s$、权重乘以 $s$，适当选择 $s$ 后，层输出不变：$XW = (X \cdot \text{diag}(s^{-1})) \cdot (\text{diag}(s) \cdot W)$。
 
+### 基于旋转的离群值平滑（QuaRot 与 SpinQuant）
+
+- SmoothQuant 的通道缩放在 8-bit 下有效，但将权重和激活都压至 4-bit（`W4A4`）时，激活尖峰转移到权重后仍可能破坏量化。
+- 正交矩阵 $Q$ 满足 $Q^TQ=I$，旋转不改变欧氏长度和内积，却可把单个坐标的尖峰分散到多个维度。向量 $[1,10]$ 旋转适当的 $45^\circ$ 后约为 $[7.8,6.4]$，数值更均衡而未丢失信息。
+- 相邻线性运算中的正交矩阵可抵消，保持精确数学输出：
+
+$$XW=(XQ)(Q^TW)$$
+
+- 可融合的逆旋转在离线阶段吸收到权重中；非线性或注意力之间仍需在线变换，可用只含加减、复杂度 $O(d\log d)$ 的快速 Walsh–Hadamard 变换降低开销。不是任意网络位置都能无条件消去旋转。
+- **QuaRot**（Ashkboos 等，2024）结合计算不变性与随机化 Hadamard 矩阵，支持权重、激活及 KV cache 的端到端 `W4A4KV4`，不依赖保留高精度敏感通道，也不需要通过梯度学习旋转。
+- **SpinQuant**（2024）用小型校准集学习正交旋转，以 Cayley 变换等参数化保持正交性，使旋转贴合模型分布，进一步压低量化噪声。**编者注：**正交旋转前的恒等式不意味着量化后仍严格无误差；质量和开销都须实测。
+
 ## 混合精度量化
 
 - 不同层对量化的敏感度不同。有些模型的注意力层能容忍 INT4，嵌入层或最终分类器则可能需要更高精度；需要针对模型和任务验证。
 - **敏感度分析**：逐层量化并测量对评估指标的影响。对精度敏感的层分配更多位，较不敏感的层分配较少位。
-- 第 16 章介绍的 NVIDIA Transformer Engine 可在受支持的工作流中管理 FP8 等混合精度计算。具体算子使用的精度与缩放策略由硬件、框架和配置决定，并非每个矩阵乘法都必然根据张量统计量在 FP8 与 FP16 间自动切换。
+- 第 19 章介绍的 NVIDIA Transformer Engine 可在受支持的工作流中管理 FP8 等混合精度计算。具体算子使用的精度与缩放策略由硬件、框架和配置决定，并非每个矩阵乘法都必然根据张量统计量在 FP8 与 FP16 间自动切换。
 
 ## KV cache 量化
 
@@ -230,6 +275,35 @@ $$\text{KV cache 大小} = 2 \times n_{\text{layers}} \times n_{\text{KV heads}}
 ## 编程练习（使用 Colab 或 Notebook）
 
 1. 从头实现对称 INT8 量化。量化一个权重矩阵、再将它反量化，并观察不同数值分布下的重建误差。
+
+**PyTorch**
+
+```python
+import torch
+
+def quantise_int8(tensor):
+    scale = tensor.abs().max() / 127.0
+    quantised = torch.clamp(torch.round(tensor / scale), -127, 127).to(torch.int8)
+    return quantised, scale
+
+def dequantise(quantised, scale):
+    return quantised.float() * scale
+
+# Normal weights (typical for trained models)
+torch.manual_seed(0)
+weights = torch.randn(1024, 1024) * 0.02
+
+q, s = quantise_int8(weights)
+recon = dequantise(q, s)
+
+print(f"Original:     {weights.nbytes / 1024:.0f} KB")
+print(f"Quantised:    {q.nbytes / 1024:.0f} KB ({weights.nbytes / q.nbytes:.0f}x smaller)")
+print(f"Mean abs err: {(weights - recon).abs().mean():.6f}")
+print(f"Max abs err:  {(weights - recon).abs().max():.6f}")
+print(f"Relative err: {(weights - recon).abs().mean() / weights.abs().mean():.4%}")
+```
+
+**JAX**
 
 ```python
 import jax.numpy as jnp
@@ -258,6 +332,40 @@ print(f"Relative err: {jnp.abs(weights - recon).mean() / jnp.abs(weights).mean()
 ```
 
 2. 展示离群值问题：构造含少数极端通道的激活值，对比逐张量量化和逐通道量化的误差。
+
+**PyTorch**
+
+```python
+import torch
+
+torch.manual_seed(42)
+
+# Activations: most channels are normal, 2 channels have 100x outliers
+activations = torch.randn(32, 512) * 0.1
+activations[:, 0] *= 100   # outlier channel
+activations[:, 1] *= 50    # outlier channel
+
+# Per-tensor quantisation (one scale for entire tensor)
+scale_tensor = activations.abs().max() / 127.0
+q_tensor = torch.clamp(torch.round(activations / scale_tensor), -127, 127)
+recon_tensor = q_tensor * scale_tensor
+
+# Per-channel quantisation (one scale per channel)
+scales_channel = activations.abs().amax(dim=0) / 127.0
+q_channel = torch.clamp(torch.round(activations / scales_channel), -127, 127)
+recon_channel = q_channel * scales_channel
+
+err_tensor = (activations - recon_tensor).abs().mean()
+err_channel = (activations - recon_channel).abs().mean()
+
+print(f"Per-tensor error:  {err_tensor:.6f}")
+print(f"Per-channel error: {err_channel:.6f}")
+print(f"Per-channel is {err_tensor / err_channel:.1f}x better")
+print(f"\nOutlier channels waste {(activations.shape[1] - 2) / activations.shape[1]:.0%} "
+      f"of the quantisation range for {2 / activations.shape[1]:.1%} of channels")
+```
+
+**JAX**
 
 ```python
 import jax.numpy as jnp
@@ -292,6 +400,37 @@ print(f"\nOutlier channels waste {(activations.shape[1] - 2) / activations.shape
 
 3. 计算不同模型规模和序列长度下的 KV cache 内存占用，观察长上下文时量化能带来的存储节省。示例模型参数仅用于估算，不代表实际产品配置。
 
+**PyTorch**
+
+```python
+import torch
+
+def kv_cache_gb(n_layers, n_heads, d_head, seq_len, bytes_per_elem):
+    return 2 * n_layers * n_heads * d_head * seq_len * bytes_per_elem / 1e9
+
+models = [
+    ("Llama-7B",  32, 32, 128),
+    ("Llama-70B", 80, 64, 128),
+    ("GPT-4 (est)", 120, 96, 128),
+]
+
+fp16_bytes = torch.tensor(0, dtype=torch.float16).element_size()
+int8_bytes = torch.tensor(0, dtype=torch.int8).element_size()
+
+print(f"{'Model':<15} {'SeqLen':>8} {'FP16 (GB)':>10} {'INT8 (GB)':>10} {'INT4 (GB)':>10}")
+print("-" * 60)
+
+for name, layers, heads, d_head in models:
+    for seq_len in [4096, 32768, 131072]:
+        fp16 = kv_cache_gb(layers, heads, d_head, seq_len, fp16_bytes)
+        int8 = kv_cache_gb(layers, heads, d_head, seq_len, int8_bytes)
+        int4 = kv_cache_gb(layers, heads, d_head, seq_len, 0.5)
+        print(f"{name:<15} {seq_len:>8} {fp16:>9.1f}  {int8:>9.1f}  {int4:>9.1f}")
+    print()
+```
+
+**JAX**
+
 ```python
 def kv_cache_gb(n_layers, n_heads, d_head, seq_len, bytes_per_elem):
     return 2 * n_layers * n_heads * d_head * seq_len * bytes_per_elem / 1e9
@@ -313,3 +452,5 @@ for name, layers, heads, d_head in models:
         print(f"{name:<15} {seq_len:>8} {fp16:>9.1f}  {int8:>9.1f}  {int4:>9.1f}")
     print()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2020%20-%20AI%20inference/01.%20quantisation.md)中追溯。

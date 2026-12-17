@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/05-autonomous-research-agent/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 2c07709d0826fa90ab987f1993d6740269b6b72e27adf024fae745e3e49db575
   anchor:
     heading: Concept
@@ -21,9 +21,9 @@ card:
   check_question: "若搜索树只保留成功节点，为什么预算统计与研究结论都会受到影响？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 14 - data structures and algorithms/04. graphs.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: e2bd3fed00e6a650f86b6d07a2d8d3263976543dba09ed7c9ddca6b3dfd93697
+  path: chapter 17 - data structures and algorithms/04. graphs.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 3526f7a9b4d39aa2c891eb8fc0a4d9a3a2ba8de6a5ce56ffefbd937a66dcc9d1
   anchor:
     heading: Graphs
     slug: graphs

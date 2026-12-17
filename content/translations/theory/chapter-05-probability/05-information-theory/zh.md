@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 05 - probability/05. information theory.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 8d2c18d291775e88e92e471f6b485aee0ce8d0d88b24df1cb2ca448b9a671fc4
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: ed7b298d284b17e82f05c21cbad60ea885aa5c5e0b09695a1e0aee801c46cae8
 status: reviewed
 ---
 # 信息论
@@ -54,7 +54,7 @@ $$h(X) = -\int_{-\infty}^{\infty} f(x) \log_2 f(x)\, dx$$
 
 **编者注：**原文未注明此处对数的底数，但后文高斯差分熵公式使用 $\log_2$；这里统一采用底数 2，因此差分熵以比特计。
 
-- 方差为 $\sigma^2$ 的高斯分布，其差分熵为 $h = \frac{1}{2}\log_2(2\pi e \sigma^2)$。在所有方差相同的分布中，高斯分布的熵最大。这也是高斯分布在建模中如此常见的原因之一：除指定的均值和方差外，它作出的假设最少。
+- 方差为 $\sigma^2>0$ 的高斯分布，其差分熵为 $h = \frac{1}{2}\log_2(2\pi e \sigma^2)$。在方差相同的实值、具有密度的分布中，高斯分布的差分熵最大。**编者注：**差分熵不同于离散熵，可以为负，且会随单位或坐标缩放而变化；这里的最大熵结论不是把离散分布与连续分布的熵直接比较。
 
 - **互信息**衡量知道一个变量能告诉你多少另一个变量的信息。当观察到 $Y$ 时，关于 $X$ 的不确定性减少了：
 
@@ -83,7 +83,7 @@ $$\mathcal{L} = -\sum_{c} y_c \log \hat{y}_c$$
 $$D_{\text{KL}}(p \| q) = \sum_{x} p(x) \log_2 \frac{p(x)}{q(x)} = H(p, q) - H(p)$$
 
 **编者注：**原文此处只写了 $\log$，而熵和交叉熵公式使用 $\log_2$。为保持单位及等式一致，这里采用底数 2。
-- KL 散度可以理解为用分布 $q$ 代替真实分布 $p$ 所付出的“额外代价”。它总是非负（$D_{\text{KL}} \ge 0$），且只有 $p = q$ 时才等于零。
+- KL 散度可以理解为用分布 $q$ 代替真实分布 $p$ 所付出的“额外代价”。它总是非负（$D_{\text{KL}} \ge 0$），且只有 $p = q$ 时才等于零。**编者注：**求和中约定 $0\log(0/q)=0$；若某个 $p(x)>0$ 而 $q(x)=0$，KL 为无穷大。代码对 $q$ 截断以避免数值溢出，不代表这种情形的真实 KL 是有限值，也不自动把截断后的值重新归一化。
 
 ![两个分布 p 和 q，其间的间隙表示 KL 散度](../images/kl_divergence.svg)
 
@@ -100,13 +100,43 @@ $$D_{\text{KL}}(p \| q) = \sum_{x} p(x) \log_2 \frac{p(x)}{q(x)} = H(p, q) - H(p
 
 - KL 散度在**贝叶斯更新**中发挥重要作用。观测数据通过似然与先验共同确定后验 $P(\theta | D)$。**编者注：**原文将后验概括为“与数据一致且离先验最近的分布”，一般情况下并不准确；只有在特定优化表述中，贝叶斯更新才可写成包含 KL 项的最小化问题。
 
-- 在变分自编码器（VAE）中，损失函数包含两项：重建损失（交叉熵）和 KL 散度项，后者用于正则化潜在空间，使其接近标准正态分布。
+- 在变分自编码器（VAE）中，负证据下界包含重建项与 KL 项，后者约束近似后验与所选潜变量先验的差异。**编者注：**先验常选标准正态，但并非必须；重建项是观测模型的负对数似然，伯努利观测模型对应二元交叉熵，固定方差高斯观测模型对应平方误差加常数，不能一概称为交叉熵。
 
 - 三个量可以这样联系起来：熵表示分布本身的不确定性，交叉熵表示模型逼近真实分布的程度，KL 散度表示两者之间的差异。它们构成现代机器学习优化的重要基础。
 
 ## 编程任务（使用 CoLab 或笔记本）
 
 1. 计算各种分布的熵，并验证在给定可能结果数量时，均匀分布具有最大熵。
+**PyTorch**
+
+```python
+import math
+import torch
+
+def entropy(p):
+    """Compute entropy in bits. Filter out zero-probability events."""
+    p = p[p > 0]
+    return -torch.sum(p * torch.log2(p))
+
+# Fair die
+fair = torch.ones(6) / 6
+print(f"Fair die entropy:   {entropy(fair):.4f} bits (max = log2(6) = {math.log2(6.0):.4f})")
+
+# Loaded die
+loaded = torch.tensor([0.1, 0.1, 0.1, 0.1, 0.1, 0.5])
+print(f"Loaded die entropy: {entropy(loaded):.4f} bits")
+
+# Deterministic
+det = torch.tensor([0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
+print(f"Deterministic:      {entropy(det):.4f} bits")
+
+# Fair coin
+coin = torch.tensor([0.5, 0.5])
+print(f"Fair coin entropy:  {entropy(coin):.4f} bits")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -133,6 +163,40 @@ print(f"Fair coin entropy:  {entropy(coin):.4f} bits")
 ```
 
 2. 计算真分布与几个近似分布之间的交叉熵和KL散度。验证 $D_{\text{KL}}(p \| q) = H(p, q) - H(p)$。
+**PyTorch**
+
+```python
+import torch
+
+def cross_entropy(p, q):
+    return -torch.sum(p * torch.log2(torch.clamp(q, 1e-10, 1.0)))
+
+def kl_divergence(p, q):
+    mask = p > 0
+    return torch.sum(torch.where(mask, p * torch.log2(p / torch.clamp(q, 1e-10, 1.0)), torch.zeros_like(p)))
+
+def entropy(p):
+    p = p[p > 0]
+    return -torch.sum(p * torch.log2(p))
+
+p = torch.tensor([0.4, 0.3, 0.2, 0.1])  # true distribution
+
+for name, q in [
+    ("perfect match", p),
+    ("slight mismatch", torch.tensor([0.35, 0.30, 0.25, 0.10])),
+    ("big mismatch", torch.tensor([0.1, 0.1, 0.1, 0.7])),
+]:
+    h_p = entropy(p)
+    h_pq = cross_entropy(p, q)
+    kl = kl_divergence(p, q)
+    print(
+        f"{name:20s}: H(p)={h_p:.4f}, H(p,q)={h_pq:.4f}, "
+        f"KL={kl:.4f}, H(p,q)-H(p)={h_pq - h_p:.4f}"
+    )
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -160,6 +224,27 @@ for name, q in [("perfect match", p),
 ```
 
 3. 显示KL散度不对称性，通过计算两个不同分布的KL散度 $D_{\text{KL}}(p \| q)$ 和 $D_{\text{KL}}(q \| p)$。
+**PyTorch**
+
+```python
+import torch
+
+def kl_div(p, q):
+    mask = p > 0
+    return torch.sum(
+        torch.where(mask, p * torch.log2(p / torch.clamp(q, 1e-10, 1.0)), torch.zeros_like(p))
+    ).item()
+
+p = torch.tensor([0.9, 0.1])
+q = torch.tensor([0.5, 0.5])
+
+print(f"D_KL(p || q) = {kl_div(p, q):.4f}")
+print(f"D_KL(q || p) = {kl_div(q, p):.4f}")
+print("Not the same! KL divergence is asymmetric.")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -176,6 +261,32 @@ print(f"Not the same! KL divergence is asymmetric.")
 ```
 
 4. 在训练过程中模拟交叉熵损失。创建一个“真”的独热标签，并展示随着模型预测概率提高，损失如何下降。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# True label: class 2 out of 4
+true_label = torch.tensor([0.0, 0.0, 1.0, 0.0])
+
+# Simulate improving predictions
+confidences = torch.linspace(0.25, 0.99, 50)
+remaining = (1.0 - confidences) / 3.0
+preds = torch.stack([remaining, remaining, confidences, remaining], dim=1)
+losses = -torch.sum(true_label * torch.log(torch.clamp(preds, 1e-10, 1.0)), dim=1)
+
+plt.figure(figsize=(8, 4))
+plt.plot(confidences.numpy(), losses.numpy(), color="#e74c3c", linewidth=2)
+plt.xlabel("Model confidence in true class")
+plt.ylabel("Cross-entropy loss")
+plt.title("Cross-entropy loss decreases as predictions improve")
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -202,3 +313,5 @@ plt.title("Cross-entropy loss decreases as predictions improve")
 plt.grid(alpha=0.3)
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2005%20-%20probability/05.%20information%20theory.md)中追溯。

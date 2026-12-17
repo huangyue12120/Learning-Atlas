@@ -3,15 +3,75 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/03-deep-learning-core/11-intro-to-pytorch/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "a482c3ab2e5e59985099e10defdc6649c9fb6e7b3e4a7239a6333cf9db9fee58"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "6519d00b3be9a7e1048fd8daecda79e3ea99ae18a64790bd5e77f3c238774a97"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"intro-to-pytorch-03-1","stage":"pre","question":"PyTorch 中的 autograd 是什么？","options":["模型压缩工具","自动微分引擎：记录运算并计算梯度，不需要手写 backward 实现","超参数调优框架","数据加载库"],"correct":1,"explanation":"PyTorch autograd 在前向计算时构建计算图，调用 .backward() 时自动计算梯度，因此不必为每个模块手动实现 backward()。"},
-    {"id":"intro-to-pytorch-03-2","stage":"pre","question":"torch.no_grad() 做什么，什么时候使用？","options":["防止过拟合","启用 GPU 加速","推理时关闭梯度跟踪；不需要训练时可节省内存和计算","冻结所有模型权重"],"correct":2,"explanation":"推理不需要梯度。torch.no_grad() 不再保存计算图，节省相应内存并加快计算。"},
-    {"id":"intro-to-pytorch-03-3","stage":"post","question":"PyTorch 中的 nn.Linear(784, 256) 创建什么？","options":["批归一化层","ReLU 激活层","p=784/256 的 dropout 层","全连接层，权重矩阵形状为 (256,784)，偏置向量形状为 (256,)"],"correct":3,"explanation":"nn.Linear(in_features,out_features) 计算 y=x@W^T+b，其中 W 的形状为 (256,784)，b 的形状为 (256,)。"},
-    {"id":"intro-to-pytorch-03-4","stage":"post","question":"PyTorch 中哪个方法会为计算图中的所有参数计算梯度？","options":["optimizer.step()","loss.backward()","model.forward()","optimizer.zero_grad()"],"correct":1,"explanation":"loss.backward() 反向遍历计算图，为每个 requires_grad 的参数 p 计算 dL/dp；随后 optimizer.step() 才会使用这些梯度更新参数。"},
-    {"id":"intro-to-pytorch-03-5","stage":"post","question":"为什么 PyTorch 的训练循环明显快于纯 Python 的小型框架？","options":["PyTorch 使用更小的数据类型","PyTorch 使用不同算法","PyTorch 跳过反向传播","PyTorch 把运算交给 GPU 上优化的 C++/CUDA kernel，而纯 Python 循环每次只解释执行一个操作"],"correct":3,"explanation":"PyTorch 将矩阵运算交给高度优化的 C++ 和 CUDA kernel，并利用 GPU 大规模并行；纯 Python 循环会逐步执行并承受解释器开销。"}
+    {
+      "id": "intro-to-pytorch-03-1",
+      "stage": "pre",
+      "question": "PyTorch 中的 autograd 是什么？",
+      "options": [
+        "训练完成后剪枝权重并量化张量的模型压缩工具",
+        "记录运算并自动计算梯度的自动微分引擎",
+        "自动搜索学习率和 batch size 的超参数调优框架",
+        "从磁盘向 GPU 分批、打乱并预取样本的数据加载库"
+      ],
+      "correct": 1,
+      "explanation": "PyTorch autograd 在前向计算时构建计算图，调用 .backward() 时自动计算梯度，因此不必为每个模块手动实现 backward()。"
+    },
+    {
+      "id": "intro-to-pytorch-03-2",
+      "stage": "pre",
+      "question": "torch.no_grad() 做什么，什么时候使用？",
+      "options": [
+        "推理时关闭梯度跟踪，以节省内存和计算",
+        "冻结所有模型权重，使后续调用无法覆盖它们",
+        "在推理前把所有张量移到 CUDA，从而启用 GPU 加速",
+        "评估时固定 dropout 掩码，从而防止过拟合"
+      ],
+      "correct": 0,
+      "explanation": "torch.no_grad() 使其中的普通运算不被 autograd 记录，通常用于不需要梯度的推理，以减少计算图的内存与计算开销。它不会把模型移到 GPU、阻止显式修改权重或自动切换 model.eval()；评估模式与梯度跟踪是两个独立控制项。"
+    },
+    {
+      "id": "intro-to-pytorch-03-3",
+      "stage": "post",
+      "question": "PyTorch 中的 nn.Linear(784, 256) 创建什么？",
+      "options": [
+        "把 784 个输入归一化为 256 个可学习统计量的 BatchNorm 层",
+        "把每个样本的 784 个输入裁剪为 256 个非负输出的 ReLU 层",
+        "p=784/256 的 dropout 层",
+        "全连接层：权重矩阵形状 (256,784)，偏置向量形状 (256,)"
+      ],
+      "correct": 3,
+      "explanation": "nn.Linear(in_features,out_features) 计算 y=x@W^T+b，其中 W 的形状为 (256,784)，b 的形状为 (256,)。"
+    },
+    {
+      "id": "intro-to-pytorch-03-4",
+      "stage": "post",
+      "question": "PyTorch 中哪个方法会为计算图中的所有参数计算梯度？",
+      "options": [
+        "optimizer.step()",
+        "loss.backward()",
+        "model.forward()",
+        "optimizer.zero_grad()"
+      ],
+      "correct": 1,
+      "explanation": "loss.backward() 反向遍历计算图，为每个 requires_grad 的参数 p 计算 dL/dp；随后 optimizer.step() 才会使用这些梯度更新参数。"
+    },
+    {
+      "id": "intro-to-pytorch-03-5",
+      "stage": "post",
+      "question": "为什么 PyTorch 的训练循环明显快于纯 Python 的小型框架？",
+      "options": [
+        "使用更小的数据类型，使每个张量消耗的内存带宽少得多",
+        "使用不同算法，达到相同损失所需的梯度更新步数少得多",
+        "复用首个 epoch 缓存的梯度，从而跳过反向传播",
+        "在 GPU 上运行优化的 C++/CUDA kernel，而纯 Python 循环逐操作解释执行"
+      ],
+      "correct": 3,
+      "explanation": "PyTorch 将张量运算交给优化的底层 kernel，并可利用 GPU 的大规模并行，避免纯 Python 标量循环的大量解释器开销。编者注：选项描述的是本课 GPU 对比场景；使用 PyTorch 不等于自动使用 GPU，仍须把模型与数据放到合适设备，性能也依赖负载。"
+    }
   ]
 }

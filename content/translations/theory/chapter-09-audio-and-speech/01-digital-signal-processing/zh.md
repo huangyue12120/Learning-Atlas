@@ -2,15 +2,17 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/01. digital signal processing.md
+  path: chapter 10 - audio and speech/01. digital signal processing.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 1c39b35b0c2eeaee22cf5bea77b2a377a78c362b09b7878239dd52770d813d6b
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: b0975e97819dabfdd8dd0e24cf4d5b1cf57a2fe7859e6a1bfba250de53af246f
 status: reviewed
 ---
 # 数字信号处理
 
-*数字信号处理将原始音频波形转换成机器学习模型能够学习的结构化表示。本文介绍声音的物理基础、采样与量化、傅里叶变换（DFT、FFT）、频谱图、梅尔滤波器组、MFCC 和加窗；这些方法构成语音与音频 AI 中常见的特征提取流程。*
+*数字信号处理将原始音频波形转换成机器学习模型能够学习的结构化表示。本文聚焦音频与语音特征流水线，介绍声音物理、采样与量化、频谱图、梅尔滤波器组、MFCC 和加窗。*
+
+- 通用信号处理基础，包括线性时不变（LTI）系统、离散卷积、傅里叶与 FFT 理论、小波、零极点滤波器设计和自适应 LMS 滤波，详见**第 09 章（信号处理）**。本文以这些基础为起点，重点介绍为现代语音识别、合成和音频模型提供输入的特征提取流水线：声学、语音采样、STFT 频谱图、梅尔滤波器组与 MFCC。
 
 - **声音**是通过介质（空气、水或固体）传播的压力波。振动物体（如声带、吉他弦或扬声器振膜）推动周围分子，形成交替出现的高压压缩区和低压稀疏区。
 
@@ -67,7 +69,7 @@ $$f_s \geq 2 f_\text{max}$$
 
 - 为防止混叠，**抗混叠滤波器**（低通滤波器）会在采样前滤除所有高于 $f_s/2$ 的频率。模拟数字转换器（ADC）会在信号数字化之前通过硬件应用这一滤波器。
 
-- **量化**将每个连续取值的样本映射到有限离散级别中最接近的值。$n$ 位量化器有 $2^n$ 个级别。CD 音频使用 16 位量化（$2^{16} = 65{,}536$ 个级别）；电话通常使用 8 位量化，并采用 μ 律或 A 律**压扩**。压扩是一种非线性映射，会为小振幅分配更多级别，以贴合人类的感知特性。量化会引入**量化噪声**，这是一种舍入误差；若级间距为 $\Delta$，其方差为 $\Delta^2/12$。
+- **量化**将每个连续取值的样本映射到有限离散级别中最接近的值。$n$ 位量化器有 $2^n$ 个级别。CD 音频使用 16 位量化（$2^{16} = 65{,}536$ 个级别）；电话通常使用 8 位量化，并采用 μ 律或 A 律**压扩**。压扩是一种非线性映射，会为小振幅分配更多级别，以贴合人类的感知特性。量化会引入**量化噪声**，这是一种舍入误差；在未发生过载且误差可近似为独立均匀分布时，若级间距为 $\Delta$，其方差近似为 $\Delta^2/12$。**编者注：**实际量化器的输入分布、相关性和削波会使该近似失效。
 
 - **时域分析**直接从波形中提取特征，不将其转换到其他域。这些特征计算简单、速度快，能反映信号的基本性质。
 
@@ -211,6 +213,66 @@ x[n] = \frac{\sum_{m} w[n - mH] \cdot \text{IDFT}\{X(m, k)\}[n - mH]}{\sum_{m} w
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 生成一个正弦波，并用不同采样率对其采样以演示混叠。分别绘制连续信号、满足采样条件的信号，以及欠采样后发生混叠的信号。
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Parameters
+f_signal = 5.0  # 5 Hz signal
+duration = 1.0  # 1 second
+
+# "Continuous" signal (very high sample rate)
+t_cont = torch.linspace(0, duration, 10000)
+x_cont = torch.sin(2 * math.pi * f_signal * t_cont)
+
+# Properly sampled (fs = 50 Hz, well above Nyquist = 10 Hz)
+fs_good = 50
+t_good = torch.arange(0, duration, 1.0 / fs_good)
+x_good = torch.sin(2 * math.pi * f_signal * t_good)
+
+# Under-sampled (fs = 7 Hz, below Nyquist = 10 Hz) -> aliasing
+fs_bad = 7
+t_bad = torch.arange(0, duration, 1.0 / fs_bad)
+x_bad = torch.sin(2 * math.pi * f_signal * t_bad)
+
+# The aliased frequency: |f_signal - fs_bad| = |5 - 7| = 2 Hz
+f_alias = abs(f_signal - fs_bad)
+x_alias_cont = torch.sin(2 * math.pi * f_alias * t_cont)
+
+fig, axes = plt.subplots(3, 1, figsize=(12, 9))
+
+# Plot 1: original signal
+axes[0].plot(t_cont, x_cont, color='#3498db', linewidth=1.5, label=f'Original {f_signal} Hz')
+axes[0].set_title(f'Original {f_signal} Hz Signal')
+axes[0].set_xlabel('Time (s)'); axes[0].set_ylabel('Amplitude')
+axes[0].legend(); axes[0].grid(True, alpha=0.3)
+
+# Plot 2: proper sampling
+axes[1].plot(t_cont, x_cont, color='#3498db', linewidth=1, alpha=0.4, label='Original')
+axes[1].stem(t_good, x_good, linefmt='#27ae60', markerfmt='o', basefmt='k-',
+             label=f'Sampled at {fs_good} Hz (above Nyquist)')
+axes[1].set_title(f'Proper Sampling: fs = {fs_good} Hz > 2 x {f_signal} Hz')
+axes[1].set_xlabel('Time (s)'); axes[1].set_ylabel('Amplitude')
+axes[1].legend(); axes[1].grid(True, alpha=0.3)
+
+# Plot 3: aliased sampling
+axes[2].plot(t_cont, x_cont, color='#3498db', linewidth=1, alpha=0.4, label='Original')
+axes[2].stem(t_bad, x_bad, linefmt='#e74c3c', markerfmt='o', basefmt='k-',
+             label=f'Sampled at {fs_bad} Hz (below Nyquist)')
+axes[2].plot(t_cont, x_alias_cont, color='#f39c12', linewidth=1.5, linestyle='--',
+             label=f'Aliased signal appears as {f_alias} Hz')
+axes[2].set_title(f'Aliased Sampling: fs = {fs_bad} Hz < 2 x {f_signal} Hz')
+axes[2].set_xlabel('Time (s)'); axes[2].set_ylabel('Amplitude')
+axes[2].legend(); axes[2].grid(True, alpha=0.3)
+
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -267,6 +329,61 @@ plt.tight_layout(); plt.show()
 ```
 
 2. 生成一个由多个正弦波叠加而成的信号，计算并可视化其 FFT。绘制幅度谱，标出并识别各个组成频率。
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Create a composite signal: 220 Hz + 440 Hz + 880 Hz (A3 + A4 + A5)
+fs = 8000  # 8 kHz sample rate
+duration = 0.1  # 100 ms
+t = torch.arange(0, duration, 1.0 / fs)
+n_samples = len(t)
+
+# Three frequency components with different amplitudes
+x = (
+    1.0 * torch.sin(2 * math.pi * 220 * t)
+    + 0.6 * torch.sin(2 * math.pi * 440 * t)
+    + 0.3 * torch.sin(2 * math.pi * 880 * t)
+)
+
+# Compute FFT
+X = torch.fft.fft(x)
+freqs = torch.fft.fftfreq(n_samples, d=1.0 / fs)
+magnitude = torch.abs(X) / n_samples  # normalise
+
+# Only plot positive frequencies
+pos_mask = freqs >= 0
+freqs_pos = freqs[pos_mask]
+mag_pos = magnitude[pos_mask] * 2  # double to account for negative freq energy
+
+fig, axes = plt.subplots(2, 1, figsize=(12, 7))
+
+# Time domain
+axes[0].plot(t * 1000, x, color='#3498db', linewidth=1)
+axes[0].set_title('Composite Signal: 220 Hz + 440 Hz + 880 Hz')
+axes[0].set_xlabel('Time (ms)'); axes[0].set_ylabel('Amplitude')
+axes[0].grid(True, alpha=0.3)
+
+# Frequency domain
+axes[1].plot(freqs_pos, mag_pos, color='#e74c3c', linewidth=1.5)
+axes[1].set_title('Magnitude Spectrum (FFT)')
+axes[1].set_xlabel('Frequency (Hz)'); axes[1].set_ylabel('Magnitude')
+axes[1].set_xlim(0, 1500)
+# Annotate peaks
+for f_peak, amp in [(220, 1.0), (440, 0.6), (880, 0.3)]:
+    axes[1].annotate(f'{f_peak} Hz', xy=(f_peak, amp), fontsize=10,
+                     ha='center', va='bottom', color='#9b59b6',
+                     arrowprops=dict(arrowstyle='->', color='#9b59b6'))
+axes[1].grid(True, alpha=0.3)
+
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -316,6 +433,116 @@ plt.tight_layout(); plt.show()
 ```
 
 3. 在 JAX 中从头实现完整的 MFCC 流程：预加重、分帧、加窗、FFT、梅尔滤波器组、对数变换和 DCT。可视化梅尔滤波器组，并用热图展示生成的 MFCC。
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# --- Generate a synthetic speech-like signal ---
+torch.manual_seed(42)
+fs = 16000
+duration = 1.0
+t = torch.arange(0, duration, 1.0 / fs)
+
+# Simulate voiced speech: fundamental + harmonics with amplitude decay
+f0 = 150.0  # fundamental frequency
+x = sum(torch.sin(2 * math.pi * f0 * k * t) / k for k in range(1, 8))
+# Add some noise
+x = x + 0.1 * torch.randn_like(t)
+x = x / torch.max(torch.abs(x))  # normalise
+
+# --- Step 1: Pre-emphasis ---
+alpha = 0.97
+x_pre = torch.cat([x[:1], x[1:] - alpha * x[:-1]])
+
+# --- Step 2: Framing ---
+frame_len = int(0.025 * fs)   # 25 ms = 400 samples
+hop_len = int(0.010 * fs)     # 10 ms = 160 samples
+frames = x_pre.unfold(0, frame_len, hop_len)
+
+# --- Step 3: Hamming window ---
+hamming = torch.hamming_window(frame_len, periodic=False)
+windowed = frames * hamming
+
+# --- Step 4: FFT ---
+n_fft = 512
+spectra = torch.fft.rfft(windowed, n=n_fft)
+power_spectra = torch.abs(spectra) ** 2 / n_fft
+
+# --- Step 5: Mel filterbank ---
+n_mels = 40
+f_min, f_max = 0.0, fs / 2.0
+
+def hz_to_mel(f):
+    return 2595.0 * math.log10(1.0 + f / 700.0)
+
+def mel_to_hz(m):
+    return 700.0 * (10.0 ** (m / 2595.0) - 1.0)
+
+mel_points = torch.linspace(hz_to_mel(f_min), hz_to_mel(f_max), n_mels + 2)
+hz_points = mel_to_hz(mel_points)
+
+freq_bins = torch.floor((n_fft + 1) * hz_points / fs).to(torch.int32)
+n_freqs = n_fft // 2 + 1
+filterbank = torch.zeros((n_mels, n_freqs))
+
+for m in range(n_mels):
+    f_left = int(freq_bins[m])
+    f_center = int(freq_bins[m + 1])
+    f_right = int(freq_bins[m + 2])
+    if f_center > f_left:
+        k = torch.arange(f_left, f_center, dtype=torch.float32)
+        filterbank[m, f_left:f_center] = (k - f_left) / (f_center - f_left)
+    if f_right > f_center:
+        k = torch.arange(f_center, f_right, dtype=torch.float32)
+        filterbank[m, f_center:f_right] = (f_right - k) / (f_right - f_center)
+
+# Apply filterbank
+mel_spectra = power_spectra @ filterbank.T
+
+# --- Step 6: Log ---
+log_mel = torch.log(mel_spectra + 1e-10)
+
+# --- Step 7: DCT (type-II) ---
+n_mfcc = 13
+i_idx = torch.arange(n_mfcc, dtype=torch.float32).unsqueeze(1)
+j_idx = torch.arange(n_mels, dtype=torch.float32).unsqueeze(0)
+dct_matrix = torch.cos(math.pi * i_idx * (j_idx + 0.5) / n_mels)
+mfccs = log_mel @ dct_matrix.T
+
+# --- Visualisation ---
+fig, axes = plt.subplots(3, 1, figsize=(14, 11))
+
+# Mel filterbank
+freq_axis = torch.linspace(0, fs / 2, n_freqs)
+for m in range(n_mels):
+    color = '#3498db' if m % 2 == 0 else '#e74c3c'
+    axes[0].plot(freq_axis, filterbank[m], color=color, alpha=0.6, linewidth=0.8)
+axes[0].set_title(f'Mel Filterbank ({n_mels} filters)')
+axes[0].set_xlabel('Frequency (Hz)'); axes[0].set_ylabel('Weight')
+axes[0].grid(True, alpha=0.3)
+
+# Log-mel spectrogram
+im1 = axes[1].imshow(log_mel.T, aspect='auto', origin='lower',
+                      extent=[0, duration, 0, n_mels], cmap='viridis')
+axes[1].set_title('Log-Mel Spectrogram')
+axes[1].set_xlabel('Time (s)'); axes[1].set_ylabel('Mel Band')
+plt.colorbar(im1, ax=axes[1], label='Log Energy')
+
+# MFCCs
+im2 = axes[2].imshow(mfccs.T, aspect='auto', origin='lower',
+                      extent=[0, duration, 0, n_mfcc], cmap='coolwarm')
+axes[2].set_title(f'MFCCs (first {n_mfcc} coefficients)')
+axes[2].set_xlabel('Time (s)'); axes[2].set_ylabel('MFCC Index')
+plt.colorbar(im2, ax=axes[2], label='Coefficient Value')
+
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -433,6 +660,97 @@ plt.tight_layout(); plt.show()
 ```
 
 4. 分别实现 FIR 低通和高通滤波器，并观察它们对同时含有低频和高频成分的信号所产生的影响。用时域和频域图展示结果。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+# Create a signal with low (100 Hz) and high (2000 Hz) components
+fs = 8000
+duration = 0.05  # 50 ms for clear visualisation
+t = torch.arange(0, duration, 1.0 / fs)
+
+x_low = torch.sin(2 * math.pi * 100 * t)
+x_high = 0.5 * torch.sin(2 * math.pi * 2000 * t)
+x = x_low + x_high
+
+# Design a simple FIR low-pass filter using windowed sinc
+def fir_lowpass(cutoff_hz, fs, n_taps=51):
+    """Design FIR low-pass filter using windowed sinc method."""
+    fc = cutoff_hz / fs  # normalised cutoff
+    n = torch.arange(n_taps, dtype=torch.float32)
+    mid = (n_taps - 1) / 2.0
+    diff = n - mid
+    # Sinc function (ideal low-pass impulse response)
+    h = torch.where(
+        diff == 0,
+        torch.full_like(diff, 2.0 * fc),
+        torch.sin(2 * math.pi * fc * diff) / (math.pi * diff),
+    )
+    # Apply Hamming window
+    window = 0.54 - 0.46 * torch.cos(2 * math.pi * n / (n_taps - 1))
+    h = h * window
+    return h / h.sum()  # normalise to unity gain at DC
+
+def apply_filter(x, h):
+    """Apply FIR filter via 1D convolution (mode='same')."""
+    pad = len(h) // 2
+    kernel = h.flip(0).view(1, 1, -1)
+    return F.conv1d(x.view(1, 1, -1), kernel, padding=pad).squeeze()
+
+# Low-pass filter at 500 Hz (passes 100 Hz, blocks 2000 Hz)
+h_lp = fir_lowpass(500, fs, n_taps=51)
+x_lp = apply_filter(x, h_lp)
+
+# High-pass = delta - low-pass (spectral inversion)
+delta = torch.zeros(51)
+delta[25] = 1.0
+h_hp = delta - h_lp
+x_hp = apply_filter(x, h_hp)
+
+# Compute spectra for all signals
+def compute_spectrum(signal, fs):
+    X = torch.fft.rfft(signal)
+    freqs = torch.fft.rfftfreq(len(signal), d=1.0 / fs)
+    mag = torch.abs(X) / len(signal) * 2
+    return freqs, mag
+
+fig, axes = plt.subplots(3, 2, figsize=(14, 10))
+
+# Time domain plots
+for i, (sig, title, color) in enumerate([
+    (x, 'Original (100 Hz + 2000 Hz)', '#3498db'),
+    (x_lp, 'Low-pass filtered (< 500 Hz)', '#27ae60'),
+    (x_hp, 'High-pass filtered (> 500 Hz)', '#e74c3c')
+]):
+    axes[i, 0].plot(t * 1000, sig[:len(t)], color=color, linewidth=1)
+    axes[i, 0].set_title(f'Time Domain: {title}')
+    axes[i, 0].set_xlabel('Time (ms)'); axes[i, 0].set_ylabel('Amplitude')
+    axes[i, 0].grid(True, alpha=0.3)
+
+# Frequency domain plots
+for i, (sig, title, color) in enumerate([
+    (x, 'Original', '#3498db'),
+    (x_lp, 'Low-pass', '#27ae60'),
+    (x_hp, 'High-pass', '#e74c3c')
+]):
+    freqs, mag = compute_spectrum(sig, fs)
+    axes[i, 1].plot(freqs, mag, color=color, linewidth=1.5)
+    axes[i, 1].set_title(f'Spectrum: {title}')
+    axes[i, 1].set_xlabel('Frequency (Hz)'); axes[i, 1].set_ylabel('Magnitude')
+    axes[i, 1].set_xlim(0, 3000)
+    axes[i, 1].axvline(x=500, color='#f39c12', linestyle='--', alpha=0.7,
+                        label='Cutoff (500 Hz)')
+    axes[i, 1].legend(); axes[i, 1].grid(True, alpha=0.3)
+
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -513,3 +831,5 @@ for i, (sig, title, color) in enumerate([
 
 plt.tight_layout(); plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2010%20-%20audio%20and%20speech/01.%20digital%20signal%20processing.md)中追溯。

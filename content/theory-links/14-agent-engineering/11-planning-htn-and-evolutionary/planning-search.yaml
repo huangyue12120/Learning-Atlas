@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/14-agent-engineering/11-planning-htn-and-evolutionary/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 87b298fffee4e9b4acc2e87f974d45547fab759d95be8179756017d9989d04f5
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "当任务依赖图存在环时，为什么继续搜索不能得到合法的执行顺序？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 14 - data structures and algorithms/04. graphs.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: e2bd3fed00e6a650f86b6d07a2d8d3263976543dba09ed7c9ddca6b3dfd93697
+  path: chapter 17 - data structures and algorithms/04. graphs.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 3526f7a9b4d39aa2c891eb8fc0a4d9a3a2ba8de6a5ce56ffefbd937a66dcc9d1
   anchor:
     heading: Graphs
     slug: graphs

@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/36-scope-contracts/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "d9b94dceb3ce0f5747befc58bfff6dbacdb3893cd8046c8abbee6b9fc3dd1e46"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "97da4ffde13814655ac42144159451d9385bea143f9213106afd517f43dbbef0"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "为什么说 scope creep 是最缺乏监控的失败模式？",
       "options": [
-        "它太罕见，不值得监控",
-        "测试会自动捕获它",
-        "它会让 Agent 明确崩溃",
-        "每次改动在当时都有合理理由，但累积起来形成了未经审查的另一项变更"
+        "太罕见，不值得单独监控",
+        "CI 中测试会自动捕获",
+        "必然让 Agent 崩溃并在日志中立即暴露",
+        "每次改动看似有理由，累积后却变成未被审核的另一项变更"
       ],
       "correct": 3,
       "explanation": "Agent 可能善意地解释每一步，但这些改动的无声累积就是范围蔓延。"
@@ -27,8 +27,8 @@
       "question": "本课称哪个 contract 字段是契约的一半？",
       "options": [
         "approvals_required",
-        "forbidden_files（规定不可触碰的范围）",
-        "goal",
+        "forbidden_files，即明确不可修改的范围",
+        "goal，即 Agent 必须做的事",
         "task_id"
       ],
       "correct": 1,
@@ -39,62 +39,62 @@
       "stage": "check",
       "question": "为什么要把 allowed/forbidden 固定为 glob，而不是原始路径？",
       "options": [
-        "Glob 加密效果更好",
-        "Glob 更快",
-        "原始路径无法序列化为 JSON",
-        "真实仓库会移动文件；glob 可以跨 session 经受重构"
+        "Glob 隐藏真实文件名，便于加密",
+        "Glob 在大仓库中总比原路径匹配快",
+        "原路径不能跨操作系统 JSON 序列化",
+        "合适的 glob 可覆盖同范围内移动的文件，减少逐路径维护"
       ],
       "correct": 3,
-      "explanation": "Glob（如 app/**/*.py）可以让 contract 在重构后仍然有效。"
+      "explanation": "Glob 可表达一组路径，减少范围内文件变动的维护成本。编者注：文件移出匹配范围后规则不会自动跟随；重构后仍需复核，且须处理路径规范化、符号链接及禁止规则优先级。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "“violation budget” 模式会做什么？",
       "options": [
-        "按违规次数收费",
-        "在预算内将轻微范围偏离记为 warning；只有超出预算才拒绝合并——这决定了门禁能否真正上线而不被关闭",
-        "限制模型调用",
-        "为 Agent 设置月度预算"
+        "轻微偏差在预算内告警，超预算才阻断，以维持门禁可用",
+        "每次违规向团队收费，加入模型月账单",
+        "会话违规过多后限制模型调用速率",
+        "设置每月金额预算，用完就停止 Agent"
       ],
-      "correct": 1,
-      "explanation": "agent-guardrails 使用 violationBudget，让门禁在日常流程中可用。"
+      "correct": 0,
+      "explanation": "课程用预算区分可容忍的小偏差与阻断项。编者注：授权、秘密和破坏性操作等硬边界不能因剩余告警预算而自动放宽。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "那位 specsmaxxing 实践者报告了什么？",
       "options": [
-        "延迟下降 90%",
-        "成本增加 5 倍",
-        "三周内 rabbit-hole rate 从 52% 降到 21%，没有更换 Agent；起作用的是 contract，而不是模型",
-        "测试变慢"
+        "延迟降低九成",
+        "成本增长五倍",
+        "Agent 未更换，偏离任务的比例从 52% 降为 21%",
+        "每次提交都查契约，测试因此变慢"
       ],
       "correct": 2,
-      "explanation": "在调用 Agent 前用 YAML 写好 scope contract，可以将 rabbit-hole rate 减半，而无需更改模型。"
+      "explanation": "本题识别课程引用的实践者前后观察。编者注：这是特定案例，未据此建立因果或普遍改善比例，不能换算成换模型等价收益。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "multi-contract merge semantics（最小权限）是什么？",
       "options": [
-        "最后一个 contract 生效",
-        "allowed_files 取交集；forbidden_files 取并集；time_budget 取最小值；累积 approvals；deny-all 保持生效；merge 中的 None 交由另一侧决定",
-        "随机打破平局",
-        "第一个 contract 生效"
+        "最后契约胜出，丢弃先前所有契约",
+        "允许范围取交集，禁止范围取并集，时间预算取最小值，累积审批要求",
+        "会话开始随机选一个契约并一直使用",
+        "第一份契约胜出，忽略后续全部契约"
       ],
       "correct": 1,
-      "explanation": "最小权限合并规则是：允许范围取交集、禁止范围取并集、时间取最严格的值，并累积审批要求。"
+      "explanation": "本课在同层有效契约间采用保守合并。编者注：允许集合求交不等于简单拼接 glob 字符串，仍须定义匹配语义；更高优先级授权和冲突处理也应明确。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "为什么 time 和 network budget 也属于 contract？",
       "options": [
-        "服务商要求这样做",
-        "墙钟时间和外部主机访问都是 scope 维度；只有文件 glob 是必要条件，但并不充分",
-        "它们会让 JSON 更小",
-        "Apache 2.0 要求这样做"
+        "服务商拒绝没有时间预算的请求",
+        "墙钟时间和外部主机访问也是范围维度，只有文件 glob 不够",
+        "数字字段比 glob 易压缩，可以缩小 JSON",
+        "Apache 2.0 限制所有授权软件的运行时间"
       ],
       "correct": 1,
       "explanation": "time_budget_minutes 和 network_egress allowlist 是文件 glob 之外的 scope 维度。"

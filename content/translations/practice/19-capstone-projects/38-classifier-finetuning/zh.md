@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/38-classifier-finetuning/docs/en.md
-  revision: 39ea8a1c6d0b61f071226eff7ede4d4105fed820
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 844d87e1015a4807435be7057c0675548c62097cd335203e7553de1afaaf57e3
 status: reviewed
 ---

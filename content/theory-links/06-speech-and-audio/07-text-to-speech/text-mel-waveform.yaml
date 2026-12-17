@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/06-speech-and-audio/07-text-to-speech/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: f7ca57b34f6f4fdc5c3be36f2bca1dadc16981f872ea615a56415e990273b54c
   anchor:
     heading: Vocoder evolution
@@ -21,9 +21,9 @@ card:
   check_question: "若生成语音发音与时长都正确但有明显金属噪声，应优先检查声学对齐还是 vocoder？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/03. text to speech and voice.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 3636c9a2e0d4c76110cacd027928d23dfad312063d641c1b9b0a3cde4184be02
+  path: chapter 10 - audio and speech/03. text to speech and voice.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 7b04dfba58e54a491e0731527679a4514348f2457ecb6f05e177a51f9e6bb7fe
   anchor:
     heading: Text to Speech and Voice
     slug: text-to-speech-and-voice

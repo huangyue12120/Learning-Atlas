@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/09-hybrid-memory-mem0/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "ec8f0a9ae93e9a5067393183b2fc5f42c409f0b20f0304ce24b13d3e6b13ac37"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "55509b8be7afeb55f107fa48b7aeaf077299d7dcc078db53d4d4213c56f779f7"
   },
   "status": "reviewed",
   "questions": [
@@ -13,26 +13,26 @@
       "stage": "pre",
       "question": "KV store 最适合处理哪类查询？",
       "options": [
-        "共享计费实体的客户之间的可达性查询",
-        "按（user、type、entity）键进行的事实直接查找",
-        "带 valid-at-time 条件的时间查询",
-        "长对话之间的语义相似度查询"
+        "查询共享结算实体的客户之间的可达关系",
+        "以用户、类型、实体组成的键直接查事实",
+        "查询某个时间点有效的事实",
+        "对长对话做语义相似度检索"
       ],
       "correct": 1,
-      "explanation": "KV store 按精确键提供 O(1) 查找；向量存储用于相似度检索，图存储用于关系查询。"
+      "explanation": "键值存储适合按键精确查询，向量检索适合相似性，图检索适合关系。编者注：O(1) 是某些哈希结构的平均模型，不能作为任意数据库、远程调用或最坏情况延迟保证。"
     },
     {
       "id": "q2",
       "stage": "pre",
-      "question": "Mem0 在每次 add() 时会并行写入哪三个存储？",
+      "question": "按本课的混合记忆示意架构，add() 会向哪三类存储分发？",
       "options": [
         "Postgres、Redis、ClickHouse",
-        "Cache、queue、log",
-        "Embedding、attention、FFN",
-        "Vector、KV、graph"
+        "缓存、队列、日志",
+        "嵌入、注意力、FFN",
+        "向量、键值、图"
       ],
       "correct": 3,
-      "explanation": "Mem0 会把每次写入并行分发到 vector、KV 和 graph 三种存储。"
+      "explanation": "本课将混合记忆描述为向量、键值和图三个角色。编者注：这是课程的架构抽象，不代表所有 Mem0 版本或配置都会在每次 add() 时并行写入三个独立后端；图存储是否启用和一致性需要按实际配置核验。"
     },
     {
       "id": "q3",
@@ -52,26 +52,26 @@
       "stage": "check",
       "question": "当新事实与已有边矛盾时，Mem0g 会怎么做？",
       "options": [
-        "抛出异常",
+        "抛出异常并拒收新事实，直到人工解决冲突",
         "重写 user_id",
-        "将已有边标记为无效但不删除，因此时间查询仍可遍历它",
-        "删除这条边"
+        "将旧边标为失效但保留历史，以支持时间查询",
+        "删除旧边并在一次更新中写入新事实"
       ],
       "correct": 2,
-      "explanation": "软失效会保留历史，从而支持 temporal（valid-at-time）查询。"
+      "explanation": "本课采用软失效并保留旧边的时间记忆模型。编者注：valid-at-time 查询需要有效时间、失效标记和相应查询逻辑；不能只凭保留边就保证任意实现都正确回答历史查询。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "为什么本课建议针对不同产品调节融合权重？",
       "options": [
-        "Apache 2.0 要求这样做",
-        "向量库不接受相同权重",
-        "聊天 Agent 更看重 recency，合规 Agent 更看重 importance，检索 Agent 更看重 relevance",
-        "服务商要求这样做"
+        "Apache 2.0 许可证要求这样做",
+        "向量库拒绝相等权重，因为所有候选的总分会相同",
+        "聊天、合规和检索产品对时效、重要性及相关性的侧重不同",
+        "服务商要求调权，否则拒绝融合请求"
       ],
       "correct": 2,
-      "explanation": "不同产品对 relevance、importance 和 recency 的偏重不同；一套权重无法适用于所有产品。"
+      "explanation": "应根据实际任务评估相关性、重要性和时效的权重。编者注：题中产品分类是启发式示例，不能代替数据与检索质量验证。"
     },
     {
       "id": "q6",
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "在这种模式中，什么是 embedding drift？本课建议如何缓解？",
       "options": [
-        "向量被加密；轮换密钥",
-        "embedding API 更改 URL；固定域名",
-        "嵌入值导致整数溢出；切换到 float64",
-        "语料库增长后向量检索质量下降；定期为最常用的前 N 条记录重新生成嵌入"
+        "存储中的向量被加密后不再匹配；轮换密钥",
+        "语料增长中检索质量下降；课程建议定期重算常用记录的嵌入",
+        "嵌入在索引整数存储中溢出；改为 float64",
+        "嵌入 API 地址变化导致调用失败；固定配置域名"
       ],
-      "correct": 3,
-      "explanation": "定期为高频记录重新生成嵌入，可以在语料库增长时保持检索质量稳定。"
+      "correct": 1,
+      "explanation": "本课建议定期检查高频记录及其嵌入。编者注：语料增长本身不会改变固定模型对同一文本的向量，也不保证重算会改善检索；模型、文本或索引变化应分别诊断，模型空间变化时还须保证查询与全部候选向量兼容。"
     }
   ]
 }

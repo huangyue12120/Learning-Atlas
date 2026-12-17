@@ -1,12 +1,77 @@
 {
-  "kind":"practice-assessment",
-  "source":{"repository":"ai-engineering-from-scratch","path":"phases/04-computer-vision/12-video-understanding/quiz.json","revision":"39ea8a1c6d0b61f071226eff7ede4d4105fed820","sha256":"0b2e3b164d1bb82401c1f130db0388d813ab8bda30cb1c5fe86fd1ce2cab2dea"},
-  "status":"reviewed",
-  "questions":[
-    {"id":"video-understanding-04-1","stage":"pre","question":"为什么一个“二维 CNN + pooling”的视频模型在 Something-Something V2 数据集上会失败？","options":["模型架构不兼容","图像太小","类别太多","该数据集的标签由运动方向定义（如“把东西从左推到右”），而逐帧特征上的顺序无关平均池化无法区分运动方向"],"correct":3,"explanation":"“从左到右”和“从右到左”在单帧中可能完全相同，而平均帧 embedding 不受顺序影响。运动定义的标签要求模型关注时间顺序。"},
-    {"id":"video-understanding-04-2","stage":"pre","question":"I3D 的 inflation trick（膨胀技巧）是什么？","options":["一种学习率调度器","一种视频压缩方法","一种预训练更多图像的方法","复制 2D CNN 的预训练卷积核到新的时间轴（除以 kernel_T 以保持激活尺度），用它初始化 3D CNN，从而无需 3D 预训练就获得强权重"],"correct":3,"explanation":"Inflation 从强大的 2D ImageNet 权重启动 3D 视频模型。3×3 的 2D 核会沿 T 轴复制成 3×3×3，并按 1/kernel_T 缩放，让物体和纹理特征能够迁移到视频。"},
-    {"id":"video-understanding-04-3","stage":"post","question":"(2+1)D 因式分解卷积把 3D 卷积分成哪两个操作？","options":["先做空间 1×3×3 卷积，再做时间 3×1×1 卷积，中间加入 BN+ReLU 以增加完整 3D 卷积没有的非线性","两个 stride 不同的 3D 卷积","先做时间卷积，再做深度卷积","分组卷积和 1×1 卷积"],"correct":0,"explanation":"(2+1)D 将 3×3×3 分解为 (1×3×3) 后接 (3×1×1)，中间的 BN+ReLU 增加了每个参数的表达能力。"},
-    {"id":"video-understanding-04-4","stage":"post","question":"视频 Transformer 中的“divided attention（分解注意力）”是什么意思？","options":["跳过部分层的注意力","只关注一半 token","每个 Transformer block 包含两个注意力模块：先在同一空间位置的时间 token 上做时间注意力，再在同一时间步的空间 token 上做空间注意力，把 O((T*H*W)^2) 降为 O(T^2)+(H*W)^2","只在训练期间应用注意力"],"correct":2,"explanation":"完整时空注意力的复杂度为 O((T*H*W)^2)，对长视频不可行。divided attention 交替进行时间和空间注意力，牺牲少量理论表达能力以换取可训练的计算量。"},
-    {"id":"video-understanding-04-5","stage":"post","question":"你的 Kinetics-400 模型报告 clip accuracy=76%、video accuracy=82%。这个差距说明什么？","options":["测试集太小","模型坏了","单个 clip 的预测有噪声；对每个视频采样多个 clip 并平均预测能稳定结果。较大差距表示模型对采样的 8 帧窗口敏感，可用更长 clip 或更强空间增强缩小差距","根据定义 clip accuracy 总是比 video accuracy 低"],"correct":2,"explanation":"clip accuracy 只评估一个时间窗口，video accuracy 会平均多个窗口。6 个百分点的差距说明模型对取到哪个窗口较敏感；部署时应始终同时报告两者。"}
+  "kind": "practice-assessment",
+  "source": {
+    "repository": "ai-engineering-from-scratch",
+    "path": "phases/04-computer-vision/12-video-understanding/quiz.json",
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "5013aee45890690dba1408d61ded901bd1a8cf45e4b522df358b69a3093a3ee7"
+  },
+  "status": "reviewed",
+  "questions": [
+    {
+      "id": "video-understanding-04-1",
+      "stage": "pre",
+      "question": "在 Something-Something V2 上，对逐帧二维 CNN 特征做平均池化，为什么很难区分只在运动方向上有差别的视频？",
+      "options": [
+        "模型架构无法兼容该数据集中长度和尺寸不一的视频片段",
+        "图像太小，逐帧特征丢失了各类别需要的细节",
+        "类别太多了，单个池化向量无法区分 174 类",
+        "标签取决于运动方向，而平均池化不保留帧的顺序"
+      ],
+      "correct": 3,
+      "explanation": "如果逐帧独立编码而不加入时间信息，同一组帧正放和倒放的均值完全相同。例如区分从左推到右和从右推到左，就需要保留时间顺序。编者注：这是顺序敏感任务上的结构限制，不表示这种模型在数据集的所有类别上都无法工作。"
+    },
+    {
+      "id": "video-understanding-04-2",
+      "stage": "pre",
+      "question": "I3D 的 inflation trick（膨胀技巧）是什么？",
+      "options": [
+        "压缩视频，让每个 GPU 训练批次能放入更多视频片段",
+        "一种在训练前几轮调大学习率的调度器",
+        "从静态照片合成额外视频帧，用更多图像预训练",
+        "沿时间轴复制预训练的二维卷积核并除以 kernel_T，用来初始化三维卷积核"
+      ],
+      "correct": 3,
+      "explanation": "Inflation 从强大的 2D ImageNet 权重启动 3D 视频模型。3×3 的 2D 核会沿 T 轴复制成 3×3×3，并按 1/kernel_T 缩放，让物体和纹理特征能够迁移到视频。"
+    },
+    {
+      "id": "video-understanding-04-3",
+      "stage": "post",
+      "question": "(2+1)D 因式分解卷积把 3D 卷积分成哪两个操作？",
+      "options": [
+        "先做 1×3×3 的空间卷积，再做 3×1×1 的时间卷积，中间加入 BN 和 ReLU",
+        "做两次三维卷积，一次步幅为 1，另一次用较大的时间步幅和填充",
+        "先做时间卷积，再做逐通道卷积，外面包一条残差连接",
+        "沿时间轴做分组卷积，再沿通道做 1×1 逐点卷积"
+      ],
+      "correct": 0,
+      "explanation": "(2+1)D 将 3×3×3 分解为 (1×3×3) 后接 (3×1×1)，中间的 BN+ReLU 增加了每个参数的表达能力。"
+    },
+    {
+      "id": "video-understanding-04-4",
+      "stage": "post",
+      "question": "视频 Transformer 中的“divided attention（分解注意力）”是什么意思？",
+      "options": [
+        "隔层跳过，让只有一半的块对词元做注意力",
+        "每块随机选一半词元做注意力，并在下一块重新抽取",
+        "每块先在相同空间位置跨帧做时间注意力，再在每帧内做空间注意力",
+        "只在训练时使用注意力，推理时改为平均池化"
+      ],
+      "correct": 2,
+      "explanation": "以 N = H × W 表示每帧的 patch 数。完整时空注意力处理 O((T N)^2) 对词元。编者注：原解析漏乘分组数，正确的配对数是 O(N T^2 + T N^2)，因为 N 个空间位置各做一次时间注意力，T 帧各做一次空间注意力。这少于全局同时两两比较，但不代表与全局注意力等价。"
+    },
+    {
+      "id": "video-understanding-04-5",
+      "stage": "post",
+      "question": "你的 Kinetics-400 模型报告 clip accuracy=76%、video accuracy=82%。这个差距说明什么？",
+      "options": [
+        "测试集太小，所以视频准确率使用的样本数比片段准确率少很多",
+        "模型坏了，因为两种准确率应该完全一致",
+        "单个视频片段的预测较不稳定，汇总同一视频的多个片段改善了本次结果",
+        "按指标定义，片段准确率必定低于视频准确率"
+      ],
+      "correct": 2,
+      "explanation": "单片段和多片段汇总是不同的测试协议。此例中后者高出 6 个百分点，说明按当前协议聚合多个片段有帮助。编者注：这不是指标定义所保证的关系，也不能仅凭差值识别误差来源；报告时应注明片段数量、采样和汇总方式。"
+    }
   ]
 }

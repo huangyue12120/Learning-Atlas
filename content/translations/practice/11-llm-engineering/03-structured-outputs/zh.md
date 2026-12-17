@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/11-llm-engineering/03-structured-outputs/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 6d310ae5ce8f771c5668d8742f1d1b1c922e738c087225d7c4b31eed492e43d7
 status: reviewed
 ---

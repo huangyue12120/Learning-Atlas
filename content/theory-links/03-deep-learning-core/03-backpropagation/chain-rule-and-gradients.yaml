@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/03-deep-learning-core/03-backpropagation/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 3650022765dfdfeb508f1cf8571dcca07c834f514efb14f202395caa6e15fba0
   anchor:
     heading: The Chain Rule, Applied to Networks
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 03 - calculus/03. multivariate calculus.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: c5d61d7e68490b647953977bc7cfc5a858f5d19e5d4c936062619b07b046785b
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 2a2364507359cdeea0356943eac79ab64df7ec2377cf6da041c8d5927e7451bc
   anchor:
     heading: Multivariate Calculus
     slug: multivariate-calculus

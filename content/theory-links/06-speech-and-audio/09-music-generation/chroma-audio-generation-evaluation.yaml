@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/06-speech-and-audio/09-music-generation/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 7bca860b4328cd1d63cb922087271b97d84227103b52b68e7201dd449a4854aa
   anchor:
     heading: Evaluation
@@ -21,9 +21,9 @@ card:
   check_question: "两段旋律相差一个八度时，chroma 可能仍很相似；这项表示刻意忽略了什么信息？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/04. speaker and audio analysis.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 50400c0042671313fcff23634d2a6b3b48d6489843c5c416baeaff67ac704a4f
+  path: chapter 10 - audio and speech/04. speaker and audio analysis.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: ffb12a1834f443fb242f191dd6e7264d1ac7d2666bdf48788ec47818f9d45d49
   anchor:
     heading: Speaker and Audio Analysis
     slug: speaker-and-audio-analysis

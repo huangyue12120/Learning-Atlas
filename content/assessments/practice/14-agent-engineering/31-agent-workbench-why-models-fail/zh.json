@@ -3,33 +3,33 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/31-agent-workbench-why-models-fail/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "9d5dd65d9b8dcd2c84ffbdf16aa3e7f1957e15c6ac445a4a053eb69068b72365"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "a445d2f65b6bf0dfd9a11b5ff630498990fc2e683bae93b79d0a1c269334c9fa"
   },
   "status": "reviewed",
   "questions": [
     {
       "id": "q1",
       "stage": "pre",
-      "question": "本课认为，真实任务中 Agent 失败的根本原因是什么？",
+      "question": "本课以 workbench 视角重点分析哪一类真实任务失败原因？",
       "options": [
-        "训练数据过时",
-        "Workbench 失败：模型周围缺少必要的操作面，而不是 LLM 本身的局限",
-        "网络缓慢",
-        "模型参数不足"
+        "训练数据旧，模型不知道新库",
+        "模型周围缺少指令、状态、反馈与验证等工作台支持",
+        "Agent 与远程工具之间网络缓慢",
+        "模型参数不足以完成现实推理"
       ],
       "correct": 1,
-      "explanation": "模型对 Python 本身并没有错；错的是它对工作流程的理解，而模型周围缺少必要的操作面。"
+      "explanation": "课程强调围绕模型的工作台缺口是重要的可改进因素。编者注：这是一种分析视角，不能据此排除模型能力、训练数据或基础设施故障等其他原因。"
     },
     {
       "id": "q2",
       "stage": "pre",
       "question": "本课提到的七个 workbench 操作面是什么？",
       "options": [
-        "Read、write、exec、fork、exit、wait、kill",
-        "Plan、act、reflect、refine、debate、vote、ship",
-        "Instructions、state、scope、feedback、verification、review、handoff",
-        "Train、eval、deploy、monitor、retrain、scale、retire"
+        "read、write、exec、fork、exit、wait、kill 操作系统调用",
+        "plan、act、reflect、refine、debate、vote、ship 循环阶段",
+        "指令、状态、范围、反馈、验证、审核、交接",
+        "train、eval、deploy、monitor、retrain、scale、retire 的 MLOps 阶段"
       ],
       "correct": 2,
       "explanation": "七个操作面是 instructions、state、scope、feedback、verification、review 和 handoff。"
@@ -52,36 +52,36 @@
       "stage": "check",
       "question": "Vercel 报告的 harness 改动将成功率从多少提高到多少？",
       "options": [
-        "50% 提高到 70%，通过增加 RAG",
-        "20% 提高到 60%",
-        "0% 提高到 100%，通过更换模型",
-        "80% 提高到 100%，通过删除 Agent 的 80% 工具"
+        "增加 RAG，从 50% 到 70%",
+        "从 20% 到 60%",
+        "更换模型，从 0% 到 100%",
+        "删除 80% 的工具，从 80% 到 100%"
       ],
       "correct": 3,
-      "explanation": "删除 80% 的工具后，Vercel 的 Agent 成功率从 80% 提高到了 100%。"
+      "explanation": "本题识别冻结课程引用的 Vercel 案例数字。编者注：这是特定任务集和 harness 改动结果，不能当作删除任意八成工具即可达到百分之百成功的规律。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "Terminal Bench 2.0 说明了模型与 harness 之间的什么关系？",
       "options": [
-        "只改变 harness，同一个模型就从前 30 名之外升到第 5 名",
-        "排名完全由模型决定",
-        "只有 GPU 重要",
-        "harness 的变化没有影响"
+        "只有 GPU 有影响，更快硬件决定最终得分",
+        "模型本身决定排名，harness 代码无法改变名次",
+        "课程案例中，同一模型更换 harness 后从前三十名之外升到第五",
+        "Harness 不重要，得分只随基础模型规模变化"
       ],
-      "correct": 0,
-      "explanation": "LangChain 的 Anatomy of an Agent Harness 表明：同一个模型只因 harness 改变，排名就能提升 25 名以上。"
+      "correct": 2,
+      "explanation": "本课案例说明 harness 可以显著影响同一模型的表现。编者注：榜单名次取决于当时参评系统、版本及预算，不是当前排名或固定二十五名以上增益的保证。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "听到新的 harness 术语时，本课建议怎么做？",
       "options": [
-        "拒绝它",
-        "等待 OpenAI 将其标准化",
-        "原样采用这套术语",
-        "先将它还原为原语（function、worker、trigger、runtime、HTTP/RPC、queue、persistence、policy），再决定是否采用"
+        "直接拒绝新术语，保留团队原有叫法",
+        "等待 OpenAI 标准化后在全仓采用",
+        "原样采用服务商术语以保持文档一致",
+        "先映射回函数、Worker、触发器、队列和策略等原语"
       ],
       "correct": 3,
       "explanation": "应从原语出发，而不是从服务商的分类出发；术语会变化，但工程事实不会。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "相对于 workbench，chat history 处于什么位置？",
       "options": [
-        "Chat 是系统记录",
-        "Chat 是易失的；repo 才是系统记录",
-        "两者等价",
-        "两者都不重要"
+        "聊天是权威记录，仓库只是备份",
+        "聊天可能易失，仓库中的版本化产物承担持久记录",
+        "二者完全等价，状态随便存在哪里",
+        "二者都不重要，模型自己保存状态"
       ],
       "correct": 1,
-      "explanation": "循环通过 state file 闭合，而不是依赖 chat history。"
+      "explanation": "本课让工程状态以持久文件交接，避免依赖会话仍在。编者注：此处仓库指适合版本化的工程产物，密钥和个人学习数据不能因此进入版本控制；持久数据库等也可承担相应状态记录。"
     }
   ]
 }

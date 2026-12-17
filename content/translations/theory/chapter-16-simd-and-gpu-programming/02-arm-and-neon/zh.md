@@ -2,23 +2,23 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 16 - SIMD and GPU programming/02. ARM and NEON.md
+  path: chapter 16 - computing and OS/06. ARM and NEON.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 0d0cc7ff4b022afab6811c775c25b3c3c85039ab93b979bd16bc14e35335b535
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 68e4332df4156edb9326690f7564b4755453c7994743c3f4ad13cef49858a8ed
 status: reviewed
 ---
 # ARM 与 NEON
 
-*ARM 处理器广泛用于手机、平板电脑、Apple 笔记本和数据中心服务器。本文介绍 ARM 架构、用 C++ 内在函数编写 NEON SIMD、用 SVE/SVE2 处理可伸缩向量，以及 Apple 芯片的特点，并通过内核示例展示这些技术。*
+*ARM 处理器广泛用于手机、平板电脑、Apple 笔记本和数据中心服务器。本文承接本章第 02 篇的 CPU 与指令集基础，介绍 ARM 架构、NEON SIMD 内在函数、I8MM、SME/SME2 矩阵扩展、SVE/SVE2 可伸缩向量和 Apple 芯片，并通过内核示例展示这些技术。*
 
-- 如果你使用 iPhone、MacBook 或 AWS Graviton 云实例，就会接触 ARM 处理器。ARM 常用于移动和嵌入式设备，也逐渐进入服务器与机器学习推理场景。掌握 ARM SIMD，有助于你为这些设备编写高效代码。
+- 如果你使用 iPhone、MacBook 或 AWS Graviton 云实例，就会接触 ARM 处理器。本章第 02–05 篇已介绍 CPU、操作系统、线程与编译器如何协作；现在转向核心内部通过 SIMD 向量与矩阵指令实现的**数据级并行**。ARM 的能效使其广泛用于移动和嵌入式设备，也逐渐进入云服务器与机器学习推理场景。
 
-- **Cactus** 是移动设备和可穿戴设备上的低延迟 AI 引擎。它的仓库展示了生产环境中的 ARM SIMD 内核：[Cactus 项目仓库](https://github.com/cactus-compute/cactus)。Cactus 称其使用 ARM NEON 和神经处理器（NPU）加速的自定义内核处理注意力、KV 缓存量化和分块预填充，并以 Engine → Graph → Kernels 三层组织代码。仓库还声称其 ARM CPU 推理速度领先、内存占用比其他引擎低 10 倍；这些比较受设备、模型、配置和测试方法影响，应视为项目方的性能主张。
+- **Cactus** 是移动设备和可穿戴设备上的低延迟 AI 引擎。它的仓库展示了生产环境中的 ARM SIMD 内核：[Cactus 项目仓库](https://github.com/cactus-compute/cactus)。Cactus 称其使用 ARM NEON 和神经处理器（NPU）加速的自定义内核处理注意力、KV 缓存量化和分块预填充，并以 Engine → Graph → Kernels 三层组织代码。新版原文将其表述为快速 ARM CPU 推理、内存占用比通用引擎低约 10 倍；这些比较受设备、模型、配置和测试方法影响，应视为项目方的性能主张。
 
 ## ARM 架构基础
 
-- ARM 属于**精简指令集计算机（RISC）**架构（第 13 章），具有以下特点：
+- ARM 属于**精简指令集计算机（RISC）**架构（本章第 02 篇），具有以下特点：
 
     - **加载/存储架构**：算术指令通常在寄存器间运算，数据通过加载和存储指令访问内存。要把内存中的两个数相加，需要先加载到寄存器，再执行加法，最后写回结果。部分 x86 指令可以把内存操作数与寄存器一起使用；ARM 的加载/存储形式较简单，也便于实现规整流水线。两种架构在指令编码和执行方式上还有其他差异。
 
@@ -192,23 +192,21 @@ void matmul_i8mm_tile(const int8_t* A, const int8_t* B, int32_t* C) {
 ```
 
 
-- 上例假设输入按指令要求打包，并已在 `C` 中放好累加器。代码各自加载 16 字节；注释中的“8 个元素”指矩阵每行的长度。I8MM 不只是计算一个长度为 8 的点积，而是计算四个长度为 8 的点积，生成一个 $2 \times 2$ 输出块。
+- 上例假设输入按指令要求打包，并已在 `C` 中放好累加器。代码各自加载 16 字节；加载的 B 操作数按指令布局打包，可理解为两个各含 8 个元素的列向量；参与乘法的逻辑 B 块为 $8 \times 2$。I8MM 不只是计算一个长度为 8 的点积，而是计算四个长度为 8 的点积，生成一个 $2 \times 2$ 输出块。
 
 - 如果没有 I8MM，NEON 通常要先扩宽 INT8 乘法结果，再做成对累加；I8MM 可以用专用矩阵指令处理一组输出。原文给出的 4 到 8 倍提速受处理器、矩阵布局、量化和内存访问影响，不是通用保证。
 
 - 原文列出 Apple M1 及更新型号、部分 ARM Cortex 核心和 AWS Graviton3 作为支持例子。具体支持情况取决于处理器实现和软件目标；`__ARM_FEATURE_MATMUL_INT8` 是编译时目标特性宏，不能单独证明通用二进制运行时所在 CPU 一定支持 I8MM。
 
-- 第 17 章介绍的 INT8 量化模型可在 Graviton 或 Apple Silicon 上使用 I8MM，前提是硬件与软件都支持。ONNX Runtime、llama.cpp 等项目会按构建选项和设备特性选择优化内核，并非所有版本和安装都能自动使用它。
+- 第 20 章介绍的 INT8 量化模型可在 Graviton 或 Apple Silicon 上使用 I8MM，前提是硬件与软件都支持。ONNX Runtime、llama.cpp 等项目会按构建选项和设备特性选择优化内核，并非所有版本和安装都能自动使用它。
 
-## SME 与 SME2：可伸缩矩阵扩展
+## SME 与 SME2（可伸缩矩阵扩展）
 
-- **SME**（Scalable Matrix Extension，可伸缩矩阵扩展）让 ARM 处理器执行二维矩阵运算。它与 Intel AMX、NVIDIA Tensor Cores 都面向矩阵计算，但指令集、编程模型和硬件结构并不相同。**SME2** 增加了更多运算能力。
+- **SME**（Scalable Matrix Extension，可伸缩矩阵扩展）让 ARM 处理器执行二维矩阵运算。它与 Intel AMX、NVIDIA Tensor Cores 都面向矩阵计算，但指令集、编程模型和硬件结构并不相同。原文将 SME 对应到 Armv9.2-A、SME2 对应到 Armv9.3-A；SME2 扩展了面向 AI 推理、词元生成和信号处理的能力。
 
-- SME 提供 **ZA 矩阵寄存器**，可在硬件中累积二维矩阵。矩阵维度由流式向量长度（SVL）和元素类型决定。与一维向量式的 NEON、SVE 不同，SME 的运算可直接更新二维数据块。
+- SME 提供 **ZA 矩阵寄存器**，可在硬件中累积二维矩阵。矩阵维度由流式向量长度（SVL）和元素类型决定。**编者注：**原文的 SVL 同时出现位和字节单位；计算矩阵维度时必须先统一单位，不能把 512 位直接当作 512 字节。与一维向量式的 NEON、SVE 不同，SME 的运算可直接更新二维数据块。
 
-- SME 使用两种执行模式：
-    - **普通模式**：执行常规 ARM 指令；NEON 和 SVE 可按各自规则运行。
-    - **流式 SVE 模式**：通过 `smstart` 等机制进入，可执行 SME 指令。该模式下的向量长度可能不同于普通 SVE 模式。
+- SME 使用两种执行模式：**普通模式**执行常规 ARM、NEON 和 SVE 指令；**流式 SVE 模式**通过 `smstart` 进入、`smstop` 退出，启用 SME 指令，并可使用不同的流式向量长度以支持持续吞吐。
 
 ```cpp
 #include <arm_sme.h>
@@ -248,11 +246,11 @@ void sme2_matmul_outer(const float* A_col, const float* B_row, int K) {
     - **ZA 矩阵寄存器**可在流式模式的多条指令间保留累加结果。内核可在多轮 $K$ 迭代中累加外积，组成矩阵乘法的数据块。
     - **流式模式**会带来进入和退出开销，持续的大型矩阵计算更容易摊薄这项开销。
 
-- SME2 增加多向量运算，可同时处理 2 个或 4 个 SVE 向量，还扩展了矩阵块操作，并加强与普通模式的配合。
+- **SME2 的新增能力**包括同时处理 2 或 4 个 SVE 寄存器的多向量加载、存储、重排和乘加；512 位 **`ZT0` 查找表寄存器**用于快速查表与紧凑 2/4 位神经网络权重的即时反量化；**谓词计数器**则减少跨多向量循环的控制开销。
 
-- SME 只在部分处理器上提供。原文列出 ARM Neoverse V2（AWS Graviton4）和部分后续移动芯片，并称截至 2026 年 Apple Silicon 尚不支持。应按目标处理器的特性表和编译器支持确认，不能只依据产品系列推断。多数机器学习框架当时尚未提供 SME 优化内核。
+- **可用性与生态**：新版原文修正了旧版硬件归属，列出 Apple M4 及更新芯片的流式 SME/SME2 支持和 Arm C1 系列移动核心；Neoverse V2（AWS Graviton4）使用 SVE2，不能据此推断支持 SME。原文还介绍 Arm **KleidiAI** 微内核通过 llama.cpp、ONNX Runtime、PyTorch ExecuTorch 和 LiteRT/XNNPACK 接入端侧语言与视觉模型。**编者注：**具体芯片扩展与运行时内核仍须按设备、构建和版本检查，产品系列名称本身不构成能力检测。
 
-- 可以把 NEON、I8MM、SVE 和 SME 看作从固定宽度向量、整数矩阵块、可伸缩向量到二维矩阵块的不同编程工具；这不是所有 ARM 芯片都按顺序支持的硬件代际。
+- 演进脉络是 NEON 固定 128 位向量、I8MM 整数矩阵块、SVE/SVE2 可伸缩一维向量，以及 SME/SME2 可伸缩二维矩阵块、多向量与查表加速；它们逐步接近原生矩阵算术，但不是所有芯片都按顺序支持的硬件代际。
 
 ## SVE 与 SVE2：可伸缩向量扩展
 
@@ -281,15 +279,15 @@ void add_sve(const float* a, const float* b, float* c, int n) {
 
 - **`svcntw()`**返回当前向量寄存器可容纳的 32 位元素数。例如，256 位 SVE 返回 8，512 位 SVE 返回 16。循环据此调整步长。
 
-- SVE 可见于 ARM Neoverse V1/V2、AWS Graviton3/4 和部分服务器芯片；Apple Silicon 不提供 SVE。选用前仍要检查目标 CPU、操作系统和工具链支持。
+- SVE/SVE2 广泛用于 Neoverse V1/V2 等服务器芯片，包括 AWS Graviton3/4。新版原文指出 Apple Silicon 不提供通用非流式 SVE，但从 M4 起采用流式 SVE 作为 SME/SME2 的前端。选用前仍要检查目标 CPU、操作系统和工具链支持。
 
 ## Apple 芯片的特点
 
-- Apple M 系列（M1、M2、M3、M4）基于 ARM，并采用 Apple 自行设计的微架构：
+- Apple M 系列（M1、M2、M3、M4 及后续型号）结合 ARMv8/ARMv9 指令集与 Apple 自行设计的微架构：
 
 - **性能核与能效核**：不同代际使用不同核心代号，例如 Firestorm/Avalanche 等性能核，以及 Icestorm/Blizzard 等能效核。操作系统调度器会按负载和系统策略分配线程，并不保证每个任务都固定落在某一种核心上。
 
-- **AMX**（Apple Matrix eXtensions）是独立于 NEON 的矩阵计算单元。Apple 没有公开其指令集；部分 Accelerate BLAS 运算会使用 AMX。`np.dot` 是否经 Accelerate 执行，取决于 NumPy 的安装和构建方式。公开接口没有直接调用 AMX 的标准方法。
+- **Apple AMX 与 ARM SME2**在 CPU 上加速矩阵乘法。原文区分 M1–M3 的未公开 AMX 模块（经 Accelerate 的 BLAS 使用）和从 M4 起的标准 SME/SME2 硬件支持，后者使开源编译器和运行时可以通过标准指令访问矩阵块。**编者注：**`np.dot` 是否经 Accelerate 执行仍取决于 NumPy 的安装和构建方式。
 
 - **统一内存**让 CPU 和 GPU 共享物理内存，能减少许多显式的数据复制。采用独立显存的系统通常要经 PCIe 等互连传数据，链路带宽随代际和配置而变；Apple 芯片也仍受共享带宽、同步和数据布局影响，不能说完全没有数据传输瓶颈。
 

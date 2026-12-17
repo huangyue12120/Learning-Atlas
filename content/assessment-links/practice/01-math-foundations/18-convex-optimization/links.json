@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/01-math-foundations/18-convex-optimization",
   "translationSha256": "1e629334007bbfe05040487190e9c1f1b62823ae1b4871980826fc8489a3c649",
-  "assessmentSha256": "04ecc1b3441a81b303962466a689959117b7b4f303973ffe8f154057b2b972ca",
-  "reviewedBy": "Codex 逐题核对题干、四个选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "b38146a5cc09e4b3d11347d31e34fd57698c6341a0906945158b7c61879a03e3",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "convex",
       "status": "reviewed",
       "headingId": "凸函数",
       "quote": "如果函数 f 的定义域是凸集，并且对其定义域中的任意两点 x、y 以及 [0, 1] 中任意 t，都有：",
-      "reviewNote": "等价不等式为 f(tx+(1-t)y)<=tf(x)+(1-t)f(y)。"
+      "reviewNote": "凸定义域上函数值不高于弦线支持索引 1；凸函数不必唯一驻点、处处递增或只定义于正数。"
     },
     {
       "id": "ml",
       "status": "reviewed",
       "headingId": "kkt-条件",
       "quote": "无正则或使用凸正则的线性逻辑回归交叉熵对权重凸。",
-      "reviewNote": "logistic log-loss 对权重凸，其余均非凸。"
+      "reviewNote": "线性逻辑回归交叉熵对权重凸，支持索引 3；此处不添加非凸正则，其他选项涉及同时联合优化的非凸目标。"
     },
     {
       "id": "newton",
       "status": "reviewed",
       "headingId": "牛顿法",
       "quote": "它在当前点拟合一个二次近似，然后直接跳到该二次函数的最小值。",
-      "reviewNote": "二阶近似对这个严格凸二次函数恰好精确，一步到 x=−0.3。初值已经最优时无需更新；浮点计算可能有舍入误差。"
+      "reviewNote": "梯度 10x+3、Hessian 10，无阻尼精确 Newton 一步得 -0.3，支持索引 1；初值非最优且忽略浮点误差。"
     },
     {
       "id": "kkt",
       "status": "reviewed",
       "headingId": "kkt-条件",
       "quote": "严格非活跃约束 gᵢ(x)<0 的乘子必须为零，活跃约束的乘子也可以为零。",
-      "reviewNote": "严格非活跃时 gᵢ(x)<0，必须 λᵢ=0；活跃时 gᵢ(x)=0，λᵢ 可以为正，也可以为零。"
+      "reviewNote": "λg=0 意味着至少一个为零，支持索引 1；活跃约束乘子也可为零，必要性另需约束资格。"
     },
     {
       "id": "sgd",
       "status": "reviewed",
       "headingId": "kkt-条件",
       "quote": "SGD 噪声可能帮助逃离部分鞍点，但非凸网络没有普遍的全局最优保证，",
-      "reviewNote": "小批量噪声在一定条件下可能帮助逃离鞍点。这是有条件的机制，不是所有网络都能找到全局最优的保证。"
+      "reviewNote": "小批量噪声可能帮助逃离部分鞍点，支持索引 2；正文编者注明确非任意网络的全局最优保证。"
     }
   ]
 }

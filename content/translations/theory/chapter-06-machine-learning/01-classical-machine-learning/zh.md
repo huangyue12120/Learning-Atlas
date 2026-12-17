@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 06 - machine learning/01. classical machine learning.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: c6006efac1536fd074e17c3c5dea9781c0e5c44c3780f7448bbc2e11918e7f54
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 85c5bcd7c8dffbfba943efcd5300d57f68967ac0f85d14e39f46dbb4432569d6
 status: reviewed
 ---
 # 传统机器学习
@@ -173,7 +173,72 @@ $$K(x_i, x_j) = \exp\!\left(-\gamma \|x_i - x_j\|^2\right)$$
 
 ## 编程任务（使用 CoLab 或 笔记本）
 
-1. 从零实现高斯朴素贝叶斯。使用两个类别的合成二维数据训练模型并可视化决策边界，再与 scikit-learn 的实现比较。
+1. 从零实现高斯朴素贝叶斯。使用两个类别的合成二维数据训练模型并可视化决策边界，再与 scikit-learn 的实现比较。**编者注：**下列代码只用 scikit-learn 生成合成数据，并未调用其高斯朴素贝叶斯分类器或输出与自制模型的比较；训练准确率也不是独立的泛化评估。
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_classification
+
+# Generate synthetic data
+X_np, y_np = make_classification(
+    n_samples=300, n_features=2, n_redundant=0,
+    n_informative=2, n_clusters_per_class=1, random_state=42
+)
+X = torch.tensor(X_np, dtype=torch.float32)
+y = torch.tensor(y_np, dtype=torch.long)
+
+# Fit Gaussian Naive Bayes from scratch
+classes = torch.unique(y)
+params = {}
+for c in classes.tolist():
+    mask = y == c
+    X_c = X[mask]
+    params[c] = {
+        "mean": X_c.mean(dim=0),
+        "var": X_c.var(dim=0, correction=0),
+        "prior": mask.float().mean(),
+    }
+
+def gaussian_log_likelihood(X_in, mean, var):
+    return -0.5 * torch.sum(
+        torch.log(2 * math.pi * var) + (X_in - mean) ** 2 / var, dim=-1
+    )
+
+def predict(X_in):
+    log_posts = torch.stack([
+        torch.log(params[c]["prior"])
+        + gaussian_log_likelihood(X_in, params[c]["mean"], params[c]["var"])
+        for c in [0, 1]
+    ], dim=-1)
+    return torch.argmax(log_posts, dim=-1)
+
+# Decision boundary visualisation
+xx, yy = torch.meshgrid(
+    torch.linspace(X[:, 0].min() - 1, X[:, 0].max() + 1, 200),
+    torch.linspace(X[:, 1].min() - 1, X[:, 1].max() + 1, 200),
+    indexing="xy",
+)
+grid = torch.column_stack([xx.ravel(), yy.ravel()])
+zz = predict(grid).reshape(xx.shape)
+
+plt.figure(figsize=(8, 6))
+plt.contourf(xx.numpy(), yy.numpy(), zz.numpy(), alpha=0.3, cmap="coolwarm")
+plt.scatter(X[y == 0, 0].numpy(), X[y == 0, 1].numpy(), c="#3498db", label="Class 0", edgecolors="k", s=20)
+plt.scatter(X[y == 1, 0].numpy(), X[y == 1, 1].numpy(), c="#e74c3c", label="Class 1", edgecolors="k", s=20)
+plt.title("Gaussian Naive Bayes Decision Boundary")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+
+accuracy = (predict(X) == y).float().mean()
+print(f"Training accuracy: {accuracy:.2%}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -230,7 +295,59 @@ accuracy = jnp.mean(predict(X) == y)
 print(f"Training accuracy: {accuracy:.2%}")
 ```
 
-2. 构建一个使用基尼不纯度分裂的决策树。实现单个节点的分裂逻辑，并展示信息增益如何选择最佳特征和阈值。
+2. 构建一个使用基尼不纯度分裂的决策树。实现单个节点的分裂逻辑，并展示信息增益如何选择最佳特征和阈值。**编者注：**代码实际实现的是单个最佳分裂的穷举搜索，并未递归建树；这里的 `information_gain` 使用基尼不纯度下降，不是前文以熵写出的同一公式。
+**PyTorch**
+
+```python
+import torch
+from sklearn.datasets import make_classification
+
+def gini_impurity(y):
+    """Gini impurity of a label tensor."""
+    _, counts = torch.unique(y, return_counts=True)
+    probs = counts.float() / len(y)
+    return 1.0 - torch.sum(probs ** 2)
+
+def information_gain(y, left_mask):
+    """IG from splitting y into left/right by boolean mask."""
+    parent_gini = gini_impurity(y)
+    left_y, right_y = y[left_mask], y[~left_mask]
+    n = len(y)
+    if len(left_y) == 0 or len(right_y) == 0:
+        return 0.0
+    child_gini = (
+        (len(left_y) / n) * gini_impurity(left_y)
+        + (len(right_y) / n) * gini_impurity(right_y)
+    )
+    return float(parent_gini - child_gini)
+
+def best_split(X, y):
+    """Find the feature and threshold that maximise information gain."""
+    best_ig, best_feat, best_thresh = -1.0, None, None
+    for feat in range(X.shape[1]):
+        thresholds = torch.unique(X[:, feat])
+        for thresh in thresholds.tolist():
+            mask = X[:, feat] <= thresh
+            ig = information_gain(y, mask)
+            if ig > best_ig:
+                best_ig, best_feat, best_thresh = ig, feat, thresh
+    return best_feat, best_thresh, best_ig
+
+# Example: synthetic data
+X_np, y_np = make_classification(n_samples=100, n_features=4, n_redundant=0, random_state=0)
+X = torch.tensor(X_np, dtype=torch.float32)
+y = torch.tensor(y_np, dtype=torch.long)
+
+feat, thresh, ig = best_split(X, y)
+print(f"Best split: feature {feat}, threshold {thresh:.3f}, info gain {ig:.4f}")
+print(f"Parent Gini: {gini_impurity(y):.4f}")
+mask = X[:, feat] <= thresh
+print(f"Left Gini:   {gini_impurity(y[mask]):.4f} ({int(mask.sum())} samples)")
+print(f"Right Gini:  {gini_impurity(y[~mask]):.4f} ({int((~mask).sum())} samples)")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -276,7 +393,74 @@ print(f"Left Gini:   {gini_impurity(y[mask]):.4f} ({int(jnp.sum(mask))} samples)
 print(f"Right Gini:  {gini_impurity(y[~mask]):.4f} ({int(jnp.sum(~mask))} samples)")
 ```
 
-3. 从零实现 K-Means 算法，并使用 K-Means++ 初始化。对合成数据集进行聚类，逐次可视化迭代过程中的簇分配。
+3. 从零实现 K-Means 算法，并使用 K-Means++ 初始化。对合成数据集进行聚类，逐次可视化迭代过程中的簇分配。**编者注：**代码只绘制最终结果，没有逐次可视化簇分配；若某簇在一次分配后为空，直接取均值会产生非数值，实际实现需要空簇处理。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_blobs
+
+# Generate synthetic clusters
+X_np, _ = make_blobs(n_samples=300, centers=4, cluster_std=0.8, random_state=42)
+X = torch.tensor(X_np, dtype=torch.float32)
+
+def kmeans_plus_plus_init(X, K):
+    """K-Means++ initialisation."""
+    n = X.shape[0]
+    idx = int(torch.randint(0, n, ()).item())
+    centroids = [X[idx]]
+    for _ in range(1, K):
+        dists = torch.min(
+            torch.stack([torch.sum((X - c) ** 2, dim=1) for c in centroids]),
+            dim=0,
+        ).values
+        probs = dists / torch.sum(dists)
+        idx = int(torch.multinomial(probs, num_samples=1).item())
+        centroids.append(X[idx])
+    return torch.stack(centroids)
+
+def kmeans(X, K, max_iters=20):
+    torch.manual_seed(0)
+    centroids = kmeans_plus_plus_init(X, K)
+    history = [centroids]
+    for _ in range(max_iters):
+        # Assign step
+        dists = torch.stack([torch.sum((X - c) ** 2, dim=1) for c in centroids])
+        labels = torch.argmin(dists, dim=0)
+        # Update step
+        new_centroids = torch.stack([
+            X[labels == k].mean(dim=0) for k in range(K)
+        ])
+        history.append(new_centroids)
+        if torch.allclose(centroids, new_centroids):
+            break
+        centroids = new_centroids
+    return labels, centroids, history
+
+K = 4
+labels, centroids, history = kmeans(X, K)
+
+# Plot final result
+colors = ["#3498db", "#e74c3c", "#27ae60", "#9b59b6"]
+plt.figure(figsize=(8, 6))
+for k in range(K):
+    mask = labels == k
+    plt.scatter(X[mask, 0].numpy(), X[mask, 1].numpy(), c=colors[k], s=20, alpha=0.6)
+    plt.scatter(
+        centroids[k, 0].item(), centroids[k, 1].item(),
+        c=colors[k], marker="X", s=200, edgecolors="k", linewidths=1.5,
+    )
+plt.title(f"K-Means Clustering (K={K}, {len(history)-1} iterations)")
+plt.grid(alpha=0.3)
+plt.show()
+
+inertia = sum(torch.sum((X[labels == k] - centroids[k]) ** 2).item() for k in range(K))
+print(f"Final inertia: {inertia:.2f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -338,6 +522,60 @@ print(f"Final inertia: {inertia:.2f}")
 ```
 
 4. 展示核技巧。通过比较 RBF 核矩阵和多项式核的显式特征映射，说明核函数如何计算高维空间中的点积。**编者注：**代码显式验证的是二次多项式核与特征映射的点积相等；RBF 核则展示其核矩阵，且不存在有限维的显式特征映射。
+**PyTorch**
+
+```python
+import math
+import torch
+
+# Simple 2D data
+X = torch.tensor([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
+
+# Polynomial kernel: K(x,y) = (x·y + 1)^2
+def poly_kernel(X, degree=2, c=1.0):
+    return (X @ X.T + c) ** degree
+
+# Explicit degree-2 feature map for 2D: (1, sqrt(2)*x1, sqrt(2)*x2, x1^2, x2^2, sqrt(2)*x1*x2)
+def poly_features(X):
+    x1, x2 = X[:, 0], X[:, 1]
+    s2 = math.sqrt(2.0)
+    return torch.column_stack([
+        torch.ones(len(X)),
+        s2 * x1,
+        s2 * x2,
+        x1 ** 2,
+        x2 ** 2,
+        s2 * x1 * x2,
+    ])
+
+K_trick = poly_kernel(X)
+phi = poly_features(X)
+K_explicit = phi @ phi.T
+
+print("Kernel trick (polynomial degree 2):")
+print(K_trick)
+print("\nExplicit feature map dot products:")
+print(K_explicit)
+print(f"\nMatrices match: {torch.allclose(K_trick, K_explicit)}")
+
+# RBF kernel: no finite explicit map exists
+def rbf_kernel(X, gamma=0.5):
+    sq_dists = (
+        torch.sum(X**2, dim=1, keepdim=True)
+        + torch.sum(X**2, dim=1)
+        - 2 * X @ X.T
+    )
+    return torch.exp(-gamma * sq_dists)
+
+K_rbf = rbf_kernel(X)
+print("\nRBF kernel matrix:")
+print(K_rbf)
+print("Diagonal is always 1 (a point is identical to itself)")
+print("Off-diagonal entries decay with distance")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -382,3 +620,5 @@ print(K_rbf)
 print("Diagonal is always 1 (a point is identical to itself)")
 print("Off-diagonal entries decay with distance")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2006%20-%20machine%20learning/01.%20classical%20machine%20learning.md)中追溯。

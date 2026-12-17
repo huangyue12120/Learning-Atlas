@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/07-transformers-deep-dive/14-build-a-transformer-capstone/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 1f8468652dd27eb7b8005038ce04c75fd536e18d887f7a8bc507d2c8fd42ced9
   anchor:
     heading: The Concept
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 06 - machine learning/03. deep learning.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: d2e677b6ca1dafa667a4f4ff12dfddee367392dd6940f25f5b6934ed21cd071d
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 1c62e1096a2e71f10b89ec2a64f3d666f5136e5bcbbe57d0dfc01bd0ec374f39
   anchor:
     heading: Deep Learning
     slug: deep-learning

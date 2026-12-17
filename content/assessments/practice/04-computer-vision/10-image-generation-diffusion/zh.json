@@ -1,12 +1,77 @@
 {
-  "kind":"practice-assessment",
-  "source":{"repository":"ai-engineering-from-scratch","path":"phases/04-computer-vision/10-image-generation-diffusion/quiz.json","revision":"39ea8a1c6d0b61f071226eff7ede4d4105fed820","sha256":"77bec8d337e65db68dfed85f0e82b6462cdd1416e35e36fbbf1a03d443b95c41"},
-  "status":"reviewed",
-  "questions":[
-    {"id":"image-generation-diffusion-04-1","stage":"pre","question":"为什么扩散训练可以直接选择任意时间步 t，而不必逐步模拟前向 Markov 链？","options":["这是一种忽略中间步骤的近似","这是 PyTorch autograd 的要求","多次高斯加噪的复合结果仍是高斯分布，有闭式形式 q(x_t|x_0)=N(sqrt(alpha_bar_t)x_0, (1-alpha_bar_t)I)，所以可以一步采样","因为 x_t 与 x_0 独立"],"correct":2,"explanation":"重复加入高斯噪声可以解析地合并。累积乘积 alpha_bar_t 表示经过 t 步后还剩多少信号，因此训练时能直接采样 x_t，每步复杂度为 O(1) 而不是 O(T)。"},
-    {"id":"image-generation-diffusion-04-2","stage":"pre","question":"DDPM 的神经网络实际上预测什么？","options":["直接预测下一张图像 x_{t-1}","输入图像的类别标签","预测第 t 步加入的噪声 epsilon，再由它解析得到 x_{t-1} 的均值","信噪比"],"correct":2,"explanation":"DDPM 将模型参数化为预测 epsilon。结合噪声预测和噪声调度，就能得到 x_{t-1} 的高斯均值和方差；预测噪声还能把损失简化为普通 MSE。"},
-    {"id":"image-generation-diffusion-04-3","stage":"post","question":"为什么 DDIM 用约少 20 倍的步骤，也能达到与 DDPM 相近的样本质量？","options":["DDIM 生成更小的图像","DDIM 把采样重新表述为确定性 ODE，可以用少得多的离散步骤近似相同终点，而且不需要重新训练","DDIM 使用更快的模型架构","DDIM 改变了训练目标"],"correct":1,"explanation":"DDIM 的关键是把逆过程重新参数化为确定性 ODE，少量步骤也能较好近似轨迹。模型权重和损失不变，只更换 sampler；同一个 DDPM checkpoint 也能配合其他 sampler。"},
-    {"id":"image-generation-diffusion-04-4","stage":"post","question":"线性 beta 调度、T=1000 时，alpha_bar_t 在 t=600 前后已接近 0，这为什么重要？","options":["不重要","alpha_bar_t 必须在最后为 0","PyTorch 要求线性调度","最后 40% 时间步几乎没有信号，训练它们只是在给近似 N(0,I) 的噪声去噪，浪费模型容量；cosine 或 sigmoid 调度能更均匀地注入噪声"],"correct":3,"explanation":"线性 beta 调度可能过早摧毁信号，t=600 之后的训练和采样几乎没有新增信息。cosine 调度让信号保留更久，因此现代模型常使用它。"},
-    {"id":"image-generation-diffusion-04-5","stage":"post","question":"为什么 U-Net 用正弦 embedding 注入时间条件，而不是 one-hot 时间步？","options":["one-hot 会违反链式法则","one-hot 向量太大","正弦 embedding 关于 t 平滑，网络能在未精确见过的时间步之间插值，还能编码可在多层相加使用的尺度信息","BatchNorm 要求使用正弦 embedding"],"correct":2,"explanation":"正弦 embedding 用多个频率表示时间，邻近时间步对应邻近向量，使网络能在全部 T 个时间步之间泛化；这与 Transformer 的位置编码思想相同。"}
+  "kind": "practice-assessment",
+  "source": {
+    "repository": "ai-engineering-from-scratch",
+    "path": "phases/04-computer-vision/10-image-generation-diffusion/quiz.json",
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "08679955d2a60820f0a5995a48f9b9173532678fd596692bfb31896e1c684b71"
+  },
+  "status": "reviewed",
+  "questions": [
+    {
+      "id": "image-generation-diffusion-04-1",
+      "stage": "pre",
+      "question": "为什么扩散训练可以直接选择任意时间步 t，而不必逐步模拟前向 Markov 链？",
+      "options": [
+        "这是跳过中间步骤的近似，会给 x_t 引入少量偏差",
+        "PyTorch 的自动求导无法穿过 1000 步链，所以必须这样做",
+        "因为 x_t 与 x_0 独立",
+        "高斯加噪步骤可合并为一个高斯分布，能按闭式公式直接采样 q(x_t | x_0)"
+      ],
+      "correct": 3,
+      "explanation": "累积乘积 alpha_bar_t 表示信号的保留程度。直接从 N(sqrt(alpha_bar_t) x_0, (1 - alpha_bar_t) I) 采样，与逐步加噪有相同的条件边缘分布。编者注：在预计算噪声日程后，前向样本的生成步数不随 t 增长；这不是说网络训练或完整逆向采样的计算量是常数。"
+    },
+    {
+      "id": "image-generation-diffusion-04-2",
+      "stage": "pre",
+      "question": "DDPM 的神经网络实际上预测什么？",
+      "options": [
+        "直接预测下一张噪声略少的图像 x_{t-1}",
+        "预测输入的类别标签，再用标签去噪",
+        "预测从 x_0 得到 x_t 时等效加入的噪声 epsilon，再由此计算逆向分布的均值",
+        "预测第 t 步的信噪比，再由此计算噪声水平"
+      ],
+      "correct": 2,
+      "explanation": "经典 DDPM 的 epsilon 参数化以预测噪声为训练目标，常用均方误差；逆向高斯的均值由预测噪声、x_t 和日程系数求得，方差由模型配置另行规定。编者注：这里的 epsilon 是前 t 步累积后的等效标准高斯噪声，不只是在第 t 步新加的噪声。扩散模型也可采用预测 x_0 或 v 的其他参数化。"
+    },
+    {
+      "id": "image-generation-diffusion-04-3",
+      "stage": "post",
+      "question": "为什么 DDIM 在一些设置中可以复用 DDPM 的权重，用明显更少的采样步达到相近质量？",
+      "options": [
+        "DDIM 先生成更小的图像，最后用独立解码器放大",
+        "DDIM 的确定性采样可以沿去噪轨迹跨过更多中间时间步",
+        "DDIM 用了更快的模型，U-Net 块比 DDPM 更少",
+        "DDIM 改用直接预测 x_0 的训练目标，因此模型要重新训练"
+      ],
+      "correct": 1,
+      "explanation": "DDIM 可复用训练好的去噪器，在一个较稀的时间步序列上推进；取 eta=0 时，在固定初始噪声后采样轨迹是确定的。编者注：节省多少步骤及质量变化取决于任务、步距和模型；原题的约 20 倍不是保证，也不能任意混用不同参数化的模型和采样器。"
+    },
+    {
+      "id": "image-generation-diffusion-04-4",
+      "stage": "post",
+      "question": "线性 beta 调度、T=1000 时，alpha_bar_t 在 t=600 前后已接近 0，这为什么重要？",
+      "options": [
+        "无关紧要，因为模型只在前几百个时间步训练",
+        "alpha_bar_t 必须在 t=T 精确为 0，提前接近 0 说明日程有 bug",
+        "PyTorch 强制使用线性日程，提前下降说明 beta 的边界设错了",
+        "最后约 40% 的时间步接近纯噪声，信号变化集中在前段；余弦日程可缓解"
+      ],
+      "correct": 3,
+      "explanation": "alpha_bar_t 很小时，x_t 中的原图信号很弱，线性 beta 日程可能让许多较晚的步骤处在相近的低信噪比区间。余弦日程可重新分配不同信噪比的训练时间。编者注：这并不意味着高噪声区间完全无用，也不能直接删除这些步骤；应实测改动对训练和采样的影响。"
+    },
+    {
+      "id": "image-generation-diffusion-04-5",
+      "stage": "post",
+      "question": "为什么 U-Net 用正弦 embedding 注入时间条件，而不是 one-hot 时间步？",
+      "options": [
+        "时间步索引不可微，因此用独热向量会破坏链式法则",
+        "独热向量过大，1000 个时间步完全装不进 GPU",
+        "正弦嵌入随 t 平滑变化，可帮助网络在相近时间步间插值",
+        "BatchNorm 需要周期性输入，所以必须用正弦嵌入"
+      ],
+      "correct": 2,
+      "explanation": "正弦 embedding 用多个频率表示时间，邻近时间步对应邻近向量，使网络能在全部 T 个时间步之间泛化；这与 Transformer 的位置编码思想相同。"
+    }
   ]
 }

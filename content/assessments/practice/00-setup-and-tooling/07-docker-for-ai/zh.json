@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/00-setup-and-tooling/07-docker-for-ai/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "0def2e633359381f6cda81879717e3be9da3185ce568508201adf3ff4e61891a"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "d8ec214c68d23594f2f376bd285474e9ff7d47bd316416fde5eee506a0e3fa11"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "Docker 容器与虚拟机的主要差别是什么？",
       "options": [
-        "两者都必须启动独立的完整操作系统",
-        "容器比 VM 更慢，但隔离程度更高",
-        "容器共享宿主内核，VM 有独立客体内核",
-        "容器只支持 Linux，VM 支持任意系统"
+        "没有真正差别，两者都启动独立的客体内核",
+        "容器比 VM 慢，但提供更安全的隔离",
+        "容器共享宿主内核，VM 运行完整客体操作系统",
+        "容器只能运行 Linux，VM 则支持任意操作系统"
       ],
       "correct": 2,
       "explanation": "容器共享运行它的 Linux 宿主或后端虚拟机的内核；虚拟机有独立客体内核。Docker Desktop 上的 Linux 容器通常运行在后端 Linux VM 中。"
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "Dockerfile 是什么？",
       "options": [
-        "Docker daemon 的配置文件",
+        "存放 Docker daemon 设置的配置文件",
         "逐层构建 Docker 镜像的一组指令",
-        "列出运行容器的文件",
-        "记录容器活动的日志文件"
+        "列出宿主机上运行容器的文件",
+        "记录各容器活动的日志文件"
       ],
       "correct": 1,
       "explanation": "Dockerfile 包含 FROM、RUN、COPY 等顺序指令；Docker 执行它们以构建镜像，每条指令都会创建可缓存层。"
@@ -39,12 +39,12 @@
       "stage": "post",
       "question": "为什么 volume mount 对 Docker 中的 AI 开发至关重要？",
       "options": [
-        "让多个容器自动共享同一 GPU",
-        "使用宿主磁盘必定提高运行速度",
-        "安装 Python 包必须依赖 volume",
-        "跨删除和重建保留模型、数据及代码"
+        "让模型、数据集和代码跨容器重建保留",
+        "安装 Python 包必须使用 volume",
+        "让多个容器共享同一张 GPU",
+        "利用宿主磁盘速度让容器运行得更快"
       ],
-      "correct": 3,
+      "correct": 0,
       "explanation": "容器被删除或重建时，未挂载的可写层不再保留；单纯停止同一个容器不会删除数据。bind mount 或 volume 可将模型、数据集与代码保留在容器之外。"
     },
     {
@@ -65,12 +65,12 @@
       "stage": "post",
       "question": "AI Docker Compose 文件中，`ai-dev` 服务如何访问 `qdrant` 向量数据库？",
       "options": [
-        "用共享 volume 传递数据库连接",
-        "用 Compose 共享网络中的服务名 qdrant",
-        "在两个容器之间单独配置 VPN",
-        "必须绕过服务名，改用宿主 IP"
+        "在两个容器之间挂载共享 volume",
+        "使用宿主机的 IP 地址和映射端口",
+        "在两个容器之间配置 VPN 隧道",
+        "在 Compose 共享网络中用 qdrant 作主机名"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Docker Compose 自动创建共享网络，服务可通过名称互相访问；ai-dev 使用服务名作为主机名连接 `http://qdrant:6333`。"
     }
   ]

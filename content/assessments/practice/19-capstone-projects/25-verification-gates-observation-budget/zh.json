@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/25-verification-gates-observation-budget/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "123434da98d348cc0cef3f53667e7b3ad73255b46d9a066e4f9ba665cf72bb69"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "72345498448cff55a8440aa04b2474c2e713916c4cd898a03f2b99629b79813b"
   },
   "status": "reviewed",
   "questions": [
@@ -26,10 +26,10 @@
       "stage": "check",
       "question": "为什么本课先运行 WhitelistGate，再运行 BudgetGate？",
       "options": [
-        "BudgetGate 只能在工具执行一次之后运行",
-        "允许列表便宜，先拒绝可省后续账本计算",
-        "允许列表必须最后运行，才能读取全部参数",
-        "门链会随机重排所有门，实际不受顺序影响"
+        "BudgetGate 必须等至少调用过一个工具才能运行",
+        "允许列表拒绝成本低，可跳过耗时的账本求和",
+        "按智能体惯例，Whitelist 必须总是最后一道门",
+        "评估顺序无关紧要，因为 GateChain 会随机打乱"
       ],
       "correct": 1,
       "explanation": "允许列表是常数时间查找，预算检查需汇总账本。先拒绝结构上不允许的调用，可以避免后续无用计算。"

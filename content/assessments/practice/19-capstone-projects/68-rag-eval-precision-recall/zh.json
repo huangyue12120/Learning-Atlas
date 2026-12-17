@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/68-rag-eval-precision-recall/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "2a73baa400f819b19d63dcc807d1735c1da033454f02292f50e083ba05330a6c"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "104ff9452607e1beb0a51915cb08bfa8760e1222fcfb846195217ce4f3914db6"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "为什么 RAG 常优先关注 recall@k？",
       "options": [
-        "因为召回率不包含任何排序信息，所以无需其他指标",
-        "因为 OpenAPI 要求每个 RAG 服务都报告该字段",
-        "因为 recall 与 precision 总能得到完全相同的值",
-        "缺失关键证据会限制有依据回答，应先调查漏召回"
+        "召回率不考虑排序，因此重排器调整 chunk 顺序时指标仍稳定。",
+        "OpenAPI 规范要求任何返回检索 chunk 的端点都必须计算召回率。",
+        "固定 top-k 截断后，RAG 中召回率等同精确率。",
+        "生成器可以丢弃无关 chunk，却无法回答它从未看到的 chunk。"
       ],
       "correct": 3,
       "explanation": "额外无关片段也可能浪费词元、误导或注入恶意内容，不能认为高召回就足以保证生成质量。"
@@ -26,9 +26,9 @@
       "stage": "pre",
       "question": "MRR 计算什么？",
       "options": [
-        "统计每个回答输出的词元数量并求平均",
-        "计算所有余弦相似度分数的几何平均",
-        "计算第二个相关文档在各列表中的中位排名",
+        "答案词元数除以检索 chunk 数。",
+        "所有检索 chunk 余弦相似度的几何平均。",
+        "各查询中第二个相关文档排名的中位数。",
         "对首个相关项的倒数排名求平均，未命中记零"
       ],
       "correct": 3,
@@ -39,12 +39,12 @@
       "stage": "check",
       "question": "什么时候 nDCG 比二值 recall@k 更能反映标注信息？",
       "options": [
-        "只要检索器不返回原始分数，就必须使用",
-        "语料越小，nDCG 总比其他指标更准确",
-        "任何场景都不应使用，它与 recall 等价",
-        "相关性有等级，需同时考虑增益和位置折扣"
+        "检索器不返回分数，只有排名位置可用于奖励时。",
+        "gold 标签具有分级相关性（如文档 A 为 3、文档 B 为 2），而二元指标会丢失这些差异时。",
+        "永远不应使用，因为 recall@k 已考虑每个相关文档的排名。",
+        "语料足够小时，可以手工标注每篇文档是否相关时。"
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": "nDCG 使用分级相关性与排序位置，并用理想排序归一化；二值指标会丢失等级差异。"
     },
     {
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "faithfulness 与 answer relevance 的区别是什么？",
       "options": [
-        "前者衡量检索排序，后者衡量原始分块边界",
-        "二者是完全相同的指标，只是名称不同",
-        "前者就是 precision，后者就是 recall",
-        "前者看上下文支持，后者看是否回应问题"
+        "Faithfulness 是按 chunk 计算的检索指标，relevance 是按文档计算的切块指标。",
+        "两者是同一指标的不同名称，因为都比较生成回答与 gold 答案。",
+        "Faithfulness 衡量检索 chunk 精确率；relevance 衡量 gold chunk 召回率。",
+        "Faithfulness 检查回答是否有上下文依据；relevance 检查回答是否回应问题。"
       ],
       "correct": 3,
       "explanation": "答案可以有依据却答非所问，也可以切题却缺乏所给证据；两维应分别检查。"
@@ -65,9 +65,9 @@
       "stage": "check",
       "question": "recall@5 尚可但 MRR 偏低时，首先应检查哪一阶段？",
       "options": [
-        "生成器，看回答风格是否足够自然",
-        "分块器，看是否需要更大的窗口",
-        "语料导入器，看文件格式是否一致",
+        "生成器，因为它会忽略已检索到的正确 chunk。",
+        "切块器，因为它拆散答案，导致正确 chunk 排名靠后。",
+        "语料导入器，因为它用过期嵌入索引正确 chunk。",
         "重排器，看已召回的相关块是否靠后"
       ],
       "correct": 3,
@@ -78,9 +78,9 @@
       "stage": "post",
       "question": "长期固定 qrels 的主要风险是什么？",
       "options": [
-        "评估文件会无限增长直至占满全部磁盘",
-        "向量会在一个固定日期自动变成无效值",
-        "检索器运行六个月后会自动停用并过期",
+        "每次运行都会向结果日志追加完整 qrels 副本，导致评测占满磁盘。",
+        "嵌入向量会定期过期，因此固定 qrels 会指向不存在的向量。",
+        "固定 qrels 会锁定索引快照，导致检索器六个月后停止工作。",
         "语料与答案会变，旧 gold 标签可能失效"
       ],
       "correct": 3,

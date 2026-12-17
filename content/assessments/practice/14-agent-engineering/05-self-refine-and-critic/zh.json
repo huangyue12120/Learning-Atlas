@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/05-self-refine-and-critic/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "dd9aa876c06faf3ef085217904188c71c253825332c71f81624ff8792dbb94dc"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "a0195c1fcc761491975f07c0d1673d781a613f89f8e1c1b8fc505c9b8f28332d"
   },
   "status": "reviewed",
   "questions": [
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "为什么 Self-Refine 在 refine 步骤中需要保留历史记录？",
       "options": [
-        "历史记录是计费所必需的",
-        "服务商只能缓存历史记录",
-        "它能加快 token 生成",
-        "没有先前的输出和批评，refine 步骤会重复之前的错误；消融实验显示质量会大幅下降"
+        "服务商按轮次计量 refine 调用，因此计费必须有历史",
+        "只有请求含历史时服务商才应用提示词缓存",
+        "模型可复用键值状态，因此词元生成会加快",
+        "缺少先前输出和批评时，refine 步骤容易重复旧错误"
       ],
       "correct": 3,
       "explanation": "refine prompt 以完整历史为条件，使模型不会重复之前的错误。"
@@ -39,12 +39,12 @@
       "stage": "check",
       "question": "与 Self-Refine 相比，CRITIC 做了什么改变？",
       "options": [
-        "它使用更大的模型进行生成",
-        "它并行运行 feedback 步骤",
-        "它用外部、以工具为依据的验证器替代 self-feedback 步骤",
-        "它移除了 refine 步骤"
+        "生成使用更大模型，反馈使用更小模型",
+        "用外部且以工具为依据的验证替代自我反馈步骤",
+        "使反馈步骤与生成步骤并行执行",
+        "去掉 refine 步骤，直接返回初稿"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "CRITIC 将自我批评替换为验证步骤，并通过搜索、代码解释器、计算器或领域验证器完成验证。"
     },
     {
@@ -58,17 +58,17 @@
         "Router（路由器）"
       ],
       "correct": 2,
-      "explanation": "Anthropic 将这种模式称为 Evaluator-Optimizer：评估器打分，优化器修订，循环直到收敛。"
+      "explanation": "Evaluator-Optimizer 模式让评估器给出反馈、优化器修订。编者注：它可以在达到质量标准、预算或其他停止条件时结束，不保证数学意义上的收敛。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "什么是 rubber-stamp loop（橡皮图章循环）？本课建议如何避免？",
       "options": [
-        "会超时的 guardrail；增大 timeout",
-        "总是失败的 retry；提高预算",
-        "同一个模型用同一个 prompt 批评并批准自己的输出；改用结构不同的 prompt 或独立的小型 critic",
-        "总是通过的测试；删除该测试"
+        "负载高时防护超时并卡住运行；将超时加到十分钟",
+        "每次都失败且消耗词元的重试循环；把重试预算提到二十次",
+        "同一模型用同一提示词批评自身输出；改用不同提示词或独立评判者",
+        "任何输入都通过且隐藏回归的测试；删除它并重跑 CI"
       ],
       "correct": 2,
       "explanation": "同风格的自我批评容易收敛到“在我看来已经很好”；应在结构上区分 evaluator 和 optimizer。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "OpenAI Agents SDK 的哪项功能具有 CRITIC 的形态？",
       "options": [
-        "Sessions（会话）",
-        "Tracing（追踪）",
-        "Handoffs（交接）",
-        "Output guardrails（可以调用工具的输出防护）"
+        "Sessions，保存多次运行之间的会话历史",
+        "Tracing，记录每次模型调用的 span",
+        "Handoffs，将控制权交给另一个 Agent",
+        "可调用工具的输出防护（output guardrails）"
       ],
       "correct": 3,
       "explanation": "Output guardrails 会验证 Agent 的最终输出，并且可以调用工具，符合 CRITIC 中验证器的角色。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "本课建议 2026 年的 evaluator-optimizer 循环采用什么停止条件？",
       "options": [
-        "只有模型说“可以了”时才停止",
-        "永不停止，让 Agent 无限自我改进",
-        "只有 verifier 通过时才停止",
-        "组合条件：verifier 通过，或（模型说可以了且迭代次数 ≥ 2），或迭代次数 ≥ max_iterations"
+        "只要验证器未通过就继续，无论耗费多少迭代和词元",
+        "模型在自评中说可以就停止，忽略任何验证器",
+        "验证器通过，或至少两轮后模型说可以，或达到最大迭代次数",
+        "永不停止，让 Agent 在没有迭代上限的情况下持续改进"
       ],
-      "correct": 3,
-      "explanation": "组合条件可以避开单一停止条件带来的失败模式。"
+      "correct": 2,
+      "explanation": "本课给出质量判定与硬预算结合的停止规则。编者注：因模型自评或预算而停止不等于验证通过；交付时仍须保留未通过与未验证状态，不能统一标成成功。"
     }
   ]
 }

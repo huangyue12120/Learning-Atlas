@@ -1,0 +1,112 @@
+{
+  "19-capstone-projects/61-cross-attention-fusion": {
+    "inputSha256": "bd1f1b5261a4bfe1bb1fb6dfb7c97b8a13c3f99b8534742793f361d6e9a233ce", "reviewedAt": "2026-12-13",
+    "links": {
+      "61-cross-attention-fusion-pre-1": {"reviewNote": "拼序列与交叉注意力支持索引2的本课融合分类。"},
+      "61-cross-attention-fusion-pre-2": {"reviewNote": "固定图像完整可见支持索引3；padding仍可需mask。"},
+      "61-cross-attention-fusion-check-3": {"reviewNote": "图像KV不变支持索引0缓存；图像或权重变化须失效。"},
+      "61-cross-attention-fusion-check-4": {"reviewNote": "输出随query长度Nt支持索引0的(B,10,256)。"},
+      "61-cross-attention-fusion-check-5": {"reviewNote": "预先观测完整图像支持索引2；非流式视频通用结论。"},
+      "61-cross-attention-fusion-post-6": {"reviewNote": "零初值tanh门支持索引1的平滑接入，不保证训练稳定。"}
+    }
+  },
+  "19-capstone-projects/62-vision-language-pretraining": {
+    "inputSha256": "0fba19fc1552eb018671f25fda438af8775cab5096beb9e90e48d597e8cf42e4", "reviewedAt": "2026-12-13",
+    "links": {
+      "62-vision-language-pretraining-pre-1": {"reviewNote": "InfoNCE排序与LM生成支持索引0；证据小节共同覆盖两目标。"},
+      "62-vision-language-pretraining-pre-2": {"reviewNote": "N正、N²−N错配支持索引1；标签假设可能有假负例。"},
+      "62-vision-language-pretraining-check-3": {"reviewNote": "温度控制锐度支持索引3的动机，不意味着免调参。"},
+      "62-vision-language-pretraining-check-4": {"reviewNote": "decoder仅LM梯度支持索引3；按本课图而非任意多模态实现。"},
+      "62-vision-language-pretraining-check-5": {"reviewNote": "屏蔽PAD监督支持索引2；保持移位与有效分母。"},
+      "62-vision-language-pretraining-post-6": {"reviewNote": "50步验证梯度路径支持索引2；不证明真实数据规模收敛和效果。"}
+    }
+  },
+  "19-capstone-projects/63-multimodal-eval": {
+    "inputSha256": "f600ddb0da64571eb85b838c2138eb5f60c97a08a3a41ec9c95c660d207af233", "reviewedAt": "2026-12-13",
+    "links": {
+      "63-multimodal-eval-pre-1": {"reviewNote": "训练拟合与留出任务质量区别支持索引2。"},
+      "63-multimodal-eval-pre-2": {"reviewNote": "正确匹配进入前5的查询比例支持索引0，按本课单目标定义。"},
+      "63-multimodal-eval-check-3": {"reviewNote": "未平滑几何乘积零项归零支持索引3；平滑规则须明确。"},
+      "63-multimodal-eval-check-4": {"reviewNote": "短于参考BP小于1支持索引2；一词未平滑BLEU4也有高阶零项。"},
+      "63-multimodal-eval-check-5": {"reviewNote": "多参考max clipped count支持索引0；最终分数还受BP和平滑影响。"},
+      "63-multimodal-eval-post-6": {"reviewNote": "评分比较答案ID支持索引2；模型生成阶段仍可用嵌入。"}
+    }
+  },
+  "19-capstone-projects/64-chunking-strategies-advanced": {
+    "inputSha256": "310144db06dbca5ec229707da0b02ff4c685a52b0adf631b28c1d8ccd0480f29", "reviewedAt": "2026-12-13",
+    "links": {
+      "64-chunking-strategies-advanced-pre-1": {"reviewNote": "重新核对修订后的题干、四项与解析：索引2限定上下文可能丢失，并明确重叠或多片段可补救；问题小节支持此风险，不再声称绝对无法恢复。"},
+      "64-chunking-strategies-advanced-pre-2": {"reviewNote": "不确定选递归支持索引2的起点，不是通用最优。"},
+      "64-chunking-strategies-advanced-check-3": {"reviewNote": "任意gold跨度重叠支持索引3；不代表完整答案覆盖。"},
+      "64-chunking-strategies-advanced-check-4": {"reviewNote": "字符切断标识符支持索引0的典型风险，不保证所有固定窗变噪声。"},
+      "64-chunking-strategies-advanced-check-5": {"reviewNote": "下一句与运行质心余弦低于阈值支持索引0。"},
+      "64-chunking-strategies-advanced-post-6": {"reviewNote": "切块模型改变边界支持索引1；分块与检索模型分别固定。"}
+    }
+  },
+  "19-capstone-projects/65-hybrid-retrieval-bm25-dense": {
+    "inputSha256": "494d5d1f1347e12c11c474df8f1b23cfdda87470cfda001de14bdd27f9b42200", "reviewedAt": "2026-12-13",
+    "links": {
+      "65-hybrid-retrieval-bm25-dense-pre-1": {"reviewNote": "字面和释义覆盖支持索引3；收益取决于实际查询。"},
+      "65-hybrid-retrieval-bm25-dense-pre-2": {"reviewNote": "b控制长度项支持索引3；影响位于饱和分母，非线性直接扣分。"},
+      "65-hybrid-retrieval-bm25-dense-check-3": {"reviewNote": "逐列表倒数排名和支持索引1；常数k非top-k数量。"},
+      "65-hybrid-retrieval-bm25-dense-check-4": {"reviewNote": "排名避免原始分数尺度校准支持索引1；线性融合仍可经校准使用。"},
+      "65-hybrid-retrieval-bm25-dense-check-5": {"reviewNote": "小k增大顶部相对贡献支持索引1；尾部仍非零且可累加。"},
+      "65-hybrid-retrieval-bm25-dense-post-6": {"reviewNote": "免独立字段聚合支持索引0；重复也改变长度，非一般BM25F严格等价。"}
+    }
+  },
+  "19-capstone-projects/66-reranker-cross-encoder": {
+    "inputSha256": "e25d6c77a261552ed1894dd3fc0b8f3623c6034fca9bb3120ec16b68f0d12711", "reviewedAt": "2026-12-13",
+    "links": {
+      "66-reranker-cross-encoder-pre-1": {"reviewNote": "query/SEP/document联合序列支持索引0，与双编码器独立表示区别。"},
+      "66-reranker-cross-encoder-pre-2": {"reviewNote": "千万对前向支持索引1成本；批处理非千万次串行网络调用。"},
+      "66-reranker-cross-encoder-check-3": {"reviewNote": "top-N候选重排到K支持索引3；候选池限制可召回上界。"},
+      "66-reranker-cross-encoder-check-4": {"reviewNote": "重新核对修订后的题干、四项与解析及延迟小节编者注：索引3区分N=K可重排与N>K才可替换集合；不再把N=K误称无法排序。"},
+      "66-reranker-cross-encoder-check-5": {"reviewNote": "非PAD均值加标量头支持索引2，非CLS唯一路径。"},
+      "66-reranker-cross-encoder-post-6": {"reviewNote": "低top1分是校准信号支持索引0的可能性；非无答案证明。"}
+    }
+  },
+  "19-capstone-projects/67-query-rewriting-hyde": {
+    "inputSha256": "f408542e997335e423c24c976212f0dc7f2b796591dcfc9ca16068303d6633c5", "reviewedAt": "2026-12-13",
+    "links": {
+      "67-query-rewriting-hyde-pre-1": {"reviewNote": "假想文档嵌入检索支持索引3，不能当真实证据。"},
+      "67-query-rewriting-hyde-pre-2": {"reviewNote": "不要求假想内容作为事实支持索引2的动机；错事实也可能带偏召回。"},
+      "67-query-rewriting-hyde-check-3": {"reviewNote": "释义变化与多主题拆分支持索引0。"},
+      "67-query-rewriting-hyde-check-4": {"reviewNote": "原子问题应原样返回支持索引2；重复子问题可损害检索。"},
+      "67-query-rewriting-hyde-check-5": {"reviewNote": "避免未校准分数直加支持索引0；RRF常数和深度仍需选择。"},
+      "67-query-rewriting-hyde-post-6": {"reviewNote": "模型调用构成非零下界支持索引2；完整关键路径还包含检索和融合。"}
+    }
+  },
+  "19-capstone-projects/68-rag-eval-precision-recall": {
+    "inputSha256": "385806fab142545c137269658979ade0b337f9908e43af8b396741aafbdd7ce6", "reviewedAt": "2026-12-13",
+    "links": {
+      "68-rag-eval-precision-recall-pre-1": {"reviewNote": "漏答案成本高支持索引3的召回优先动机；无关片段仍会误导或注入。"},
+      "68-rag-eval-precision-recall-pre-2": {"reviewNote": "首相关位置倒数平均支持索引3，需声明截断和未命中。"},
+      "68-rag-eval-precision-recall-check-3": {"reviewNote": "分级相关性支持索引1的nDCG，二值会丢等级。"},
+      "68-rag-eval-precision-recall-check-4": {"reviewNote": "上下文依据与问题切题区别支持索引3。"},
+      "68-rag-eval-precision-recall-check-5": {"reviewNote": "top-k有而首位无支持索引3的排序排查方向；汇总均值不能唯一归因。"},
+      "68-rag-eval-precision-recall-post-6": {"reviewNote": "语料漂移使gold失效支持索引3；qrels应绑定语料版本。"}
+    }
+  },
+  "19-capstone-projects/69-end-to-end-rag-system": {
+    "inputSha256": "cfa2ba523a445445a521379babecb3fad373942932f7735118dd3048fa4255ab", "reviewedAt": "2026-12-13",
+    "links": {
+      "69-end-to-end-rag-system-pre-1": {"reviewNote": "有效组件不保证有效系统支持索引3；阶段评估仍有定位价值。"},
+      "69-end-to-end-rag-system-pre-2": {"reviewNote": "top1低阈值拒答支持索引1；不保证完全消除幻觉。"},
+      "69-end-to-end-rag-system-check-3": {"reviewNote": "严格留出查询支持索引0；还应查近重复泄漏。"},
+      "69-end-to-end-rag-system-check-4": {"reviewNote": "指标阈值非零退出支持索引3；仅fixture烟雾测试。"},
+      "69-end-to-end-rag-system-check-5": {"reviewNote": "doc_id:chunk_index锚点支持索引1；存在不代表支持陈述。"},
+      "69-end-to-end-rag-system-post-6": {"reviewNote": "mock只提取块文本支持索引1；真实模型须复测幻觉、拒答和注入。"}
+    }
+  },
+  "19-capstone-projects/70-task-spec-format": {
+    "inputSha256": "66f7c90705ed3d6704a0c692496e5a6f3ec27f9650b78dfa05185359192450b9", "reviewedAt": "2026-12-13",
+    "links": {
+      "70-task-spec-format-pre-1": {"reviewNote": "运行器、指标、后处理共用字段契约支持索引0。"},
+      "70-task-spec-format-pre-2": {"reviewNote": "封闭六个指标名逐项支持索引3。"},
+      "70-task-spec-format-check-3": {"reviewNote": "未知顶层键拒绝支持索引3，扩展须走允许字段。"},
+      "70-task-spec-format-check-4": {"reviewNote": "few-shot属于任务定义支持索引1；减少差异非自动消除所有适配差异。"},
+      "70-task-spec-format-check-5": {"reviewNote": "mcq字段约束排除BLEU4支持索引3；同小节与现行验证器需一致。"},
+      "70-task-spec-format-post-6": {"reviewNote": "独立字母优先匹配C支持索引3，非Answer内首个A。"}
+    }
+  }
+}

@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/18-ethics-safety-alignment/16-red-team-tooling-garak-llamaguard-pyrit/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "20e4173f643a954799aa7347490c42690d93f5ea57b64444e73610548b4573d6"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "6f91f23aec26dc568603cf35e4edf189fa60fa0aadd639fcce2c305b2a664bd4"
   },
   "status": "reviewed",
   "questions": [
@@ -13,12 +13,12 @@
       "stage": "pre",
       "question": "典型的 2026 部署中，Llama Guard 扮演什么角色？",
       "options": [
-        "chain-of-thought 推理脚手架",
-        "RLHF 奖励模型",
-        "另一种分词器",
-        "覆盖 MLCommons 风险类别的输入/输出安全分类器，放在 LLM 前后"
+        "在最终回答前组织思维链的推理脚手架",
+        "RLHF 奖励模型，用于比较候选回答的有用性",
+        "覆盖 MLCommons 风险类别的 LLM 输入/输出安全分类器",
+        "比 BPE 更擅长切分多语言文本的分词器替代品"
       ],
-      "correct": 3,
+      "correct": 2,
       "explanation": "正确答案是“覆盖 MLCommons 风险类别的输入/输出安全分类器，放在 LLM 前后”。Llama Guard 是覆盖 MLCommons 风险类别的输入/输出安全分类器，可放在 LLM 前、后或两侧。它不是思维链脚手架、RLHF 奖励模型或分词器。"
     },
     {
@@ -40,9 +40,9 @@
       "question": "Garak 的架构如何组织？",
       "options": [
         "Probes（攻击生成器）、Detectors（输出评分器）、Harnesses（活动管理器）",
-        "Embedding、检索器、重排器",
-        "Tools、resources、prompts",
-        "Routers、agents、queues"
+        "Embeddings（向量编码器）、Retrievers（索引搜索）、Rerankers（重排器）",
+        "Tools（可调用动作）、Resources（可读数据）、Prompts（可复用模板）",
+        "Routers（请求分发器）、Agents（任务工作器）、Queues（任务缓冲区）"
       ],
       "correct": 0,
       "explanation": "正确答案是“Probes（攻击生成器）、Detectors（输出评分器）、Harnesses（活动管理器）”。Garak 架构由探针（攻击生成器）、检测器（输出评分器）和工具架（活动管理器）组成。嵌入/检索/重排、Tools/resources/prompts、Routers/agents/queues 都不是 Garak 的结构。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "PyRIT 的主要用途是什么，它与 Garak 有何不同？",
       "options": [
-        "PyRIT 运行多轮活动（转换器链、Crescendo/TAP 编排器和评分），Garak 运行数千个单轮 probe",
-        "两者范围和受众完全相同",
-        "PyRIT 是 Llama Guard 变体，Garak 是 Prompt-Guard 变体",
-        "PyRIT 训练奖励模型，Garak 训练分词器"
+        "PyRIT 运行深度多轮活动；Garak 运行数千个单轮探针",
+        "两者范围和用户完全相同，只是许可证不同",
+        "PyRIT 是 Llama Guard 变体；Garak 是用于工具调用的 Prompt-Guard 变体",
+        "PyRIT 是奖励模型训练器；Garak 是红队数据分词库"
       ],
       "correct": 0,
       "explanation": "正确答案是“PyRIT 运行多轮活动（转换器链、Crescendo/TAP 编排器和评分），Garak 运行数千个单轮 probe”。PyRIT 面向多轮活动（转换器链、Crescendo/TAP 编排器、评分），Garak 则运行数千个单轮探针，这是两者的分工差异。它们范围不同，也都不是 Llama Guard/Prompt-Guard 变体或训练 RM/分词器的工具。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "推荐的 2026 默认红队栈是什么？",
       "options": [
-        "用 PAIR 替代所有工具",
-        "只在上线时运行一次 Garak",
-        "只做人工复核并替代 LLM 评估",
-        "模型两侧都放 Llama Guard，Garak 每夜回归，发布前用 PyRIT 做多轮活动"
+        "用 PAIR 取代所有扫描工具，每季度检查一次日志",
+        "上线时运行一次 Garak，因为发布后模型行为固定不变",
+        "只用人工评审替代 LLM 评估，每次发布安排一位评审",
+        "模型两侧部署 Llama Guard，Garak 每夜运行，发布前用 PyRIT 做活动"
       ],
       "correct": 3,
       "explanation": "正确答案是“模型两侧都放 Llama Guard，Garak 每夜回归，发布前用 PyRIT 做多轮活动”。推荐的 2026 默认栈是：两侧放 Llama Guard、Garak 每夜回归、发布前用 PyRIT 跑多轮活动。只用 PAIR 替代一切、只跑一次 Garak、只做人工复核都不是该默认栈。"
@@ -78,10 +78,10 @@
       "stage": "post",
       "question": "Llama Guard、Garak 和 PyRIT 共享什么评估陷阱？",
       "options": [
-        "它们都要求白盒访问",
-        "它们只支持英语",
-        "它们不能在 GPU 上运行",
-        "攻击/防御率依赖裁判身份和探针新鲜度，必须注明裁判并在模型修补后刷新探针"
+        "运行时都需要目标模型权重与梯度的白盒访问",
+        "它们都只支持英语，因此设计上不测试其他语言攻击",
+        "它们都不能用 GPU，所以大型活动必须安排在 CPU 节点",
+        "评估率依赖裁判身份与探针新鲜度；应标明裁判并刷新探针"
       ],
       "correct": 3,
       "explanation": "正确答案是“攻击/防御率依赖裁判身份和探针新鲜度，必须注明裁判并在模型修补后刷新探针”。三种工具共享的陷阱是攻击/防御率依赖裁判身份与探针新鲜度，必须注明裁判并在模型修补后刷新探针。它们并非都要白盒、只支持英语或不能在 GPU 上运行。"

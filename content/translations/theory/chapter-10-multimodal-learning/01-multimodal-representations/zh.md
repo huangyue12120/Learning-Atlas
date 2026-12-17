@@ -2,19 +2,19 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/01. multimodal representations.md
+  path: chapter 13 - multimodal learning/01. multimodal representations.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: e8c9e500dcf5e90e7b18f769ae7eb7df75b8d1bcfe44a19fd8dc89459767ae86
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 3b7d261e91a3029c2fb9e61a028b642cdb26e482ec2739cb65df7d406114d589
 status: reviewed
 ---
 # 多模态表示
 
-*多模态表示将视觉、语言和音频映射到共享嵌入空间。本文介绍融合策略、CLIP、ALIGN、SigLIP、对比损失函数（InfoNCE、NT-Xent）、零样本分类和检索评估。*
+*多模态表示将视觉、语言和音频映射到共享嵌入空间。本文介绍融合策略、CLIP、ALIGN、SigLIP、SigLIP 2、原生分辨率视觉编码器、对比损失函数（InfoNCE、NT-Xent）、零样本分类和检索评估。*
 
 - 设想你坐在咖啡馆里：桌上有一杯冒着热气的咖啡，你听见杯碟碰撞声，闻到烘焙咖啡豆的香气，也感受到杯子传来的温度。单一感官无法提供全部信息；大脑会把这些线索合在一起，形成“热咖啡”的整体感知。**多模态学习**让机器也能整合视觉、语言、音频等不同模态的信息，建立比单一模态更丰富、稳健的表示。
 
-- **模态**是信息的一种类型或通道。机器学习中常见的模态包括图像（像素网格）、文本（词元序列）、音频（波形或频谱图，见第 09 章）、视频（连续帧）和结构化数据（表格、图结构）。每种模态都有自己的统计结构：图像具有空间相关性，文本按顺序排列且由离散元素组成，音频则连续地随时间变化。多模态学习要把这些性质迥异的数据联系起来。
+- **模态**是信息的一种类型或通道。机器学习中常见的模态包括图像（像素网格）、文本（词元序列）、音频（波形或频谱图，见第 10 章）、视频（连续帧）和结构化数据（表格、图结构）。每种模态都有自己的统计结构：图像具有空间相关性，文本按顺序排列且由离散元素组成，音频则连续地随时间变化。多模态学习要把这些性质迥异的数据联系起来。
 
 - 为什么要组合不同模态？因为它们提供互补信息。狗的照片能展示品种和毛色，却不会告诉你它的名字；“我的金毛 Max”这句说明能给出名字和品种，却没有描述狗的具体姿势。图像和文本结合后，比单独使用任何一种都更完整。多模态模型因此能够回答问题、生成内容，并完成单一模态模型难以处理的决策任务。
 
@@ -109,6 +109,22 @@ $$\mathcal{L}_{ij} = -y_{ij} \log \sigma(z_i^{\text{img}} \cdot z_j^{\text{txt}}
 
 - SigLIP 不需要在整个批次上计算全局 softmax。CLIP 的 softmax 分母要求汇总各设备上的所有嵌入，这会成为分布式训练的通信瓶颈。SigLIP 可以在本地计算每个样本对的 sigmoid 损失，因此更容易扩展到超大批次。它以较低的训练成本达到与 CLIP 相当的效果。
 
+### SigLIP 2 与多目标视觉编码器
+
+- 只让每张图的全局向量匹配简短说明，能学到“沙滩上的金毛犬”等高层语义，却可能丢失细小文字、空间细节和精确边界。检索任务受益于全局表示，但视觉语言模型、分割和深度估计还需要局部特征。
+
+- **SigLIP 2**（Tschannen 等，2025，Google DeepMind）结合四类信号：保留可扩展的成对 sigmoid 图文对比损失；借鉴 LocCa，在未池化的空间图块特征上接轻量文本解码器，联合训练整图描述、根据区域描述预测边界框以及区域描述生成；加入全局与局部视图之间的**自蒸馏**和**掩码图块预测**，改善局部表示；使用覆盖一百多种语言的去偏网络数据。
+
+- 这些目标使对比学习主干成为更通用的视觉编码器，在保留推理接口的同时改善零样本分类、OCR、空间定位和下游视觉语言推理；具体收益需按任务与配置评估。
+
+### 原生分辨率视觉编码器
+
+- 把图像中心裁剪并缩放为 $224 \times 224$ 或 $384 \times 384$ 的固定方形，对居中单物体照片可能影响不大，却会截断全景街景、扭曲长收据，并模糊图表中的细字。
+
+- **NaViT**（Native-Resolution Vision Transformer，Dehghani 等，2023）采用**图块打包**（Patch n' Pack）：保留图像宽高比，将不同长度的图块序列打包进固定长度训练序列。块对角注意力掩码防止不同图像的图块相互关注，因子化二维位置编码记录真实行列坐标。
+
+- SigLIP 2 的 **NaFlex** 变体结合保留宽高比的图块网格与可变词元序列长度。推理时可为快速检索选择较小词元预算，为密集文档选择较大预算，而不必重新训练主干。下一篇将讨论这类编码器如何与多模态旋转位置编码结合，处理高清页面和长视频。
+
 ## 常见对比损失
 
 - 对比学习的损失函数有共同目标：提高正样本对的相似度，降低负样本对的相似度；“间隔”或“温度”等参数控制模型施加的力度。下面介绍几种常见形式。
@@ -133,7 +149,7 @@ $$\ell_{i,j} = -\log \frac{\exp(\text{sim}(z_i, z_j) / \tau)}{\sum_{k=1}^{2N} \m
 
 - 形式上，$\tau \to 0$ 时，softmax 趋近硬 argmax，只选出最难的负样本；$\tau \to \infty$ 时，所有负样本的权重趋于相同。对归一化嵌入，$\tau \in [0.01, 0.1]$ 往往效果较好。温度过低会导致训练不稳定，因为困难负样本对应的梯度很大；温度过高则会让损失对违例不敏感。
 
-- CLIP 将温度初始化为 $\tau = 0.07$，并通过对数参数化来学习这个标量：$\tau = \exp(t)$。参数 $t$ 与模型权重一起通过梯度下降更新，使模型能在训练中自动调整对比任务的难度。
+- CLIP 将温度初始化为 $\tau = 0.07$，并通过对数参数化学习缩放参数。若实现把 logits 写为 $\mathrm{sim}\cdot\exp(t)=\mathrm{sim}/\tau$，则应有 $\tau=\exp(-t)$；不同代码也可能直接学习逆温度或 logit scale。参数与模型权重一起通过梯度下降更新，使模型能在训练中自动调整对比任务的难度。**编者注：**不要把实现中的 logit scale $\exp(t)$ 误写成温度本身。
 
 ![温度对比 softmax 的影响：低温产生尖锐分布，突出困难负样本；高温产生平坦分布](../images/contrastive_temperature.svg)
 
@@ -171,13 +187,13 @@ $$\hat{y} = \arg\max_{k} \; \text{sim}(f_\theta(x), g_\phi(t_k))$$
 
 - **音视频嵌入**（Audio-Visual Embedding，AVE）方法（Arandjelovic 和 Zisserman，2017）在视频数据上用对比损失训练视觉编码器 $f$ 和音频编码器 $g$。正样本对由同一时刻的视频帧和音频片段组成；负样本则来自其他视频或不同时间。这样，模型无需标签也能学到吠叫声对应狗的画面、吉他声对应吉他的画面。
 
-- 音频编码器通常用 CNN 或音频 Transformer 处理**对数梅尔频谱图**（见第 09 章文件 01），生成定长嵌入。视觉编码器则用标准图像主干网络（如 ResNet、ViT）处理视频帧。两个编码器都把输出映射到共享的 $d$ 维空间，训练时使用与 CLIP 相同的 InfoNCE 损失：
+- 音频编码器通常用 CNN 或音频 Transformer 处理**对数梅尔频谱图**（见第 10 章文件 01），生成定长嵌入。视觉编码器则用标准图像主干网络（如 ResNet、ViT）处理视频帧。两个编码器都把输出映射到共享的 $d$ 维空间，训练时使用与 CLIP 相同的 InfoNCE 损失：
 
 $$\mathcal{L}_{\text{AV}} = -\log \frac{\exp(\text{sim}(z^{\text{vis}}, z^{\text{aud}}) / \tau)}{\sum_{k=1}^{N} \exp(\text{sim}(z^{\text{vis}}, z_k^{\text{aud}}) / \tau)}$$
 ![音视频对应学习：视觉编码器处理视频帧，音频编码器处理频谱图，对比学习会对齐时间匹配的样本对](../images/audio_visual_correspondence.svg)
 
 
-- 音视频学习可用于**声源定位**（声音来自画面的哪个位置？）、音视频语音识别（结合唇部动作和音频，见第 09 章文件 02）、音视频声源分离（观察说话人的面部来分离其语音，即第 09 章文件 05 所述的“鸡尾酒会问题”），以及由音频条件控制的视频生成。
+- 音视频学习可用于**声源定位**（声音来自画面的哪个位置？）、音视频语音识别（结合唇部动作和音频，见第 10 章文件 02）、音视频声源分离（观察说话人的面部来分离其语音，即第 10 章文件 05 所述的“鸡尾酒会问题”），以及由音频条件控制的视频生成。
 
 - **ImageBind**（Girdhar 等，2023）把对齐范围扩展到六种模态：图像、文本、音频、深度、热成像和 IMU 数据。它的关键思路是不必为每种模态组合都准备配对数据。只要分别把各模态对齐到图像（如用图文对训练文本、用图音对训练音频），所有模态就能通过共享的图像嵌入空间间接对齐。这种以图像为共同锚点的“绑定”会产生涌现式对齐：即使音频和文本从未直接配对训练，它们的表示也会彼此接近。
 
@@ -220,6 +236,51 @@ $$\text{R@}K = \frac{1}{Q} \sum_{q=1}^{Q} \mathbf{1}[\text{rank}(q) \leq K]$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. **从头实现 CLIP 对比损失。**生成随机图像和文本嵌入，计算相似度矩阵，并求出对称交叉熵损失。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def clip_loss(image_embeds, text_embeds, temperature=0.07):
+    """Compute symmetric CLIP contrastive loss."""
+    # L2 normalise embeddings
+    image_embeds = F.normalize(image_embeds, dim=1)
+    text_embeds = F.normalize(text_embeds, dim=1)
+
+    # Compute cosine similarity matrix (N x N)
+    logits = image_embeds @ text_embeds.T / temperature  # (N, N)
+
+    # Labels: the diagonal (i-th image matches i-th text)
+    labels = torch.arange(logits.shape[0], device=logits.device)
+
+    # Symmetric cross-entropy: image-to-text + text-to-image
+    loss_i2t = F.cross_entropy(logits, labels)
+    loss_t2i = F.cross_entropy(logits.T, labels)
+    return (loss_i2t + loss_t2i) / 2, logits * temperature
+
+# Simulate a batch of 8 image-text pairs in 64-dim space
+torch.manual_seed(42)
+N, D = 8, 64
+image_embeds = torch.randn(N, D)
+text_embeds = torch.randn(N, D)
+
+loss, sim_matrix = clip_loss(image_embeds, text_embeds)
+print(f"CLIP loss (random embeddings): {loss.item():.4f}")
+
+# Visualise the similarity matrix
+fig, ax = plt.subplots(figsize=(6, 5))
+im = ax.imshow(sim_matrix.detach().numpy(), cmap='coolwarm', vmin=-1, vmax=1)
+ax.set_xlabel("Text index"); ax.set_ylabel("Image index")
+ax.set_title(f"Cosine Similarity Matrix (loss={loss.item():.3f})")
+plt.colorbar(im); plt.tight_layout(); plt.show()
+# Try changing temperature (0.01, 0.1, 1.0) and observe how loss changes
+# Try making matched pairs similar: set text_embeds = image_embeds + small noise
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -264,6 +325,58 @@ plt.colorbar(im); plt.tight_layout(); plt.show()
 ```
 
 2. **构建玩具联合嵌入模型。**使用 InfoNCE 损失和梯度下降，把作为随机向量的“图像”表示与另一组随机向量“说明”对齐。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def info_nce_loss(img_enc, txt_enc, img_data, txt_data, tau=0.1):
+    """InfoNCE over a batch of paired (image, text) data."""
+    z_img = F.normalize(img_data @ img_enc, dim=1)  # (N, D)
+    z_txt = F.normalize(txt_data @ txt_enc, dim=1)  # (N, D)
+    logits = z_img @ z_txt.T / tau
+    labels = torch.arange(logits.shape[0], device=logits.device)
+    return F.cross_entropy(logits, labels)
+
+# Create 32 paired samples: img in R^8, txt in R^6, embed into R^4
+torch.manual_seed(0)
+N, d_img, d_txt, d_embed = 32, 8, 6, 4
+
+img_data = torch.randn(N, d_img)
+txt_data = torch.randn(N, d_txt)
+
+# Learnable projection matrices
+img_enc = (torch.randn(d_img, d_embed) * 0.1).requires_grad_(True)
+txt_enc = (torch.randn(d_txt, d_embed) * 0.1).requires_grad_(True)
+
+optimizer = torch.optim.SGD([img_enc, txt_enc], lr=0.05)
+losses = []
+
+for step in range(300):
+    optimizer.zero_grad()
+    loss = info_nce_loss(img_enc, txt_enc, img_data, txt_data)
+    losses.append(loss.item())
+    loss.backward()
+    optimizer.step()
+
+print(f"Initial loss: {losses[0]:.3f}, Final loss: {losses[-1]:.3f}")
+print(f"Random baseline (log N): {math.log(N):.3f}")
+
+plt.figure(figsize=(8, 4))
+plt.plot(losses, color='#2c3e50')
+plt.axhline(y=0, color='green', linestyle='--', alpha=0.5, label='Perfect alignment')
+plt.axhline(y=math.log(N), color='red', linestyle='--', alpha=0.5, label='Random (log N)')
+plt.xlabel("Step"); plt.ylabel("InfoNCE Loss")
+plt.title("Learning a Joint Embedding Space")
+plt.legend(); plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+# Modify d_embed (try 2, 4, 16) to see how embedding dimension affects alignment
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -317,6 +430,58 @@ plt.legend(); plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
 ```
 
 3. **用预先计算的嵌入实现零样本分类。**把文本嵌入作为各类别的“原型”，再用最近邻搜索为新图像分类。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+# Simulate 5 classes, each with a prototype text embedding in R^32
+torch.manual_seed(42)
+n_classes, d = 5, 32
+class_names = ["cat", "dog", "car", "plane", "ship"]
+
+# Class prototypes (imagine these came from a text encoder)
+class_prototypes = F.normalize(torch.randn(n_classes, d), dim=1)
+
+# Generate 200 test "images" (embeddings near their class prototype + noise)
+n_per_class = 40
+true_labels = torch.arange(n_classes).repeat_interleave(n_per_class)
+
+image_embeds = torch.cat([
+    class_prototypes[i] + torch.randn(n_per_class, d) * 0.5
+    for i in range(n_classes)
+], dim=0)
+image_embeds = F.normalize(image_embeds, dim=1)
+
+# Zero-shot classification: cosine similarity with each prototype
+similarities = image_embeds @ class_prototypes.T  # (200, 5)
+predicted_labels = torch.argmax(similarities, dim=1)
+accuracy = (predicted_labels == true_labels).float().mean().item()
+print(f"Zero-shot accuracy: {accuracy:.1%}")
+
+# Confusion matrix
+conf = torch.zeros((n_classes, n_classes), dtype=torch.int32)
+for true, pred in zip(true_labels, predicted_labels):
+    conf[true, pred] += 1
+
+fig, ax = plt.subplots(figsize=(6, 5))
+im = ax.imshow(conf.numpy(), cmap='Blues')
+ax.set_xticks(range(n_classes)); ax.set_xticklabels(class_names, rotation=45)
+ax.set_yticks(range(n_classes)); ax.set_yticklabels(class_names)
+ax.set_xlabel("Predicted"); ax.set_ylabel("True")
+for i in range(n_classes):
+    for j in range(n_classes):
+        ax.text(j, i, int(conf[i, j]), ha='center', va='center', fontsize=11)
+ax.set_title(f"Zero-Shot Confusion Matrix (acc={accuracy:.1%})")
+plt.colorbar(im); plt.tight_layout(); plt.show()
+# Try increasing noise (0.5 -> 1.0 -> 2.0) to see accuracy degrade
+# Try adding prompt ensembling: average 3 noisy copies of each prototype
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -369,3 +534,5 @@ plt.colorbar(im); plt.tight_layout(); plt.show()
 # Try increasing noise (0.5 -> 1.0 -> 2.0) to see accuracy degrade
 # Try adding prompt ensembling: average 3 noisy copies of each prototype
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2013%20-%20multimodal%20learning/01.%20multimodal%20representations.md)中追溯。

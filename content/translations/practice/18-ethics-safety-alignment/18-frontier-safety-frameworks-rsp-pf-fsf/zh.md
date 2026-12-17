@@ -4,8 +4,8 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/18-ethics-safety-alignment/18-frontier-safety-frameworks-rsp-pf-fsf/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: 1d55ca0628b796119896e183d01ab668f8e1f70583538191dcd6d7c990dd5a1c
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: a9434b67ceaf43a010105f9048503801a02d6a205771c89b5441a773175362c8
 status: reviewed
 ---
 
@@ -108,7 +108,7 @@ v2.0（2025 年 2 月）增加了欺骗性对齐章节，并为机器学习研�
 
 竞争者调整条款颇有争议。批评者认为它们会造成逐底竞争：如果三家实验室在竞争者背离时都降低要求，均衡就会转向背离。支持者认为，替代方案，即单方面采取安全措施，在背离实验室不重视安全时会造成更糟结果。
 
-英国 AISI、美国 CAISI 和欧盟 AI 办公室（第 24 课）是外部治理对应方。实验室框架是自愿的，监管框架正在形成。
+英国 AISI、美国 CAISSI（原 CAISI）和欧盟 AI 办公室（第 24 课）是外部治理对应方。实验室框架是自愿的，监管框架正在形成。
 
 ### 它在第 18 阶段主线中的位置
 

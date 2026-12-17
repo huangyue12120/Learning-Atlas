@@ -3,15 +3,15 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/07-tensorrt-llm-blackwell/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "e9d22306a73815c3e55881a19366691e26f7d923839582232463f39127fce96d"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "f53cd5bd6cdd8ccde4d7ce66f7c26f12a96082e915ce75c27713e66df5f2c565"
   },
   "status": "reviewed",
   "questions": [
     {
       "id": "q1",
       "stage": "pre",
-      "question": "在可比的 120B 级工作负载上，本课报告 Blackwell + TRT-LLM + Dynamo 与 H100 + vLLM 的每百万 token 成本差距约为多少？",
+      "question": "按本课列出的两组每百万词元成本示例，Blackwell + TRT-LLM + Dynamo 与 H100 + vLLM 的成本相差约几倍？",
       "options": [
         "约 2 倍",
         "约 7 倍",
@@ -19,20 +19,20 @@
         "约 100 倍"
       ],
       "correct": 1,
-      "explanation": "正确：课程测得 Blackwell+TRT-LLM+Dynamo 约 $0.012/M 词元、H100+vLLM 约 $0.09/M 词元，经济性相差约 7 倍。2 倍、1.1 倍、100 倍都不是课程给出的差距。"
+      "explanation": "课程给出约 0.012 与 0.09 美元，商为 7.5，最接近约 7 倍。编者注：课程未提供可复现的完整同口径配置，不能称为本地实测，也不能据此承诺采购收益。"
     },
     {
       "id": "q2",
       "stage": "check",
       "question": "为什么本课建议 Blackwell 上的 KV 缓存保持 FP8，而不是 NVFP4？",
       "options": [
-        "任何引擎都尚未支持 NVFP4 KV 缓存",
-        "KV 缓存跨越很宽的动态范围，FP4 量化会让注意力分数严重失真",
-        "FP8 比 FP4 更省内存",
-        "FP8 是 NVLink 5 唯一支持的精度"
+        "任何生产推理引擎都尚未实现 NVFP4 KV 缓存内核",
+        "KV 值动态范围较宽，FP4 量化可能损害注意力精度",
+        "Blackwell 每个寄存器打包八个值，因此 FP8 比 FP4 更省显存",
+        "FP8 是 NVLink 5 执行 GPU 间 all-reduce 唯一能传输的精度"
       ],
       "correct": 1,
-      "explanation": "正确：KV 缓存的注意力 key/value 跨越很宽的动态范围，量化成 FP4 会截断分布尾部、让注意力分数崩溃，所以 KV 保持 FP8。说没有引擎支持、FP8 更省内存或是 NVLink 唯一精度都不对。"
+      "explanation": "课程建议在 KV 缓存处保留 FP8，以控制更低精度带来的误差。编者注：误差取决于模型、量化方法和任务，不能把 FP4 必然令注意力崩溃当作普遍规律。"
     },
     {
       "id": "q3",
@@ -41,24 +41,24 @@
       "options": [
         "BF16 KV 缓存",
         "FP64 注意力",
-        "通过 bitsandbytes 使用 INT2 权重",
-        "模型供应商直接提供 Day-0 FP4 权重"
+        "加载时经 bitsandbytes 量化的 INT2 权重",
+        "模型供应商发布时直接提供的 FP4 权重"
       ],
       "correct": 3,
-      "explanation": "正确：模型供应商直接提供 Day-0 FP4 权重，TRT-LLM 无需 AWQ/GPTQ 等训练后转换即可加载。BF16 KV、FP64 注意力、bitsandbytes INT2 都不是这里利用的能力。"
+      "explanation": "供应商已提供兼容 FP4 权重时，可省去用户自行执行的训练后转换。编者注：是否有这类权重取决于具体模型与发布格式，不是硬件能自动保证的能力。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "根据本课，选择 TRT-LLM 栈的主要取舍是什么？",
       "options": [
-        "它要求完全自主的故障修复",
-        "它无法服务 MoE 模型",
-        "它只能在小规模运行",
-        "它锁定 NVIDIA 硬件，不支持 AMD、Intel 或 ARM"
+        "要求每天夜间在构建集群重建每个引擎",
+        "无法服务 MoE，只能选稠密模型",
+        "只能在单个八卡节点以内运行",
+        "依赖 NVIDIA GPU，无法直接迁移到 AMD 或 Intel GPU"
       ],
       "correct": 3,
-      "explanation": "正确：TRT-LLM 专属 NVIDIA、针对 CUDA 与 Blackwell 优化，主要取舍就是锁定 NVIDIA 硬件，不支持 AMD、Intel 或 ARM。它并不要求自主故障修复、能服务 MoE、也不限小规模。"
+      "explanation": "主要取舍是对 NVIDIA GPU 生态的依赖。编者注：这里讨论 GPU 后端，不能据此声称不支持 ARM 主机 CPU。"
     },
     {
       "id": "q5",
@@ -66,9 +66,9 @@
       "question": "本课所述的典型 Blackwell 精度组合是哪一个？",
       "options": [
         "全部使用 BF16",
-        "权重 NVFP4、激活值 NVFP4、KV 缓存 FP8、注意力累加 FP32",
-        "权重 INT8、激活值 FP32、KV 缓存 INT4",
-        "权重 FP4、KV 缓存 FP4、注意力使用 INT8"
+        "权重 NVFP4、激活 NVFP4、KV 缓存 FP8、注意力累加 FP32",
+        "权重 INT8、激活 FP32、KV 缓存 INT4、注意力累加 FP16",
+        "权重 FP4、激活 FP4、KV 缓存 FP4、注意力累加 INT8"
       ],
       "correct": 1,
       "explanation": "正确：课程给出的典型 Blackwell 精度是权重 NVFP4、激活值 NVFP4、KV 缓存 FP8、注意力累加 FP32（保 softmax 稳定）。全 BF16、INT8+FP32+INT4、FP4 KV 都不符合该配方。"
@@ -78,13 +78,13 @@
       "stage": "post",
       "question": "对于推理密集型工作负载，如果 NVFP4 权重转换让 MATH 准确率下降几个百分点，本课建议怎么做？",
       "options": [
-        "切换到 AMD MI300X",
-        "禁用推测解码",
-        "按模型在自己的评测集验证任务质量；团队通常改用 FP8 权重 + FP4 激活值，或全程在 H200 上使用 FP8",
-        "无论如何上线 NVFP4，因为降本收益更重要"
+        "换用 AMD MI300X",
+        "禁用推测解码，因为草稿拒绝导致推理准确率下降",
+        "逐模型在自己的评测集验证；可考虑 FP8 权重，或留在 H200 上用 FP8",
+        "仍上线 NVFP4，因为成本节省比 MATH 分数下降更重要"
       ],
       "correct": 2,
-      "explanation": "正确：课程建议按模型在自己的评测集验证任务质量，团队常改用 FP8 权重+FP4 激活值或全程在 H200 上用 FP8。换 AMD、禁推测解码或为降本强行上 NVFP4 都不是课程的建议。"
+      "explanation": "选择精度前应验证任务质量，再比较硬件与精度方案。编者注：不能从目标选项推导出团队通常采用 FP8 权重搭配 FP4 激活的固定配方。"
     }
   ]
 }

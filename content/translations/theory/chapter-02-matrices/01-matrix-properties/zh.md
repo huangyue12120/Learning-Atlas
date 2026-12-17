@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 02 - matrices/01. matrix properties.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 87186cd05aebc78027d4f19c1b5e650f88120c99b8d10cc18ecbfa809b122a09
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 603923cfce0f0b245deceb54010719816eaca043ee743259a26a395a0464ec53
 status: reviewed
 ---
 # 矩阵性质
@@ -36,7 +36,7 @@ A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \quad \Rightarrow \quad
 
 - 矩阵乘以自身的转置总会得到方阵：$AA^T$ 是 $m \times m$，$A^TA$ 是 $n \times n$。
 
-- 方阵的**迹**是主对角线元素之和：$\text{tr}(A) = A_{11} + A_{22} + \cdots + A_{nn}$。迹也等于特征值之和。
+- 方阵的**迹**是主对角线元素之和：$\text{tr}(A) = A_{11} + A_{22} + \cdots + A_{nn}$。**编者注：**迹等于全部特征值之和，须按代数重数计数；实矩阵的复特征值也包含在内。
 
 ![迹：对角线元素的和](../images/matrix_trace.svg)
 
@@ -117,6 +117,8 @@ A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \quad \Rightarrow \quad
 
 - **条件数**衡量矩阵对输入微小变化的敏感程度，定义为 $\kappa(A) = \|A\| \cdot \|A^{-1}\|$。
 
+**编者注：**条件数依赖于所选矩阵范数。下文条件数为 1 的正交矩阵和 $10^8$ 的对角矩阵示例采用谱范数；正交矩阵在一般范数下不一定有条件数 1。
+
 - 条件数接近 1 表示矩阵**条件良好**：输入的小变化只会造成输出的小变化。条件数很大表示矩阵**条件不良**：微小误差会被大幅放大。正交矩阵和单位矩阵的条件数为 1，奇异矩阵的条件数为无穷大。
 
 - 例如，下面的矩阵条件数为 $10^8$。一个方向正常缩放，另一个方向几乎被压到零，因此沿该方向的微小扰动会严重扭曲：
@@ -151,11 +153,28 @@ A = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}
 
 - 正定矩阵能保证优化问题存在唯一最小值。
 
-- 如果放宽条件，允许 $\mathbf{x}^T A \mathbf{x} \geq 0$，矩阵就称为**半正定矩阵**（PSD）。PSD 矩阵常见于协方差矩阵、SVM 的核矩阵和局部最小值处的 Hessian。它允许某些方向保持“平坦”（曲率为零），而不必处处严格向上弯曲。
+**编者注：**严格说，若目标是二次型 $f(\mathbf{x}) = \frac{1}{2}\mathbf{x}^T A\mathbf{x} - \mathbf{b}^T\mathbf{x} + c$ 且 $A$ 对称正定，则 $f$ 强凸并有唯一最小值点。一般优化问题仅仅出现某个正定矩阵，并不足以保证全局唯一最小值。
+
+- 如果放宽条件，允许 $\mathbf{x}^T A \mathbf{x} \geq 0$，矩阵就称为**半正定矩阵**（PSD）。PSD 矩阵常见于协方差矩阵和满足 Mercer 条件的 SVM 核矩阵。**编者注：**局部最小值处的 Hessian 在足够光滑等通常前提下是半正定的，但一般不必正定。PSD 允许某些方向的二阶方向导数为零；这不单独证明对应方向整体平坦或函数在该方向恒定。
 
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 计算矩阵的迹、秩和行列式。尝试将一行变为另一行的倍数，看看秩和行列式如何变化。
+**PyTorch**
+
+```python
+import torch
+
+A = torch.tensor([[1.0, 2.0],
+                  [3.0, 4.0]])
+
+print(f"Trace: {torch.trace(A).item()}")
+print(f"Rank: {torch.linalg.matrix_rank(A).item()}")
+print(f"Determinant: {torch.linalg.det(A).item():.2f}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -168,6 +187,20 @@ print(f"Determinant: {jnp.linalg.det(A):.2f}")
 ```
 
 2. 计算矩阵的逆，将其乘以原始矩阵，并验证结果为单位矩阵。然后尝试一个奇异矩阵，观察会发生什么。
+**PyTorch**
+
+```python
+import torch
+
+A = torch.tensor([[1.0, 2.0],
+                  [3.0, 4.0]])
+
+A_inv = torch.linalg.inv(A)
+print(f"A * A_inv:\n{A @ A_inv}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -177,3 +210,5 @@ A = jnp.array([[1.0, 2.0],
 A_inv = jnp.linalg.inv(A)
 print(f"A * A_inv:\n{A @ A_inv}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2002%20-%20matrices/01.%20matrix%20properties.md)中追溯。

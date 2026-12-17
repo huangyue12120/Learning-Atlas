@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/09-reinforcement-learning/11-sim-to-real-transfer/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: f0507206f8d7da91fdeb22769a65be5bf289d0164f59b0025a03edd26b2864e1
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "真实摩擦系数落在训练随机范围之外时，为什么领域随机化不再提供可靠的零样本迁移保证？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 11 - autonomous systems/02. robot learning.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 7f20be415ed381e4a8cc0ca5b8f2538c74006609767d6d309ba07bc603105cd4
+  path: chapter 14 - autonomous systems/02. robot learning.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 3cdde641a9070cf34e185ef7c1e743aca5369ecb2f2c8b04092397a3a8d65aae
   anchor:
     heading: Sim-to-Real Transfer
     slug: sim-to-real-transfer

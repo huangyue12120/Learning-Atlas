@@ -1,12 +1,77 @@
 {
-  "kind":"practice-assessment",
-  "source":{"repository":"ai-engineering-from-scratch","path":"phases/04-computer-vision/13-3d-vision-nerf/quiz.json","revision":"39ea8a1c6d0b61f071226eff7ede4d4105fed820","sha256":"a1fe23e2583a761ae23985f48750450b32d340be96f939d4101c6439f5a9fa92"},
-  "status":"reviewed",
-  "questions":[
-    {"id":"3d-vision-nerf-04-1","stage":"pre","question":"为什么普通 CNN 不能直接处理点云？","options":["点云需要四元数","CNN 假设输入像素排列在具有邻域结构的规则网格上；点云是 R^3 中无序、大小可变的点集合，不满足这两个假设","CNN 只能处理灰度图","点云太大"],"correct":1,"explanation":"卷积需要规则邻域，而点云既没有网格也没有固定点数。体素化能恢复网格但内存昂贵；PointNet 则用置换不变架构逐点处理，再做对称聚合。"},
-    {"id":"3d-vision-nerf-04-2","stage":"pre","question":"PointNet 用什么技巧使网络对输入点的排列不敏感？","options":["前向传播前先对点排序","批归一化","特殊损失函数","对每个点独立应用共享 MLP，再做对称聚合（max pool 或 sum）；聚合忽略顺序，所以整体输出与点的排列无关"],"correct":3,"explanation":"共享 MLP 对每个点使用相同权重、不依赖顺序；max 或 sum 等对称函数再聚合所有点。这是点云网络的核心技巧。"},
-    {"id":"3d-vision-nerf-04-3","stage":"post","question":"普通 NeRF MLP 直接接收原始 (x,y,z) 坐标时生成的结果很模糊，如何修复？","options":["增加训练数据","换成 CNN","使用 positional encoding：在 MLP 前把坐标投影为多频率 Fourier 特征（sin/cos(2^l * pi * x)），让受低频偏置影响的 MLP 表示高频细节","使用 16-bit 精度"],"correct":2,"explanation":"MLP 容易拟合平滑函数，却难拟合高频信号。位置编码预先把高频信息放进特征向量，让 MLP 更容易组合出清晰几何和纹理。"},
-    {"id":"3d-vision-nerf-04-4","stage":"post","question":"NeRF 如何计算一个渲染像素？","options":["从相机穿过像素发射一条射线，沿射线采样 N 个点，在每个点查询 MLP 得到（密度、颜色），再用体渲染方程沿射线累积 alpha 加权颜色","对深度图做卷积","查找预计算的体素网格","把最后一层 MLP 的输出直接作为像素"],"correct":0,"explanation":"NeRF 使用神经密度场进行经典体渲染。每个像素选一条射线、沿线采样并查询 (sigma,c)，再用 alpha 和累积透射率合成。对这一渲染步骤反向传播，就能从 2D 照片训练 MLP。"},
-    {"id":"3d-vision-nerf-04-5","stage":"post","question":"为什么 3D Gaussian splatting 在生产中很大程度上取代了 NeRF？","options":["NeRF 在数学上被证明错误","它使用显式表示（带透明度和颜色的数百万个 3D 高斯），通过光栅化实时渲染，而不是沿射线查询 MLP；训练从数小时降到数分钟，渲染快约 100 倍且质量相近","高斯更容易压缩","它生成更高质量的图像"],"correct":1,"explanation":"3D Gaussian Splatting 用显式 3D 高斯原语替代隐式 MLP 场景，渲染变成 GPU 光栅化，比逐像素从 MLP 采样射线快几个数量级。"}
+  "kind": "practice-assessment",
+  "source": {
+    "repository": "ai-engineering-from-scratch",
+    "path": "phases/04-computer-vision/13-3d-vision-nerf/quiz.json",
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "a11742d55f8ee135dd5f1ea5a06edb4a824db8303ac28c17813efd30bad06894"
+  },
+  "status": "reviewed",
+  "questions": [
+    {
+      "id": "3d-vision-nerf-04-1",
+      "stage": "pre",
+      "question": "为什么普通 CNN 不能直接处理点云？",
+      "options": [
+        "点云需要四元数输入，而卷积层无法表示四元数",
+        "标准网格卷积假设输入有规则邻域；点云则是无固定顺序、点数可变的集合",
+        "CNN 只能处理灰度图，而点云还带有颜色和深度通道",
+        "即使一次只处理一个样本，点云也一定装不进 GPU 内存"
+      ],
+      "correct": 1,
+      "explanation": "普通网格卷积依赖规则坐标和固定偏移定义邻居，不能直接把任意顺序的原始点当成网格。可以先体素化，或直接在集合上用 PointNet 等模型。编者注：点数可变不是关键障碍；规则网格卷积也可以接受不同的空间尺寸。"
+    },
+    {
+      "id": "3d-vision-nerf-04-2",
+      "stage": "pre",
+      "question": "PointNet 用什么技巧使网络对输入点的排列不敏感？",
+      "options": [
+        "前向传播前按各点到原点的距离排序",
+        "沿点做批归一化，将点的顺序平均掉",
+        "用特殊损失，按点到质心的距离排名",
+        "先对每个点使用同一个 MLP，再用最大池化等对称函数聚合"
+      ],
+      "correct": 3,
+      "explanation": "逐点共享 MLP 不依赖输入次序；max、sum 等对称操作让聚合后的全局特征对排列不变。编者注：如果输出逐点标签，重排输入点也会相应重排标签，即逐点输出是置换等变的，不是固定在原来的顺序。"
+    },
+    {
+      "id": "3d-vision-nerf-04-3",
+      "stage": "post",
+      "question": "普通 NeRF MLP 直接接收原始 (x,y,z) 坐标时生成的结果很模糊，如何修复？",
+      "options": [
+        "拍摄更多视角收集训练数据，直到每条射线上都有数十个样本",
+        "改用从一组输入视图直接预测像素颜色的 CNN",
+        "做位置编码，把坐标映射为多频率 sin/cos 特征，帮助 MLP 拟合高频细节",
+        "使用 16 位精度"
+      ],
+      "correct": 2,
+      "explanation": "MLP 容易拟合平滑函数，却难拟合高频信号。位置编码预先把高频信息放进特征向量，让 MLP 更容易组合出清晰几何和纹理。"
+    },
+    {
+      "id": "3d-vision-nerf-04-4",
+      "stage": "post",
+      "question": "NeRF 如何计算一个渲染像素？",
+      "options": [
+        "在预先计算的体素网格中查找颜色，然后插值",
+        "沿穿过像素的视线采样，查询 MLP 的密度和颜色并按体渲染规则合成",
+        "在深度图上做卷积，然后读取该像素位置的颜色",
+        "把像素的二维坐标喂给一个 MLP 层，直接输出像素值"
+      ],
+      "correct": 1,
+      "explanation": "NeRF 使用神经密度场进行经典体渲染。每个像素选一条射线、沿线采样并查询 (sigma,c)，再用 alpha 和累积透射率合成。对这一渲染步骤反向传播，就能从 2D 照片训练 MLP。"
+    },
+    {
+      "id": "3d-vision-nerf-04-5",
+      "stage": "post",
+      "question": "相比经典逐射线查询 MLP 的 NeRF，为什么许多新视角渲染系统会考虑 3D Gaussian Splatting？",
+      "options": [
+        "引入视角相关的颜色后，NeRF 被证明在数学上不成立",
+        "高斯更容易压缩，整个场景只需几 KB",
+        "显式高斯可以光栅化，在一些配置下可更快训练和实时渲染，同时保持相近画质",
+        "在任何基准和场景上，输出画质都一定超过 NeRF"
+      ],
+      "correct": 2,
+      "explanation": "3D Gaussian Splatting 用显式高斯基元表示场景，将它们投影到图像平面后按可见性和不透明度合成，不必像经典 NeRF 那样在每条射线上反复查询 MLP。编者注：速度、画质和存储开销依实现、场景与硬件而变，不能据此断言已在所有生产场景替代 NeRF。"
+    }
   ]
 }

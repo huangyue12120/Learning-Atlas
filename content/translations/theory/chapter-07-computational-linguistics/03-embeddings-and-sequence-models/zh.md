@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/03. embeddings and sequence models.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: cf467c1180cc5100ff9736bfe3244917358a2915bd3075d89870dfc55c2dc437
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 67ff372396306707d858023709847d511ff9cbd4d14ea02abc1229b75f1d3fe4
 status: reviewed
 ---
 # 嵌入与序列模型
@@ -22,6 +22,8 @@ $$P(w_t \mid w_{t-k}, \ldots, w_{t-1}, w_{t+1}, \ldots, w_{t+k})$$
 - **Skip-gram** 的做法相反：给定目标词，预测周围的上下文词。以 “sat” 为目标词时，模型会分别尝试预测 “the”“cat”“on”“the”。训练目标是最大化：
 
 $$P(w_{t+j} \mid w_t) \quad \text{for each } j \in [-k, k], \; j \neq 0$$
+
+**编者注：**上述两式给出局部条件概率；实际训练通常最大化这些概率的对数，并对相应位置和上下文窗口求和。不能把单个条件概率当作完整的 CBOW 或 Skip-gram 训练目标。
 ![Skip-gram 与 CBOW 架构对比：CBOW 对上下文嵌入取平均以预测中心词，Skip-gram 用中心词嵌入分别预测各上下文词](../images/word2vec_architectures.svg)
 
 
@@ -39,7 +41,7 @@ $$\mathcal{L} = \log \sigma(v_{w_O}^T v_{w_I}) + \sum_{i=1}^{k} \mathbb{E}_{w_i 
 $$v_w^T v_c \approx \text{PMI}(w, c) - \log k$$
 - 其中，$\text{PMI}(w, c) = \log \frac{P(w, c)}{P(w) P(c)}$ 衡量词 $w$ 和 $c$ 的共现频率比偶然情况下预期的高多少（见第 05 篇的信息论）；$k$ 是负样本数。共现远高于偶然水平的词对具有较高 PMI，点积也较大；共现低于预期的词对 PMI 为负，点积较低。这说明 Word2Vec 与潜在语义分析（对共现矩阵做 SVD）等经典分布语义方法有相通之处，但训练更易扩展，也可在线更新。
 
-- Word2Vec 嵌入一个引人注目的性质是能够通过向量运算近似捕捉**类比关系**。例如，$v_{\text{king}} - v_{\text{man}} + v_{\text{woman}}$ 最接近 $v_{\text{queen}}$。这是因为嵌入空间会把部分语义关系编码为近似线性的方向：“王室身份”方向约为 $v_{\text{king}} - v_{\text{man}}$，将它加到 $v_{\text{woman}}$ 上，结果会接近 $v_{\text{queen}}$。这与第 01 章的线性代数相呼应：语义关系可以表现为向量位移。
+- Word2Vec 嵌入一个引人注目的经验现象是，向量运算有时可以近似捕捉**类比关系**。例如，在合适的语料、训练设置和评价方式下，$v_{\text{king}} - v_{\text{man}} + v_{\text{woman}}$ 的最近邻可能是 $v_{\text{queen}}$。这说明部分语义关系可以在嵌入空间中呈现近似线性的方向，例如“王室身份”方向约为 $v_{\text{king}} - v_{\text{man}}$，将它加到 $v_{\text{woman}}$ 上，结果可能接近 $v_{\text{queen}}$。这与第 01 章的线性代数相呼应，但不是所有词义关系或所有训练结果都保证满足这种位移关系。
 
 - **GloVe**（Global Vectors for Word Representation，Pennington 等，2014）采用了另一种方法。它不逐个学习局部上下文窗口，而是先构建全局词语共现矩阵 $X$；$X_{ij}$ 统计整个语料中词 $j$ 出现在词 $i$ 上下文中的次数。模型再学习词向量，使其点积近似共现次数的对数：
 
@@ -59,7 +61,7 @@ $$\mathcal{L} = \sum_{i,j=1}^{V} f(X_{ij}) \left(w_i^T \tilde{w}_j + b_i + \tild
 
 - **循环语言模型**逐个读取词元，并在每一步预测下一个词元。隐藏状态 $h_t$ 把整个历史 $w_1, \ldots, w_t$ 压缩为定长向量，再由线性层和 softmax 将 $h_t$ 映射为词表上的概率分布。训练时用真实的下一个词元计算交叉熵损失；这等价于最小化困惑度（见第 02 篇）。它的主要局限是：定长隐藏状态必须编码全部历史信息，较早词元的信息会逐渐被覆盖。
 
-- **双向 RNN**从两个方向处理序列：一个 RNN 从左向右读取，另一个从右向左读取。在位置 $t$，模型将前向隐藏状态 $\overrightarrow{h}_t$ 和后向隐藏状态 $\overleftarrow{h}_t$ 拼接为上下文表示 $h_t = [\overrightarrow{h}_t ; \overleftarrow{h}_t]$。这样模型可以同时利用过去和未来的上下文，因此适用于词性标注和命名实体识别等任务（见第 02 篇）。但双向 RNN 不能用于自回归语言建模，因为预测时不能查看未来词元。
+- **双向 RNN**从两个方向处理序列：一个 RNN 从左向右读取，另一个从右向左读取。在位置 $t$，模型将前向隐藏状态 $\overrightarrow{h}_t$ 和后向隐藏状态 $\overleftarrow{h}_t$ 拼接为上下文表示 $h_t = [\overrightarrow{h}_t ; \overleftarrow{h}_t]$。这样模型可以同时利用过去和未来的上下文，因此适用于词性标注和命名实体识别等任务（见第 02 篇）。但同一个双向表示不能直接用于标准的左到右自回归语言建模，因为预测时不能查看未来词元；这不排除双向编码器用于掩码建模、离线编码或序列标注。
 
 ![双向 RNN：前向 RNN 从左向右读取序列并生成隐藏状态，后向 RNN 从右向左读取；两个方向的输出在每个位置拼接](../images/bidirectional_rnn.svg)
 
@@ -117,7 +119,7 @@ $$\text{score}(y) = \frac{1}{|y|^\alpha} \sum_{t=1}^{|y|} \log P(y_t \mid y_{<t}
 - 在每个位置 $k$，ELMo 使用针对具体任务学习的权重，组合全部 $L$ 层的隐藏状态：
 
 $$\text{ELMo}_k = \gamma \sum_{j=0}^{L} s_j \, h_{k,j}$$
-- 其中，$h_{k,j}$ 是第 $j$ 层在位置 $k$ 的隐藏状态（第 0 层是原始词元嵌入）；$s_j$ 是经过 softmax 归一化的标量权重，$\gamma$ 是针对任务学习的缩放因子。不同层捕捉的信息有所不同：较低层偏向句法信息（如词性和词形），较高层偏向语义信息（如词义和语义角色）。通过学习权重混合各层表示，ELMo 可以适应不同下游任务。
+- 其中，$h_{k,j}$ 是第 $j$ 层在位置 $k$ 的隐藏状态（第 0 层是原始词元嵌入）；$s_j$ 是经过 softmax 归一化的标量权重，$\gamma$ 是针对任务学习的缩放因子。经验分析常发现较低层更偏向句法信息（如词性和词形），较高层更偏向语义信息（如词义和语义角色），但这不是所有任务都严格成立的层级定律。通过学习权重混合各层表示，ELMo 可以适应不同下游任务。
 
 - ELMo 标志着**先预训练、再微调**范式的兴起：先用大量无标注文本训练语言模型，再把学到的表示用于下游任务。ELMo 通常把预训练表示作为固定或轻微微调的特征，与任务特定输入拼接。BERT 和 GPT（见第 04 篇）进一步对整个模型进行端到端微调，在许多下游任务上效果更好。
 
@@ -126,6 +128,83 @@ $$\text{ELMo}_k = \gamma \sum_{j=0}^{L} s_j \, h_{k,j}$$
 ## 编程任务（使用 Colab 或 Jupyter 笔记本）
 
 1. 从零实现带负采样的 Word2Vec Skip-gram。在小型语料上训练，并用 PCA 将学到的嵌入可视化。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+# Small corpus
+corpus = """the king ruled the kingdom . the queen ruled the kingdom .
+the prince is the son of the king . the princess is the daughter of the queen .
+a man worked in the castle . a woman worked in the castle .
+the king and queen lived in the castle . the prince and princess played outside .""".lower().split()
+
+vocab = sorted(set(corpus))
+word2idx = {w: i for i, w in enumerate(vocab)}
+idx2word = {i: w for w, i in word2idx.items()}
+V = len(vocab)
+
+# Generate skip-gram pairs with window size 2
+window = 2
+pairs = []
+for i, word in enumerate(corpus):
+    for j in range(max(0, i - window), min(len(corpus), i + window + 1)):
+        if i != j:
+            pairs.append((word2idx[word], word2idx[corpus[j]]))
+
+pairs = torch.tensor(pairs, dtype=torch.long)
+print(f"Vocabulary: {V} words, Training pairs: {len(pairs)}")
+
+# Model parameters
+torch.manual_seed(42)
+embed_dim = 16
+W_in = (torch.randn(V, embed_dim) * 0.1).requires_grad_()
+W_out = (torch.randn(V, embed_dim) * 0.1).requires_grad_()
+
+def neg_sampling_loss(target, context, neg_ids):
+    v_in = W_in[target]      # (embed_dim,)
+    v_out = W_out[context]   # (embed_dim,)
+    v_neg = W_out[neg_ids]   # (k, embed_dim)
+
+    pos_loss = -F.logsigmoid(torch.dot(v_in, v_out))
+    neg_loss = -F.logsigmoid(-(v_neg @ v_in)).sum()
+    return pos_loss + neg_loss
+
+# Training loop
+num_neg = 5
+lr = 0.05
+opt = torch.optim.SGD([W_in, W_out], lr=lr)
+
+for epoch in range(50):
+    total_loss = 0.0
+    for i in range(len(pairs)):
+        neg_ids = torch.randint(0, V, (num_neg,))
+        opt.zero_grad()
+        loss = neg_sampling_loss(pairs[i, 0], pairs[i, 1], neg_ids)
+        loss.backward()
+        opt.step()
+        total_loss += loss.item()
+    if (epoch + 1) % 10 == 0:
+        print(f"Epoch {epoch + 1}: avg loss = {total_loss / len(pairs):.4f}")
+
+# Visualise with PCA (chapter 01)
+with torch.no_grad():
+    centered = W_in - W_in.mean(dim=0, keepdim=True)
+    _, _, Vt = torch.linalg.svd(centered, full_matrices=False)
+    coords = (centered @ Vt[:2].T).numpy()
+
+plt.figure(figsize=(10, 8))
+for i, word in idx2word.items():
+    plt.scatter(coords[i, 0], coords[i, 1], c='#3498db', s=40)
+    plt.annotate(word, (coords[i, 0] + 0.02, coords[i, 1] + 0.02), fontsize=9)
+plt.title("Word2Vec Skip-gram Embeddings (PCA projection)")
+plt.grid(alpha=0.3); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -207,6 +286,76 @@ plt.grid(alpha=0.3); plt.show()
 ```
 
 2. 构建一个字符级 RNN 语言模型，让它从一小段训练文本中学习并生成文本。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+
+# Tiny training text
+text = "to be or not to be that is the question "
+chars = sorted(set(text))
+char2idx = {c: i for i, c in enumerate(chars)}
+idx2char = {i: c for c, i in char2idx.items()}
+V = len(chars)
+data = torch.tensor([char2idx[c] for c in text], dtype=torch.long)
+
+# RNN parameters
+torch.manual_seed(0)
+hidden_dim = 64
+Wx = (torch.randn(V, hidden_dim) * 0.1).requires_grad_()
+Wh = (torch.randn(hidden_dim, hidden_dim) * 0.05).requires_grad_()
+bh = torch.zeros(hidden_dim, requires_grad=True)
+Wy = (torch.randn(hidden_dim, V) * 0.1).requires_grad_()
+by = torch.zeros(V, requires_grad=True)
+params = [Wx, Wh, bh, Wy, by]
+
+def rnn_step(h, x_idx):
+    x = F.one_hot(x_idx, num_classes=V).float()
+    h = torch.tanh(x @ Wx + h @ Wh + bh)
+    logits = h @ Wy + by
+    return h, logits
+
+def loss_fn(inputs, targets):
+    h = torch.zeros(hidden_dim)
+    logits_list = []
+    for t in range(len(inputs)):
+        h, logits = rnn_step(h, inputs[t])
+        logits_list.append(logits)
+    return F.cross_entropy(torch.stack(logits_list), targets)
+
+# Training
+inputs = data[:-1]
+targets = data[1:]
+opt = torch.optim.SGD(params, lr=0.01)
+
+for step in range(500):
+    opt.zero_grad()
+    loss = loss_fn(inputs, targets)
+    loss.backward()
+    opt.step()
+    if (step + 1) % 100 == 0:
+        print(f"Step {step + 1}: loss = {loss.item():.4f}")
+
+# Generate text
+@torch.no_grad()
+def generate(seed_char, length=60):
+    h = torch.zeros(hidden_dim)
+    idx = torch.tensor(char2idx[seed_char], dtype=torch.long)
+    result = [seed_char]
+    for _ in range(length):
+        h, logits = rnn_step(h, idx)
+        probs = F.softmax(logits, dim=-1)
+        idx = torch.multinomial(probs, num_samples=1).squeeze(0)
+        result.append(idx2char[idx.item()])
+    return ''.join(result)
+
+torch.manual_seed(42)
+print(f"\nGenerated: {generate('t')}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -278,6 +427,122 @@ print(f"\nGenerated: {generate(params, 't')}")
 ```
 
 3. 实现一个带 Bahdanau 注意力的玩具 seq2seq 模型，让它完成序列反转，并将注意力对齐矩阵可视化。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+# Task: reverse a sequence of digits (e.g., [3, 1, 4] -> [4, 1, 3])
+vocab_size = 10  # digits 0-9
+SOS, EOS = 10, 11
+total_vocab = 12
+embed_dim, hidden_dim = 16, 32
+max_len = 5
+
+torch.manual_seed(42)
+embed = (torch.randn(total_vocab, embed_dim) * 0.1).requires_grad_()
+enc_Wx = (torch.randn(embed_dim, hidden_dim) * 0.1).requires_grad_()
+enc_Wh = (torch.randn(hidden_dim, hidden_dim) * 0.05).requires_grad_()
+dec_Wx = (torch.randn(embed_dim, hidden_dim) * 0.1).requires_grad_()
+dec_Wh = (torch.randn(hidden_dim, hidden_dim) * 0.05).requires_grad_()
+# Bahdanau attention
+Ws = (torch.randn(hidden_dim, hidden_dim) * 0.1).requires_grad_()
+Wh_att = (torch.randn(hidden_dim, hidden_dim) * 0.1).requires_grad_()
+v_att = (torch.randn(hidden_dim) * 0.1).requires_grad_()
+# Output projection (from hidden + context to vocab)
+Wo = (torch.randn(hidden_dim * 2, total_vocab) * 0.1).requires_grad_()
+params = [embed, enc_Wx, enc_Wh, dec_Wx, dec_Wh, Ws, Wh_att, v_att, Wo]
+
+def encode(seq):
+    """Encode input sequence, return all hidden states."""
+    h = torch.zeros(hidden_dim)
+    states = []
+    for t in range(len(seq)):
+        x = embed[seq[t]]
+        h = torch.tanh(x @ enc_Wx + h @ enc_Wh)
+        states.append(h)
+    return torch.stack(states), h
+
+def bahdanau_attention(dec_state, enc_states):
+    """Compute Bahdanau attention weights and context vector."""
+    scores = torch.tanh(enc_states @ Wh_att + dec_state @ Ws)
+    e = scores @ v_att  # (src_len,)
+    alpha = F.softmax(e, dim=-1)
+    context = alpha @ enc_states
+    return context, alpha
+
+def decode_step(dec_h, prev_token, enc_states):
+    x = embed[prev_token]
+    dec_h = torch.tanh(x @ dec_Wx + dec_h @ dec_Wh)
+    context, alpha = bahdanau_attention(dec_h, enc_states)
+    combined = torch.cat([dec_h, context])
+    logits = combined @ Wo
+    return dec_h, logits, alpha
+
+def seq2seq_loss(src, tgt):
+    enc_states, dec_h = encode(src)
+    logits_list = []
+    prev_token = SOS
+    for t in range(len(tgt)):
+        dec_h, logits, _ = decode_step(dec_h, prev_token, enc_states)
+        logits_list.append(logits)
+        prev_token = tgt[t]
+    return F.cross_entropy(torch.stack(logits_list), tgt)
+
+# Generate training data: reverse sequences
+torch.manual_seed(0)
+train_srcs, train_tgts = [], []
+for _ in range(200):
+    length = torch.randint(3, max_len + 1, ()).item()
+    seq = torch.randint(0, vocab_size, (length,))
+    train_srcs.append(seq)
+    train_tgts.append(torch.flip(seq, dims=[0]))
+
+# Training
+opt = torch.optim.SGD(params, lr=0.01)
+for epoch in range(100):
+    total_loss = 0.0
+    for src, tgt in zip(train_srcs, train_tgts):
+        opt.zero_grad()
+        loss = seq2seq_loss(src, tgt)
+        loss.backward()
+        opt.step()
+        total_loss += loss.item()
+    if (epoch + 1) % 20 == 0:
+        print(f"Epoch {epoch + 1}: avg loss = {total_loss / len(train_srcs):.4f}")
+
+# Visualise attention for one example
+test_src = torch.tensor([3, 1, 4, 1, 5])
+test_tgt = torch.flip(test_src, dims=[0])
+
+with torch.no_grad():
+    enc_states, dec_h = encode(test_src)
+    attentions = []
+    prev_token = SOS
+    for t in range(len(test_tgt)):
+        dec_h, _, alpha = decode_step(dec_h, prev_token, enc_states)
+        attentions.append(alpha)
+        prev_token = test_tgt[t]
+    att_matrix = torch.stack(attentions).numpy()
+
+fig, ax = plt.subplots(figsize=(6, 5))
+im = ax.imshow(att_matrix, cmap='Blues')
+ax.set_xlabel("Source position"); ax.set_ylabel("Target position")
+src_labels = [str(int(x)) for x in test_src]
+tgt_labels = [str(int(x)) for x in test_tgt]
+ax.set_xticks(range(len(src_labels))); ax.set_xticklabels(src_labels)
+ax.set_yticks(range(len(tgt_labels))); ax.set_yticklabels(tgt_labels)
+for i in range(len(tgt_labels)):
+    for j in range(len(src_labels)):
+        ax.text(j, i, f"{att_matrix[i, j]:.2f}", ha='center', va='center', fontsize=9)
+ax.set_title("Bahdanau Attention Alignment (sequence reversal)")
+plt.colorbar(im); plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -396,3 +661,5 @@ for i in range(len(tgt_labels)):
 ax.set_title("Bahdanau Attention Alignment (sequence reversal)")
 plt.colorbar(im); plt.tight_layout(); plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2007%20-%20computational%20linguistics/03.%20embeddings%20and%20sequence%20models.md)中追溯。

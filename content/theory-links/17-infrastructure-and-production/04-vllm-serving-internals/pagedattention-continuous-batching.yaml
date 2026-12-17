@@ -3,8 +3,8 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/04-vllm-serving-internals/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: 65401a1e53624415ecbcaaae0291f8e2df403937b60b6316b46e6a0dfcf676fc
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: c3b222db7a44838eda7e30517fc32c2c0bc8ca8c9d4d67ee009052c70abe8bfb
   anchor:
     heading: PagedAttention as a virtual memory system
     slug: pagedattention-as-a-virtual-memory-system
@@ -21,9 +21,9 @@ card:
   check_question: "PagedAttention 的块表如何同时减少 KV 碎片并允许不同长度序列连续加入批次？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/03. serving and batching.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 93d4761610df2814a51a8c12e25c43aa337feac3f476c5041e3b019f3c7c2bd7
+  path: chapter 20 - AI inference/03. serving and batching.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: faaee50517ee673103df62b5dcae5a6699d3c34d8110952ae5f585d073aa7e6c
   anchor:
     heading: PagedAttention and vLLM
     slug: pagedattention-and-vllm

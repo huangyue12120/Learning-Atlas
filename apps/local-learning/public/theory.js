@@ -12,7 +12,7 @@ hljs.registerLanguage("python", python);
 hljs.registerLanguage("yaml", yaml);
 
 const app = document.querySelector("#app");
-const theoryId = new URLSearchParams(window.location.search).get("theoryId") ?? "";
+let theoryId = new URLSearchParams(window.location.search).get("theoryId") ?? "";
 const renderMarkdown = createMarkdownRenderer({ hljs });
 let drawerOpen = false;
 let sectionObserver;
@@ -98,6 +98,17 @@ function renderError(message) {
 
 async function loadTheory() {
   if (!theoryId) throw new Error("缺少 theoryId");
+  const reference = await request(`/api/theory/resolve?theoryId=${encodeURIComponent(theoryId)}`);
+  theoryId = reference.theoryId;
+  const canonicalUrl = new URL(window.location.href);
+  canonicalUrl.searchParams.set("theoryId", theoryId);
+  window.history.replaceState(null, "", canonicalUrl);
+  if (reference.status !== "available" || reference.note?.readKind !== "internal") {
+    const archived = reference.reason === "archived";
+    document.title = "理论课程 | Learning Atlas";
+    app.innerHTML = `<main class="page-state" id="main-content"><p>${archived ? "此旧理论条目已归档，未自动合并到其他主题。" : "此理论条目暂无可发布的中文正文。"}</p><h1>理论来源状态已变化</h1><p>此页面不表示已完成内容迁移；原标识继续保留，已有个人记录不应因来源变化而删除。</p><div class="page-state-actions">${reference.note ? `<a href="${escapeHtml(reference.note.sourceUrl)}" target="_blank" rel="noreferrer">阅读英文原文</a>` : ""}<a href="/#theory-course">返回理论目录</a></div>${reference.related?.length ? `<h2>相关主题（不是等价替代）</h2><ul>${reference.related.map(note => `<li><a href="${escapeHtml(note.readUrl)}"${note.readKind === "external" ? ' target="_blank" rel="noreferrer"' : ""}>${escapeHtml(note.title)}</a></li>`).join("")}</ul>` : ""}</main>`;
+    return;
+  }
   const [curriculum, content] = await Promise.all([
     request("/api/curriculum"),
     request(`/api/theory/content?theoryId=${encodeURIComponent(theoryId)}`)

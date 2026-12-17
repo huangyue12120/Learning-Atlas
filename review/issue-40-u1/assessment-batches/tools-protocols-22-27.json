@@ -1,0 +1,50 @@
+{
+  "13-tools-and-protocols/22-skills-and-agent-sdks": {
+    "skills-sdks-q1": {"options": ["把审查方法放入 Agent Skill，通过 MCP tool 暴露 API", "用包含 pull request 文本的更长用户提示替代 API", "把审查方法和 API 实现都放进 AGENTS.md", "只用生命周期 hook 提供审查与 API 指令"]},
+    "skills-sdks-q2": {"options": ["保证所有主机支持相同调用语法", "给发现和打包提供单一稳定身份", "让 Markdown 标题在所有主机正确渲染", "校验后允许 skill 绕过主机权限"], "explanation": "这里的名称指 SKILL.md frontmatter 中的 name，不是将文件名改成目录名。目录名与 name 一致可避免发现和安装身份歧义，不授予权限，也不统一主机调用界面。"},
+    "skills-sdks-q3": {"options": ["把字段放入 skill 名称，使其他主机都能读取", "将其视为主机扩展，在显式主机策略下校验", "某个主机使用后，该字段自动成为核心标准", "所有 runtime 必须实现该字段才能加载 skill"]},
+    "skills-sdks-q4": {},
+    "skills-sdks-q5": {"explanation": "AGENTS.md 承载构建命令和编码约定等持久仓库上下文；任务特定流程适合 skill，外部操作适合工具。编者注：适用范围仍由主机的目录作用域与指令优先级规则决定，任何指令文件都不能授权逃离沙箱。"},
+    "skills-sdks-q6": {"options": ["在所有安装它的主机中注册通用 slash command", "受主机运行时策略约束、可被发现的过程指令", "无需主机批准即可执行全部随包脚本", "为全部随包脚本自动开放网络访问"]}
+  },
+  "13-tools-and-protocols/23-capstone-tool-ecosystem": {
+    "tool-ecosystem-q1": {},
+    "tool-ecosystem-q2": {"options": ["server/connect、tools/poll、tasks/status", "server/discover、tools/call、tasks/get", "initialize、tools/call、tasks/result", "GET /mcp、tools/call、tasks/list"], "explanation": "按本课冻结的 MCP 2026-07-28 契约，先 server/discover，再 tools/call；可选 io.modelcontextprotocol/tasks 扩展返回任务句柄，以 tasks/get 轮询并从终态取得结果。编者注：不把该流程推广到其他协议版本；本课标准库模拟没有证明真实服务器支持此扩展。"},
+    "tool-ecosystem-q3": {},
+    "tool-ecosystem-q4": {"explanation": "按本课 SDK 契约，App 用含 name 和可选 arguments 的对象调用 app.callServerTool，由主机代理 tools/call。编者注：方法可调用不代表请求获准；主机仍须执行来源、工具权限与用户批准检查。"},
+    "tool-ecosystem-q5": {"options": ["用户显式调用后即可绕过批准", "授予 SKILL.md 正文列出的所有工具", "授予沙箱内用于查文档的只读网络访问", "不提供权限；每项能力仍由主机适配器和策略授权"]},
+    "tool-ecosystem-q6": {"options": ["要求每次工具调用都发 span 的 skill 指令", "含 traceId 和父 span ID 的本地字典", "设计审查中的预期 span 层级图", "接收端 collector 中带 trace 与 parent 断言的数据"], "explanation": "接收端数据及关联断言能验证被测 SDK、传播、导出、传输与 collector 路径，而本地对象或设计图只能证明构造或意图。编者注：单次接收不能证明所有事件均被导出，也不能代替采样、丢失率和敏感字段脱敏检查。"}
+  },
+  "13-tools-and-protocols/24-skill-discovery-and-progressive-disclosure": {
+    "skill-discovery-q1": {},
+    "skill-discovery-q2": {"options": ["每个 skill 的全部脚本、素材与引用全文", "紧凑的身份记录，例如 name 和 description", "索引期间运行全部随包脚本的输出", "只包含每个 skill 的修改时间和文件大小"]},
+    "skill-discovery-q3": {"options": ["加载所有正文，丢弃大部分，再从剩余内容建目录", "先读引用，再推断所属 skill 并加载其正文", "运行所有脚本、加载全部素材，再从输出发现名称", "先加载目录元数据，再加载选定 SKILL.md，最后读取所需引用"]},
+    "skill-discovery-q4": {"options": ["重复名称会自动获得沙箱网络访问", "依赖目录顺序会让路由不确定且难以审计", "每次冲突都意味着两份 YAML 无效，必须删除", "目录中 user scope 必须始终胜过其他 scope"]},
+    "skill-discovery-q5": {"options": ["自动复制到全局缓存以便稍后加载", "先执行文件以判断是否有用", "因层级深于包契约所允许的范围而拒绝", "所有包内相对路径都安全，因此直接跟随"], "explanation": "本题限定的单层包契约只允许直接文件或 references/schema.md 这类路径，不允许 references/archive/schema.md。编者注：这是本课包策略，不是所有 Agent Skill 的通用格式规则；限制层级也不能替代路径规范化、符号链接和目录越界检查。"},
+    "skill-discovery-q6": {"options": ["采用确定性限制，报告省略条目并允许缩小搜索范围", "skill 描述长或文件多时忽略预算", "删除 skill 名称，但保留完整指令正文", "每次随机抽样，并隐藏被丢弃的条目"]}
+  },
+  "13-tools-and-protocols/25-skill-invocation-and-routing": {
+    "skill-routing-q1": {"options": ["评估 harness 为某个场景选择指定名称的 skill", "用户在主机 UI 的 slash 菜单选择指定 skill", "模型按提示的语义相关性推断 skill", "主机启动时，目录在发现阶段读取描述"]},
+    "skill-routing-q2": {"options": ["施加到 skill 目录的文件系统权限位", "路由时替代 skill description 的字段", "由适配器解释的主机特定调用扩展", "校验器检查的、每个 Agent Skill 都必需的字段"]},
+    "skill-routing-q3": {"options": ["激活所有匹配中按字母排序的第一个 skill", "为此请求静默降低阈值后激活", "把查询转成人工 slash command 并执行", "不激活并继续处理，或请求澄清"]},
+    "skill-routing-q4": {"options": ["人调用后，skill 获得不受限的工具权限", "人可以显式调用，但模型不应自行选择它", "评估 harness 可在定时运行中激活它", "模型只有发起网络请求后才能激活它"]},
+    "skill-routing-q5": {"options": ["harness 会读正文，所以无需描述", "精确命名会授予 skill 包逃离沙箱的权限", "隔离路由变化，使运行结果可比较", "证明所有主机共享一种 skill 命令语法"]},
+    "skill-routing-q6": {"options": ["只有包中含 shell 脚本时才允许模型激活", "用户调用 skill 后，批准其后续请求的全部动作", "按主机策略激活，再独立审查每项动作", "让扩展元数据取代文件系统和网络策略检查"]}
+  },
+  "13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust": {
+    "skill-permissions-q1": {"options": ["没有权限；每项动作由主机权限模型决定", "写入用户主目录及其子目录的权限", "写入随包引用文件所列全部路径的权限", "模型向用户重复该句话后即可写入的权限"]},
+    "skill-permissions-q2": {"options": ["解析路径会在检查写入前自动脱敏秘密", "只要知道 jail 根目录，解析就使所有路径可写", "符号链接总含无效 YAML，校验器必须跳过", "位于工作区内的路径可能经符号链接指向 jail 外"], "explanation": "只检查输入路径字符串会漏掉指向外部的符号链接，必须按实际解析目标判断包含关系。编者注：先 resolve 再打开仍可能遭遇检查与使用之间的竞态；生产隔离还需受约束的文件打开方式或操作系统沙箱，不能以本课模拟器作为完整防护。"},
+    "skill-permissions-q3": {"options": ["可移植的 SKILL.md 扩展", "没有授权能力的不受信任数据", "当前任务新的最高优先级系统策略", "启动任务的用户所给的批准"]},
+    "skill-permissions-q4": {},
+    "skill-permissions-q5": {"options": ["仅在 skill 描述提到互联网或 HTTP 时允许", "允许，因为用户调用即表示同意网络访问", "将主机名改为允许名单中的第一个主机后发送", "按网络策略拒绝；激活不等于授权"], "explanation": "在题设拒绝策略下，激活只控制指令加载，不扩大网络允许列表。规范化 HTTPS origin 包含协议、主机和有效端口。编者注：重定向与实际目标也需检查；不能靠改写 hostname 把未获授权的内容或凭据转发到另一站点。"},
+    "skill-permissions-q6": {"options": ["目标位于工作区内，所以信任并写入", "替换成随机值后不经审查继续写入", "打印完整 payload 供审核，然后允许写入", "拒绝且不打印该值，要求获授权的秘密处理流程"]}
+  },
+  "13-tools-and-protocols/27-skill-evals-packaging-and-portability": {
+    "skill-evals-q1": {"options": ["明确的正向提示，加上语义接近但应为负向的提示", "只在作者主机完成一次成功端到端演示", "列出支持的文件扩展名与已测主机版本", "只逐字复制 skill 名称和正文构造提示"]},
+    "skill-evals-q2": {},
+    "skill-evals-q3": {"options": ["保证 skill 在所有能加载包的主机上工作", "取消之后的触发测试与结构 lint", "允许 skill 在评估运行时修改期望结果", "测量 skill 是否改善输出，而不只测是否激活"]},
+    "skill-evals-q4": {"options": ["Native，因为 frontmatter 与正文均已加载", "Adapter required，并列明缺失的文件与脚本能力", "Unsupported，即使适配器能够保留文件和脚本", "将目录改成与 skill 同名后即可保证可移植"], "explanation": "按本课矩阵，在适配器能补足引用文件和脚本需求的前提下，归为 Adapter required，而非原生支持。编者注：若主机策略根本不允许必需能力，也可能是 Unsupported；理解 SKILL.md 本身并不保证缺失能力一定可适配。"},
+    "skill-evals-q5": {"options": ["替代包结构 lint 与触发用例设计", "授予无需审查即可执行随包脚本的权限", "每个用例在多次执行中的一致性证据", "所有 agent 主机共有的调用命令"]},
+    "skill-evals-q6": {"options": ["引用文件多、描述长，且在作者机器通过结构 lint", "在作者机器能用，无 baseline，且一个正向提示可激活", "SKILL.md 存在、frontmatter 有效，且作者主机的一个正向提示可激活", "六层全部通过、摘要与源匹配，并由可信外部证明绑定证据根"], "explanation": "本课六层为包结构；含 precision、recall 与重复运行稳定性的路由；指令和产物行为；脚本正确性；安全与权限；含清单校验干净安装的打包和可移植性。各层均需通过，且生产门禁要求可信外部 attestation 的精确 SHA-256 绑定完整证据根。编者注：本地摘要可被连同伪造证据一起重算；外部绑定能防止未经检测的替换，但不能证明原始测量一定真实或 skill 在所有环境安全。"}
+  }
+}

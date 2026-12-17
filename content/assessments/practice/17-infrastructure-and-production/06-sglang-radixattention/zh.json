@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/06-sglang-radixattention/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "96a9a71652ca49ab7d9e83d6ac60b6b3b700a484a2ce95328638e8c5ab4b5c54"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "a0e9cb0669b67dbccf393aadfa2f587363041dcbf5a7afb75bbd086f99f57974"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "SGLang 的 KV 缓存复用由哪种核心数据结构支持？",
       "options": [
-        "基数树：每个节点拥有一个 token 范围及其 KV 块",
-        "按 request id 索引的跳表",
-        "按完整 prompt 索引的哈希表",
-        "按 attention 分数组织的 B 树"
+        "基数树，每个节点拥有一段词元范围及其 KV 块",
+        "按请求 ID 索引的跳表，每个请求保存一个 KV 条目",
+        "按完整提示词字符串索引的哈希表，每条提示词保存一项 KV",
+        "按注意力分数组织的 B 树，叶子保存已缓存的 softmax 行"
       ],
       "correct": 0,
       "explanation": "正确：SGLang 用基数树索引 KV，每个节点拥有一个词元范围及对应 KV 块，使共享前缀可复用。跳表、按完整提示词的哈希表、按注意力分数的 B 树都不是它的数据结构。"
@@ -26,23 +26,23 @@
       "stage": "check",
       "question": "为什么 FCFS 调度对前缀密集型的 SGLang 流量不合适？",
       "options": [
-        "FCFS 是 SGLang 推荐的策略",
-        "FCFS 可能在下一个长前缀请求命中前驱逐热前缀分支，破坏基数树复用",
-        "FCFS 只适用于 AMD GPU",
-        "FCFS 与 PagedAttention 不兼容"
+        "每步都选择最短请求，导致长提示词饥饿",
+        "与 PagedAttention 不兼容",
+        "可能在后续长共享前缀请求命中前驱逐热分支，破坏复用",
+        "需要有序的 ROCm stream 队列"
       ],
-      "correct": 1,
-      "explanation": "正确：FCFS 会在下一个长前缀请求命中前驱逐热前缀分支，破坏基数树复用，所以对前缀密集流量不合适。它不是推荐策略、不限 AMD、也不与 PagedAttention 冲突。"
+      "correct": 2,
+      "explanation": "FCFS 不按共享前缀局部性安排请求，可能在下一个可复用请求到来前驱逐热分支。这里比较的是前缀密集流量的缓存局部性，并不是说 FCFS 无法使用：SGLang v0.5.23 发布版默认仍为 fcfs，最长前缀调度需要显式设置 --schedule-policy lpm。FCFS 也不是最短请求优先、不与 PagedAttention 冲突，且不限于 ROCm。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "SGLang 的缓存感知调度采用什么驱逐粒度来匹配基数树形状？",
       "options": [
-        "仅按请求驱逐",
-        "随机驱逐",
-        "单个 token",
-        "整棵分支，从最久未使用的短叶子开始"
+        "按请求驱逐，丢弃最早完成的请求",
+        "在整棵树中随机驱逐缓存块",
+        "逐个词元驱逐，从最旧的缓存词元开始",
+        "按整个分支驱逐，从使用最少的短叶子开始"
       ],
       "correct": 3,
       "explanation": "正确：缓存感知调度按分支级 LRU 驱逐——驱逐整棵分支、从最久未用的短叶子开始，以匹配基数树形状。按请求、随机或单个词元驱逐都不符合树形状。"
@@ -52,10 +52,10 @@
       "stage": "check",
       "question": "保持基数树共享前缀可发现的最直接工程手段是什么？",
       "options": [
-        "始终使用静态批处理",
-        "固定提示词模板顺序，让不可变内容（系统提示词、工具、schema）始终在前",
-        "降低 GPU 显存利用率参数",
-        "禁用连续批处理"
+        "禁用连续批处理，让各请求隔离保存自己的前缀缓存",
+        "排列提示词模板，让系统提示词、工具和 schema 等不变内容在前",
+        "使用静态批处理，让批内请求共享固定的填充前缀",
+        "降低 GPU 显存利用率参数，为基数树腾出更多空间"
       ],
       "correct": 1,
       "explanation": "正确：固定提示词模板顺序、让不可变内容（系统提示词、工具、schema）始终在前，是让共享前缀可发现的最直接手段。静态批处理、降显存参数、禁用连续批处理都与前缀复用无关。"
@@ -65,13 +65,13 @@
       "stage": "post",
       "question": "本课不期待 RadixAttention 在哪种工作负载上获胜？",
       "options": [
-        "共享工具 schema 的 Agent",
-        "没有共享系统提示词词、每次 prompt 都唯一的单次生成",
-        "共享检索前导的 RAG",
-        "重复使用前导的语音工作负载"
+        "会话每轮复用相同工具 schema 的智能体",
+        "没有共享系统提示词、每次提示词都唯一的单次生成",
+        "每次查询前添加相同检索前导的 RAG 流水线",
+        "每次调用开头重复相同前导的语音工作负载"
       ],
       "correct": 1,
-      "explanation": "正确：没有共享系统提示词词、每次提示词都唯一的单次生成无前缀可复用，RadixAttention 不占优。共享工具 schema 的智能体、共享检索前导的 RAG、重复前导的语音都是它的取胜场景。"
+      "explanation": "提示词完全不同且没有共享系统提示词时，无连续前缀可复用，因此本课不预期 RadixAttention 获得复用收益。共享工具 schema、检索前导或语音前导则提供复用机会；实际性能仍需用自己的流量测量，不能由旧论文数字推断当前引擎优劣。"
     },
     {
       "id": "q6",

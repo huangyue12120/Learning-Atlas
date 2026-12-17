@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 05 - probability/01. counting.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: cf716c051d4d044ecf25d774796bf8668ba15b36200ed50675493ec27e124397
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 93828bb65cb28edd4997845481aa56872f54ab3b1dcc0d9dccd786144cf25cf5
 status: reviewed
 ---
 # 计数
@@ -93,6 +93,31 @@ $$\binom{n + r - 1}{r} = \frac{(n + r - 1)!}{r!(n - 1)!}$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 使用阶乘公式和直接连乘，分别计算 $P(10, 3)$ 和 $\binom{10}{3}$。验证排列数始终是组合数的 $r!$ 倍。**编者注：**原文代码只展示了阶乘公式，没有展示直接连乘的实现。
+**PyTorch**
+
+```python
+import torch
+
+def factorial_tensor(k: int) -> torch.Tensor:
+    if k == 0:
+        return torch.tensor(1.0, dtype=torch.float64)
+    return torch.arange(1, k + 1, dtype=torch.float64).prod()
+
+n, r = 10, 3
+
+perm = int(torch.round(factorial_tensor(n) / factorial_tensor(n - r)).item())
+comb = int(
+    torch.round(factorial_tensor(n) / (factorial_tensor(r) * factorial_tensor(n - r))).item()
+)
+r_fact = int(torch.round(factorial_tensor(r)).item())
+
+print(f"P({n},{r}) = {perm}")
+print(f"C({n},{r}) = {comb}")
+print(f"P / C = {perm // comb} (should equal {r}! = {r_fact})")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 from math import factorial
@@ -108,6 +133,30 @@ print(f"P / C = {perm // comb} (should equal {r}! = {factorial(r)})")
 ```
 
 2. 通过编程解决委员会问题（3名男性从8人，2名女性从6人），并通过枚举所有有效的委员会来验证。
+**PyTorch**
+
+```python
+import torch
+
+def comb_count(n: int, r: int) -> int:
+    num = torch.arange(n - r + 1, n + 1, dtype=torch.float64).prod()
+    den = torch.arange(1, r + 1, dtype=torch.float64).prod()
+    return int(torch.round(num / den).item())
+
+# Formula approach
+men_ways = comb_count(8, 3)
+women_ways = comb_count(6, 2)
+print(f"Formula: {men_ways} × {women_ways} = {men_ways * women_ways}")
+
+# Enumeration approach using torch.combinations
+men_combos = torch.combinations(torch.arange(8), r=3)
+women_combos = torch.combinations(torch.arange(6), r=2)
+count = men_combos.shape[0] * women_combos.shape[0]
+print(f"Enumeration: {count}")
+```
+
+**JAX**
+
 ```python
 from itertools import combinations
 from math import factorial
@@ -128,6 +177,23 @@ print(f"Enumeration: {count}")
 ```
 
 3. 计算长度为 4、由 26 个小写字母组成的密码字符串总数（允许重复），再计算不含重复字母的字符串数量。
+**PyTorch**
+
+```python
+import torch
+
+n, r = 26, 4
+
+with_rep = int((torch.tensor(float(n), dtype=torch.float64) ** r).item())
+without_rep = int(torch.arange(n - r + 1, n + 1, dtype=torch.float64).prod().round().item())
+
+print(f"With repetition:    {with_rep:>10,}")
+print(f"Without repetition: {without_rep:>10,}")
+print(f"Fraction with repeats: {1 - without_rep / with_rep:.2%}")
+```
+
+**JAX**
+
 ```python
 from math import factorial
 
@@ -143,6 +209,31 @@ print(f"Fraction with repeats: {1 - without_rep/with_rep:.2%}")
 ```
 
 4. 模拟生日问题：在 $k$ 个人中，至少有两人共享生日的概率是多少？绘制概率从 $k = 1$ 到 $60$ 的图表，并找到它跨越 50% 的位置。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+ks = torch.arange(1, 61)
+factors = (365.0 - torch.arange(60, dtype=torch.float64)) / 365.0
+probs = 1.0 - torch.cumprod(factors, dim=0)
+cross = int((probs >= 0.5).nonzero()[0].item()) + 1
+
+plt.figure(figsize=(8, 4))
+plt.plot(ks.numpy(), probs.numpy(), color="#3498db", linewidth=2)
+plt.axhline(y=0.5, color="#e74c3c", linestyle="--", alpha=0.7, label="50%")
+plt.axvline(x=cross, color="#e74c3c", linestyle="--", alpha=0.7)
+plt.xlabel("Group size (k)")
+plt.ylabel("P(at least one shared birthday)")
+plt.title(f"Birthday Problem (crosses 50% at k={cross})")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -170,3 +261,5 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2005%20-%20probability/01.%20counting.md)中追溯。

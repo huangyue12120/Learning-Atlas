@@ -1,0 +1,122 @@
+{
+  "19-capstone-projects/41-eval-pipeline": {
+    "inputSha256": "68beed3a1772fbd7af5a76ba0503a1ef24a33930bc8f3f129affc479eab32a6a",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "41-eval-pipeline-pre-1": {"reviewNote": "语言分布拟合不代表答题能力，支持索引1；无通用困惑度质量阈值。"},
+      "41-eval-pipeline-check-2": {"reviewNote": "有效词元 NLL 总和除总数支持索引2；指数非线性也使等大批困惑度不能直接平均。"},
+      "41-eval-pipeline-check-3": {"reviewNote": "单边为空记零支持索引3；双空为1仅为本指标约定。"},
+      "41-eval-pipeline-check-4": {"reviewNote": "公式与两端极限支持索引0；有限有效值大于零，小于1的输入钳制。"},
+      "41-eval-pipeline-post-5": {"reviewNote": "替换 judge_fn 支持索引2；仍须遵守签名和返回结构。"},
+      "41-eval-pipeline-post-6": {"reviewNote": "改述导致 exact-match 偏低是可能解释，支持索引0；仍须抽查评审偏差。"}
+    }
+  },
+  "19-capstone-projects/42-large-corpus-downloader": {
+    "inputSha256": "43d85286a9f73b9bc920252e56ae9a2fb58f066058eaebd19e61a8f538977d26",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "42-large-corpus-downloader-pre-1": {"reviewNote": "长度与前缀摘要双校验支持索引1；哈希不替代可信来源。"},
+      "42-large-corpus-downloader-check-2": {"reviewNote": "MinHash/LSH 支持索引2的近重复检索；次线性为预期成本，非语义等价保证。"},
+      "42-large-corpus-downloader-check-3": {"reviewNote": "正文明确检查点领先字节，与原正确选项落后矛盾；应改索引0措辞为不符时丢弃重下，不改变目标索引。"},
+      "42-large-corpus-downloader-check-4": {"reviewNote": "锁定预期清单支持索引2；同目录哈希本身不能防主动同时篡改。"},
+      "42-large-corpus-downloader-post-5": {"reviewNote": "去重上游避免重复分词支持索引1；总体收益取决于去重开销。"},
+      "42-large-corpus-downloader-post-6": {"reviewNote": "墓碑保留去重关系与审计支持索引3，可复查阈值。"}
+    }
+  },
+  "19-capstone-projects/43-hdf5-tokenized-corpus": {
+    "inputSha256": "d4946c9176c9cab25c0bf90a80ba2af4b323c9395edba0925fa05331f261f7cf",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "43-hdf5-tokenized-corpus-pre-1": {"reviewNote": "整数分块数据集支持索引0的直接索引目的；O(1)不应解释为任意切片的恒定物理I/O。"},
+      "43-hdf5-tokenized-corpus-check-2": {"reviewNote": "匹配训练窗口支持索引2的配置起点；须考虑T+1和缓存，不保证固定跨块数。"},
+      "43-hdf5-tokenized-corpus-check-3": {"reviewNote": "显式元数据支持有效长度，但最终resize已去尾，原选项未填满必需说法须纠正。"},
+      "43-hdf5-tokenized-corpus-check-4": {"reviewNote": "填满缓冲再扩展支持索引0；减少调用开销非保证磁盘物理连续。"},
+      "43-hdf5-tokenized-corpus-post-5": {"reviewNote": "写端设置SWMR且flush支持索引0；不是无写端配合或多写者许可。"},
+      "43-hdf5-tokenized-corpus-post-6": {"reviewNote": "序列分隔符支持索引3；边界词元不自动隔离注意力。"}
+    }
+  },
+  "19-capstone-projects/44-cosine-lr-warmup": {
+    "inputSha256": "7990d177a0318ded8b2efb2beb49467a6b95b61017851bcffce21d8816da7805",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "44-cosine-lr-warmup-pre-1": {"reviewNote": "早期矩估计与梯度噪声支持索引0的预热动机；并非一律必需。"},
+      "44-cosine-lr-warmup-check-2": {"reviewNote": "连续性需由公式边界保证，单函数不自动保证；正确选项应改为统一配置便于校验而非分段必断。"},
+      "44-cosine-lr-warmup-check-3": {"reviewNote": "超过总步数钳制下限支持索引3。"},
+      "44-cosine-lr-warmup-check-4": {"reviewNote": "梯度范数联合日志支持索引1；尖峰先于损失仅为可能诊断信号。"},
+      "44-cosine-lr-warmup-post-5": {"reviewNote": "按运行时长缩放支持索引1；比例仍需实验选择。"},
+      "44-cosine-lr-warmup-post-6": {"reviewNote": "非零尾段学习率支持索引0；10%为本课示例，零下限也可合理。"}
+    }
+  },
+  "19-capstone-projects/45-gradient-clipping-amp": {
+    "inputSha256": "012d824675814adea9034c6695104e210dcbb35c234da316ba978d6297534efd",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "45-gradient-clipping-amp-pre-1": {"reviewNote": "全局范数阈值支持索引0的裁剪；Adam最终参数步长不是该阈值严格上界。"},
+      "45-gradient-clipping-amp-check-2": {"reviewNote": "先反缩放再裁剪、step、update支持索引0顺序。"},
+      "45-gradient-clipping-amp-check-3": {"reviewNote": "非有限梯度回退缩放支持索引2；减半是默认可配因子。"},
+      "45-gradient-clipping-amp-check-4": {"reviewNote": "反向前isfinite支持索引0；提前跳过仍须维护scaler调用状态。"},
+      "45-gradient-clipping-amp-post-5": {"reviewNote": "滚动跳步率支持索引0；5%是示例告警门限，非普适标准。"},
+      "45-gradient-clipping-amp-post-6": {"reviewNote": "BF16更大指数范围支持索引0；仍可能NaN/Inf。"}
+    }
+  },
+  "19-capstone-projects/46-gradient-accumulation": {
+    "inputSha256": "129d7944e5de72ee339cf49729b665da158da22adfe850f39d131813915cedf5",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "46-gradient-accumulation-pre-1": {"reviewNote": "单设备有效批量乘积支持索引3；分布式还乘world_size。"},
+      "46-gradient-accumulation-pre-2": {"reviewNote": "平均等大微批梯度支持索引1；不等大或残余窗口须重新加权，Adam更新不必N倍。"},
+      "46-gradient-accumulation-check-3": {"reviewNote": "窗口末尾更新一次支持索引3；中间更新改变梯度计算点。"},
+      "46-gradient-accumulation-check-4": {"reviewNote": "非末微批no_sync支持索引1；上下文须同时覆盖前向反向。"},
+      "46-gradient-accumulation-check-5": {"reviewNote": "更新前梯度后参数对照支持索引1；1e-4仅本演示容差。"},
+      "46-gradient-accumulation-post-6": {"reviewNote": "累积增加每次更新墙钟支持索引0；样本吞吐和更新吞吐不同，非精确线性保证。"}
+    }
+  },
+  "19-capstone-projects/47-checkpoint-save-resume": {
+    "inputSha256": "2ea7e045c8cdb620b9c8152710ada742966bf9a7f4b76d17ac8bb4e94a674a3c",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "47-checkpoint-save-resume-pre-1": {"reviewNote": "参数、优化器、调度、位置及RNG共同支持索引1；具体数据管线可能另存状态。"},
+      "47-checkpoint-save-resume-pre-2": {"reviewNote": "同目录替换支持索引1的原子可见性；断电持久性还需文件和目录刷新。"},
+      "47-checkpoint-save-resume-check-3": {"reviewNote": "逐片摘要失败拒载支持索引0；可信index仍需认证。"},
+      "47-checkpoint-save-resume-check-4": {"reviewNote": "epoch、batch位置及RNG支持索引3的本课恢复方式；非任意采样器通用。"},
+      "47-checkpoint-save-resume-check-5": {"reviewNote": "schema分派支持索引2；版本号本身不实现迁移。"},
+      "47-checkpoint-save-resume-post-6": {"reviewNote": "损失轨迹最大差支持索引1的综合回归证据；不证明所有环境确定性。"}
+    }
+  },
+  "19-capstone-projects/48-distributed-fsdp-ddp": {
+    "inputSha256": "1de20b5f3678eb6fb08ef8b0382a09e02aa7ccc90426bdbdda1bf6d42f45913a",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "48-distributed-fsdp-ddp-pre-1": {"reviewNote": "初始化广播、反向平均支持索引3；各rank一致更新还依赖相同优化器状态。"},
+      "48-distributed-fsdp-ddp-pre-2": {"reviewNote": "CPU进程组支持索引2；不代表GPU运行无需后端配置。"},
+      "48-distributed-fsdp-ddp-check-3": {"reviewNote": "等大局部批、mean loss平均支持索引3；不等大需加权。"},
+      "48-distributed-fsdp-ddp-check-4": {"reviewNote": "补齐分片all-gather支持索引3；仅示意，非完整FSDP。"},
+      "48-distributed-fsdp-ddp-check-5": {"reviewNote": "本课gloo等长路径支持索引2；恢复后须去填充，不推及所有后端。"},
+      "48-distributed-fsdp-ddp-post-6": {"reviewNote": "同和不推出同张量；正确选项须改为同步诊断线索，并保留逐元素对照限定。"}
+    }
+  },
+  "19-capstone-projects/49-lm-eval-harness": {
+    "inputSha256": "c9a6c076d8fb2f24422cf53f9aeb1d121812b77596783f6784398d24ef0af384",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "49-lm-eval-harness-pre-1": {"reviewNote": "四字段示例支持索引0；extras为可选辅助数据。"},
+      "49-lm-eval-harness-pre-2": {"reviewNote": "统一浮点指标签名支持索引2；多参考和extras不必进入prompt。"},
+      "49-lm-eval-harness-check-3": {"reviewNote": "缺少导入器支持索引1的示例阻拦；不是任意Python安全沙箱。"},
+      "49-lm-eval-harness-check-4": {"reviewNote": "适配器边界支持索引0；替换仍需generate契约一致。"},
+      "49-lm-eval-harness-check-5": {"reviewNote": "版本字符串支持索引3的格式识别；仍需下游分派实现。"},
+      "49-lm-eval-harness-post-6": {"reviewNote": "先样例后任务平均支持索引0；任务等权不等于全样本等权，需逐例查回归。"}
+    }
+  },
+  "19-capstone-projects/50-hypothesis-generator": {
+    "inputSha256": "6edc94dc0430fb891932e131cd47e0f731fc0597aeb9f39e72f4f6892ee7bff6",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "50-hypothesis-generator-pre-1": {"reviewNote": "失败取后续候选支持索引0；队列可分摊采样成本。"},
+      "50-hypothesis-generator-pre-2": {"reviewNote": "温度递增探索支持索引0；本课脚本模拟而非真实模型能力验证。"},
+      "50-hypothesis-generator-check-3": {"reviewNote": "最小余弦距离门限支持索引1；引文为严格大于，等号同样不通过，不能读成等号必接受。"},
+      "50-hypothesis-generator-check-4": {"reviewNote": "新颖、具体、可测试的三项评分支持索引1；距离需经分数范围约定。"},
+      "50-hypothesis-generator-check-5": {"reviewNote": "温度桶切换响应支持索引0；只有跨桶才可能变化，不保证每次微调生成新稿。"},
+      "50-hypothesis-generator-check-6": {"reviewNote": "空队列与拒绝原因支持索引1；失败可审计不等于成功生成。"}
+    }
+  }
+}

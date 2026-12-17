@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/01-math-foundations/21-graph-theory/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "b30dd8eaa0b65be087510aefdf4942f702f73d0b2b0e40b76641e01e9fbb8458"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "6df3f3957eb8f43c2c0bd893db880dc97747a7e1e9c1d42e0433976cf47c5563"
   },
   "status": "reviewed",
   "questions": [
@@ -52,10 +52,10 @@
       "stage": "post",
       "question": "GNN 中 h_v^(k+1)=sigma(W * mean({h_u^(k):u in neighbors(v)})) 计算什么？",
       "options": [
-        "把当前节点度数转成固定的类别标签",
-        "用最短路径长度代替节点的全部特征",
-        "将邻居均值经权重与激活变为新特征",
-        "将节点特征替换为全图统一的均值"
+        "在邻接矩阵上做 k+1 次幂迭代后的节点 v 的 PageRank 分数",
+        "逐层松弛邻边，得到 v 到其余节点的最短路径",
+        "对邻居特征取均值，经可学习权重和非线性得到 v 的新向量",
+        "把邻居特征求和，得到节点 v 在第 k+1 层的度数"
       ],
       "correct": 2,
       "explanation": "节点先对邻居特征做均值聚合，再乘以可学习权重 W 并激活；k 轮后包含 k 跳邻域的信息。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "用 Fiedler 向量进行简单的图二分时，一种常见启发式是什么？",
       "options": [
-        "取分量最大的节点为一组",
-        "把它用作边权重",
-        "正值节点分一组、负值节点分另一组",
-        "用它决定簇的数量"
+        "向量分量最大的节点组成一组，其余组成另一组",
+        "把向量分量作为图中相邻节点之间的边权",
+        "分量为正的节点分一组，为负的分另一组",
+        "根据向量分量符号变化次数决定簇数量"
       ],
       "correct": 2,
       "explanation": "可按分量正负划分两组；零分量需另定规则。该方法利用谱松弛，不保证任意图上的最佳离散划分。"

@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 01 - vectors/02. vector properties.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 3ead483bbc41fe399620cf1bbf88734242d54dfc0deca9eb5e784463a1d224a0
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 4090cc00a13eee9880bcd77ad4510aa58f9a706842abdbf6574b4839295a0459
 status: reviewed
 ---
 # 向量性质
@@ -86,6 +86,19 @@ $$\hat{\mathbf{a}} = \frac{\mathbf{a}}{\|\mathbf{a}\|}$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 计算向量的模，并验证结果是否符合勾股定理，然后修改代码来计算单位向量。
+**PyTorch**
+
+```python
+import torch
+
+a = torch.tensor([3.0, 4.0])
+
+magnitude = torch.sqrt(torch.sum(a ** 2))
+print(f"Magnitude of a: {magnitude.item()}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -96,6 +109,23 @@ print(f"Magnitude of a: {magnitude}")
 ```
 
 2. 检查两个向量是否平行，通过测试其中一个是否是另一个的标量倍数来实现。
+
+**编者注：**下列逐分量相除只适用于本例中分母各分量都非零的情况；不能作为任意输入的通用平行判据。分母含零时会出现无穷或 NaN；一般应先处理零向量，再检验是否存在同一个比例系数，并为浮点误差设置容差。
+**PyTorch**
+
+```python
+import torch
+
+a = torch.tensor([2.0, 4.0, 6.0])
+b = torch.tensor([1.0, 2.0, 3.0])
+
+ratios = a / b
+print(f"Ratios: {ratios}")
+print(f"Parallel: {torch.allclose(ratios, ratios[0].expand_as(ratios))}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -106,3 +136,5 @@ ratios = a / b
 print(f"Ratios: {ratios}")
 print(f"Parallel: {jnp.allclose(ratios, ratios[0])}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2001%20-%20vectors/02.%20vector%20properties.md)中追溯。

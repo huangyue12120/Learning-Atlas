@@ -2,17 +2,17 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/03. image and video tokenisation.md
+  path: chapter 13 - multimodal learning/03. image and video tokenisation.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: d36271e5fb3af4873c60838206b32911f6e02667ede19b85f0ae1c2887cf5ef5
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 44837ee9bfbdc3d50492139129f45fcf3527ea8a84949c871e11b04690d93380
 status: reviewed
 ---
 # 图像与视频词元化
 
-*图像与视频词元化把连续的视觉数据转换成离散词元序列，让 Transformer 能像处理文本一样处理图像和视频。本文介绍 VQ-VAE、VQ-GAN、码本学习、DALL-E 的 dVAE、视频词元化和有限标量量化等方法。*
+*图像与视频词元化把连续视觉数据转换成紧凑潜序列，供 Transformer 与扩散模型处理。本文介绍 VQ-VAE、VQ-GAN、码本学习、有限标量量化（FSQ）、DALL-E 的 dVAE、3D 因果视频 VAE，以及连续和离散词元化的差异。*
 
-> **译者注：**原文摘要提到查表自由量化（lookup-free quantisation），但正文没有展开这一内容。
+> **译者注：**目标快照已在 FSQ 一节补充免查找量化（lookup-free quantisation，LFQ）。
 
 ## 为什么要把图像词元化
 
@@ -131,9 +131,23 @@ $$\mathbf{r}^{(t)} = \mathbf{r}^{(t-1)} - \mathbf{z}_q^{(t)}$$
 
 - **多尺度码本**在不同空间分辨率上执行量化。它不在同一个空间网格上重复量化，而是用粗网格表示全局结构，再用更精细的网格捕捉局部细节。这与第 8 章目标检测中使用的特征金字塔有关：不同尺度的特征表示不同层次的细节。
 
-- **乘积量化**会把 $d$ 维潜向量拆成 $M$ 个 $d/M$ 维子向量，再用各自的码本分别量化。这样能表示 $K^M$ 种组合，而只需存储 $M \times K$ 个向量。乘积量化常用于近似最近邻搜索（第 13 章），也已用于图像词元化。
+- **乘积量化**会把 $d$ 维潜向量拆成 $M$ 个 $d/M$ 维子向量，再用各自的码本分别量化。这样能表示 $K^M$ 种组合，而只需存储 $M \times K$ 个向量。乘积量化常用于近似最近邻搜索（原文指向第 16 章；图搜索另见第 17 章），也已用于图像词元化。
 
-- Mentzer 等人于 2023 年提出的**有限标量量化**（FSQ）不学习码本，而是把潜向量的每一维舍入到一组固定整数级别之一，例如 $\{-2, -1, 0, 1, 2\}$。每维有 $L$ 个级别、向量维度为 $d$ 时，隐式码本大小为 $L^d$。由于没有学习得到的码本向量，只有编码器输出按确定规则舍入，FSQ 可以避免码本坍塌。舍入操作的不可微性仍由直通估计器处理。
+### 有限标量量化（FSQ）
+
+- VQ-VAE 要维护大型可学习码本，常需承诺损失、EMA、死码重置和仔细调参。**FSQ**（Mentzer 等，2023）直接去掉可学习码本。
+
+- 它把编码器输出投影到较少维度 $d$（通常为 4–8），用平滑压缩函数限制各通道范围，例如 $f(z_i) = \lfloor L_i / 2 \rfloor \tanh(z_i)$，再逐标量舍入为 $\hat{z}_i = \text{round}(f(z_i))$。直通估计器写作：
+
+$$\tilde{z}_i = f(z_i) + \text{sg}\!\left(\hat{z}_i - f(z_i)\right)$$
+
+- 每维有 $L_i$ 个整数级别时，隐式码本是固定笛卡尔网格：
+
+$$|\mathcal{C}| = \prod_{i=1}^{d} L_i$$
+
+- 原文给出五通道级别 $[8,8,8,6,5]$ 和六通道 $[8,8,8,5,5,5]$，分别有 $15{,}360$ 与 $64{,}000$ 个词元，不用存储可学习码本表。**编者注：**上面的 tanh 式是概念示意；偶数级别的实际有界变换还需处理偏移与缩放，才能严格得到所声明的级别数。
+
+- FSQ 消除了码本向量偏离编码器流形所引起的坍塌，不再需要 VQ 损失、承诺损失、EMA 或死码重置；这不等于任意数据上所有组合必被使用。近亲 **LFQ**（MAGVIT-v2）将每通道变为 $\text{sign}(z_i) \in \{-1,+1\}$，以 $d$ 个独立二进制位产生 $2^d$ 个编码。FSQ/LFQ 已用于 Cosmos 等现代离散视觉词元化器。
 
 ## 常见图像词元化器
 
@@ -169,15 +183,13 @@ $$\mathbf{r}^{(t)} = \mathbf{r}^{(t-1)} - \mathbf{z}_q^{(t)}$$
 
 ![用于视频的 3D VQ-VAE：3D 卷积将视频片段编码为空间—时间潜向量网格，经量化后再解码为视频帧](../images/video_3d_vqvae.svg)
 
-### 因果视频词元化器
+### 3D 因果视频 VAE 与因果词元化器
 
-- 标准 3D 卷积会同时查看过去、当前和未来帧，因此必须拿到完整视频片段后才能开始词元化。**因果视频词元化器**限制时间卷积，使每个输出只依赖当前帧和之前的帧，不依赖未来帧。这与第 7 章自回归 Transformer 的因果掩码类似：信息沿时间向前传递，不向后传递。
+- **3D 因果视频 VAE**限制时间卷积，让时间 $t$ 的潜变量只依赖当前和更早帧，与第 07 章因果掩码同理。原文将 MAGVIT-v2、CogVideoX、Wan、Cosmos 列为相关系统；其中离散量化与连续 VAE 的具体实现并不完全相同。
 
-- 因果词元化有两类重要用途。第一是**流式处理**：帧到达时即可实时词元化，无须等待未来帧。第二是**自回归生成**：Transformer 按帧生成视频时，第 $t$ 帧的词元必须在不知道第 $t+1$ 帧的情况下计算，因为第 $t+1$ 帧此时尚未生成。
+- 时间宽度为 $k$ 的卷积只在过去侧填充 $k-1$ 帧，未来侧不填充。常见设计在空间压缩 $8\times$、时间压缩 $4\times$，但保留首帧的时间分辨率，因此 $T=1+4k$ 帧映射到 $1+k$ 个时间潜切片；$k=0$ 时同一组权重可编码单张图像。压缩比依具体模型而异。
 
-- 实现因果约束的一种办法是对时间卷积进行非对称填充：时间核大小为 $k$ 时，在过去一侧填充 $k-1$ 个零，未来一侧不填充。这样，时间 $t$ 的输出只依赖时间 $t-k+1, \ldots, t$ 的输入。
-
-- 因果视频词元化器还可以直接处理单张图像，无须特殊逻辑。把图像视为只有一帧的视频，首帧没有过去的上下文，其词元只根据当前帧计算。**图像—视频统一**使同一词元化器能够处理两种模态，也便于模型用同一个解码器生成图像和视频。
+- **图像—视频统一**允许图片与视频联合训练，利用大量静态图像知识；因果分块还能缓存近期中间特征，逐块处理长视频，避免一次存放完整特征。连续潜变量可接 Wan 一类流匹配生成器，离散 FSQ/LFQ 可接 Cosmos 一类自回归世界模型；流式可行性仍取决于编码器、解码器和缓存设计。
 
 ### 时间压缩策略
 
@@ -191,7 +203,7 @@ $$\mathbf{r}^{(t)} = \mathbf{r}^{(t-1)} - \mathbf{z}_q^{(t)}$$
 
 ## 连续词元与离散词元
 
-- 并非所有下游模型都需要离散词元。**扩散模型**（第 10 章第 04 篇）原生处理连续数值：它反复对高斯噪声样本去噪，去噪分数匹配等损失也定义在连续空间中。供扩散模型使用的词元化器会输出连续潜向量，不进行量化。原文将 Stable Diffusion、DALL-E 3 和 Flux 等**潜扩散模型**描述为使用类似 VQ-GAN 的编码器—解码器，但完全跳过码本，直接在连续潜空间中工作。
+- 并非所有下游模型都需要离散词元。**扩散模型**（第 13 章第 04 篇）原生处理连续数值：它反复对高斯噪声样本去噪，去噪分数匹配等损失也定义在连续空间中。供扩散模型使用的词元化器会输出连续潜向量，不进行量化。原文将 Stable Diffusion、DALL-E 3 和 Flux 等**潜扩散模型**描述为使用类似 VQ-GAN 的编码器—解码器，但完全跳过码本，直接在连续潜空间中工作。
 
 - **自回归模型**（如 GPT）则在有限词表上通过 $K$ 类 softmax 预测下一个词元，因此需要离散词元。使用自回归 Transformer 的图像生成系统（DALL-E、Parti、LlamaGen、Chameleon）都依赖离散词元化器。
 
@@ -245,6 +257,51 @@ $$\mathbf{r}^{(t)} = \mathbf{r}^{(t-1)} - \mathbf{z}_q^{(t)}$$
 
    **说明：**原代码对完整长度的序列分别做因果指数平滑和双向平滑，没有把序列量化为词元，也没有减少帧数；它比较的是两种平滑方式的重建均方误差。
 
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# --- Minimal VQ layer ---
+torch.manual_seed(42)
+d = 8            # embedding dimension
+K = 64           # codebook size
+n_vectors = 256  # batch of encoder outputs
+
+# Random encoder outputs and codebook
+z_e = torch.randn(n_vectors, d)          # encoder outputs
+codebook = torch.randn(K, d) * 0.1       # codebook (small init)
+
+# Nearest-neighbour lookup: find closest codebook entry for each z_e
+# distances[i, k] = ||z_e[i] - codebook[k]||^2
+distances = (
+    torch.sum(z_e ** 2, dim=1, keepdim=True)
+    - 2 * z_e @ codebook.T
+    + torch.sum(codebook ** 2, dim=1, keepdim=True).T
+)
+indices = torch.argmin(distances, dim=1)  # token indices
+z_q = codebook[indices]                   # quantised vectors
+
+# VQ-VAE loss terms
+beta = 0.25
+loss_codebook = torch.mean((z_e.detach() - z_q) ** 2)
+loss_commit = torch.mean((z_e - z_q.detach()) ** 2)
+loss_total = loss_codebook + beta * loss_commit
+print(f"Codebook loss: {loss_codebook.item():.4f}, Commitment loss: {loss_commit.item():.4f}")
+
+# Codebook utilisation
+counts = torch.bincount(indices, minlength=K)
+plt.figure(figsize=(10, 4))
+plt.bar(range(K), counts.numpy(), color='#3498db', alpha=0.8)
+plt.xlabel('Codebook Index'); plt.ylabel('Assignment Count')
+plt.title(f'Codebook Utilisation ({int((counts > 0).sum())}/{K} entries used)')
+plt.grid(True, alpha=0.3); plt.tight_layout(); plt.show()
+# Try: increase K to 512 and observe collapse. Then add codebook reset logic.
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -287,6 +344,62 @@ plt.title(f'Codebook Utilisation ({jnp.sum(counts > 0)}/{K} entries used)')
 plt.grid(True, alpha=0.3); plt.tight_layout(); plt.show()
 # Try: increase K to 512 and observe collapse. Then add codebook reset logic.
 ```
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Generate 2D data from a mixture of Gaussians
+torch.manual_seed(0)
+n_points = 2000
+K = 16        # codebook entries
+gamma = 0.99  # EMA decay
+
+# Four clusters
+centres = torch.tensor([[2.0, 2.0], [-2.0, 2.0], [-2.0, -2.0], [2.0, -2.0]])
+data = torch.cat([
+    torch.randn(n_points // 4, 2) * 0.5 + centres[i]
+    for i in range(4)
+], dim=0)
+
+# Initialise codebook from random data points
+idx = torch.randperm(n_points)[:K]
+codebook = data[idx].clone()
+ema_count = torch.ones(K)
+ema_sum = codebook.clone()
+
+# Run EMA-based codebook learning for several epochs
+for epoch in range(30):
+    # Assign each point to nearest codebook entry
+    dists = torch.sum((data[:, None, :] - codebook[None, :, :]) ** 2, dim=2)
+    assignments = torch.argmin(dists, dim=1)
+    # EMA update
+    for k in range(K):
+        mask = assignments == k
+        count_k = mask.sum().item()
+        ema_count[k] = gamma * ema_count[k] + (1 - gamma) * count_k
+        if count_k > 0:
+            sum_k = data[mask].sum(dim=0)
+            ema_sum[k] = gamma * ema_sum[k] + (1 - gamma) * sum_k
+    codebook = ema_sum / ema_count[:, None]
+
+# Visualise assignments and codebook
+fig, ax = plt.subplots(1, 1, figsize=(8, 8))
+colors = plt.cm.tab20(torch.linspace(0, 1, K).numpy())
+for k in range(K):
+    mask = assignments == k
+    ax.scatter(data[mask, 0].numpy(), data[mask, 1].numpy(), c=[colors[k]], s=5, alpha=0.3)
+ax.scatter(codebook[:, 0].numpy(), codebook[:, 1].numpy(), c='black', s=120, marker='X',
+           edgecolors='white', linewidths=1.5, zorder=10, label='Codebook')
+ax.set_title(f'Learned VQ Codebook ({K} entries) on 2D Data')
+ax.legend(); ax.set_aspect('equal'); ax.grid(True, alpha=0.3)
+plt.tight_layout(); plt.show()
+# Try: increase K to 64 and observe finer tiling. Reduce gamma and see instability.
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -340,6 +453,54 @@ ax.legend(); ax.set_aspect('equal'); ax.grid(True, alpha=0.3)
 plt.tight_layout(); plt.show()
 # Try: increase K to 64 and observe finer tiling. Reduce gamma and see instability.
 ```
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+torch.manual_seed(7)
+d = 16           # embedding dimension
+K = 32           # codebook size per level
+T = 8            # number of residual levels
+n_vectors = 512
+
+# Random data to quantise
+z = torch.randn(n_vectors, d)
+
+# Independent random codebooks for each level
+codebooks = [torch.randn(K, d) * (0.5 ** t) for t in range(T)]
+
+# Residual quantisation loop
+residual = z.clone()
+z_hat = torch.zeros_like(z)
+errors = []
+
+for t in range(T):
+    cb = codebooks[t]
+    dists = (torch.sum(residual ** 2, dim=1, keepdim=True)
+             - 2 * residual @ cb.T
+             + torch.sum(cb ** 2, dim=1, keepdim=True).T)
+    indices = torch.argmin(dists, dim=1)
+    z_q_t = cb[indices]
+    z_hat = z_hat + z_q_t
+    residual = residual - z_q_t
+    mse = torch.mean(torch.sum((z - z_hat) ** 2, dim=1)).item()
+    errors.append(mse)
+    print(f"Level {t+1}: MSE = {mse:.4f}")
+
+plt.figure(figsize=(8, 5))
+plt.plot(range(1, T + 1), errors, 'o-', color='#e74c3c', linewidth=2, markersize=8)
+plt.xlabel('Residual Quantisation Level')
+plt.ylabel('Reconstruction MSE')
+plt.title('Error Reduction with Residual Quantisation')
+plt.xticks(range(1, T + 1)); plt.grid(True, alpha=0.3)
+plt.tight_layout(); plt.show()
+# Try: use a single codebook of size K*T and compare with RQ. Which wins?
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -386,6 +547,56 @@ plt.xticks(range(1, T + 1)); plt.grid(True, alpha=0.3)
 plt.tight_layout(); plt.show()
 # Try: use a single codebook of size K*T and compare with RQ. Which wins?
 ```
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+n_frames = 16
+frame_len = 64
+
+# Generate a "video": a slowly moving Gaussian bump across frames
+x_axis = torch.linspace(-3, 3, frame_len)
+frames = torch.stack([
+    torch.exp(-0.5 * (x_axis - (-2 + 4 * t / n_frames)) ** 2)
+    for t in range(n_frames)
+])  # shape: (n_frames, frame_len)
+
+# Causal temporal compression: each frame's code depends only on past frames
+alpha_causal = 0.6
+causal_codes = torch.zeros_like(frames)
+causal_codes[0] = frames[0]
+for t in range(1, n_frames):
+    causal_codes[t] = alpha_causal * frames[t] + (1 - alpha_causal) * causal_codes[t - 1]
+
+# Non-causal: average with both past and future (bilateral smoothing)
+kernel = torch.tensor([0.2, 0.6, 0.2])  # past, current, future
+padded = torch.cat([frames[:1], frames, frames[-1:]], dim=0)
+noncausal_codes = torch.stack([
+    kernel[0] * padded[t] + kernel[1] * padded[t + 1] + kernel[2] * padded[t + 2]
+    for t in range(n_frames)
+])
+
+# Reconstruction error
+mse_causal = torch.mean((frames - causal_codes) ** 2).item()
+mse_noncausal = torch.mean((frames - noncausal_codes) ** 2).item()
+print(f"Causal MSE: {mse_causal:.6f}, Non-causal MSE: {mse_noncausal:.6f}")
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+for ax, data, title in zip(axes,
+    [frames, causal_codes, noncausal_codes],
+    ['Original Frames', f'Causal (MSE={mse_causal:.5f})',
+     f'Non-causal (MSE={mse_noncausal:.5f})']):
+    ax.imshow(data.numpy(), aspect='auto', cmap='viridis', origin='lower')
+    ax.set_xlabel('Spatial Position'); ax.set_ylabel('Frame Index')
+    ax.set_title(title)
+plt.tight_layout(); plt.show()
+# Try: vary alpha_causal and the kernel weights. What happens with alpha=1.0?
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -436,3 +647,5 @@ for ax, data, title in zip(axes,
 plt.tight_layout(); plt.show()
 # Try: vary alpha_causal and the kernel weights. What happens with alpha=1.0?
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2013%20-%20multimodal%20learning/03.%20image%20and%20video%20tokenisation.md)中追溯。

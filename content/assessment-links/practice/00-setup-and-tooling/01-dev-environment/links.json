@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/00-setup-and-tooling/01-dev-environment",
   "translationSha256": "696e72dfab8cd4af437a09f4f49352c82dd64d1c7289e8434b9793e7f3b5e957",
-  "assessmentSha256": "7af76e7ec74a2deb674b2319f88cdefc05597dcf3f65bc22b61fe53c82db9407",
-  "reviewedBy": "Codex 逐题语义核对；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "df7179dc755c2611fd5a22592402bd93574d24c72761c68660bc655047f5a04b",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "virtual-environment",
       "status": "reviewed",
       "headingId": "概念",
       "quote": "虚拟环境按项目隔离依赖版本",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "题干询问项目隔离依赖版本；概念段直接说明虚拟环境按项目隔离依赖，正确项为索引 1。其他选项把创建要求、解释器速度或 GPU 访问误作虚拟环境作用。"
     },
     {
       "id": "cuda-purpose",
       "status": "reviewed",
       "headingId": "概念",
       "quote": "CUDA 是 NVIDIA 的并行计算平台",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "reviewNote": "编者注将 CUDA 定义为 NVIDIA 并行计算平台；候选正确项索引为 2，明确 GPU 并行矩阵运算。不能把该项泛化到 Apple MPS，正文单独说明 MPS 检查。"
     },
     {
       "id": "stack-order",
       "status": "reviewed",
       "headingId": "概念",
       "quote": "我们从底向上安装；每一层都依赖于它下面的一层。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；保留数值、命令或已有平衡选项，未为凑长度改写。"
+      "reviewNote": "概念段给出自底向上的依赖关系，支持系统基础先于包管理器、运行时和 AI 库；候选正确项索引为 1。此顺序描述课程的四层栈，不意味着所有安装器必须按单一命令顺序运行。"
     },
     {
       "id": "uv-purpose",
       "status": "reviewed",
       "headingId": "第-2-步-使用-uv-配置-python",
-      "quote": "我们使用 `uv`：它比 pip 快 10–100 倍，并会自动管理虚拟环境。",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；改写选项使其考查概念差异，保留答案索引。"
+      "quote": "uv pip install numpy matplotlib jupyter",
+      "reviewNote": "本题考查 uv 安装 Python 包并解析依赖，候选正确项索引为 1；该命令直接佐证安装用途。译文中的 10–100 倍速度说法不是本题答案成立所需证据，也未由此映射背书为普遍性能保证。"
     },
     {
       "id": "gpu-check",
       "status": "reviewed",
       "headingId": "第-6-步-gpu-配置-如有-gpu",
       "quote": "torch.cuda.is_available()",
-      "reviewNote": "逐项核对题干、四个选项、正确索引与解析；保留数值、命令或已有平衡选项，未为凑长度改写。补充题干适用条件或修正解析中的绝对化说法。"
+      "reviewNote": "GPU 步骤给出的 torch.cuda.is_available() 与候选正确项索引 1 完全对应；题干明确限定 NVIDIA CUDA GPU。解释另提示 Apple Silicon 应检查 MPS，避免将 CUDA False 误判为其 GPU 不可用。"
     }
   ]
 }

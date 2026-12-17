@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/05-nlp-foundations-to-advanced/06-named-entity-recognition/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "f46ef7d9d59a34c9af41e30d0799a38ebe1a0812a5d7911f1bc10a3f9125ba3b"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "39cb76c286e21a60480a2ae4136a0533d0fe7281a319b7f807209eee4bcfd11e"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "什么是 BIO 标注？",
       "options": [
-        "实体的树形表示",
-        "实体与非实体的二分类方案",
-        "对每个词元标注：B-TYPE 表示实体开头，I-TYPE 表示实体内部，O 表示实体之外",
-        "一种分词方式"
+        "把实体嵌套在彼此内部的树形表示",
+        "逐词元判断是否为实体的二分类方案",
+        "逐词元标注：B-TYPE 开始，I-TYPE 延续，O 位于实体之外",
+        "在实体边界处切分单词的分词方式"
       ],
       "correct": 2,
       "explanation": "BIO 把实体片段抽取转化为词元分类，并用 B/I/O 前缀表示实体边界和类型。"
@@ -26,23 +26,23 @@
       "stage": "pre",
       "question": "为什么基于规则的实体词典在生产 NER 中很脆弱？",
       "options": [
-        "速度慢",
-        "不能处理多词实体",
-        "遇到新实体时覆盖率为零，也无法消歧（例如 Apple 是水果还是公司）",
-        "需要 GPU"
+        "每个词元都要遍历完整实体词典，因此速度很慢",
+        "完全无法匹配 New York City 这样的多词实体",
+        "可能漏掉新实体，也难以区分 Apple 指水果还是公司",
+        "运行时必须用 GPU 显存存放实体词典"
       ],
       "correct": 2,
-      "explanation": "实体词典可以匹配已知字符串，却不能判断词义，也不能泛化到未见过的名称。"
+      "explanation": "只按已知字符串匹配的词典，不能可靠覆盖新名称或利用语境消歧。编者注：词典可与上下文规则、统计模型结合；并非所有未见实体都绝不可能被规则识别。"
     },
     {
       "id": "named-entity-recognition-05-3",
       "stage": "check",
       "question": "相比 HMM，CRF 用于 NER 的关键优势是什么？",
       "options": [
-        "CRF 不需要 Viterbi 算法",
-        "CRF 是判别式模型，可以组合任意特征（形状、大小写、邻近词等）",
-        "CRF 速度更快",
-        "CRF 从不需要训练数据"
+        "逐个独立解码标签，因此不需要 Viterbi",
+        "CRF 是判别式模型，可组合词形等丰富且重叠的特征",
+        "只需线性扫描数据一次就完成训练，因此更快",
+        "只要设置了特征模板，就再也不需要标注数据"
       ],
       "correct": 1,
       "explanation": "CRF 是判别式模型，可以利用丰富且相互重叠的特征进行条件建模。"
@@ -52,49 +52,49 @@
       "stage": "check",
       "question": "在 BiLSTM-CRF 架构中，CRF 层起什么作用？",
       "options": [
-        "执行分词",
-        "替代嵌入层",
-        "预训练 LSTM",
-        "在 LSTM 的发射分数之上建模标签转移，从而约束 BIO 标签序列合法"
+        "在 LSTM 之前执行子词分词",
+        "用学到的字符特征替换嵌入层",
+        "在无标注文本上以语言模型目标预训练 LSTM",
+        "建模标签之间的转移，并可约束 BIO 序列的合法性"
       ],
       "correct": 3,
-      "explanation": "置于 LSTM 顶部的 CRF 会建模标签之间的依赖关系，并排除非法的标签序列。"
+      "explanation": "CRF 在 LSTM 发射分数之上建模相邻标签依赖，联合解码标签序列。编者注：仅使用 CRF 不会自动排除所有非法 BIO 转移；要作严格保证，需显式设置合法转移约束。"
     },
     {
       "id": "named-entity-recognition-05-5",
       "stage": "check",
-      "question": "为什么 NER 必须用实体级 F1，而不是词元级 F1 评估？",
+      "question": "评估要求实体边界与类型精确匹配的 NER 任务时，为什么应报告实体级 F1？",
       "options": [
-        "预测片段必须与真实片段完全匹配；词元级 F1 会把部分重叠也算作正确，从而高估准确率",
+        "预测片段必须与真实片段完全匹配；词元级 F1 会把部分重叠也算作正确，从而高估结果",
         "实体级 F1 是 HuggingFace 要求的",
         "词元级 F1 无法处理 BIO",
         "实体级 F1 更容易计算"
       ],
       "correct": 0,
-      "explanation": "实体片段的精确匹配才是有意义的指标；词元级 F1 会通过计入部分重叠来虚高分数。"
+      "explanation": "实体级精确匹配要求边界和类型同时正确，词元级分数可能掩盖部分边界错误。编者注：词元级指标仍可用于诊断；也可按任务另报部分匹配指标，不是所有 NER 场景只能使用一种指标。"
     },
     {
       "id": "named-entity-recognition-05-6",
       "stage": "post",
       "question": "在 HuggingFace NER pipeline 中，`aggregation_strategy='simple'` 做什么？",
       "options": [
-        "只返回置信度最高的实体",
-        "把连续的 B-X 和 I-X 词元合并为一个实体片段",
-        "把输出统一转换为小写",
-        "跳过分词"
+        "每段输入只返回置信度最高的一个实体",
+        "把连续的 B-X 与 I-X 词元合并成一个实体片段",
+        "分配标签前把输出文本转成小写",
+        "跳过分词，直接对完整单词标注"
       ],
       "correct": 1,
-      "explanation": "它会把同一类型的连续 BIO 词元合并成片段级实体。"
+      "explanation": "simple 聚合把同类且连续的 BIO 预测组成实体片段。编者注：新的 B-X 会开始新实体，即使类型相同；它也不保证同一单词的不同子词预测一定一致。"
     },
     {
       "id": "named-entity-recognition-05-7",
       "stage": "post",
       "question": "标准 BIO 标注为什么无法表示嵌套实体？",
       "options": [
-        "BIO 是扁平的逐词元标注方案，一个词元只能有一个标签，无法表达不同类型的两个重叠片段",
-        "BIO 要求使用 Transformer",
-        "BIO 无法表示多词实体",
-        "BIO 会丢失类型标签"
+        "BIO 是扁平方案，单个词元只有一个标签，无法同时表示嵌套或重叠的实体片段",
+        "BIO 必须用 Transformer 编码器输出标签",
+        "BIO 无法表示长度超过两个词的实体",
+        "相邻实体会使 BIO 丢掉实体类型标签"
       ],
       "correct": 0,
       "explanation": "BIO 为每个词元只分配一个标签；嵌套片段需要多轮抽取或基于片段的模型。"
@@ -102,15 +102,15 @@
     {
       "id": "named-entity-recognition-05-8",
       "stage": "post",
-      "question": "到 2026 年，经典 NER（CRF 或 BiLSTM-CRF）什么时候仍会胜过 LLM？",
+      "question": "在哪些条件下，经典 NER（CRF 或 BiLSTM-CRF）值得作为 LLM 之外的候选方案评估？",
       "options": [
-        "开放领域叙事文本上",
-        "处理嵌套实体时",
-        "只要输入是英语",
-        "在延迟预算严格、标注数据充足、实体本体稳定，或受到非生成式监管约束时"
+        "开放领域叙事文本包含大量未见实体类型时",
+        "城市名嵌在组织名内等嵌套实体场景",
+        "只要输入是英语，因为 LLM 更擅长读英语",
+        "延迟预算紧、标注充足，或实体类型体系稳定时"
       ],
       "correct": 3,
-      "explanation": "在低延迟、固定本体、标注数据充足或必须部署在本地等场景中，经典 NER 仍有优势。"
+      "explanation": "较小的专用序列标注模型可能更符合低延迟、固定类型体系和本地部署的约束。编者注：这些条件不构成它在准确率、成本或任何指标上必胜的保证，应以任务实测比较。"
     }
   ]
 }

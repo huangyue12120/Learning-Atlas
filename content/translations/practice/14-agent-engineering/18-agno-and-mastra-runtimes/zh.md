@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/14-agent-engineering/18-agno-and-mastra-runtimes/docs/en.md
-  revision: 7c3323508a5186739feecd76838ba1ae962c736f
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 825b6ee75ecab014886579c42bbae112c977eb6b51b91d570c412faa3933ec79
 status: reviewed
 ---

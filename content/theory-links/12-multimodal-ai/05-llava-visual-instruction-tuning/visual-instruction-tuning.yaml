@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/12-multimodal-ai/05-llava-visual-instruction-tuning/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 44e5f8105f9acaefae1eb95ebe86fa678796dedbdea431ab7a7b87fdf0809e72
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "如果 projector 的输出维度不等于语言模型词嵌入维度，视觉特征会在哪个接口处失败？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/02. vision language models.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: c32dba5a1c73fecb1fc8305df2a3539ed0ee89a1cbf1a27cce0d8bda015c8f71
+  path: chapter 13 - multimodal learning/02. vision language models.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: f76a84d97b92082e0f32974941ab22af4f3a37e9abc5d93dbe6314466e05585b
   anchor:
     heading: LLaVA and Visual Instruction Tuning
     slug: llava-and-visual-instruction-tuning

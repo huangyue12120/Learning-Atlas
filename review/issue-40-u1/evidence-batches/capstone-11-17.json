@@ -1,0 +1,92 @@
+{
+  "19-capstone-projects/11-llm-observability-dashboard": {
+    "inputSha256": "7596dcc48f3472df54c1eb02afe751d773bea0b0e3e822b598042093770712fd",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "11-llm-observability-dashboard-pre-1": {"reviewNote": "GenAI span 经 OTLP HTTP 摄取支持索引 1；格式约定非某个工具的全部兼容保证。"},
+      "11-llm-observability-dashboard-pre-2": {"reviewNote": "列式 span 分析与事务元数据分工支持索引 2；不以基本类型缺失解释分工。"},
+      "11-llm-observability-dashboard-check-3": {"reviewNote": "错误与成功 trace 分别保留的尾采样规则支持索引 0；实际需等待窗口，不保证任意迟到 span 都完整。"},
+      "11-llm-observability-dashboard-check-4": {"reviewNote": "提示嵌入 PSI/KL 与评测趋势支持索引 1；分布变化不单独证明质量下降。"},
+      "11-llm-observability-dashboard-check-5": {"reviewNote": "问题段五分钟捕获并告警支持索引 2；是注入回归的验收目标，非所有泄漏检测保证。"},
+      "11-llm-observability-dashboard-post-6": {"reviewNote": "构建列表确有六类 SDK 接入点支持索引 3；数量不等同六种完全独立协议。"},
+      "11-llm-observability-dashboard-post-7": {"reviewNote": "评测 span 关联父 trace 支持索引 3；需传播 trace/parent 标识，离线孤立评分不足。"}
+    }
+  },
+  "19-capstone-projects/12-video-understanding-pipeline": {
+    "inputSha256": "f8b93bb300a4fbe9ac52536f635926734c93b909765d9c1f5026c607180d2384",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "12-video-understanding-pipeline-pre-1": {"reviewNote": "100 小时语料索引需求支持索引 3；单片段可放上下文不解决全库定位。"},
+      "12-video-understanding-pipeline-pre-2": {"reviewNote": "字幕、关键帧和转写三向量支持索引 3；字幕是视觉内容描述，不与语音转写混为一项。"},
+      "12-video-understanding-pipeline-check-3": {"reviewNote": "RRF 合并三路排名支持索引 0；不是未经校准的分数平均。"},
+      "12-video-understanding-pipeline-check-4": {"reviewNote": "最相关场景内起止窗口细化支持索引 0；不改变嵌入维数。"},
+      "12-video-understanding-pipeline-check-5": {"reviewNote": "计数与先后动作不可靠的实例支持索引 2；单独报告弱点，不断言任何模型一律失败。"},
+      "12-video-understanding-pipeline-post-6": {"reviewNote": "留出 grounding 集交并比支持索引 1；时间区间相交长度除并集长度。"},
+      "12-video-understanding-pipeline-post-7": {"reviewNote": "时间戳引用与帧预览支持索引 3 的可跳转核验；引用存在不自动证明回答正确。"}
+    }
+  },
+  "19-capstone-projects/13-mcp-server-with-registry": {
+    "inputSha256": "2d49a257ea2b34cdfddc80ee3c62150a559dbe4e9ee964cb58de060b6a494eaa",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "13-mcp-server-with-registry-pre-1": {"reviewNote": "安装元数据与实时能力分工支持索引 3；本次仅核对冻结课程，不背书当前公开 MCP 规范。"},
+      "13-mcp-server-with-registry-check-2": {"reviewNote": "逐请求协议修订和能力支持索引 1；限定题干指定的课程快照，不能推广到其他 MCP 修订。"},
+      "13-mcp-server-with-registry-check-3": {"reviewNote": "稳定顺序、ttlMs/cacheScope 支持索引 3；作用域必须防止用户专属结果跨用户复用。"},
+      "13-mcp-server-with-registry-check-4": {"reviewNote": "逐请求 JSON/SSE 返回支持索引 3；课程无状态约定不等于 SSE 一概无连接状态。"},
+      "13-mcp-server-with-registry-post-5": {"reviewNote": "发行者、受众、有效期、scope 与逐次策略支持索引 0；身份验证不替代具体动作授权。"},
+      "13-mcp-server-with-registry-post-6": {"reviewNote": "并发无亲和副本演练支持索引 1；是部署边界证据，不是形式化无状态证明。"}
+    }
+  },
+  "19-capstone-projects/14-speculative-decoding-server": {
+    "inputSha256": "8059680087bfc020c282aaae65ead06c95d9b9b30d393157fcc859103c9ee301",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "14-speculative-decoding-server-pre-1": {"reviewNote": "草稿提议、目标一次前向验证支持索引 3；分布保持另需正确接受拒绝算法。"},
+      "14-speculative-decoding-server-pre-2": {"reviewNote": "目标隐藏状态上训练草稿头支持索引 2；接受率仍随输入变化。"},
+      "14-speculative-decoding-server-check-3": {"reviewNote": "按 batch 分桶延迟支持索引 0；平均吞吐不能反映拒绝开销和长尾。"},
+      "14-speculative-decoding-server-check-4": {"reviewNote": "接受率依草稿目标对齐及分布支持索引 0；不假定跨代码/聊天流量恒定。"},
+      "14-speculative-decoding-server-check-5": {"reviewNote": "队列等待而非 CPU 的 HPA 信号支持索引 2；仍需稳定窗口配置。"},
+      "14-speculative-decoding-server-post-6": {"reviewNote": "一次目标前向验证草稿分支树支持索引 2；并行不代表取消验证。"},
+      "14-speculative-decoding-server-post-7": {"reviewNote": "两个模型质量匹配下 2.5 倍以上为交付目标，支持索引 0；不是任意模型的收益保证。"}
+    }
+  },
+  "19-capstone-projects/15-constitutional-safety-harness": {
+    "inputSha256": "928839282a88f604521fe0b1bb8f462337c42688018bf0147b792aae4e02550a",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "15-constitutional-safety-harness-pre-1": {"reviewNote": "五层安全流水线支持索引 0；纵深防御不等于风险归零。"},
+      "15-constitutional-safety-harness-pre-2": {"reviewNote": "X-Guard 132 语言是冻结课程职责描述，支持索引 2；不证明各语言质量相同。"},
+      "15-constitutional-safety-harness-check-3": {"reviewNote": "良性套件追踪误报支持索引 0；拒绝全部不能作为成功防御。"},
+      "15-constitutional-safety-harness-check-4": {"reviewNote": "批评、重写和改进样本微调支持索引 3；不是单次分类器判断。"},
+      "15-constitutional-safety-harness-check-5": {"reviewNote": "CVSS 维度与披露时间线支持索引 1；这是课程报告要求，不将提示长度视为严重性。"},
+      "15-constitutional-safety-harness-post-6": {"reviewNote": "六类攻击逐项含 PAIR/TAP/GCG、编码、人设、多语言，支持索引 1。"},
+      "15-constitutional-safety-harness-post-7": {"reviewNote": "cron 与过度拒答回归告警支持索引 2；自动探测仍需结果分析和防护。"}
+    }
+  },
+  "19-capstone-projects/16-github-issue-to-pr-agent": {
+    "inputSha256": "9c4c4b26dcdf0325766a4fdaa1a9e90dc0ea44b6bcc90a77c4f1629d92e1c2be",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "16-github-issue-to-pr-agent-pre-1": {"reviewNote": "issue 标签/PR 评论 webhook 支持索引 0；触发仍需验证事件身份与任务授权。"},
+      "16-github-issue-to-pr-agent-pre-2": {"reviewNote": "短期安装令牌支持索引 1；最小权限需额外限定仓库与授权，短期本身不赋予任务范围。"},
+      "16-github-issue-to-pr-agent-check-3": {"reviewNote": "分支保护与 App 不可绕过共同支持索引 1；worker 提示不能代替服务端强制。"},
+      "16-github-issue-to-pr-agent-check-4": {"reviewNote": "App 非路径权限及 diff allow-list 支持索引 1；交付检查不是对恶意 worker 的唯一安全边界。"},
+      "16-github-issue-to-pr-agent-check-5": {"reviewNote": "CI 红停止、覆盖回归标记支持索引 2；红色时不能以 needs-review 代替停止。"},
+      "16-github-issue-to-pr-agent-post-6": {"reviewNote": "预算范围须连同技术栈日美元上限与构建单任务费用门禁读取；索引 1 是预算组合，不是逐字复述短引文。"},
+      "16-github-issue-to-pr-agent-post-7": {"reviewNote": "标题理由、diff 摘要、trace、成本和轮数列表支持索引 1；不要求泄漏完整私密执行日志。"}
+    }
+  },
+  "19-capstone-projects/17-personal-ai-tutor": {
+    "inputSha256": "767cc08e2176cd78c48dd17ff16898425368af0452a3e6c99b71b8ee172de0c6",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "17-personal-ai-tutor-pre-1": {"reviewNote": "先引导性提问支持索引 2；限定课程默认策略，不是禁止所有直接解释。"},
+      "17-personal-ai-tutor-pre-2": {"reviewNote": "带先修边概念图支持索引 2；非学习者最近浏览日志。"},
+      "17-personal-ai-tutor-check-3": {"reviewNote": "交互后更新节点掌握概率支持索引 2；估计概率不是已经确认掌握。"},
+      "17-personal-ai-tutor-check-4": {"reviewNote": "原始交互到 episodic、提炼错误偏好到 semantic 支持索引 0；都需保留与删除治理。"},
+      "17-personal-ai-tutor-check-5": {"reviewNote": "一年删除与家长访问是课程设计，支持索引 0；不宣称 COPPA 统一规定一年期限或仅靠此即合规。"},
+      "17-personal-ai-tutor-post-6": {"reviewNote": "10 人两周前后测支持索引 3 的研究设定；对照须结合完整研究步骤，不从短引文推导因果有效性。"},
+      "17-personal-ai-tutor-post-7": {"reviewNote": "文字、LiveKit+Whisper、照片 OCR 三输入支持索引 1；PaliGemma 是另选方案。"}
+    }
+  }
+}

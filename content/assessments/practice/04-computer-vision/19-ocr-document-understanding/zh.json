@@ -1,12 +1,77 @@
 {
-  "kind":"practice-assessment",
-  "source":{"repository":"ai-engineering-from-scratch","path":"phases/04-computer-vision/19-ocr-document-understanding/quiz.json","revision":"39ea8a1c6d0b61f071226eff7ede4d4105fed820","sha256":"db901253190a2a0fdccf87bf9ebb48d3a0470abf162779c9185c698c6e25f693"},
-  "status":"reviewed",
-  "questions":[
-    {"id":"ocr-document-understanding-04-1","stage":"pre","question":"OCR 为什么使用 CTC 损失，而不是普通交叉熵？","options":["CTC 是 PyTorch 的要求","OCR 要把定长特征序列映射到变长字符序列，却没有每个时间步的对齐标签；CTC 对所有去重并删除 blank 后得到目标的对齐路径求和，因此无需字符级时间标注","长序列上的交叉熵会溢出","CTC 更快"],"correct":1,"explanation":"识别器每个时间步输出一个分布，但目标文本没有逐步对齐信息。CTC 对所有能通过“合并重复并删除 blank”得到目标的路径求和，所以 CRNN 只需（图像、文本）配对就能训练。"},
-    {"id":"ocr-document-understanding-04-2","stage":"pre","question":"CTC 解码中的 blank token 有什么作用？","options":["表示序列结束","把序列填充到定长","遮蔽噪声区域","分隔相邻的相同字符，使模型能输出像 hello 中的双 l（例如 h e l _ l o）；没有 blank，l l 会合并成一个 l"],"correct":3,"explanation":"blank 让 CTC 能表示连续重复字符。`l _ l` 在合并后仍保留两个 l，而 `l l` 会被合并成一个；没有 blank 就无法表达含相邻重复字符的单词。"},
-    {"id":"ocr-document-understanding-04-3","stage":"post","question":"为什么在简单数据集上，CTC 贪心解码有时比 beam search 更好？","options":["贪心更容易实现","beam search 需要语言模型","贪心总是更好","模型每一步都很有把握时（清晰手写或印刷字体），贪心 argmax 通常就是 beam 的获胜路径；beam 增加延迟却没有准确率收益。噪声或含糊输入才更适合 beam"],"correct":3,"explanation":"beam search 只有在逐步 argmax 不可靠时才真正有帮助，例如字符含糊、重叠或扫描质量差。干净印刷文本上，贪心通常已足够；应实测准确率和延迟的权衡。"},
-    {"id":"ocr-document-understanding-04-4","stage":"post","question":"Donut 如何跳过显式的文字检测和字符识别？","options":["它是一个 ViT encoder + 文本 decoder，直接从图像生成最终输出字符串（通常是 JSON）；通过训练目标隐式学习定位和识别","它先用 CNN 文本检测器预处理图像","它只适用于布局固定的文档类别","它内部调用外部 OCR 引擎"],"correct":0,"explanation":"Donut 是端到端模型：ViT encoder 读取整张文档，Transformer decoder 自回归地生成目标文本或 JSON，不再串联检测器、识别器和布局模块。"},
-    {"id":"ocr-document-understanding-04-5","stage":"post","question":"要从收据中提取 `invoice_total`，2026 年通常最好的方案是什么？","options":["只有传统 OCR 足够可靠","为每个字段训练一个 CNN","在少量目标收据标注数据上微调 Donut 或 VLM；二者能在一个模型中处理布局和语义提取，也比管道式方法更能适应收据变体","对 Tesseract 输出使用手写正则表达式"],"correct":2,"explanation":"端到端模型可以直接接收图像并输出 JSON。对 100–1000 张带标注收据进行微调，通常比 OCR 加规则的多阶段管道有更好的字段 F1。"}
+  "kind": "practice-assessment",
+  "source": {
+    "repository": "ai-engineering-from-scratch",
+    "path": "phases/04-computer-vision/19-ocr-document-understanding/quiz.json",
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "536d28eda6dbb34d1ecb02194cbbd7f8da37d5078fe1f8dd7660e27b795b7af8"
+  },
+  "status": "reviewed",
+  "questions": [
+    {
+      "id": "ocr-document-understanding-04-1",
+      "stage": "pre",
+      "question": "只知道图像中的完整文字、不知道字符在各时间步的对齐位置时，CRNN 等 OCR 模型为什么可用 CTC 而非逐步交叉熵？",
+      "options": [
+        "PyTorch 要求任何输出可变长度序列的模型都使用 CTC",
+        "序列超过 1000 个字符时，交叉熵的 logits 就会溢出",
+        "CTC 对可能的对齐路径做边缘化，不需要逐字符的对齐标签",
+        "CTC 跳过了每个时间步上的词表 softmax，因此更快"
+      ],
+      "correct": 2,
+      "explanation": "识别器为每个时间步输出一个分布。CTC 把经合并连续重复符号、再移除空白符后能得到目标字符串的路径概率相加。编者注：它解决的是单调序列对齐问题，不意味着 OCR 只能用 CTC；自回归识别器也可按目标字符序列计算交叉熵。"
+    },
+    {
+      "id": "ocr-document-understanding-04-2",
+      "stage": "pre",
+      "question": "CTC 解码中的 blank token 有什么作用？",
+      "options": [
+        "标记序列结束，后续输出都由解码器忽略",
+        "把序列补到固定长度，让一批序列能堆叠成张量",
+        "标记图像的噪声区，让特征忽略污渍",
+        "让相邻的两个同字符能被分开，例如避免双写 l 在折叠时合为一个 l"
+      ],
+      "correct": 3,
+      "explanation": "blank 让 CTC 能表示连续重复字符。`l _ l` 在合并后仍保留两个 l，而 `l l` 会被合并成一个；没有 blank 就无法表达含相邻重复字符的单词。"
+    },
+    {
+      "id": "ocr-document-understanding-04-3",
+      "stage": "post",
+      "question": "为什么在简单数据集上，CTC 贪心解码有时比 beam search 更好？",
+      "options": [
+        "贪心解码实现更简单，且对每个输入都与束搜索输出完全相同",
+        "束搜索必须外接语言模型，但简单的数据集不提供它",
+        "贪心会搜索与束搜索相同的对齐路径，因此总是更好",
+        "逐步预测足够可靠时，贪心常能给出同样的转写，束搜索只增加了耗时"
+      ],
+      "correct": 3,
+      "explanation": "贪心先逐步取最大概率符号，再折叠得到文本；CTC 前缀束搜索可以累加不同对齐路径对同一输出的贡献。编者注：最可能的单条路径与总概率最大的字符串未必相同，束搜索也不必外接语言模型。应在同一验证集上实测字符错误率和延迟。"
+    },
+    {
+      "id": "ocr-document-understanding-04-4",
+      "stage": "post",
+      "question": "Donut 如何跳过显式的文字检测和字符识别？",
+      "options": [
+        "用视觉 Transformer 编码整张文档，由文本解码器直接生成目标字符串",
+        "先用 CNN 检出文字，再逐个裁剪区域交给识别器",
+        "只处理证件、收据等固定布局的文档类别",
+        "内部调用外部 OCR 引擎，再对其返回文本做后处理"
+      ],
+      "correct": 0,
+      "explanation": "Donut 用视觉编码器与自回归文本解码器，从文档图像直接预测目标文本或结构化输出，无需独立的文字框检测与识别器。编者注：原版 Donut 具体使用 Swin Transformer 视觉骨干；这里的视觉 Transformer 指架构家族。"
+    },
+    {
+      "id": "ocr-document-understanding-04-5",
+      "stage": "post",
+      "question": "要从布局多变的收据中抽取 `invoice_total`，且有目标域标注，哪一种方案适合作为直接从图像生成结构化字段的候选？",
+      "options": [
+        "金融字段只有传统 OCR 能可靠识别",
+        "对每种收据布局的 Tesseract 输出分别编写正则表达式",
+        "为每个字段单独训练一个在收据裁剪区域上运行的 CNN",
+        "用目标收据的标注样本微调 Donut 或视觉语言模型"
+      ],
+      "correct": 3,
+      "explanation": "端到端模型可同时利用版面及文字信息，直接输出结构化字段。编者注：少量标注不保证 F1 胜过 OCR 加规则；应按实际票据分布验证字段准确率、缺失值与数值格式，关键金额在不确定时需人工核对。"
+    }
   ]
 }

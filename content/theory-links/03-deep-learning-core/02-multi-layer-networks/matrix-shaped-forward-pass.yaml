@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/03-deep-learning-core/02-multi-layer-networks/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: b70f547b0e939f78b15a7129ac4753b69f73aa48023663dd6d4913b99ebda300
   anchor:
     heading: Matrix Dimensions
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 02 - matrices/03. operations.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 3627030fc60d19cc16f1010a0f73f8d744168e2e4e80c6b66f30e118e2aaabdc
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 629c4fa491199b12d805de1e12652a345bdef4fdfa4c0084c20be630117be35d
   anchor:
     heading: Matrix Operations
     slug: matrix-operations

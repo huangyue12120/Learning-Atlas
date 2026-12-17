@@ -4,14 +4,14 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/01-math-foundations/11-singular-value-decomposition/docs/en.md
-  revision: f7aadc1d61a9fbbe2bdb107d1e2bf0a6caeea299
-  sha256: e6d5cdb8721a8d7d4b2062f6a4da5946123d03b3f6e72e7d2225827e2c37fd23
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: db295ba7f2abc60a1d55d61f6b9f7f3e2ac776db937eb346f6d2f8c54aca8e2e
 status: reviewed
 ---
 
 # 奇异值分解
 
-> SVD 是线性代数的瑞士军刀：每个矩阵都有它，每位数据科学家都需要它。
+> 奇异值分解（singular value decomposition，SVD）将任意矩阵分解为三个更简单的变换：一次旋转或反射、沿各轴的非负缩放，以及第二次旋转或反射。它是线性代数的瑞士军刀，每个矩阵都有 SVD。本课用幂迭代实现 SVD，再将其用于图像压缩、去噪与伪逆计算。
 
 **类型：** 实作
 **学习实现：** Python（Julia 上游版本仅作链接追溯）

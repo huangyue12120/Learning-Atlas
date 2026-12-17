@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/04-vllm-serving-internals/quiz.json",
-    "revision": "bf7791e140768d8223d24e616bb60cbf07fea014",
-    "sha256": "ff2f5d9dab30bb583fa75d1936186dc807a5f563127096490eb0117c802085ba"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "85c183ef585b3eed3d7956b23470c292f3e9d92a9c2d29a1750894d9b5099586"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "经典静态批处理处理不同长度的请求时，主要问题是什么？",
       "options": [
-        "它只支持 FP4",
-        "它完全不能使用 GPU",
-        "输入和输出都填充到最长序列，浪费显存并让整个批次等待最慢序列",
-        "每张 GPU 之间都必须有 NVLink"
+        "要求每对 GPU 之间都使用 NVLink",
+        "无法调度 GPU 内核，整批在 CPU 执行而 GPU 空闲",
+        "按最长序列填充，浪费显存且整批等待最慢请求",
+        "支持 FP4 权重，却拒绝 BF16 模型"
       ],
       "correct": 2,
       "explanation": "正确：静态批处理把输入输出都填充到最长序列，既浪费显存又让整批等待最慢序列。它并非只支持 FP4、不是不能用 GPU，也不要求 NVLink。"
@@ -26,36 +26,36 @@
       "stage": "check",
       "question": "PagedAttention 如何把 KV 缓存碎片率从 60–80% 降到 4% 以下？",
       "options": [
-        "完全禁用 KV 缓存",
-        "把完整 prompt 放到 CPU 内存",
-        "把权重压缩为 INT4",
-        "以固定大小的块（默认 16 token）分配 KV，并通过每条序列的块表引用"
+        "把完整提示词的 KV 留在 CPU 内存，每个词元再传到 GPU",
+        "用固定大小的 KV 块存储，并通过每序列块表映射",
+        "每生成一个词元就丢弃 KV，从提示词重新计算注意力",
+        "将权重量化压缩为 INT4"
       ],
-      "correct": 3,
-      "explanation": "正确：PagedAttention 按固定大小块（默认 16 token）分配 KV，并用每序列块表引用，把碎片从 60–80% 降到 4% 以下。禁用缓存、放到 CPU、压成 INT4 都不是它的机制。"
+      "correct": 1,
+      "explanation": "PagedAttention 用固定大小的 KV 块和每序列块表减少碎片。vLLM v0.34.0 默认每块 64 个词元，ROCm 的 ROCM_ATTN 后端为 16 个词元；当即将计算的词元加上推测解码的前瞻词元无法装入已持有块时，序列再申请新块。把完整 KV 放在 CPU、逐词元丢弃缓存或压缩权重都不是这一机制。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "vLLM V1 调度器中，哪项不变量定义了连续批处理？",
       "options": [
-        "每个请求拥有独立的 GPU stream",
-        "调度器等待 10 ms 窗口填满批次后才运行",
-        "调度器每个请求只运行一次，批次永不改变",
-        "调度器在每个 decode 迭代运行，让完成的序列退出、等待的序列进入"
+        "每个请求在整个生命周期独占一条 CUDA stream 和启动队列",
+        "每轮先等待固定 10 ms 窗口填满批次才开始执行",
+        "请求到达时仅调度一次，之后批次组成保持不变",
+        "每轮 decode 都调度，让已完成序列退出、等待序列进入"
       ],
       "correct": 3,
-      "explanation": "正确：连续批处理的不变量是调度器每个 decode 迭代运行一次，让完成序列退出、等待序列进入。等窗口填满、每请求只跑一次、每请求独立 stream 都是它要取代的旧式做法。"
+      "explanation": "连续批处理在每个 decode 迭代重新调度，释放完成序列并接纳等待序列。固定窗口凑批次、到达时仅调度一次或为每个请求独占 stream，都不是定义这一机制的不变量。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "在混合负载下，chunked prefill 主要保护哪项延迟指标？",
       "options": [
-        "平均吞吐量",
-        "冷启动时间",
-        "网络 RTT",
-        "P99 token 间延迟（ITL）"
+        "以词元/秒计的平均吞吐量",
+        "新副本的冷启动时间",
+        "客户端到服务端的网络 RTT",
+        "P99 词元间延迟（ITL）"
       ],
       "correct": 3,
       "explanation": "正确：分块 prefill 把长 prefill 切成约 512-token 片段与 decode 交错，主要保护 P99 token 间延迟（ITL），课程记录从约 50 ms 降到约 15 ms。它不针对平均吞吐、冷启动或网络 RTT。"
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "vLLM v0.18.0 的特性兼容性矩阵如何说明推测解码与 --enable-chunked-prefill 的关系？",
       "options": [
-        "矩阵将两者标记为兼容",
-        "任何配置下都不能组合",
-        "只有 EAGLE-1 草稿头能与分块 prefill 一起使用",
-        "只有草稿模型推测解码能与分块 prefill 一起使用"
+        "矩阵将这个组合标记为兼容",
+        "任何配置下都不能组合使用",
+        "仅 EAGLE-1 草稿头可与分块 prefill 组合",
+        "仅草稿模型推测解码可与分块 prefill 组合"
       ],
       "correct": 0,
       "explanation": "正确：课程指出 v0.18.0 的特性矩阵把推测解码与分块 prefill 标为兼容。说任何配置都不能组合、只限 EAGLE-1 或只限草稿模型推测，都与矩阵不符。"
@@ -78,12 +78,12 @@
       "stage": "post",
       "question": "为什么 chunked prefill 本身不会提高平均吞吐量？",
       "options": [
-        "它更激进地压缩权重",
-        "它只减少 decode 时的抖动；实际吞吐收益来自长 prefill 时保持 decode 序列活跃，而不是减少工作量",
-        "它在另一张 GPU 上运行 decode",
-        "它在底层使用了推测解码"
+        "在执行每个 prefill 分块前，更激进地压缩模型权重",
+        "依赖推测解码，因此会增加草稿模型开销",
+        "在另一张 GPU 上执行 prefill 分块，而非 decode 所在卡",
+        "平滑 decode 抖动，但不改变总计算工作量"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "正确：分块 prefill 只减少 decode 抖动，真正的吞吐收益来自长 prefill 期间保持 decode 序列活跃，而非减少计算量。它不压缩权重、不换 GPU 跑 decode，也不等于推测解码。"
     }
   ]

@@ -1,4 +1,5 @@
 import { assessmentEvidence } from "./assessment-evidence.ts";
+import { theoryChapterTitle, theoryIdentities, theorySlug, theoryStructure } from "./theory-structure.ts";
 import { boundedHistory, sectionEvidence } from "./tutor-context.ts";
 import { eventStream } from "../public/event-stream.js";
 import { createUndoStore } from "./undo.ts";
@@ -202,14 +203,6 @@ function officialTheoryUrl(path: string) {
   return `${officialTheoryRepository}/blob/main/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-function sourceSlug(value: string) {
-  return value
-    .normalize("NFKD")
-    .replace(/[^a-zA-Z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .toLowerCase();
-}
-
 export function publishableTheoryDocument(sourceFile: string, translationFile: string): PublishedTheoryDocument | null {
   if (!existsSync(sourceFile) || !existsSync(translationFile)) return null;
   const document = readFileSync(translationFile, "utf8");
@@ -226,50 +219,28 @@ export function publishableTheoryDocument(sourceFile: string, translationFile: s
   return { markdown, revision, sha256: fingerprint, sourcePath };
 }
 
-const theoryChapterTitles: Record<string, string> = {
-  "01": "向量",
-  "02": "矩阵",
-  "03": "微积分",
-  "04": "统计学",
-  "05": "概率论",
-  "06": "机器学习",
-  "07": "计算语言学",
-  "08": "计算机视觉",
-  "09": "音频与语音",
-  "10": "多模态学习",
-  "11": "自主系统",
-  "12": "图神经网络",
-  "13": "计算与操作系统",
-  "14": "数据结构与算法",
-  "15": "生产软件工程",
-  "16": "SIMD 与 GPU 编程",
-  "17": "AI 推理",
-  "18": "机器学习系统设计",
-  "19": "应用 AI",
-  "20": "前沿 AI"
-};
-
-function buildTheoryCatalog(): TheoryChapter[] {
-  return readdirSync(theoryDirectory, { withFileTypes: true })
+export function buildTheoryCatalog(sourceDirectory = theoryDirectory, translationDirectory = theoryTranslationDirectory): TheoryChapter[] {
+  return readdirSync(sourceDirectory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && /^chapter \d{2} - /.test(entry.name))
     .sort((left, right) => left.name.localeCompare(right.name))
     .map((entry) => {
       const chapterMatch = /^chapter (\d{2}) - (.+)$/.exec(entry.name)!;
       const [, position, originalTitle] = chapterMatch;
-      const chapterSlug = `chapter-${position}-${sourceSlug(originalTitle)}`;
-      const notes = readdirSync(join(theoryDirectory, entry.name), { withFileTypes: true })
+      const chapterSlug = `chapter-${position}-${theorySlug(originalTitle)}`;
+      const notes = readdirSync(join(sourceDirectory, entry.name), { withFileTypes: true })
         .filter((note) => note.isFile() && /^\d{2}\. .+\.md$/.test(note.name))
         .sort((left, right) => left.name.localeCompare(right.name))
         .map((note) => {
           const noteMatch = /^(\d{2})\. (.+)\.md$/.exec(note.name)!;
           const [, notePosition, sourceName] = noteMatch;
-          const noteSlug = `${notePosition}-${sourceSlug(sourceName)}`;
-          const theoryId = `theory/${chapterSlug}/${noteSlug}`;
           const sourcePath = `${entry.name}/${note.name}`;
-          const sourceFile = join(theoryDirectory, sourcePath);
+          const identity = theoryStructure.bySource.get(sourcePath);
+          const noteSlug = `${notePosition}-${theorySlug(sourceName)}`;
+          const theoryId = identity?.theoryId ?? `theory/${chapterSlug}/${noteSlug}`;
+          const sourceFile = join(sourceDirectory, sourcePath);
           const sourceDocument = readFileSync(sourceFile, "utf8");
           const sourceTitle = sourceDocument.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? sourceName;
-          const translationFile = join(theoryTranslationDirectory, chapterSlug, noteSlug, "zh.md");
+          const translationFile = join(translationDirectory, identity?.translationPath ?? `${chapterSlug}/${noteSlug}/zh.md`);
           const translation = publishableTheoryDocument(sourceFile, translationFile);
           const translationMatchesSource = translation?.sourcePath === sourcePath;
           const translatedTitle = translationMatchesSource
@@ -294,31 +265,56 @@ function buildTheoryCatalog(): TheoryChapter[] {
       return {
         slug: chapterSlug,
         position,
-        title: theoryChapterTitles[position] ?? originalTitle,
+        title: theoryChapterTitle(entry.name),
         originalTitle,
         notes
       } satisfies TheoryChapter;
     });
 }
 
+export function indexTheoryCatalog(catalog: TheoryChapter[]) {
+  const notes = catalog.flatMap(chapter => chapter.notes);
+  const byId = new Map(notes.map(note => [note.theoryId, note]));
+  for (const entry of theoryIdentities) {
+    const note = byId.get(entry.theoryId);
+    if (note) for (const alias of entry.aliases) byId.set(alias, note);
+  }
+  return { catalog, notes, byId, bySource: new Map(notes.map(note => [note.sourcePath, note])) };
+}
+
 function theoryIndex() {
   return cachedFiles("theory-index", () => {
-    const catalog = buildTheoryCatalog();
-    const notes = catalog.flatMap(chapter => chapter.notes);
-    return { catalog, notes, byId: new Map(notes.map(note => [note.theoryId, note])), bySource: new Map(notes.map(note => [note.sourcePath, note])) };
+    return indexTheoryCatalog(buildTheoryCatalog());
   });
 }
 
-function theoryContentFor(theoryId: string) {
-  const note = theoryIndex().byId.get(theoryId);
+export function resolveTheoryReference(theoryId: string, index = theoryIndex()) {
+  const note = index.byId.get(theoryId);
+  if (note) return { status: "available" as const, theoryId: note.theoryId, note };
+  const identity = theoryStructure.byId.get(theoryId);
+  if (!identity) return null;
+  return {
+    status: "unavailable" as const,
+    theoryId: identity.theoryId,
+    reason: identity.targetPath ? "source-missing" : "archived",
+    related: identity.relatedPaths.flatMap(path => {
+      const related = index.bySource.get(path);
+      return related ? [related] : [];
+    })
+  };
+}
+
+export function theoryContentFor(theoryId: string, index = theoryIndex(), sourceDirectory = theoryDirectory, translationDirectory = theoryTranslationDirectory) {
+  const note = index.byId.get(theoryId);
   if (!note || note.readKind !== "internal") return null;
-  const sourceFile = join(theoryDirectory, note.sourcePath);
-  const translationFile = join(theoryTranslationDirectory, ...theoryId.split("/").slice(1), "zh.md");
+  const sourceFile = join(sourceDirectory, note.sourcePath);
+  const identity = theoryStructure.byId.get(note.theoryId);
+  const translationFile = join(translationDirectory, identity?.translationPath ?? `${note.theoryId.split("/").slice(1).join("/")}/zh.md`);
   const translation = publishableTheoryDocument(sourceFile, translationFile);
   if (!translation || translation.sourcePath !== note.sourcePath) return null;
-  const sourceDirectory = note.sourcePath.split("/").slice(0, -1).map(encodeURIComponent).join("/");
+  const resourceDirectory = note.sourcePath.split("/").slice(0, -1).map(encodeURIComponent).join("/");
   return {
-    theoryId,
+    theoryId: note.theoryId,
     title: note.title,
     markdown: translation.markdown,
     source: {
@@ -331,7 +327,7 @@ function theoryContentFor(theoryId: string) {
     },
     sourceUrl: officialTheoryUrl(note.sourcePath),
     latestSourceUrl: note.latestSourceUrl,
-    resourceBaseUrl: `/api/theory/assets/${sourceDirectory}/`
+    resourceBaseUrl: `/api/theory/assets/${resourceDirectory}/`
   };
 }
 
@@ -1534,6 +1530,10 @@ export function createApp(dataDirectory = join(applicationDirectory, "data")): A
           return content
             ? sendJson(response, 200, content)
             : sendJson(response, 404, { error: "理论内容不存在。" });
+        }
+        if (request.method === "GET" && url.pathname === "/api/theory/resolve") {
+          const reference = resolveTheoryReference(url.searchParams.get("theoryId") ?? "");
+          return reference ? sendJson(response, 200, reference) : sendJson(response, 404, { error: "理论条目不存在。" });
         }
         if (request.method === "GET" && url.pathname.startsWith("/api/theory/assets/")) {
           return serveTheoryAsset(url.pathname, response);

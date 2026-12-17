@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -40,7 +41,19 @@ def source_questions(document: dict) -> list[dict]:
     repository = UPSTREAM_REPOSITORIES.get(source.get("repository", ""))
     if repository is None:
         raise ValueError(f"unknown source.repository: {source.get('repository')}")
-    upstream = json.loads((repository / source["path"]).read_text(encoding="utf-8"))
+    path = repository / source["path"]
+    revision = source.get("revision")
+    if revision:
+        try:
+            raw = subprocess.check_output(
+                ["git", "--no-lazy-fetch", "-C", str(repository), "show", f"{revision}:{source['path']}"],
+                stderr=subprocess.PIPE,
+            )
+        except subprocess.CalledProcessError as error:
+            raise ValueError(f"source file does not exist at {revision}: {path}") from error
+        upstream = json.loads(raw)
+    else:
+        upstream = json.loads(path.read_text(encoding="utf-8"))
     return upstream["questions"] if isinstance(upstream, dict) else upstream
 
 

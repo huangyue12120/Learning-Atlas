@@ -4,13 +4,13 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/04. transformers and language models.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 0dba3191925b7d5492b3890becde9e8d23166499af7efedbea04a31e6a173ca6
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 306de139ea3f099e04cfa3cc8d75b643aedcf0f8d73036c35fd2fae3baca8882
 status: reviewed
 ---
 # Transformer 与语言模型
 
-*Transformer 用自注意力取代循环结构，成为语言理解与生成领域的主流架构。本文介绍 BERT、GPT、T5、位置编码（正弦位置编码、RoPE）、预训练目标（MLM、CLM）、微调、提示词工程和缩放定律，概述现代大语言模型的基础。*
+*Transformer 用自注意力取代循环结构，成为语言理解与生成领域的主流架构。本文介绍 BERT、GPT、T5、位置编码（正弦位置编码、RoPE）、预训练目标（MLM、CLM）、微调、提示词工程、预训练与测试时计算缩放定律、混合专家，以及现代大语言模型评估基准。*
 
 - 第 06 章介绍了 Transformer 架构，包括自注意力、多头注意力、位置编码和编码器—解码器结构。本文聚焦 Transformer 如何适配不同 NLP 范式，介绍 BERT、GPT、T5 等代表性模型，以及让它们能在大规模场景中实用的技术。
 
@@ -27,25 +27,23 @@ $$\text{FFN}(x) = W_2 \cdot \text{GELU}(W_1 x + b_1) + b_2$$
 
 - **位置编码**向模型提供词元顺序信息，因为注意力本身具有置换等变性。原始的**正弦位置编码**（见第 06 章）使用固定频率的正弦和余弦函数。**可学习的位置嵌入**则为每个位置添加一个可训练向量（BERT 和 GPT-2 使用这种方法）。两者都是绝对位置编码：无论上下文如何，位置 5 都使用同一个向量。
 
-- **旋转位置嵌入（RoPE）**通过在二维子空间中旋转查询向量和键向量来编码位置。对于一对维度 $(q_{2i}, q_{2i+1})$，位置 $m$ 对应的旋转角度为 $m\theta_i$（其中 $\theta_i = 10000^{-2i/d}$）：
+- **旋转位置嵌入（RoPE）**通过在二维子空间中旋转查询向量和键向量来编码位置。对于一对维度 $(q_{2i}, q_{2i+1})$，位置 $m$ 对应的旋转角度为 $m\theta_i$（其中 $\theta_i = 10000^{-2i/d}$），相应的二维旋转如下。
 
-```math
-\begin{bmatrix} q'_{2i} \\ q'_{2i+1} \end{bmatrix} = \begin{bmatrix} \cos m\theta_i & -\sin m\theta_i \\ \sin m\theta_i & \cos m\theta_i \end{bmatrix} \begin{bmatrix} q_{2i} \\ q_{2i+1} \end{bmatrix}
-```
+$$\begin{bmatrix} q'_{2i} \\ q'_{2i+1} \end{bmatrix} = \begin{bmatrix} \cos m\theta_i & -\sin m\theta_i \\ \sin m\theta_i & \cos m\theta_i \end{bmatrix} \begin{bmatrix} q_{2i} \\ q_{2i+1} \end{bmatrix}$$
 
 ![RoPE 示意图：不同位置的查询向量和键向量在二维子空间中旋转不同角度，使注意力分数取决于相对位置](../images/rope_rotation.svg)
 
 
-- RoPE 的一个优点是，旋转后的查询和键向量点积 $q'^T k'$ 只取决于它们的相对位置 $m-n$，不取决于各自的绝对位置。
+- RoPE 的一个优点是，旋转后点积 $q'^T k'$ 的**位置变换**只取决于相对位置 $m-n$，而不引入绝对位置 $m,n$ 各自的旋转角；整个点积当然也取决于查询和键的内容。
 
 - 令 $q' = R_m q$、$k' = R_n k$，其中 $R_m$ 是分块对角旋转矩阵，则注意力分数为：
 
 $$q'^T k' = (R_m q)^T (R_n k) = q^T R_m^T R_n \, k = q^T R_{n-m} \, k$$
 - 最后一步利用了旋转群的性质：$R_m^T R_n = R_{n-m}$。先反向旋转 $m$，再正向旋转 $n$，等价于旋转 $n-m$。
 
-- 因此，注意力分数只取决于相对距离 $n-m$，不取决于绝对位置 $m$ 和 $n$。
+- 因此，在标准共享分块旋转、对应维度一致且固定 $q,k$ 内容的条件下，RoPE 引入的位置项只取决于相对距离 $n-m$。注意力掩码、其他位置编码或不同实现仍可能引入额外的位置效应。
 
-- RoPE 无需学习位置参数，就能让模型获得自然的距离表示，并有助于模型泛化到训练时没见过的序列长度。
+- RoPE 无需学习位置参数，就能让模型获得自然的相对距离表示；它在一些设置下有助于处理训练时没见过的序列长度，但外推效果不是普遍保证。
 
 - **ALiBi**（带线性偏置的注意力）采用更简单的做法：按位置距离对注意力分数施加固定的线性惩罚，即 $\text{score}_{ij} = q_i^T k_j - m \cdot |i-j|$，其中 $m$ 是每个注意力头对应的斜率。不同的头使用不同斜率，因此有些头关注局部，有些头关注全局。ALiBi 不需要可学习的位置参数，也能较好地泛化到更长的序列。
 
@@ -122,14 +120,26 @@ $$N_{\text{opt}} \propto C^{0.5}, \quad D_{\text{opt}} \propto C^{0.5}$$
 
 - Kaplan 等人曾建议让参数量 $N$ 比数据量 $D$ 增长得更快，这导致模型很大但训练数据不足。Chinchilla（700 亿参数、1.4 万亿词元）以相同计算预算达到与 Gopher（2800 亿参数、3000 亿词元）相近的表现，说明早期模型严重缺少训练数据。
 
-- 一个常用经验值是每个参数约使用 20 个训练词元。
+- Chinchilla 研究在其模型、训练目标和计算预算设定下给出的常用近似经验值，是每个参数约使用 20 个训练词元。它不是跨模型、词元器和训练目标的普遍常数。现代开放模型还会有意训练到远超这一预训练计算最优点（每个参数数百乃至数千词元），以降低部署生命周期内的推理成本（见第 20 章）。
+
+- **测试时计算缩放**在预训练之外开辟了另一条正交的缩放轴。模型不必预先将全部计算都用于增加参数量 $N$ 和数据集大小 $D$，而可以在推理时针对困难提示词动态投入额外计算。
+
+- **Snell 等（2024）**的标志性研究表明，根据提示词难度自适应分配测试时计算，可以比单纯扩大模型参数有效得多。在困难的数学与推理问题上，获得合理测试时计算预算的较小模型，可以匹敌甚至超过只进行一次前向传播的大数倍模型。
+
+- 实践中形成了三类主要的测试时计算策略。
+
+- **并行采样与聚合**抽取 $N$ 个相互独立的候选回答，再通过**多数投票**（自一致性，选取出现最频繁的最终答案）或**best-of-$N$**（用学习型验证器排序）选出优胜回答。
+
+- **验证器引导搜索**使用**过程奖励模型（PRM）**给每个中间推理步骤打分，而非只评价最终答案，从而引导束搜索或树搜索尽早避开死胡同。
+
+- **序列细化与长推理**允许模型在提交答案前经历较长的内部步骤，既可显式使用强化学习训练的长思维链轨迹，也可通过**循环 Transformer 与循环深度模型**在连续潜在空间中隐式进行（两者详见第 05 篇，服务取舍见第 20 章）。
 
 - **混合专家（MoE）**架构可以在计算量不同比例增长的情况下扩展模型容量。它用多个**专家**前馈网络和一个**门控网络**（路由器）替代单个大型前馈层，由路由器为每个词元选择要激活的专家。
 
 - 门控函数计算每个专家的路由分数，并选择得分最高的前 $k$ 个专家（通常 $k=1$ 或 $k=2$）：
 
 $$G(x) = \text{TopK}(\text{softmax}(W_g x))$$
-- 只有选中的专家会处理词元，因此计算量主要随活跃专家数 $k$ 增长，而不是随专家总数 $E$ 增长。使用 top-2 路由的 8 专家模型，参数量是同规模稠密模型的 4 倍，计算量则约为 2 倍。
+- 只有选中的专家会处理词元，因此专家 FFN 的计算量主要随活跃专家数 $k$ 增长，而不是随专家总数 $E$ 增长；实际总开销还包括路由、通信、容量溢出和实现成本。使用 top-2 路由的 8 专家模型，在忽略其余组件的简化估算下，参数量是同规模稠密模型的 4 倍，专家计算量则约为 2 倍。
 
 ![MoE 层示意图：输入词元经路由器计算各专家分数，选择得分最高的两个专家，再按门控分数加权合并它们的输出](../images/moe_layer.svg)
 
@@ -137,9 +147,9 @@ $$G(x) = \text{TopK}(\text{softmax}(W_g x))$$
 - MoE 的一个关键挑战是**负载均衡**：如果路由器把大多数词元都发给少数热门专家，其他专家就会闲置。训练时会加入辅助的**负载均衡损失**，鼓励各专家均匀分担词元：
 
 $$\mathcal{L}_{\text{balance}} = E \cdot \sum_{i=1}^{E} f_i \cdot p_i$$
-- 其中，$f_i$ 是分配给专家 $i$ 的词元比例，$p_i$ 是路由到专家 $i$ 的平均概率。两者都均匀（各为 $1/E$）时，该乘积达到最小值。
+- 其中，$f_i$ 是分配给专家 $i$ 的词元比例，$p_i$ 是路由到专家 $i$ 的平均概率。**编者注：**在 $f,p$ 各自归一化且可作为独立分布取值的简化推导下，均匀分配使目标达到下界；实际路由中 $p$ 与 $f$ 相互依赖，并有容量和离散 top-$k$ 限制，不能把“均匀时最小”当作无条件结论。
 
-- **专家并行**把不同专家分布到不同加速器上。前向传播时，系统通过 all-to-all（全对全）通信把词元发送到承载对应专家的设备，再把结果传回。通信是 MoE 大规模部署时的主要工程挑战。Switch Transformer、Mixtral 和 GShard 等模型使用 MoE，以较实用的推理成本取得较强性能。
+- **专家并行**把不同专家分布到不同加速器上。前向传播时，系统通过 all-to-all（全对全）通信把词元发送到承载对应专家的设备，再把结果传回。通信是 MoE 大规模部署时的主要工程挑战（见第 20、21 章）。Switch Transformer、Mixtral 和 GShard 确立了稀疏 MoE 的基本设计，DeepSeek-V3 和 Qwen3 等较新的前沿模型则通过**细粒度共享专家**与**无辅助损失负载均衡**进一步改进它（见第 05 篇）。
 
 - 构建模型只是工作的一半，另一半是评估它是否有效。NLP 评估尤其困难，因为语言表达存在歧义，判断带有主观性，而且任务形式开放。
 
@@ -206,13 +216,11 @@ $$R_{\text{LCS}} = \frac{\text{LCS}(X, Y)}{m}, \quad P_{\text{LCS}} = \frac{\tex
 
 - 词汇表较大的模型，每个词元的困惑度可能较低，但处理同一句子时产生的词元也可能较少。
 
-- **每字节比特数**（BPB）用文本的 UTF-8 字节数而非词元数作归一化，因此不受词元切分方式影响：
+- **每字节比特数**（BPB）用文本的 UTF-8 字节数而非词元数作归一化，因此不受词元切分方式影响。
 
 
 
-```math
-\text{BPB} = \frac{-\sum_{i} \log_2 P(w_i \mid w_{<i})}{\text{number of UTF-8 bytes}}
-```
+$$\text{BPB} = \frac{-\sum_{i} \log_2 P(w_i \mid w_{<i})}{\text{number of UTF-8 bytes}}$$
 
 - **BERTScore**（Zhang 等，2020）不只比较表层 n-gram，而是在嵌入空间中衡量相似度。它用上下文嵌入（通常来自预训练的 BERT 模型）计算余弦相似度：参考文本中的每个词元与候选文本中最相似的词元匹配，候选文本中的每个词元也与参考文本中最相似的词元匹配。分数会聚合为精确率、召回率和 F1，其中精确率与召回率的计算方式如下：
 
@@ -275,11 +283,15 @@ $$P(A \succ B) = \frac{1}{1 + 10^{(R_B - R_A) / 400}}$$
 - 常用指标是 **pass@k**，表示 $k$ 个生成样本中至少有一个通过全部测试的概率。其估计式为：
 
 $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
-- 其中，$n$ 是生成样本总数，$c$ 是通过测试的样本数。该公式用于校正从 $n$ 个样本中抽取 $k$ 个时直接估算 pass@k 所产生的偏差。
+- 其中，$n$ 是生成样本总数，$c$ 是通过测试的样本数，且 $0 \leq k \leq n$。该估计把生成样本视为独立同分布样本，并考虑从 $n$ 个样本中均匀不放回抽取 $k$ 个，用于校正直接以少量样本估计 pass@k 所产生的偏差。
 
-- **SWE-bench**进一步评估模型能否通过修改现有代码库解决真实的 GitHub 问题，是对实际软件工程能力更严格的测试。
+- **SWE-bench**和**SWE-bench Verified**评估模型能否通过浏览和修补多文件代码库来解决真实 GitHub 问题。SWE-bench Verified 是经人工验证的 500 个问题子集，过滤了描述不足的缺陷报告和过于脆弱的单元测试，因此成为评估实用软件工程 agent 的主要基准。
 
-- **GPQA**（Graduate-Level Google-Proof QA）包含生物、物理和化学领域的专家级问题，即使领域专家也觉得难以作答。它旨在测试模型的理解能力，而非单纯的模式匹配；“Diamond”子集难度最高。
+- **LiveCodeBench**通过持续收录活跃竞赛中带时间戳的新编程题来直接应对基准污染。评估可限制为模型训练截止日之后才发布的题目，从而更干净地检验真实算法编程能力，而不是记忆。
+
+- **GPQA Diamond**是 Graduate-Level Google-Proof QA 中难度最高的 198 道经专家验证的题目，涵盖博士级生物、物理和化学问题。能使用网络搜索的熟练非专家也难以超越随机水平，因此它测试的是深层科学推理，而非表层模式匹配。
+
+- **ARC-AGI**（抽象与推理语料库；Chollet）通过新颖的视觉符号网格变换题评估流体智能，要求仅从少量输入—输出示例推断抽象规则。与重知识测验不同，ARC-AGI 很难靠预训练记忆解决，已成为测试时搜索、程序合成和潜在推理的重要试验场。
 
 - 安全与对齐基准测试模型是否有帮助、无害且诚实。
 
@@ -318,6 +330,71 @@ $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
 ## 编码任务（使用 CoLab 或笔记本）
 
 1. 实现一个完整的Transformer编码器块（多头注意力、前馈网络、残差连接和层归一化）。将其应用于简单的序列分类任务。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+class TransformerBlock(nn.Module):
+    def __init__(self, d_model=32, d_ff=128, n_heads=4):
+        super().__init__()
+        self.n_heads = n_heads
+        self.head_dim = d_model // n_heads
+        self.ln1 = nn.LayerNorm(d_model)
+        self.W_q = nn.Linear(d_model, d_model, bias=False)
+        self.W_k = nn.Linear(d_model, d_model, bias=False)
+        self.W_v = nn.Linear(d_model, d_model, bias=False)
+        self.W_o = nn.Linear(d_model, d_model, bias=False)
+        self.ln2 = nn.LayerNorm(d_model)
+        self.ff1 = nn.Linear(d_model, d_ff)
+        self.ff2 = nn.Linear(d_ff, d_model)
+
+    def forward(self, x):
+        B, T, D = x.shape
+        # Pre-norm multi-head self-attention
+        normed = self.ln1(x)
+        q = self.W_q(normed).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        k = self.W_k(normed).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        v = self.W_v(normed).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+
+        scores = q @ k.transpose(-2, -1) / math.sqrt(self.head_dim)
+        weights = F.softmax(scores, dim=-1)
+        attn_out = (weights @ v).transpose(1, 2).contiguous().view(B, T, D)
+        x = x + self.W_o(attn_out)
+
+        # Pre-norm feed-forward
+        normed = self.ln2(x)
+        x = x + self.ff2(F.gelu(self.ff1(normed)))
+        return x, weights
+
+torch.manual_seed(42)
+d_model, d_ff, n_heads = 32, 128, 4
+block = TransformerBlock(d_model, d_ff, n_heads)
+
+# Test with random input
+x = torch.randn(2, 8, d_model)  # batch=2, seq_len=8
+with torch.no_grad():
+    out, attn_weights = block(x)
+print(f"Input shape:  {tuple(x.shape)}")
+print(f"Output shape: {tuple(out.shape)}")
+print(f"Attention weights shape: {tuple(attn_weights.shape)}")  # (B, n_heads, T, T)
+
+# Visualise attention patterns for each head
+fig, axes = plt.subplots(1, 4, figsize=(16, 3.5))
+for h in range(4):
+    axes[h].imshow(attn_weights[0, h].numpy(), cmap='Blues', vmin=0)
+    axes[h].set_title(f"Head {h}")
+    axes[h].set_xlabel("Key pos"); axes[h].set_ylabel("Query pos")
+plt.suptitle("Multi-Head Attention Patterns")
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -399,6 +476,66 @@ plt.tight_layout(); plt.show()
 ```
 
 2. 实现因果（自回归）注意力遮挡，并与双向注意力进行比较。展示如何通过遮挡防止信息从未来到过去令牌的流动。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def attention(Q, K, V, mask=None):
+    d_k = Q.shape[-1]
+    scores = Q @ K.T / math.sqrt(d_k)
+    if mask is not None:
+        scores = scores.masked_fill(~mask, -1e9)
+    weights = F.softmax(scores, dim=-1)
+    return weights @ V, weights
+
+torch.manual_seed(0)
+seq_len, d_model = 6, 8
+Q = torch.randn(seq_len, d_model)
+K = torch.randn(seq_len, d_model)
+V = torch.randn(seq_len, d_model)
+
+# Bidirectional (encoder-style): all positions visible
+bidir_mask = torch.ones((seq_len, seq_len), dtype=torch.bool)
+bidir_out, bidir_weights = attention(Q, K, V, bidir_mask)
+
+# Causal (decoder-style): only past and current positions visible
+causal_mask = torch.tril(torch.ones((seq_len, seq_len), dtype=torch.bool))
+causal_out, causal_weights = attention(Q, K, V, causal_mask)
+
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+tokens = [f"t{i}" for i in range(seq_len)]
+
+axes[0].imshow(bidir_weights.numpy(), cmap='Blues', vmin=0, vmax=0.5)
+axes[0].set_title("Bidirectional Attention\n(BERT-style)")
+axes[0].set_xticks(range(seq_len)); axes[0].set_xticklabels(tokens)
+axes[0].set_yticks(range(seq_len)); axes[0].set_yticklabels(tokens)
+
+axes[1].imshow(causal_mask.float().numpy(), cmap='Greys', vmin=0, vmax=1)
+axes[1].set_title("Causal Mask\n(1 = allowed, 0 = blocked)")
+axes[1].set_xticks(range(seq_len)); axes[1].set_xticklabels(tokens)
+axes[1].set_yticks(range(seq_len)); axes[1].set_yticklabels(tokens)
+
+axes[2].imshow(causal_weights.numpy(), cmap='Blues', vmin=0, vmax=0.5)
+axes[2].set_title("Causal Attention\n(GPT-style)")
+axes[2].set_xticks(range(seq_len)); axes[2].set_xticklabels(tokens)
+axes[2].set_yticks(range(seq_len)); axes[2].set_yticklabels(tokens)
+
+for ax in axes:
+    ax.set_xlabel("Key"); ax.set_ylabel("Query")
+plt.tight_layout(); plt.show()
+
+# Verify: in causal attention, output at position i depends only on positions <= i
+print("Causal attention weight at position 2 (should only attend to 0, 1, 2):")
+print(f"  Weights: {causal_weights[2]}")
+print(f"  Sum of future weights (should be ~0): {causal_weights[2, 3:].sum().item():.6f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -456,6 +593,66 @@ print(f"  Sum of future weights (should be ~0): {causal_weights[2, 3:].sum():.6f
 ```
 
 3. 实现LoRA（低秩适应）并展示它如何使用远少于全精调参数修改权重矩阵。
+**PyTorch**
+
+```python
+import torch
+
+torch.manual_seed(42)
+d_model = 256
+rank = 4  # LoRA rank (much smaller than d_model)
+
+# Original frozen weight matrix
+W_frozen = torch.randn(d_model, d_model) * 0.02
+
+# LoRA matrices (only these are trainable)
+B = torch.zeros((d_model, rank), requires_grad=True)             # initialised to zero
+A = (torch.randn(rank, d_model) * 0.01).requires_grad_()         # random init
+
+x = torch.randn(8, d_model)
+
+# Without LoRA vs initial LoRA
+with torch.no_grad():
+    y_original = x @ W_frozen.T
+    y_lora = x @ (W_frozen + B @ A).T
+
+# Parameter counts
+full_params = d_model * d_model
+lora_params = d_model * rank + rank * d_model
+
+print(f"Model dimension: {d_model}")
+print(f"LoRA rank: {rank}")
+print(f"Full fine-tuning parameters: {full_params:,}")
+print(f"LoRA parameters: {lora_params:,}")
+print(f"Parameter reduction: {full_params / lora_params:.1f}x")
+print("\nSince B is initialised to zeros, initial LoRA output matches original:")
+print(f"  Max difference: {(y_original - y_lora).abs().max().item():.2e}")
+
+# Target: some transformation of x
+torch.manual_seed(99)
+target = x @ (torch.randn(d_model, d_model) * 0.02).T
+
+def dummy_loss():
+    pred = x @ (W_frozen + B @ A).T
+    return ((pred - target) ** 2).mean()
+
+loss_before = dummy_loss().item()
+opt = torch.optim.SGD([A, B], lr=0.01)
+
+for _ in range(200):
+    opt.zero_grad()
+    loss = dummy_loss()
+    loss.backward()
+    opt.step()
+
+loss_after = dummy_loss().item()
+print(f"\nLoss before LoRA: {loss_before:.6f}")
+print(f"Loss after LoRA:  {loss_after:.6f}")
+print(f"Effective weight change rank: {torch.linalg.matrix_rank(B @ A).item()}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -520,3 +717,5 @@ print(f"\nLoss before LoRA: {loss_before:.6f}")
 print(f"Loss after LoRA:  {loss_after:.6f}")
 print(f"Effective weight change rank: {jnp.linalg.matrix_rank(B @ A)}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2007%20-%20computational%20linguistics/04.%20transformers%20and%20language%20models.md)中追溯。

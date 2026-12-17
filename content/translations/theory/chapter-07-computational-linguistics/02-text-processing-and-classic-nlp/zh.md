@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/02. text processing and classic NLP.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 54ead3ac20bf4838be83a4f31afbdbefe87f35144bae2deb42993f8f1d0042b3
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: da7de27f2db70e18d2fa0e8bd2c1d037b7866cd30dac4788f6bd33ea8775fe23
 status: reviewed
 ---
 # 文本处理与经典 NLP
@@ -22,13 +22,11 @@ status: reviewed
 
 - **编辑距离**衡量两个字符串之间的差异。**Levenshtein 距离**是把一个字符串变成另一个字符串所需的最少单字符插入、删除和替换次数。例如，“kitten” → “sitting” 的编辑距离是 3（k→s、e→i，再插入 g）。
 
-- 编辑距离可以用动态规划计算。设 $D[i][j]$ 表示字符串 $s$ 的前 $i$ 个字符与字符串 $t$ 的前 $j$ 个字符之间的编辑距离：
+- 编辑距离可以用动态规划计算（见第 17 章）。设 $D[i][j]$ 表示字符串 $s$ 的前 $i$ 个字符与字符串 $t$ 的前 $j$ 个字符之间的编辑距离。
 
 **编者注：**原文此处的 “alrothim” 是拼写错误；按语境应为算法章节。
 
-```math
-D[i][j] = \begin{cases} j & \text{if } i = 0 \\ i & \text{if } j = 0 \\ D[i{-}1][j{-}1] & \text{if } s[i] = t[j] \\ 1 + \min(D[i{-}1][j], \; D[i][j{-}1], \; D[i{-}1][j{-}1]) & \text{otherwise} \end{cases}
-```
+$$D[i][j] = \begin{cases} j & \text{if } i = 0 \\ i & \text{if } j = 0 \\ D[i{-}1][j{-}1] & \text{if } s[i] = t[j] \\ 1 + \min(D[i{-}1][j], \; D[i][j{-}1], \; D[i{-}1][j{-}1]) & \text{otherwise} \end{cases}$$
 
 - 编辑距离可用于拼写纠错、模糊匹配和 DNA 序列比对。在 NLP 中，它常用于处理拼写错误和查找相似词。
 
@@ -61,7 +59,7 @@ D[i][j] = \begin{cases} j & \text{if } i = 0 \\ i & \text{if } j = 0 \\ D[i{-}1]
 
 **编者注：**原文称 SentencePiece 将输入视作“原始字节流”；更准确地说，它直接处理未经词级预切分的文本。
 
-- 词表大小是一个重要超参数，常见范围约为 30,000–100,000 个词元。词表越大，每条序列通常越短，但嵌入表也越大；词表越小，子词切分越多，序列也越长。
+- 词表大小是一个重要超参数。经典模型通常使用 30,000–50,000 个词元，现代多语言大语言模型常用 100,000–256,000 个词元，例如 Llama 3 和 DeepSeek-V3 使用 128K，Gemma 2 和 Gemma 3 使用 256K。这些范围与模型配置是经验示例，具体取决于模型、语言和词元器，不是所有模型的统一标准。词表越大，每条序列通常越短，对代码和非英语文字也可能有更好的压缩效果，但嵌入表和输出层开销也越大；词表越小，子词切分通常越多，序列也可能越长，整体推理速度不能仅由词表大小推断。
 
 - 词干提取和词形还原都试图把词语归并到较基本的形式，但做法不同。
 
@@ -82,6 +80,8 @@ D[i][j] = \begin{cases} j & \text{if } i = 0 \\ i & \text{if } j = 0 \\ D[i{-}1]
 - HMM 词性标注模型可写为：
 
 $$\hat{t}_{1:n} = \arg\max_{t_{1:n}} \prod_{i=1}^{n} P(w_i \mid t_i) \cdot P(t_i \mid t_{i-1})$$
+
+**编者注：**这是省略初始标签分布和终止边界项的简化写法；完整生成模型需要明确 $t_0$ 或初始状态，并计入相应边界概率。
 - 现代词性标注器使用神经网络（如双向 LSTM 或 Transformer），在英语数据集上的准确率可超过 97%，接近人工标注水平。
 
 - **命名实体识别（NER）**用于识别并分类文本中的专名和其他特定实体，例如人物、组织、地点、日期和货币金额。
@@ -105,7 +105,7 @@ $$P(y_{1:n} \mid x_{1:n}) = \frac{1}{Z(x)} \exp\!\left(\sum_{i=1}^{n} \left[\sum
 
 - 配分函数 $Z(x) = \sum_{y'} \exp(\ldots)$ 对所有可能的标签序列求和，用于归一化概率分布。训练时最大化条件对数似然，需要用第 05 章介绍的前向算法高效计算 $Z(x)$。
 
-- 相比于独立分类每个词元，CRF 的转移特征还能施加结构约束。例如，I-PER 只能跟在 B-PER 或 I-PER 后面，不能出现在 O 之后。
+- 相比于独立分类每个词元，CRF 的转移特征可以表达标签序列的结构约束。例如，合法的 BIO 序列要求 I-PER 跟在 B-PER 或 I-PER 后面，而不能出现在 O 之后。**编者注：**普通 CRF 不会自动硬编码这一规则；学习到的转移分数可以抑制非法标签序列，若要在解码时绝对排除它们，还需显式施加转移约束。
 
 - 现代 NER 常在神经编码器（如 BiLSTM 或 BERT）之上叠加 CRF：神经网络产生发射分数，CRF 层学习标签之间的转移结构。
 
@@ -183,6 +183,46 @@ $$P_{\text{cont}}(w_i) = \frac{|\{w' : \text{count}(w', w_i) > 0\}|}{|\{(w', w''
 ## 编程任务（使用 Colab 或 Jupyter 笔记本）
 
 1. 用动态规划实现 Levenshtein 编辑距离。在若干词对上测试，并将其用于简单的拼写纠错。
+**PyTorch**
+
+```python
+import torch
+
+def edit_distance(s, t):
+    """Compute Levenshtein edit distance using DP."""
+    m, n = len(s), len(t)
+    D = torch.zeros((m + 1, n + 1), dtype=torch.long)
+
+    D[:, 0] = torch.arange(m + 1)
+    D[0, :] = torch.arange(n + 1)
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if s[i - 1] == t[j - 1]:
+                D[i, j] = D[i - 1, j - 1]
+            else:
+                D[i, j] = 1 + min(
+                    D[i - 1, j].item(),
+                    D[i, j - 1].item(),
+                    D[i - 1, j - 1].item(),
+                )
+
+    return int(D[m, n].item())
+
+# Test
+pairs = [("kitten", "sitting"), ("sunday", "saturday"), ("hello", "hallo")]
+for s, t in pairs:
+    print(f"d('{s}', '{t}') = {edit_distance(s, t)}")
+
+# Simple spelling correction
+dictionary = ["the", "their", "there", "then", "than", "this", "that", "these", "those"]
+misspelled = "thier"
+corrections = sorted(dictionary, key=lambda w: edit_distance(misspelled, w))
+print(f"\nClosest to '{misspelled}': {corrections[:3]}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -218,6 +258,54 @@ print(f"\nClosest to '{misspelled}': {corrections[:3]}")
 ```
 
 2. 从零实现 BPE 词元化：从字符级词元开始，反复合并出现频率最高的相邻词元对。
+**PyTorch**
+
+```python
+from collections import Counter
+
+def get_pairs(corpus):
+    """Count adjacent token pairs across all words."""
+    pairs = Counter()
+    for word, freq in corpus.items():
+        symbols = word.split()
+        for i in range(len(symbols) - 1):
+            pairs[(symbols[i], symbols[i + 1])] += freq
+    return pairs
+
+def merge_pair(pair, corpus):
+    """Merge all occurrences of a pair in the corpus."""
+    new_corpus = {}
+    bigram = ' '.join(pair)
+    replacement = ''.join(pair)
+    for word, freq in corpus.items():
+        new_word = word.replace(bigram, replacement)
+        new_corpus[new_word] = freq
+    return new_corpus
+
+# Training corpus with word frequencies
+text = "low low low low low lower lower newest newest newest newest newest newest"
+word_freqs = Counter(text.split())
+# Initialise: split each word into characters with end-of-word marker
+corpus = {' '.join(word) + ' _': freq for word, freq in word_freqs.items()}
+
+print("Initial corpus:")
+for word, freq in corpus.items():
+    print(f"  {word}: {freq}")
+
+# Run BPE for 10 merges
+for i in range(10):
+    pairs = get_pairs(corpus)
+    if not pairs:
+        break
+    best_pair = max(pairs, key=pairs.get)
+    corpus = merge_pair(best_pair, corpus)
+    print(f"\nMerge {i + 1}: {best_pair} (freq={pairs[best_pair]})")
+    for word, freq in corpus.items():
+        print(f"  {word}: {freq}")
+```
+
+**JAX**
+
 ```python
 from collections import Counter
 
@@ -263,6 +351,39 @@ for i in range(10):
 ```
 
 3. 构建一个二元语法模型，在测试句子上计算困惑度，并试验拉普拉斯平滑。
+**PyTorch**
+
+```python
+from collections import Counter
+import torch
+
+# Training corpus
+train = """the cat sat on the mat . the dog chased the cat .
+the cat ran from the dog . a dog sat on a mat .""".split()
+
+# Count bigrams and unigrams
+bigrams = Counter(zip(train[:-1], train[1:]))
+unigrams = Counter(train)
+vocab_size = len(set(train))
+
+def bigram_prob(w2, w1, alpha=0.0):
+    """P(w2 | w1) with optional Laplace smoothing."""
+    return (bigrams[(w1, w2)] + alpha) / (unigrams[w1] + alpha * vocab_size)
+
+# Compute perplexity
+test = "the cat sat on a mat .".split()
+
+for alpha in [0, 1, 0.1]:
+    probs = torch.tensor(
+        [bigram_prob(w2, w1, alpha=alpha) for w1, w2 in zip(test[:-1], test[1:])],
+        dtype=torch.float64,
+    )
+    ppl = torch.exp(-torch.log(probs).mean()).item() if (probs > 0).all() else float('inf')
+    print(f"Smoothing α={alpha}: perplexity = {ppl:.2f}")
+```
+
+**JAX**
+
 ```python
 from collections import Counter, defaultdict
 import math
@@ -297,6 +418,60 @@ for alpha in [0, 1, 0.1]:
 ```
 
 4. 从零实现 TF-IDF，并使用余弦相似度找出与查询最相似的文档。
+**PyTorch**
+
+```python
+import math
+from collections import Counter
+import torch
+import torch.nn.functional as F
+
+documents = [
+    "the cat sat on the mat",
+    "the dog chased the cat around the park",
+    "a mat was placed on the floor by the door",
+    "the quick brown fox jumped over the lazy dog",
+]
+
+# Build vocabulary
+vocab = sorted(set(word for doc in documents for word in doc.split()))
+word_to_idx = {w: i for i, w in enumerate(vocab)}
+V = len(vocab)
+N = len(documents)
+
+# Compute TF-IDF matrix
+doc_freq = Counter()
+for doc in documents:
+    for word in set(doc.split()):
+        doc_freq[word] += 1
+
+tfidf_matrix = torch.zeros((N, V))
+for i, doc in enumerate(documents):
+    word_counts = Counter(doc.split())
+    for word, count in word_counts.items():
+        tf = 1 + math.log(count)
+        idf = math.log(N / doc_freq[word])
+        tfidf_matrix[i, word_to_idx[word]] = tf * idf
+
+# Query
+query = "cat on the mat"
+query_vec = torch.zeros(V)
+for word, count in Counter(query.split()).items():
+    if word in word_to_idx:
+        tf = 1 + math.log(count)
+        idf = math.log(N / doc_freq.get(word, 1))
+        query_vec[word_to_idx[word]] = tf * idf
+
+# Cosine similarity (from chapter 01)
+sims = F.cosine_similarity(query_vec.unsqueeze(0), tfidf_matrix, dim=-1)
+
+print(f"Query: '{query}'\n")
+for i, doc in enumerate(documents):
+    print(f"  Doc {i} (sim={sims[i].item():.3f}): '{doc}'")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import math
@@ -349,3 +524,5 @@ for i, doc in enumerate(documents):
     sim = cosine_sim(query_vec, tfidf_matrix[i])
     print(f"  Doc {i} (sim={sim:.3f}): '{doc}'")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2007%20-%20computational%20linguistics/02.%20text%20processing%20and%20classic%20NLP.md)中追溯。

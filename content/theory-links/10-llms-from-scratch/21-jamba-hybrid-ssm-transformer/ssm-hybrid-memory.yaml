@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/10-llms-from-scratch/21-jamba-hybrid-ssm-transformer/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 348d181647cd42ccb46d035110ddcf6308cc26f37b559673596c59d99a236f79
   anchor:
     heading: An SSM in one page
@@ -22,9 +22,9 @@ card:
   check_question: "当序列长度增加时，为什么固定大小的 SSM 状态和逐词元增长的 Transformer KV cache 会呈现不同的内存曲线？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/02. efficient architectures.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: a0011aa9b67a35918d63e4d6c18febf8699183fdf1fdcbd566142a47f4206370
+  path: chapter 20 - AI inference/02. efficient architectures.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: a37dbd86b665b6812257b42e03f0c691196f5825d66622ca78b530843b70505e
   anchor:
     heading: Linear Attention and State-Space Models
     slug: linear-attention-and-state-space-models

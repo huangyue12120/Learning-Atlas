@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 01 - vectors/03. norms and metrics.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: ec5f2e1e396e95094b93a329f68f65aa4c843aa44bd72b5724f673a0ea67e6bc
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: f64631d6362627a59b5267bc68dc1b15725b606d64a51055d7411800c9888d93
 status: reviewed
 ---
 # 度量与范数
@@ -72,6 +72,21 @@ $$d(\mathbf{u}, \mathbf{v}) = \sqrt{(u_1 - v_1)^2 + (u_2 - v_2)^2 + \cdots + (u_
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 计算向量的 L1 和 L2 范数。尝试改变数值，比较两种范数对较大分量和多个较小分量的响应。再计算不同 $p$ 值（例如 1、2、5、10、50、100）下的 $L_p$ 范数，观察它如何逐渐接近 $L_\infty$ 范数。
+**PyTorch**
+
+```python
+import torch
+
+v = torch.tensor([3.0, -4.0, 1.0])
+
+l1 = torch.sum(torch.abs(v))
+l2 = torch.sqrt(torch.sum(v ** 2))
+
+print(f"L1: {l1.item()}, L2: {l2.item():.2f}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -84,6 +99,22 @@ print(f"L1: {l1}, L2: {l2:.2f}")
 ```
 
 2. 计算两个向量的欧几里得距离和曼哈顿距离。尝试改变向量间的距离，观察这两种度量的变化有何不同。
+**PyTorch**
+
+```python
+import torch
+
+u = torch.tensor([1.0, 2.0, 3.0])
+v = torch.tensor([4.0, 0.0, 1.0])
+
+euclidean = torch.sqrt(torch.sum((u - v) ** 2))
+manhattan = torch.sum(torch.abs(u - v))
+
+print(f"Euclidean: {euclidean.item():.2f}, Manhattan: {manhattan.item()}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -95,3 +126,5 @@ manhattan = jnp.sum(jnp.abs(u - v))
 
 print(f"Euclidean: {euclidean:.2f}, Manhattan: {manhattan}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2001%20-%20vectors/03.%20norms%20and%20metrics.md)中追溯。

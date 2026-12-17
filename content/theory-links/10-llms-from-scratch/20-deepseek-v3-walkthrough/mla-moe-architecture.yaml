@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/10-llms-from-scratch/20-deepseek-v3-walkthrough/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 33665a06442ab0b1773ef3ef7bf65852bb276685695e80209a17ec0b7025510e
   anchor:
     heading: "The twist: MLA instead of GQA"
@@ -22,9 +22,9 @@ card:
   check_question: "为什么 MoE 可以增加总参数量，却不必按同样比例增加每个词元的前向计算量？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/02. efficient architectures.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: a0011aa9b67a35918d63e4d6c18febf8699183fdf1fdcbd566142a47f4206370
+  path: chapter 20 - AI inference/02. efficient architectures.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: a37dbd86b665b6812257b42e03f0c691196f5825d66622ca78b530843b70505e
   anchor:
-    heading: Multi-head Latent Attention (MLA)
+    heading: Multi-Head Latent Attention (MLA)
     slug: multi-head-latent-attention-mla

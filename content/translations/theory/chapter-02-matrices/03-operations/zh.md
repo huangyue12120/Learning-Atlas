@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 02 - matrices/03. operations.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 3627030fc60d19cc16f1010a0f73f8d744168e2e4e80c6b66f30e118e2aaabdc
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 629c4fa491199b12d805de1e12652a345bdef4fdfa4c0084c20be630117be35d
 status: reviewed
 ---
 # 矩阵运算
@@ -32,7 +32,7 @@ status: reviewed
 \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} \begin{bmatrix} 5 \\ 6 \end{bmatrix} = 5 \begin{bmatrix} 1 \\ 3 \end{bmatrix} + 6 \begin{bmatrix} 2 \\ 4 \end{bmatrix} = \begin{bmatrix} 17 \\ 39 \end{bmatrix}
 ```
 
-- 这是机器学习中的核心运算。每个神经网络层都计算 $A\mathbf{x} + \mathbf{b}$：用矩阵变换输入向量，再加上偏置。
+- 这是机器学习中的核心运算。许多全连接层和注意力投影都计算 $A\mathbf{x} + \mathbf{b}$：用矩阵变换输入向量，再加上偏置。**编者注：**并非每个神经网络层都是这一形式，例如归一化、激活和注意力层还包含其他运算。
 
 - 给定 $A$（$m \times n$）和 $B$（$n \times p$），乘积 $C = AB$ 是一个 $m \times p$ 矩阵，每个元素都是一行与一列的点积：
 
@@ -73,9 +73,9 @@ $$C_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj}$$
 \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix} \begin{bmatrix} 4 & 5 \end{bmatrix} = \begin{bmatrix} 4 & 5 \\ 8 & 10 \\ 12 & 15 \end{bmatrix}
 ```
 
-- **编者注：**当 $\mathbf{u}$ 和 $\mathbf{v}$ 都非零时，外积矩阵的秩为 1，因为每一行都是 $\mathbf{v}^T$ 的缩放版本。任意矩阵都可以表示为若干秩 1 外积之和，这正是 SVD 所做的事情（见“矩阵分解”）。
+- **编者注：**当 $\mathbf{u}$ 和 $\mathbf{v}$ 都非零时，外积矩阵的秩为 1，因为每一行都是 $\mathbf{v}^T$ 的缩放版本；任一向量为零时，外积的秩为 0。任意矩阵都可以表示为若干秩 1 外积之和，SVD 给出的正是按奇异值缩放的一组外积（见“矩阵分解”）。
 
-- 矩阵乘法的计算成本较高。两个 $n \times n$ 矩阵相乘需要 $O(n^3)$ 次运算；对 $1000 \times 1000$ 矩阵来说，这约等于十亿次乘法。
+- 矩阵乘法的计算成本较高。两个 $n \times n$ 矩阵的朴素乘法需要 $O(n^3)$ 次运算；对 $1000 \times 1000$ 矩阵来说，这约等于十亿次乘法。**编者注：**这是经典三重循环的界，不排除渐近更快的矩阵乘法算法，也不等于实际运行时间。
 
 - 当矩阵是稀疏（大部分元素为零）时，朴素的乘法会浪费时间去乘以零。**压缩稀疏行（CSR）格式**只存储非零元素及其位置：
 
@@ -89,7 +89,7 @@ $$C_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj}$$
 A = \begin{bmatrix} 5 & 0 & 0 & 2 \\ 0 & 0 & 3 & 0 \\ 0 & 0 & 0 & -1 \end{bmatrix}
 ```
 
-- 存储为：values（值）= [5, 2, 3, -1]，columns（列索引）= [0, 3, 2, 3]，row offsets（行偏移量）= [0, 2, 3, 4]。这种格式跳过所有零元素，可以加快稀疏运算。
+- 存储为：values（值）= [5, 2, 3, -1]，columns（列索引）= [0, 3, 2, 3]，row offsets（行偏移量）= [0, 2, 3, 4]。这种格式跳过显式零元素的乘法，可以加快合适的稀疏运算。**编者注：**CSR 的压缩、索引和内核开销意味着它并非对所有矩阵都更快；上述行偏移约定为 `indptr[i]:indptr[i+1]` 给出第 $i$ 行的数据范围。
 
 - 矩阵的一个核心用途是求解线性方程组。问题 $A\mathbf{x} = \mathbf{b}$ 可以理解为：“$A$ 作用于哪个 $\mathbf{x}$ 后会得到 $\mathbf{b}$？”
 
@@ -112,18 +112,35 @@ $$2x_1 + 1x_2 = 5 \qquad \text{（第 1 行）} \qquad \qquad x_1 + 3x_2 = 10 \q
 
 - 如果 $A$ 有逆矩阵，解法很简单：$\mathbf{x} = A^{-1}\mathbf{b}$。但直接计算逆矩阵既昂贵又可能数值不稳定，因此实践中通常使用矩阵分解。
 
-- 不是每个矩阵都是方阵，也不是每个方阵都可逆。伪逆 $A^+$ 将逆矩阵推广到任意矩阵，并且总是存在。**编者注：**下面的公式只适用于 $A$ 满列秩的情形；一般情形下的 $A^+$ 是 Moore–Penrose 伪逆。
+- 不是每个矩阵都是方阵，也不是每个方阵都可逆。伪逆 $A^+$ 将逆矩阵推广到任意矩阵，并且总是存在。**编者注：**下面的公式只适用于 $A$ 满列秩的情形；一般情形下的 $A^+$ 是 Moore–Penrose 伪逆，通常借助 SVD 等数值稳定的方法计算，而不是显式求 $A^TA$ 的逆。
 
 $$A^+ = (A^TA)^{-1}A^T$$
-- 当 $A$ 是下三角矩阵时，可以通过**前代**求解 $L\mathbf{x} = \mathbf{b}$：先求出 $x_1$，再用它求 $x_2$，依此类推。
+- 当 $A$ 是下三角矩阵时，可以通过**前代**求解 $L\mathbf{x} = \mathbf{b}$：先求出 $x_1$，再用它求 $x_2$，依此类推。**编者注：**每一步除法要求相应对角主元非零；奇异三角矩阵可能需要特解、参数化解或判定无解。
 
-- 当 $A$ 是上三角矩阵时，可以通过**回代**求解 $U\mathbf{x} = \mathbf{b}$：先求最后一个变量，再向上求解。
+- 当 $A$ 是上三角矩阵时，可以通过**回代**求解 $U\mathbf{x} = \mathbf{b}$：先求最后一个变量，再向上求解。**编者注：**与前代相同，非零对角主元是这一逐步求解公式的前提。
 
 - 这正是把矩阵分解为三角因子很有用的原因：一个困难问题可以拆成两个简单问题。
 
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 乘以两个矩阵并验证维度。然后交换顺序，观察结果是否改变（或如果维度不匹配则失败）。
+**PyTorch**
+
+```python
+import torch
+
+A = torch.tensor([[1.0, 2.0],
+                  [3.0, 4.0]])
+B = torch.tensor([[5.0, 6.0],
+                  [7.0, 8.0]])
+
+print(f"A @ B:\n{A @ B}")
+print(f"B @ A:\n{B @ A}")
+print(f"Equal: {torch.allclose(A @ B, B @ A)}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -138,6 +155,22 @@ print(f"Equal: {jnp.allclose(A @ B, B @ A)}")
 ```
 
 2. 解线性方程组 $A\mathbf{x} = \mathbf{b}$ 并通过将结果乘回来验证解。尝试更改 $\mathbf{b}$ 来观察解如何移动。
+**PyTorch**
+
+```python
+import torch
+
+A = torch.tensor([[2.0, 1.0],
+                  [5.0, 3.0]])
+b = torch.tensor([4.0, 7.0])
+
+x = torch.linalg.solve(A, b)
+print(f"Solution x: {x}")
+print(f"A @ x: {A @ x}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -149,3 +182,5 @@ x = jnp.linalg.solve(A, b)
 print(f"Solution x: {x}")
 print(f"A @ x: {A @ x}")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2002%20-%20matrices/03.%20operations.md)中追溯。

@@ -4,14 +4,14 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/12-multimodal-ai/08-llava-onevision-single-multi-video/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: 330304e5b4965da1880506b381ab61fa994f878106cc1454c5c56ed0d5c75f19
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 1661e66a52cddb0cc7fd5cb66af5d42aa7e9c0b1bbd905e92cc4039cb6270914
 status: reviewed
 ---
 
 # LLaVA-OneVision：一个模型统一单图像、多图像与视频
 
-> 在 LLaVA-OneVision（Li 等，2024 年 8 月）之前，开放 VLM 世界有相互分离的谱系：用于单图像的 LLaVA-1.5、Mantis 和 VILA 这样的多图像模型，以及 Video-LLaVA 和 Video-LLaMA 这样的视频模型。每个模型都在自己的基准上胜出，却在其他基准上失败。LLaVA-OneVision 认为，一套课程可以训练一个模型统治三种场景，而且由此产生的任务迁移效应（单图像技能迁移到视频，多图像推理迁移到单图像）胜过专家模型能力的简单相加。这套方案看似简单：在不同场景之间保持均衡的视觉词元预算，再加上从单图像到 OneVision（多图像）再到视频的明确课程。本课阅读这套预算、课程和涌现行为。
+> LLaVA-OneVision 是一个开放视觉语言模型，在同一模型中处理单图像、多图像和视频。本课梳理其视觉词元预算与训练课程，并构建词元预算求解器和课程规划器，以理解单图像技能为何能迁移到视频。在 LLaVA-OneVision（Li 等，2024 年 8 月）之前，开放 VLM 世界有相互分离的谱系：用于单图像的 LLaVA-1.5、Mantis 和 VILA 这样的多图像模型，以及 Video-LLaVA 和 Video-LLaMA 这样的视频模型。每个模型都在自己的基准上胜出，却在其他基准上失败。LLaVA-OneVision 认为，一套课程可以训练一个模型统治三种场景，而且由此产生的任务迁移效应（单图像技能迁移到视频，多图像推理迁移到单图像）胜过专家模型能力的简单相加。这套方案看似简单：在不同场景之间保持均衡的视觉词元预算，再加上从单图像到 OneVision（多图像）再到视频的明确课程。本课阅读这套预算、课程和涌现行为。
 
 **类型：** 构建
 **语言：** Python（标准库，词元预算求解器 + 课程规划器）

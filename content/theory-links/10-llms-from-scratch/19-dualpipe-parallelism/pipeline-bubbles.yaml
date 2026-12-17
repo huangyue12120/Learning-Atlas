@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/10-llms-from-scratch/19-dualpipe-parallelism/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 29883e29f4cbd942cbf72d6617b1160b037365b1b59883b1a1e427f270be7517
   anchor:
     heading: Pipeline parallelism refresher
@@ -23,8 +23,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 06 - machine learning/05. distributed deep learning.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 44d3fb2b8b69bead34fcc91742b2c088caa09612acbc91952d1bba57a4d2ff84
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 2e7037fa1417450be9ebf7648eb2f2181dfcddf44dc8b99436f199bb9ea8a18b
   anchor:
     heading: Distributed Deep Learning
     slug: distributed-deep-learning

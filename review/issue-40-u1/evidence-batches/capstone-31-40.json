@@ -1,0 +1,122 @@
+{
+  "19-capstone-projects/31-tokenized-dataset-sliding-window": {
+    "inputSha256": "b548116f905f7d1e90225374eef39d61d61149c7ffb83f62303f9ddf1f051b7a",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "31-tokenized-dataset-sliding-window-pre-1": {"reviewNote": "(B,T) 输入和错位目标支持索引 0；目标按原序列后一个位置取。"},
+      "31-tokenized-dataset-sliding-window-check-2": {"reviewNote": "完整 T+1 窗公式逐字支持索引 0；需 S>0，N 不足时为零。"},
+      "31-tokenized-dataset-sliding-window-check-3": {"reviewNote": "T//2 重叠约翻倍支持索引 2；整数端点不保证精确两倍。"},
+      "31-tokenized-dataset-sliding-window-check-4": {"reviewNote": "按 epoch 播种 Generator 支持索引 0 的打乱重现；不是完整训练确定性。"},
+      "31-tokenized-dataset-sliding-window-post-5": {"reviewNote": "两切片对齐下一词元支持索引 3；左右移动说法以原 ID 下标为准。"},
+      "31-tokenized-dataset-sliding-window-post-6": {"reviewNote": "丢不足尾窗、可选 pad 需 mask 支持索引 0；不是禁止任何其他损失掩码。"}
+    }
+  },
+  "19-capstone-projects/32-token-positional-embeddings": {
+    "inputSha256": "a3c1f10e25cd4d0ac62eead0ab5441da73f5d9bd76a72272ca9f84621ec5b153",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "32-token-positional-embeddings-pre-1": {"reviewNote": "ID (B,T) 到向量 (B,T,D) 支持索引 0。"},
+      "32-token-positional-embeddings-check-2": {"reviewNote": "位置广播相加非拼接支持索引 2，保持 D。"},
+      "32-token-positional-embeddings-check-3": {"reviewNote": "固定正弦无参数支持索引 1；buffer 占存储但不学习。"},
+      "32-token-positional-embeddings-check-4": {"reviewNote": "两个模块均强制最大长度支持索引 2；限定实现，不否认公式可继续计算。"},
+      "32-token-positional-embeddings-post-5": {"reviewNote": "同频 sin/cos 对的三角恒等式支持索引 0；固定偏移对应线性旋转。"},
+      "32-token-positional-embeddings-post-6": {"reviewNote": "未查表行梯度零支持索引 0；仅本嵌入查表路径，若与输出头绑定或有额外正则则不能一般化。"}
+    }
+  },
+  "19-capstone-projects/33-multihead-self-attention": {
+    "inputSha256": "6f8ff8b8c15809870923e2d583f1a4715f1a4bf22d09143f50951395b93fb9a3",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "33-multihead-self-attention-pre-1": {"reviewNote": "三权重堆叠等价一次投影支持索引 0；不是共享同组权重。"},
+      "33-multihead-self-attention-check-2": {"reviewNote": "D%H==0 与均分头宽支持索引 3；限定本课实现。"},
+      "33-multihead-self-attention-check-3": {"reviewNote": "sqrt(d_head) 缩放支持索引 0；方差直觉另依输入统计条件。"},
+      "33-multihead-self-attention-check-4": {"reviewNote": "上三角负无穷支持索引 1；保留自身和过去，未出现全行被遮挡。"},
+      "33-multihead-self-attention-post-5": {"reviewNote": "输出投影混合头支持索引 0；不是词表投影。"},
+      "33-multihead-self-attention-post-6": {"reviewNote": "(B,H,T,T) 查询键分数支持索引 0；softmax 后才是权重分布。"}
+    }
+  },
+  "19-capstone-projects/34-transformer-block": {
+    "inputSha256": "d65e5f6beb2a6cb9fba228c8593d1bb1692db457d7ec253a7438e404c92d8331",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "34-transformer-block-pre-1": {"reviewNote": "因果注意力、逐位置 MLP 与残差支持索引 2。"},
+      "34-transformer-block-check-2": {"reviewNote": "pre-LN 子层输入归一化与恒等残差支持索引 2；不保证无需预热。"},
+      "34-transformer-block-check-3": {"reviewNote": "不能看 j>i 支持索引 1 的上三角遮挡。"},
+      "34-transformer-block-check-4": {"reviewNote": "3D 投影一次启动支持索引 3；实际速度依设备与内核。"},
+      "34-transformer-block-post-5": {"reviewNote": "不直接 dropout 残差支持索引 0；这是本课结构约定，不排除其他残差正则研究。"},
+      "34-transformer-block-post-6": {"reviewNote": "预建 register_buffer 再切片支持索引 3；非学习参数且随模型迁移设备。"}
+    }
+  },
+  "19-capstone-projects/35-gpt-model-assembly": {
+    "inputSha256": "019e82ef2cf33ba039c001f6901e95dd37685de9d722eb4398c4c5c2b9688561",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "35-gpt-model-assembly-pre-1": {"reviewNote": "50257/1024/768/12/12 配置支持索引 1；缩小演示不混作参考。"},
+      "35-gpt-model-assembly-check-2": {"reviewNote": "同一参数张量使用两次支持索引 0；数值复制不等于共享存储。"},
+      "35-gpt-model-assembly-check-3": {"reviewNote": "超上下文丢最早词元支持索引 0；完整历史仍可另保存。"},
+      "35-gpt-model-assembly-check-4": {"reviewNote": "1/sqrt(2L) 初始化缩放支持索引 2；稳定尺度是设计目的而非绝对保证。"},
+      "35-gpt-model-assembly-post-5": {"reviewNote": "logits 除正温度支持索引 1；全等 logits 分布不变，T=0 另定义，不能把尖锐化当无例外严格变化。"},
+      "35-gpt-model-assembly-post-6": {"reviewNote": "top-k 外负无穷后 softmax 支持索引 1；并列阈值实现可能保留多于 k 项，须结合代码而非保证恰 k。"}
+    }
+  },
+  "19-capstone-projects/36-training-loop-eval": {
+    "inputSha256": "556cc1d232b5d6510d5490c7f87f8860fbd4f1da39d5ab206b965c0f4cff5f25",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "36-training-loop-eval-pre-1": {"reviewNote": "预测自身与下一词元错位对比支持索引 3；同位损失不实现目标任务。"},
+      "36-training-loop-eval-pre-2": {"reviewNote": "无梯度无 dropout 平均验证损失支持索引 0；结束需恢复 train 状态。"},
+      "36-training-loop-eval-check-3": {"reviewNote": "矩阵衰减、尺度偏置不衰减支持索引 0；限定课程参数组策略。"},
+      "36-training-loop-eval-check-4": {"reviewNote": "预热线性再余弦支持索引 2；端点应按实际 total_steps 验证。"},
+      "36-training-loop-eval-check-5": {"reviewNote": "backward 后 step 前裁剪支持索引 1；Adam 实际更新幅度不只由梯度范数决定。"},
+      "36-training-loop-eval-post-6": {"reviewNote": "可读逐条日志支持索引 0；崩溃尾条可不完整，日志不替代检查点。"}
+    }
+  },
+  "19-capstone-projects/37-loading-pretrained-weights": {
+    "inputSha256": "458f913ea6eeb193ce0e43c49c049d87377b13d28494e9a82bd13b450b9a0310",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "37-loading-pretrained-weights-pre-1": {"reviewNote": "原实现命名不同支持索引 0；必须逐参数映射。"},
+      "37-loading-pretrained-weights-check-2": {"reviewNote": "conv1d 矩阵转置为 Linear 布局支持索引 1；偏置不转置。"},
+      "37-loading-pretrained-weights-check-3": {"reviewNote": "wte 到位重建共享 LM head 支持索引 3；限定本 fixture。"},
+      "37-loading-pretrained-weights-check-4": {"reviewNote": "形状错配须报告并拒绝复制支持索引 2；完整 LoadReport 才能确认加载结果。"},
+      "37-loading-pretrained-weights-post-5": {"reviewNote": "完整结构桩支持索引 2 的离线代码路径验证；不证明真实权重质量。"},
+      "37-loading-pretrained-weights-post-6": {"reviewNote": "已将正确选项改为排查线索，与解析及正文编者注一致；同文本不充分证明漏载，应结合 LoadReport、参数差异及 logits 检查。"}
+    }
+  },
+  "19-capstone-projects/38-classifier-finetuning": {
+    "inputSha256": "42f34ff599b3736db1ad97150e958ec3956990216296735aa392cdfe761edb33",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "38-classifier-finetuning-pre-1": {"reviewNote": "替换任务头并选择冻结或解冻支持索引 3；数据决定训练范围。"},
+      "38-classifier-finetuning-check-2": {"reviewNote": "attention mask 加权平均支持索引 3；padding 向量不一定零，偏移不必朝零。"},
+      "38-classifier-finetuning-check-3": {"reviewNote": "根据当前可训练参数组配置优化器支持索引 0。"},
+      "38-classifier-finetuning-check-4": {"reviewNote": "F1 调和平均算得 0.72 支持索引 3；非算术平均。"},
+      "38-classifier-finetuning-post-5": {"reviewNote": "主体更小 lr 支持索引 1 的待验假设；一次下降不能唯一定位原因。"},
+      "38-classifier-finetuning-post-6": {"reviewNote": "TrainReport.trainable 支持索引 1；参数数目需与配置共同保存，不唯一标识任意训练子集。"}
+    }
+  },
+  "19-capstone-projects/39-instruction-tuning-sft": {
+    "inputSha256": "19b36190be32c2126198a49a4b956ee271dad18a4cb8cfdc90857b5711397577",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "39-instruction-tuning-sft-pre-1": {"reviewNote": "语言与格式契约区别支持索引 1；不从续写行为断定缺少事实知识。"},
+      "39-instruction-tuning-sft-check-2": {"reviewNote": "ignore_index 输出位置损失梯度零支持索引 1；提示隐藏状态及嵌入仍可通过回答损失收到梯度，需显式限定。"},
+      "39-instruction-tuning-sft-check-3": {"reviewNote": "下一词元目标支持索引 2 的 logits/labels 切片错位。"},
+      "39-instruction-tuning-sft-check-4": {"reviewNote": "指令长导致回答损失占比减小支持索引 3 的可能解释；不是任何数据必降指标。"},
+      "39-instruction-tuning-sft-post-5": {"reviewNote": "F1 补充 exact-match 支持索引 2；仅词面重叠不覆盖所有语义改述。"},
+      "39-instruction-tuning-sft-post-6": {"reviewNote": "角色边界与目标助手轮掩码支持索引 1；可选择训练多个助手轮。"}
+    }
+  },
+  "19-capstone-projects/40-dpo-from-scratch": {
+    "inputSha256": "48286a8c522c004e95c4fd0d72741c23c8bc30a70e1f12004db2bc78e66967c4",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "40-dpo-from-scratch-pre-1": {"reviewNote": "同提示公共项在奖励差抵消支持索引 0；不是任意提示间常数通用。"},
+      "40-dpo-from-scratch-check-2": {"reviewNote": "差为零时 -log sigmoid(0)=log2 支持索引 2。"},
+      "40-dpo-from-scratch-check-3": {"reviewNote": "冻结参考不随策略移动支持索引 3；缓存需输入和评估设置固定。"},
+      "40-dpo-from-scratch-check-4": {"reviewNote": "正 beta 有限 z 下 chosen 对数概率偏导负支持索引 3；不是总参数梯度所有分量都负。"},
+      "40-dpo-from-scratch-post-5": {"reviewNote": "长度偏差风险支持索引 0；归一化改变目标，不能声称标准 DPO 必然偏好短回答。"},
+      "40-dpo-from-scratch-post-6": {"reviewNote": "IPO 平方目标限制过大 margin 支持索引 1 的课程对比；带噪更稳健非普遍保证，参考项与 beta 仍在。"}
+    }
+  }
+}

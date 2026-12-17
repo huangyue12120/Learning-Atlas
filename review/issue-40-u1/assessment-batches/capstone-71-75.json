@@ -1,0 +1,212 @@
+{
+  "19-capstone-projects/71-classical-metrics": {
+    "71-classical-metrics-pre-1": {
+      "options": [
+        "分词器具有模型特异性，运行器看不到模型，因此必须由指标加载分词器",
+        "匹配取决于如何分词；更换规则就等于更换基准",
+        "无论选择哪种分词器，指标实现的复杂度都是 O(n)，因此不会增加成本",
+        "numpy 只有得到分词器以后才能导入"
+      ]
+    },
+    "71-classical-metrics-pre-2": {
+      "options": [
+        "把候选 n-gram 计数裁剪到任一参考中出现次数的最大值",
+        "它跳过参考中的重复 n-gram，因此比普通精确率计算更快",
+        "它使用不同的对数底数，使长候选的分数仍可比较",
+        "返回 0 到 100 而非 0 到 1 的值，因此分数可直接读作百分比"
+      ]
+    },
+    "71-classical-metrics-check-3": {
+      "options": [
+        "长候选会使几何平均不稳定，因为精确率乘积可能下溢",
+        "长度惩罚取代 n-gram 计数上限，因此候选计数不再裁剪",
+        "它补偿加一平滑对极短候选分数的抬高",
+        "若没有它，匹配少量词语的极短候选会因精确率高而得到偏高的 BLEU"
+      ]
+    },
+    "71-classical-metrics-post-6": {
+      "options": [
+        "因为运行器看不到任务的 category 字段",
+        "同类别可以为不同任务选择不同的合法指标，按指标契约分发",
+        "因为类别比 metric_name 更难验证",
+        "metric_name 比 category 短，因此分发表每次查找需要更少字节"
+      ]
+    }
+  },
+  "19-capstone-projects/72-code-exec-metric": {
+    "72-code-exec-metric-pre-1": {
+      "options": [
+        "避免污染 builtins，因为 exec 会永久改写它们并影响后续测试运行",
+        "现代 Python 已弃用 exec，且将在下一个次版本中移除",
+        "新解释器无需为每个候选重新执行编译步骤，因此比 exec 更快",
+        "它能把超时、输出超限和危险导入与宿主评估进程隔离"
+      ]
+    },
+    "72-code-exec-metric-check-4": {
+      "options": [
+        "除非用自定义导入钩子重新编译解释器，否则无法在 Python 中禁止导入",
+        "subprocess.run 不支持对其子进程中的任何模块设置导入 denylist",
+        "大多数故障是死循环，而有意攻击者可以绕过任何进程内 denylist",
+        "墙钟时间在编译时检查，因此运行缓慢的候选会在启动前被拒绝"
+      ]
+    },
+    "72-code-exec-metric-check-5": {
+      "options": [
+        "返回 1，因为样本中必须至少包含一个通过的解",
+        "返回 c/n，即经验通过率",
+        "返回 0，因为失败解数量少于 k 后样本未定义",
+        "抛出 ValueError，因为 k 不能大于失败样本数量"
+      ]
+    },
+    "72-code-exec-metric-post-6": {
+      "options": [
+        "仅返回 stderr，在子进程退出后捕获并截断；256 KB 与操作系统管道默认大小相符",
+        "把代码任务分数以保留两位小数的百分比表示；256 KB 是结果文件的上限",
+        "流式读取 stdout；累计量超过 256 KB 后终止子进程，并将任务记录为输出溢出",
+        "限制候选源码大小，使生成的代码足够小，可以放进 256 KB 提示窗口"
+      ]
+    }
+  },
+  "19-capstone-projects/73-perplexity-calibration": {
+    "73-perplexity-calibration-pre-1": {
+      "options": [
+        "模型已损坏，因为如此低的困惑度意味着 logits 溢出",
+        "模型给每个真实词元都分配概率 1，是完美模型",
+        "模型在完整词表上服从均匀分布，给每个词元相同概率",
+        "语料为空，因此按约定把对零个词元的平均值定义为 1"
+      ]
+    },
+    "73-perplexity-calibration-pre-2": {
+      "options": [
+        "numpy 遇到负数会崩溃，因为其 exp 函数对任何负输入都会报错",
+        "ECE 的分箱边界要求正数，所以负值会落在所有分箱之外",
+        "负值的指数小于 1，因此困惑度对负值没有定义",
+        "按定义，负对数概率应为非负；若收到负值，说明适配器返回了 log p，而不是 -log p"
+      ]
+    },
+    "73-perplexity-calibration-check-3": {
+      "options": [
+        "各箱置信度与准确率之差的绝对值，按箱内样本数加权",
+        "预测的交叉熵，并按各箱平均后加权",
+        "预测标签与真实标签之间的平均绝对距离，并对所有预测取平均",
+        "softmax 输出的方差，再按各箱样本数加权平均"
+      ]
+    },
+    "73-perplexity-calibration-check-4": {
+      "options": [
+        "当跨任务平均各箱结果时，它是 Brier 分数的分母",
+        "numpy 分配保存分箱计数的直方图数组时需要该值",
+        "它能显示置信度覆盖范围和稀疏性，而总体 ECE 本身不显示",
+        "可靠性图需要它；本评估器会为每个模型保存 PNG 图"
+      ]
+    },
+    "73-perplexity-calibration-check-5": {
+      "options": [
+        "它不需要真实标签，因为它比较的是预测之间的一致性",
+        "它只需对标签做一次遍历，因此比 ECE 计算更快",
+        "它仅适用于二元结果，多分类任务不能用它评分",
+        "它使用真实标签计算逐预测的概率误差"
+      ]
+    },
+    "73-perplexity-calibration-post-6": {
+      "options": [
+        "按任务计算校准很慢，因此每个任务结束后只按模型运行一次",
+        "任务不包含概率，因此必须由模型适配器提供校准数值",
+        "ECE 依赖模型层数和架构，而一次运行中的不同任务会使用不同架构",
+        "单个任务的预测太少，难以估计分箱统计量，因此报告汇总整个评估中的预测"
+      ]
+    }
+  },
+  "19-capstone-projects/74-leaderboard-aggregation": {
+    "74-leaderboard-aggregation-pre-1": {
+      "options": [
+        "统一尺度，避免数值范围较大的单项指标支配均值",
+        "numpy 要求输入值位于单位区间内才会计算均值",
+        "它也是 ECE 的分箱范围，聚合器会复用该范围按十分位分组",
+        "Markdown 渲染要求每个单元格都显示两位小数"
+      ]
+    },
+    "74-leaderboard-aggregation-pre-2": {
+      "options": [
+        "返回 bootstrap 区间；而均分不包含这个区间",
+        "用胜率唯一判断模型概率是否经过校准",
+        "比较任务胜负，弱化少数巨大分差对均值的影响",
+        "任务完成数量；胜率会计数，而均分不会显示这个数量"
+      ]
+    },
+    "74-leaderboard-aggregation-check-3": {
+      "options": [
+        "假设均值服从正态分布，再用均值加减 1.96 个标准误构造区间",
+        "有放回重采样任务分数，对每次样本取均值，再取 alpha/2 与 1-alpha/2 分位数",
+        "解析计算标准差，并按任务数平方根缩放",
+        "只从已有报告读取方差，不重新计算"
+      ]
+    },
+    "74-leaderboard-aggregation-check-5": {
+      "options": [
+        "成对 bootstrap 保留同一任务对应两模型的关系；先逐任务计算差值",
+        "numpy 只支持成对抽样，不支持独立抽样",
+        "成对 bootstrap 运行更快，因为达到相同区间宽度所需的重采样次数减半",
+        "独立 bootstrap 会删除任务上的模型分数"
+      ]
+    },
+    "74-leaderboard-aggregation-post-6": {
+      "options": [
+        "总体均值可能隐藏某个类别中的弱点",
+        "按类别求均值比总体均值运行更快",
+        "JSON Schema 要求排行榜封套必须包含 categories 对象，否则验证会拒绝",
+        "Markdown 表格要求每个类别标签至少对应一列"
+      ]
+    }
+  },
+  "19-capstone-projects/75-end-to-end-eval-runner": {
+    "75-end-to-end-eval-runner-pre-1": {
+      "options": [
+        "complete(prompt)、embed(text)、classify(text, labels)、summarise(document, length)",
+        "init(config)、login(token)、generate(prompt, task)，以及在 session handle 上调用 close()",
+        "generate(prompt, task)，返回含文本及可选置信度和 NLL 信息的 Generation",
+        "load_weights、generate、save_weights"
+      ]
+    },
+    "75-end-to-end-eval-runner-pre-2": {
+      "options": [
+        "复现时可固定顺序，运行时按适配器能力选择并行",
+        "因为 CPython 不能运行任何并发任务",
+        "没有 GPU 时 ThreadPoolExecutor 不能启动",
+        "ThreadPoolExecutor 不属于标准库，因此该开关可控制可选第三方导入"
+      ]
+    },
+    "75-end-to-end-eval-runner-check-3": {
+      "options": [
+        "精确匹配型指标以接近 1.0 判正确，分级型指标使用 0.5 门限",
+        "把同一提示用不同随机种子发送给适配器，再比较输出字符串是否完全相同",
+        "使用该任务的平均置信度，并与固定的 0.9 阈值比较",
+        "对 Brier 分数作可靠性与分辨率分解，以区分正确预测和错误预测"
+      ]
+    },
+    "75-end-to-end-eval-runner-check-4": {
+      "options": [
+        "分离任务执行与排行榜统计，让排行榜层演进而不必改动 runner",
+        "聚合器使用 numpy 数组计算 bootstrap 重采样时，比使用 dataclass 更快",
+        "JSON Schema 要求 EvalRun，因为它会验证 runner 退出时写入磁盘的封套",
+        "EvalRun 比排行榜字典更省内存，因为每个任务行只存一个浮点数"
+      ]
+    },
+    "75-end-to-end-eval-runner-check-5": {
+      "options": [
+        "由任务分数的 bootstrap 区间计算，并附加到每个模型条目",
+        "单独汇总语言建模 NLL，不混入任务排行榜分数",
+        "它是校准报告的输入；报告会对每项预测的困惑度分箱",
+        "排行榜按升序排列模型所必需的指标"
+      ]
+    },
+    "75-end-to-end-eval-runner-post-6": {
+      "options": [
+        "所有任务均通过验证并完成评分，校准汇总完成，且规则模型总分严格高于随机模型",
+        "规则模型每项任务都高于 0.9，随机模型每次运行都高于 0.5",
+        "每个模型的 ECE 都低于 0.05，且规则模型在留出文本上的困惑度低于 10",
+        "排行榜上每对模型在每个任务类别中的 bootstrap 区间都不包含零"
+      ]
+    }
+  }
+}

@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/05-nlp-foundations-to-advanced/12-text-summarization/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 03f7b91257d205195884a5472c7fe90d2219e896881e39544c2e11b1f616a3dc
   anchor:
     heading: "Step 3: ROUGE evaluation"
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/04. transformers and language models.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 0dba3191925b7d5492b3890becde9e8d23166499af7efedbea04a31e6a173ca6
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 306de139ea3f099e04cfa3cc8d75b643aedcf0f8d73036c35fd2fae3baca8882
   anchor:
     heading: Transformers and Language Models
     slug: transformers-and-language-models

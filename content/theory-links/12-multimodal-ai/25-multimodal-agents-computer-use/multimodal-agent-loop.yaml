@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/12-multimodal-ai/25-multimodal-agents-computer-use/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 5929dfe72b8ed4fc20626a5cbcb7e0492343eaa9f35e6eee2284021be649b2d4
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "为什么执行一次点击后必须重新观察界面，而不能直接假定页面已经进入预期状态？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/05. unified multimodal architectures.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 43cace9aa08c04a4bc8361291850b51ac4d26dffcbabb779e2019adf67442f8b
+  path: chapter 13 - multimodal learning/05. unified multimodal architectures.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: e95a6b3b00c7778e97187406455c037298e3dab5ef16986f0144c238d586bb36
   anchor:
     heading: Multimodal Agents
     slug: multimodal-agents

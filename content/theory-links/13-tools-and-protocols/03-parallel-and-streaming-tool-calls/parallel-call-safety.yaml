@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/13-tools-and-protocols/03-parallel-and-streaming-tool-calls/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: c432739b2215e0dd769752335cef59d11518f6f453b9f6a449d673d7da200f50
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "两个工具都要更新同一个文件时，为什么仅用 Promise.all 并不能保证最终结果正确？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 13 - computing and OS/04. concurrency and parallelism.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 9e820998a2225a64c0bb19211c30b7f82d6a5fec8fd421972e04bd7cb2c600bd
+  path: chapter 16 - computing and OS/04. concurrency and parallelism.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: da510929f8bc81af771df845feb976ba01564570153a676b7ca8ad9dc6f5b674
   anchor:
     heading: Concurrency vs Parallelism
     slug: concurrency-vs-parallelism

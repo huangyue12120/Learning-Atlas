@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/12-multimodal-ai/10-internvl3-native-multimodal/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 915de70d71d6c5db46a43b6f85e2a79162807f0a0bb0bb509f400d9f5322c288
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "在共享主干架构中，为什么仍需要给词元加入模态标识，而不能只依靠它们的数值向量？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/05. unified multimodal architectures.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 43cace9aa08c04a4bc8361291850b51ac4d26dffcbabb779e2019adf67442f8b
+  path: chapter 13 - multimodal learning/05. unified multimodal architectures.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: e95a6b3b00c7778e97187406455c037298e3dab5ef16986f0144c238d586bb36
   anchor:
     heading: Modality-Specific Encoders and Decoders with a Shared Backbone
     slug: modality-specific-encoders-and-decoders-with-a-shared-backbone

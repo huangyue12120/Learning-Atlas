@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/32-minimal-agent-workbench/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "68f1dcf7e5576d4b33e8d089950184fdfa85b2e8bced68924e329b465458b075"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "77f93c21055e29ad339e5ebc4c52ca0288fcd0a5de9aa7da579388e3e4eec4bc"
   },
   "status": "reviewed",
   "questions": [
@@ -14,8 +14,8 @@
       "question": "哪三个文件构成最小但有用的 workbench？",
       "options": [
         "model.py、prompts.py、tools.py",
-        "Dockerfile、Makefile、.gitignore",
-        "AGENTS.md（router）、agent_state.json（state）、task_board.json（queue）",
+        "Dockerfile 镜像、Makefile 构建、.gitignore 排除路径",
+        "AGENTS.md 路由、agent_state.json 状态、task_board.json 队列",
         "README.md、CHANGELOG.md、LICENSE"
       ],
       "correct": 2,
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "按照本课的定义，AGENTS.md 是什么？",
       "options": [
-        "仓库之外保存的秘密",
-        "纯粹的 prompt-cache key",
-        "指向更深层文档、state 和 board 的简短 router",
-        "一份 3000 行的入门手册"
+        "保存在 CI 密钥库、禁止进入仓库的秘密",
+        "服务商读取以复用提示的纯缓存键",
+        "指向更详细文档、状态和任务板的简短路由",
+        "三千行的新成员入职手册"
       ],
       "correct": 2,
       "explanation": "AGENTS.md 是 router，而不是手册；过长的手册容易被忽略。"
@@ -39,65 +39,65 @@
       "stage": "check",
       "question": "Augment Code 的数据说明了优秀的 AGENTS.md 有什么作用？",
       "options": [
-        "优秀的 AGENTS.md 带来的质量提升相当于从 Haiku 升级到 Opus；糟糕的版本反而比没有文件更差",
-        "越长越有帮助",
-        "只有 Claude 会读取它",
-        "它没有可测量的影响"
+        "好的文件在所测设置中可带来类似 Haiku 升到 Opus 的收益，坏文件可能不如没有",
+        "每多一条指令都会提高得分，越长越好",
+        "只有 Claude 读取，其他编程 Agent 一律忽略",
+        "在所研究数据中对解决率没有可测影响"
       ],
       "correct": 0,
-      "explanation": "Augment Code 的测量表明：最好的文件带来类似模型升级的收益，最差的文件反而不如没有文件。"
+      "explanation": "本题识别课程引用的 Augment Code 测量结论。编者注：这是特定评测的类比，不能将文件质量换算成普遍的模型升级收益。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "为什么本课推荐使用文件支持的 state，而不是 chat-history state？",
       "options": [
-        "文件更小",
-        "磁盘更便宜",
-        "Chat history 容易丢失；文件可以跨越 session 终止、对话裁剪和工具重置继续存在",
-        "SOC 2 要求这样做"
+        "文件总比聊天历史小，每次加载检查点词元更少",
+        "磁盘比模型上下文便宜，因此文件存状态一定减少月费",
+        "会话可能结束或被裁剪，已持久保存的文件仍可读取",
+        "SOC 2 要求如此"
       ],
       "correct": 2,
-      "explanation": "Session 会终止，chat 也会被裁剪；文件才是持久系统的记录。"
+      "explanation": "持久文件可在会话结束后恢复状态。编者注：文件也可能丢失、过期或写坏，仍需正确写入、版本及备份；不是所有托管聊天历史都易失。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "当相互冲突的指令写入 AGENTS.md 时，本课说会发生什么？",
       "options": [
-        "成本略有上升",
-        "什么也不会发生",
-        "延迟下降",
-        "冲突指令会让 Agent 从 interactive mode 静默退化到 greedy mode（AMBIG-SWE：resolve rate 从 48.8% 降至 28%）"
+        "成本略增，因为每轮重读两条冲突规则",
+        "没有质量影响，模型固定选第一条规则",
+        "模型跳过规划，因此延迟降低",
+        "课程引用 AMBIG-SWE 中冲突使解决率从 48.8% 降到 28%"
       ],
       "correct": 3,
-      "explanation": "AMBIG-SWE 测得，出现矛盾时 resolve rate 会大幅下降；因此应明确优先级。"
+      "explanation": "本题识别课程所引冲突指令实验，强调明确优先级与消除矛盾。编者注：比例与所谓交互或贪心行为分类依赖原实验，不是任意 AGENTS.md 冲突的确定后果。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "为什么本课推荐使用 CLAUDE.md → AGENTS.md 这类跨工具 symlink？",
       "options": [
-        "为了满足 MIT",
-        "为了通过审计",
-        "让一个事实来源扩展到每个 coding Agent，而不需要 fork",
-        "为了节省字节"
+        "MIT 许可证要求跨工具共用一个文件名",
+        "审核者要求所有仓库都有此符号链接",
+        "让多个 Agent 工具共享规范指令源，减少分叉",
+        "符号链接比复制文件小，可以节省字节"
       ],
       "correct": 2,
-      "explanation": "Symlink（或 Nx 风格的生成器）可以让 Claude Code、Codex、Cursor、Copilot 等工具共享一个规范来源。"
+      "explanation": "链接或生成器可减少多份指令漂移。编者注：各工具对文件名、符号链接和目录范围的支持不同，必须验证加载行为，不能保证一个链接就覆盖所有工具。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "嵌套的 AGENTS.md 文件遵循什么模式？",
       "options": [
-        "只读取根目录文件",
-        "从当前工作文件所在目录向仓库根目录查找，将沿途找到的每个 AGENTS.md 拼接起来（最近的优先；子目录扩展根目录规则）",
-        "随机选择",
-        "按字母顺序合并"
+        "所有工具只读根文件，忽略嵌套 AGENTS.md",
+        "按相关路径收集仓库根到工作目录的指令，较近文件在其范围内优先",
+        "每次会话随机选一个 AGENTS.md",
+        "按字母序合并全仓所有 AGENTS.md，靠后的文件获胜"
       ],
       "correct": 1,
-      "explanation": "OpenAI 的主仓库中有 88 个 AGENTS.md 文件；工具会沿目录树向上拼接最近的文件。"
+      "explanation": "本课描述按目录作用域继承指令、较深层规则优先的模式。编者注：不同工具的发现规则可能不同；用户或更高优先级指令仍优先，不能把某次仓库文件计数当作规则依据。"
     }
   ]
 }

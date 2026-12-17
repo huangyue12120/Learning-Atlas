@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/00-setup-and-tooling/11-linux-for-ai/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "9627690defe064ff3a549725fc5e3e1db1831e112e368294676e7a72adccf8e0"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "460bee85bcd41488a7cdf55a9a658ddf754814d6e9fa6bd9876fce8a2b8bdc74"
   },
   "status": "reviewed",
   "questions": [
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "命令前的 `sudo` 有什么作用？",
       "options": [
-        "以 root（管理员）权限运行命令",
+        "以 root 权限运行命令",
         "在沙箱环境中运行命令",
-        "加快命令执行",
-        "将输出记录到系统文件"
+        "跳过检查以加快命令执行",
+        "将命令输出记录到系统文件"
       ],
       "correct": 0,
       "explanation": "sudo（superuser do）会暂时将单个命令的权限提升到 root 级别；用 apt 安装包等系统级操作需要它。"
@@ -54,10 +54,10 @@
       "options": [
         "ls -la /",
         "cat /proc/meminfo",
-        "du -h --max-depth=1 / | sort -hr | head -20",
-        "free -h"
+        "df -h --output=source,used / | head -20",
+        "du -h --max-depth=1 / | sort -hr | head -20"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "du -h 显示每个目录的磁盘用量，--max-depth=1 限制为顶层目录，sort -hr 按大小倒序排列，因此可找出最占空间的目录。"
     },
     {
@@ -65,10 +65,10 @@
       "stage": "post",
       "question": "macOS 与 Linux 的 `sed -i` 有何关键差异？",
       "options": [
-        "Linux sed 默认总比 macOS sed 更快",
-        "Linux sed 不接受正则表达式模式",
-        "macOS sed 不支持修改原始文件",
-        "BSD sed 用 -i '' 指定不备份，GNU sed 可只用 -i"
+        "处理大文件时 Linux sed 比 macOS sed 更快",
+        "Linux sed 不支持扩展正则表达式",
+        "macOS sed 完全不能原地修改文件",
+        "macOS sed 的 -i 后需要空后缀（sed -i \"\"）"
       ],
       "correct": 3,
       "explanation": "macOS 使用 BSD sed，要求 `sed -i \"\" pattern file`；Linux 使用 GNU sed，接受 `sed -i pattern file`。在系统间迁移脚本时这是常见陷阱。"

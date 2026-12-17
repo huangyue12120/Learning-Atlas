@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: b8b7d9323c9387e7f6b96b5590b767631de766b169b081a128bc70c9648b7372
 status: reviewed
 ---

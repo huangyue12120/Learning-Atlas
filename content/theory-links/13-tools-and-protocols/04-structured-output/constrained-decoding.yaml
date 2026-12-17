@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/13-tools-and-protocols/04-structured-output/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 4cab72b558717834c5e1c13abff9c7c54096abb5dc96506ea4388d14a2e78c49
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "一个输出完全符合 JSON Schema，为什么仍然不能直接证明其中的工具参数可以安全执行？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/03. serving and batching.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 93d4761610df2814a51a8c12e25c43aa337feac3f476c5041e3b019f3c7c2bd7
+  path: chapter 20 - AI inference/03. serving and batching.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: faaee50517ee673103df62b5dcae5a6699d3c34d8110952ae5f585d073aa7e6c
   anchor:
     heading: Constrained and Guided Generation
     slug: constrained-and-guided-generation

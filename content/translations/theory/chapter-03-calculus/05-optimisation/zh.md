@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 03 - calculus/05. optimisation.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: ab7d84558c2298a32a74f7f61d009624eb2886606e0940661dc250338caee756
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 519a8a26e4a4422c7df7cdd432b313316f7d881bcd1d9a836f12596bcd94eb6f
 status: reviewed
 ---
 # 优化
@@ -104,6 +104,23 @@ $$2xy - 2\lambda x = 0, \quad x^2 - 2\lambda y = 0, \quad x^2 + y^2 = 1$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 实现牛顿法来找到 $\sqrt{7}$（$f(x) = x^2 - 7$的零点）。观察快速收敛。
+**PyTorch**
+
+```python
+import torch
+
+f = lambda x: x**2 - 7
+df = lambda x: 2 * x
+
+target = torch.sqrt(torch.tensor(7.0, dtype=torch.float64)).item()
+x = 3.0  # initial guess
+for i in range(6):
+    x = x - f(x) / df(x)
+    print(f"step {i+1}: x = {x:.10f}  (error: {abs(x - target):.2e})")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -117,6 +134,28 @@ for i in range(6):
 ```
 
 2. 使用梯度下降法最小化 $f(x, y) = (x - 3)^2 + (y + 1)^2$。最小值出现在 $(3, -1)$ 处。尝试不同的学习率。
+**PyTorch**
+
+```python
+import torch
+
+def f(params):
+    x, y = params[0], params[1]
+    return (x - 3)**2 + (y + 1)**2
+
+params = torch.tensor([0.0, 0.0], requires_grad=True)
+lr = 0.1
+
+for i in range(20):
+    loss = f(params)
+    (g,) = torch.autograd.grad(loss, params)
+    params = (params - lr * g).detach().requires_grad_(True)
+    if i % 5 == 0 or i == 19:
+        print(f"step {i:2d}: ({params[0].item():.4f}, {params[1].item():.4f})  loss={f(params).item():.6f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -137,6 +176,26 @@ for i in range(20):
 ```
 
 3. 数值求解约束优化问题：在 $x+y=10$ 的约束下最大化 $f(x,y)=xy$。令 $y=10-x$，再求单变量函数的最大值。
+**PyTorch**
+
+```python
+import torch
+
+# Substitute constraint: y = 10 - x, so f = x(10 - x) = 10x - x²
+f = lambda x: x * (10 - x)
+
+# Gradient ascent (we want maximum, so add gradient)
+x = torch.tensor(1.0, requires_grad=True)
+lr = 0.1
+for i in range(20):
+    (g,) = torch.autograd.grad(f(x), x)
+    x = (x + lr * g).detach().requires_grad_(True)
+xv = x.item()
+print(f"x={xv:.4f}, y={10 - xv:.4f}, f={f(x).item():.4f}")  # should be x=5, y=5, f=25
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -154,3 +213,5 @@ print(f"x={x:.4f}, y={10-x:.4f}, f={f(x):.4f}")  # should be x=5, y=5, f=25
 ```
 
 **编者注：**固定学习率下只迭代 20 次会逐渐逼近 $(5,5)$，结果不会恰好等于理论最大值。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2003%20-%20calculus/05.%20optimisation.md)中追溯。

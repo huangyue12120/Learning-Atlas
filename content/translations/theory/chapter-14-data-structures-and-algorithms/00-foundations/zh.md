@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 14 - data structures and algorithms/00. foundations.md
+  path: chapter 17 - data structures and algorithms/00. foundations.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 5d071a6a3d64e87765b2cc479b7e8efc383b7663a8c54fd588ced1af5a296ca6
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 0bf8480b6d4e34ed11796d5213ebe91e918e1f139d7c0f06f12ce3ed65b15a36
 status: reviewed
 ---
 # 基础概念：大 O、递归、回溯与动态规划
@@ -52,7 +52,7 @@ status: reviewed
 
 ### 增长率层级
 
-- 下表按增长速度从快到慢排列：
+- 下表按渐近增长率从低到高排列：
 
 | 大 O | 名称 | 示例 | $n = 10^6$ 时的操作量 |
 | --- | --- | --- | --- |
@@ -112,7 +112,7 @@ for i in range(n):
 # Total: 0 + 1 + 2 + ... + (n-1) = n(n-1)/2 = O(n^2)
 ```
 
-- **递归算法**：写出递推关系并求解（第 13 章介绍了主定理）。例如，归并排序满足 $T(n) = 2T(n/2) + O(n)$，所以时间复杂度为 $O(n \log n)$。
+- **递归算法**：写出递推关系并求解（第 16 章介绍了主定理）。例如，归并排序满足 $T(n) = 2T(n/2) + O(n)$，所以时间复杂度为 $O(n \log n)$。
 
 ### 常见陷阱
 

@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/01-math-foundations/04-calculus-for-ml/quiz.json",
-    "revision": "d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051",
-    "sha256": "440fa4b67d56729edf4613cef60e698dec252c653c245da2c53167dbda60e08b"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "9c924e1e497f57f14c4a43eeb20a1c4c3eb61dc716d2fe53cd2de58a62694a87"
   },
   "status": "reviewed",
   "questions": [
@@ -12,12 +12,12 @@
       "id": "derivative",
       "question": "函数在一点的导数说明什么？",
       "options": [
-        "函数的最大值",
-        "该点之前的面积",
-        "该点的变化率或切线斜率",
-        "该点的函数值"
+        "函数在该点的瞬时斜率",
+        "函数曲线到该点为止的下方面积",
+        "函数在整个定义域能达到的最大值",
+        "函数在该点的取值"
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "f'(x) 表示输入每变化一个单位时输出的变化量，几何上是切线斜率。",
       "stage": "pre"
     },
@@ -25,10 +25,10 @@
       "id": "gradient",
       "question": "机器学习中的梯度是什么？",
       "options": [
-        "各预测误差组成的向量",
-        "各参数大小组成的向量",
-        "各偏导数组成的向量",
-        "各输入特征组成的向量"
+        "每个样本预测值与实际值的差",
+        "模型在留出验证数据上的准确性评分",
+        "各偏导数组成、指向最陡上升方向的向量",
+        "训练时缩放每次权重更新的学习率"
       ],
       "correct": 2,
       "explanation": "梯度汇集所有偏导数；最小化损失时应沿其反方向移动。",
@@ -38,10 +38,10 @@
       "id": "gradient-descent",
       "question": "`w = w - lr * dL/dw` 完成什么？",
       "options": [
-        "沿正梯度更新全部参数",
-        "按梯度绝对值放大权重",
-        "把参数归一到单位长度",
-        "按学习率沿负梯度更新"
+        "故意提高损失来检验模型的鲁棒性",
+        "每步把权重向量归一化为单位长度",
+        "把每个权重重置为初值减去完整梯度",
+        "按学习率缩放，沿梯度反方向更新权重"
       ],
       "correct": 3,
       "explanation": "更新为 w←w−η∇L；负梯度是欧氏空间中的最陡下降方向，但学习率过大仍可能使损失增大。",
@@ -51,10 +51,10 @@
       "id": "newton-cost",
       "question": "为什么显式使用稠密 Hessian 的 Newton 法通常不适合百万参数的神经网络？",
       "options": [
-        "每轮只能优化一个标量参数",
-        "显式 Hessian 的存储与求解昂贵",
-        "无法计算神经网络的二阶导数",
-        "Newton 法只能定义在凸函数上"
+        "Newton 法在深层网络上必然收敛过慢",
+        "稠密 Hessian 为 N×N，存储为 O(N²)，常规求逆为 O(N³)",
+        "Newton 法要求神经网络无法计算的解析导数",
+        "Newton 法只能用于凸函数，不能用于神经网络"
       ],
       "correct": 1,
       "explanation": "N 个参数的稠密 Hessian 需要 O(N²) 存储，常规直接求解约 O(N³)。Hessian 向量积等迭代方法有不同成本。",

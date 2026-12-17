@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/42-agent-workbench-capstone/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "2ad50998a6be7b7d5540f49ee829741f0aeaf46c5b41560c257245aed532ec4e"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "04e6a5ac159b45ce2c48b1f50dcee1089578617f7cafe6220f4214065786e2bd"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "这个 capstone 会产出什么？",
       "options": [
-        "一个监控 dashboard",
-        "一个带版本的即插即用目录（agent-workbench-pack/），包含七个操作面以及可幂等安装它们的 bin/install.sh",
-        "一篇研究论文",
-        "一个新的 LLM"
+        "绘制词元、延迟和门禁结论的监控面板",
+        "带七个工作台操作面和 bin/install.sh 的版本化 agent-workbench-pack/ 目录",
+        "比较三种基准上工作台与基线的研究论文",
+        "在工作台轨迹上微调、可遵循 AGENTS.md 的新 LLM"
       ],
       "correct": 1,
       "explanation": "这个 pack 是一份可复用配方；每次安装都是一次部署。"
@@ -39,49 +39,49 @@
       "stage": "check",
       "question": "为什么这个 pack 要携带 VERSION 文件？",
       "options": [
-        "用于跟踪 Agent 智商",
-        "为了 SEO",
-        "为了在 Hacker News 上宣传",
-        "主版本用于需要迁移的 schema/script 变更；次版本用于新增内容；补丁版本用于仅文档变更；目标 repo 会记录安装所依据的版本"
+        "用公共推理基准追踪每版 Agent 智商",
+        "使仓库页面在搜索中排名更高",
+        "发布标题带版本号以增加点赞",
+        "主版本对应迁移，次版本对应新增，补丁对应文档等修订；目标仓库记录安装版本"
       ],
       "correct": 3,
-      "explanation": "它的形态类似 npm、Cargo 和 pyproject.toml；VERSION 是契约，而不是营销材料。"
+      "explanation": "版本号表达兼容性并支持安装追踪。编者注：补丁不限于文档，兼容错误修复也可用补丁；是否破坏兼容取决于契约而非文件类型。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "这个 pack 中的跨工具分发是什么样的？",
       "options": [
-        "一个源文件配合 symlink（ln -s AGENTS.md CLAUDE.md、.cursor/rules/、.github/copilot-instructions.md），让同一来源扩展到每个 coding Agent",
-        "为每个工具手动复制",
-        "为每个工具硬编码路径",
-        "每个工具一个 vendor lock"
+        "从一个规范源用 CLAUDE.md 等链接或适配规则分发到各工具",
+        "每周手工把副本同步到各工具配置目录",
+        "安装脚本对每个工具硬编码独立分支",
+        "每个工具单独购买许可证，形成厂商锁定"
       ],
       "correct": 0,
-      "explanation": "Nx 的 nx ai-setup 是参考方案；这个 pack 的 installer 也使用同样的 symlink 方式。"
+      "explanation": "本课采用同源指令的跨工具分发思路。编者注：.cursor/rules/ 等目标格式可能需要适配，不能将一个符号链接命令视为所有工具均可识别的安装保证。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "本课建议 uninstaller 如何运行？",
       "options": [
-        "只删除 docs",
-        "遇到非空的复杂状态时拒绝运行；绝不删除用户的 agent_state.json、task_board.json 或 outputs/；只移除 schemas、scripts、docs 和 AGENTS.md（可选择退出）",
-        "包括 state 在内全部删除",
-        "禁用 Git"
+        "仅删 docs，保留所有脚本、schema 和状态",
+        "有实质状态时拒绝草率卸载，保留 agent_state.json、task_board.json 与 outputs/，只移除包拥有的文件",
+        "删除包括状态在内全部内容，恢复安装前文件树",
+        "禁用 Git 并删 .git，以免包改历史"
       ],
       "correct": 1,
-      "explanation": "State 属于用户；这个 pack 不拥有它。"
+      "explanation": "卸载器应保留学习者状态及输出，并校验文件归属。编者注：schemas、scripts、docs 目录可能有用户文件，不能按目录名整目录删除；应依据安装清单与修改状态处理。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "哪些内容应留在这个 pack 之外？",
       "options": [
-        "Scripts",
-        "Schemas",
-        "项目专属任务、vendor SDK 调用和团队入门文案——这个 pack 与框架无关，应位于 onboarding 旁边，而不是其中",
-        "这个 installer"
+        "验证状态、探测前提和生成交接包的脚本",
+        "状态文件、任务板、反馈记录的 schema",
+        "项目专属任务、服务商 SDK 调用和具体入职说明",
+        "布置操作面的安装器与移除器"
       ],
       "correct": 2,
       "explanation": "任务属于目标 repo 的 board，而不是这个 pack；vendor SDK 调用会把这个 pack 锁定到一个框架。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "这个 pack 通过什么渠道一次分发给多个 coding Agent？",
       "options": [
-        "SkillKit 风格的分发（skillkit install agent-workbench-pack）从单一来源将它部署到 32 个 AI Agent",
-        "电子邮件附件",
-        "手工复制",
-        "只有 GitHub release notes"
+        "课程所述 SkillKit 式分发，以 skillkit install agent-workbench-pack 从同源覆盖多个 Agent",
+        "给各 Agent 维护者发附件并手动安装",
+        "逐台机器手工复制到每个 Agent 配置目录",
+        "只写 GitHub 发布说明，让维护者自行复制"
       ],
       "correct": 0,
-      "explanation": "Pack repo 是事实来源；SkillKit 是分发渠道；这样可以避免 vendor lock-in。"
+      "explanation": "本课把规范包与适配分发渠道分开。编者注：三十二个 Agent 是课程引用的覆盖数，不保证当前支持数量、命令可用性或每种工具完整兼容，安装需按对应渠道版本验证。"
     }
   ]
 }

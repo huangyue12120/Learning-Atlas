@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/30-eval-driven-agent-development/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "8aad8987cc2c69d7905fd6ebdb72d4eb4b1afa413fc4a64a922be673ec8222a3"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "d215ad26997af0a8cd7f4f34a8af8f328da14a8aa49e9223a9bb2d0b5b31f69e"
   },
   "status": "reviewed",
   "questions": [
@@ -13,9 +13,9 @@
       "stage": "pre",
       "question": "本课提到的三个评估层是什么？",
       "options": [
-        "Unit、integration、end-to-end",
-        "Smoke、regression、acceptance",
-        "Pre、check、post",
+        "工具的单元、集成、端到端测试",
+        "发布的冒烟、回归、验收测试",
+        "部署前、运行中、部署后检查",
         "静态基准、自定义离线评估、在线生产评估"
       ],
       "correct": 3,
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "Anthropic 推荐从什么开始？",
       "options": [
-        "从 multi-agent debate 开始",
-        "从简单 prompt 开始并进行优化，配合全面评估；只有需要时才增加多步骤 Agent 系统",
-        "只从前沿模型开始",
-        "从 hierarchical orchestration 开始"
+        "每个任务先多 Agent 辩论，成本增加后删辩论者",
+        "从简单提示开始，用评估优化，按需求增加 Agent 系统",
+        "只从前沿模型开始，小模型无法达到生产质量",
+        "先为每个团队配置层级 supervisor，再逐步简化"
       ],
       "correct": 1,
       "explanation": "Anthropic 明确指出，evaluation 是驱动其他选择的外层循环。"
@@ -39,65 +39,65 @@
       "stage": "check",
       "question": "什么是 evaluator-optimizer tight loop（紧密循环）？",
       "options": [
-        "Proposer 生成输出，evaluator 评判，持续 refine 直到 evaluator 通过（Self-Refine 的泛化）",
-        "采样、排序、去重",
-        "缓存、重试、失败",
-        "训练、评估、部署"
+        "缓存结果，错误时重试，三次失败后终止",
+        "采样多个输出，评分排序并去除近似重复",
+        "提案者起草、评估器判断、循环修订直至通过或触及停止条件",
+        "用新数据训练，在留出集评估，得分提升就部署"
       ],
-      "correct": 0,
-      "explanation": "这是 Self-Refine 的泛化：任何流程都可以包装成 propose—judge—refine。"
+      "correct": 2,
+      "explanation": "提出、评价、修订构成改进循环。编者注：必须有预算或其他停止条件；未通过时触及预算只能记为未通过，不能宣称任意流程都一定最终获得合格结果。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "2026 年的最佳实践建议将 evals 放在哪里？",
       "options": [
-        "只由 QA 团队维护",
-        "只按季度运行",
-        "与代码放在一起，在每个 PR 的 CI 中运行，并用评估分数作为合并门禁",
-        "只放在独立的服务商 dashboard 中"
+        "每季度运行，向产品团队分享报告",
+        "完全由 QA 团队拥有，每次发布前手动运行",
+        "与代码同放，每个 PR 在 CI 中运行适当评估，并设合并门禁",
+        "只放在独立厂商面板，部署后再查看"
       ],
       "correct": 2,
-      "explanation": "与代码共存、由 CI 把关并跟踪回归，是标准做法。"
+      "explanation": "把评估版本化并纳入 CI，有助于发现回归。编者注：这是课程建议，不表示必须在每个 PR 上运行所有昂贵评测；应明确样本、阈值、预算及不确定性处理。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "为什么本课警告不要使用没有 grounding 的 LLM-judge？",
       "options": [
-        "它违反 Apache 2.0",
-        "Judge 也会产生幻觉；应采用 CRITIC 模式，让判断建立在外部工具之上",
-        "它速度太慢",
-        "它只能在 GPU 上运行"
+        "违反 Apache 2.0",
+        "评判者也会幻觉，应像 CRITIC 一样用外部工具和证据核验",
+        "每个输出都需额外完整模型调用，所以太慢",
+        "评判模型只能在 GPU 上评分"
       ],
       "correct": 1,
-      "explanation": "CRITIC（第 5 课）的原则适用：基于工具的验证可以让 judge 保持客观。"
+      "explanation": "外部依据可约束事实评判。编者注：它不会使 judge 自动客观或无误；仍需校准、样本审核和可靠验证源。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "对 evals 过拟合的危险是什么？",
       "options": [
-        "向量索引碎片化",
-        "计算成本上升",
-        "延迟降得过低",
-        "针对这组 eval 优化会偏离生产可用性；应轮换测试案例"
+        "评估集超过一个分片后向量索引碎片化",
+        "每次评估重跑此前全部案例，计算成本上升",
+        "延迟过低，Agent 没读提示就作答",
+        "优化评估集而偏离真实用途，应更新案例并保留独立验证"
       ],
       "correct": 3,
-      "explanation": "轮换 eval 集可以让优化始终与生产现实保持一致。"
+      "explanation": "反复对同一评估集优化会带来过拟合。编者注：轮换案例只能缓解，还需独立留出集、真实任务反馈和泄露控制，不能保证始终符合生产分布。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "为什么 flaky eval 会造成问题？",
       "options": [
-        "它们超出上下文窗口",
-        "它们无法访问数据库",
-        "它们使推理成本翻倍",
-        "非确定性案例会产生误报；应固定随机种子并保存状态快照"
+        "每次重跑追加完整历史，超出上下文窗口",
+        "CI 沙箱内无法连接数据库",
+        "每个不稳定案例都重跑到通过，因此推理费用恰好翻倍",
+        "非确定性导致误报，应固定可控种子和状态快照"
       ],
       "correct": 3,
-      "explanation": "Flaky 会让回归结果无法解读；必须保证确定性（固定种子、保存状态快照）。"
+      "explanation": "固定可控随机性与环境有助于降低噪声。编者注：远程模型和工具仍可能不确定，应重复测量或报告区间，不能仅凭固定种子就保证评估完全确定。"
     }
   ]
 }

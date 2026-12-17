@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/16-multi-agent-and-swarms/17-generative-agents-simulation/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 5b225b79f8424c34087f1c47695c14991ceb05aac2935c6c7ffa28e204e400c8
   anchor:
     heading: The three components
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/03. embeddings and sequence models.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: cf467c1180cc5100ff9736bfe3244917358a2915bd3075d89870dfc55c2dc437
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 67ff372396306707d858023709847d511ff9cbd4d14ea02abc1229b75f1d3fe4
   anchor:
     heading: Embeddings and Sequence Models
     slug: embeddings-and-sequence-models

@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/24-plan-execute-control-flow/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "628fd295a4849e082e0d574177b00812f626cb90f557def7a7ebf39db479dde8"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "abf922c12dbd59fc613f157bf914b8b9c39d680b84120a98730c670f582432eb"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "计划—执行智能体中的规划器负责什么？",
       "options": [
-        "负责解析并处理 JSON-RPC 线路消息",
-        "生成交给执行器运行的有序类型化步骤",
-        "负责为工具调用实施墙钟超时限制",
-        "绕过执行器，逐步直接调用分发器"
+        "处理模型与工具之间的 JSON-RPC 传输",
+        "为执行器生成有序的类型化步骤列表",
+        "在执行过程中为每一步强制执行超时",
+        "逐步调用分派器并收集结果"
       ],
       "correct": 1,
       "explanation": "规划器输出结构化计划，执行器负责推进并调用工具。分工让计划修订与执行策略可以分别测试。"
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "执行器不检查 `expected_outcome`，为什么 Step 仍保留它？",
       "options": [
-        "为重规划和追踪记录原定成功条件",
-        "基础模型的训练器必然读取该字段",
-        "分发器用它替代幂等键缓存结果",
-        "工具注册表强制所有工具填写该字段"
+        "为重规划器和追踪器提供明确的成功条件",
+        "供模型在后续微调轮次中训练",
+        "由分派器用作步骤结果的缓存键",
+        "由注册表用于注册每个工具 schema"
       ],
       "correct": 0,
       "explanation": "expected_outcome 为读计划的人和重规划逻辑说明步骤目的。存在该字段不表示执行器已经自动验证了结果。"
@@ -52,12 +52,12 @@
       "stage": "check",
       "question": "为什么分别设置 `max_steps` 与 `max_replans`？",
       "options": [
-        "分发器要求计划必须具有固定长度，才能开始运行",
-        "注册表负责计数重规划，执行器只负责计数工具",
-        "asyncio 规定每个状态机必须同时声明两个预算",
-        "分别限制执行总步数与额外的规划器调用次数"
+        "steps 限制执行次数，replans 限制规划器调用次数",
+        "分派器在校验时会拒绝无界计划",
+        "asyncio 调度每项任务都必须使用两个限制",
+        "注册表把重规划和步骤计入同一张表"
       ],
-      "correct": 3,
+      "correct": 0,
       "explanation": "步骤预算限制执行扩张，重规划预算限制反复返回失败计划。单一计数无法同时表达这两种资源边界。"
     },
     {

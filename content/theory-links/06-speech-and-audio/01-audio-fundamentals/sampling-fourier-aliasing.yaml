@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 1b866cbb7357515dbaad99fbc87bd2d74af1361b74b9621a424d71d60fcec8b3
   anchor:
     heading: The Concept
@@ -21,9 +21,9 @@ card:
   check_question: "在 10 kHz 采样率下，为什么 7 kHz 正弦会表现为 3 kHz，而不是保留在 7 kHz？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/01. digital signal processing.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 1c39b35b0c2eeaee22cf5bea77b2a377a78c362b09b7878239dd52770d813d6b
+  path: chapter 10 - audio and speech/01. digital signal processing.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: b0975e97819dabfdd8dd0e24cf4d5b1cf57a2fe7859e6a1bfba250de53af246f
   anchor:
     heading: Digital Signal Processing
     slug: digital-signal-processing

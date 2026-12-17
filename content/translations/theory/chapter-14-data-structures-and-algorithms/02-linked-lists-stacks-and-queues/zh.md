@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 14 - data structures and algorithms/02. linked lists, stacks, and queues.md
+  path: chapter 17 - data structures and algorithms/02. linked lists, stacks, and queues.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 8144302e82b10eb82d7862530d84cabb8ec2bfab0c5efbefad8f7431e1a66453
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 0175277e4e63c690e082565dde17e163cb81311828fe3520757aeb2d05f5ec1f
 status: reviewed
 ---
 # 链表、栈与队列
@@ -258,7 +258,7 @@ def largest_rectangle(heights):
 
 - **双端队列**支持在两端以 $O(1)$ 时间插入和删除。Python 的 `collections.deque` 是常用实现。
 
-- **广度优先搜索（BFS）**（本章第 04 篇图论）、任务调度和消息传递都会用到队列。
+- **广度优先搜索（BFS）**（本章第 04 篇图论（target 第 17 章））、任务调度和消息传递都会用到队列。
 
 ### 简单：用栈实现队列
 
@@ -308,7 +308,7 @@ class MyQueue:
 | 移除最小值 | $O(\log n)$ |
 | 从数组建堆 | $O(n)$ |
 
-- Python 的 `heapq` 模块提供最小堆。对于数值型最大堆，可以将数值取负后放入最小堆。
+- Python 的 `heapq` 模块提供最小堆。对于数值型最大堆，可以将数值统一取负后放入独立的最小堆。**编者注：**下例复用了仍含未取负元素的堆；虽能弹出 10，却不能据此把混合表示的堆当成最大堆。
 
 ```python
 import heapq

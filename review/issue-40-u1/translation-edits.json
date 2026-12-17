@@ -1,0 +1,88 @@
+{
+  "01-math-foundations/11-singular-value-decomposition": [
+    ["SVD 是线性代数的瑞士军刀：每个矩阵都有它，每位数据科学家都需要它。", "奇异值分解（singular value decomposition，SVD）将任意矩阵分解为三个更简单的变换：一次旋转或反射、沿各轴的非负缩放，以及第二次旋转或反射。它是线性代数的瑞士军刀，每个矩阵都有 SVD。本课用幂迭代实现 SVD，再将其用于图像压缩、去噪与伪逆计算。"]
+  ],
+  "06-speech-and-audio/02-spectrograms-mel-features": [
+    ["神经网络不擅长直接接收原始波形，却能很好地处理频谱图；处理梅尔频谱图时效果更佳。2026 年的每个 ASR、TTS 和音频分类器，都成败于这一项预处理选择。", "梅尔频谱图（mel spectrogram）是一幅声音图像：一轴表示时间，另一轴表示频率，频率分箱按梅尔尺度排列，以贴近人耳对音高的感知。对数梅尔频谱图是语音与音频模型最常见的固定前端，但也有模型直接从原始波形学习，因此前端必须与所用模型匹配。本课从零构建短时傅里叶变换（STFT）、梅尔滤波器组、对数梅尔特征与梅尔频率倒谱系数（MFCC）。"]
+  ],
+  "07-transformers-deep-dive/02-self-attention-from-scratch": [
+    ["注意力就像一张查询表，每个单词都在问：“谁对我重要？”——并学习答案。", "自注意力（self-attention）让序列中的每个词元查看其他所有词元，并决定它们各自有多重要：每个单词都在问“谁对我重要？”，并学习答案。本课使用 NumPy，从零构建缩放点积自注意力与多头自注意力，包括查询、键、值投影和因果掩码。"]
+  ],
+  "10-llms-from-scratch/01-tokenizers": [
+    ["你的 LLM 不读取英语。它读取的是整数。分词器决定这些整数承载的是意义，还是仅仅浪费了它。", "分词器（tokenizer）把文本转换为语言模型读取的整数，并决定这些整数是在承载意义，还是浪费表示空间。BPE 分词器从单个字符或字节开始，反复合并出现最频繁的相邻对，直到词表达到目标大小。本课从零实现 BPE，以编写 WordPiece 合并规则作为练习，并学习 Unigram 如何通过裁剪词表而不是合并来分词。"],
+    ["从零实现 BPE、WordPiece 和 Unigram 分词算法，并比较它们的合并策略", "从零实现 BPE 分词，以编写 WordPiece 合并规则作为练习，并将二者与通过裁剪词表而非合并工作的 Unigram 进行比较"]
+  ],
+  "10-llms-from-scratch/15-speculative-decoding-eagle3": [
+    ["3.5-6.5×", "3.0-6.5×"]
+  ],
+  "10-llms-from-scratch/34-gradient-checkpointing": [
+    ["反向传播会保留每个中间激活。", "梯度检查点（gradient checkpointing）是一种节省训练内存的技术：前向传播只保存部分中间激活，其余激活在反向传播时重新计算。本课使用 NumPy 实现它，建立成本模型与内存估算器，并判断哪些分段值得重计算。未使用检查点的常规训练会为反向传播保留每个中间激活。"]
+  ],
+  "11-llm-engineering/16-langgraph-state-machines": [
+    ["稍后对同一个 `thread_id` 发送带 `Command(resume=...)` 的请求，就能恢复执行。", "稍后对同一个 `thread_id` 发送带 `Command(resume=...)` 的请求，就能恢复执行。当前 LangGraph 文档还介绍了放在节点内部的动态 `interrupt()` 调用，并将内存保存器写作 `InMemorySaver`；下文使用的 `MemorySaver` 是同一个类的旧名称。"]
+  ],
+  "12-multimodal-ai/08-llava-onevision-single-multi-video": [
+    ["> 在 LLaVA-OneVision（Li 等，2024 年 8 月）之前", "> LLaVA-OneVision 是一个开放视觉语言模型，在同一模型中处理单图像、多图像和视频。本课梳理其视觉词元预算与训练课程，并构建词元预算求解器和课程规划器，以理解单图像技能为何能迁移到视频。在 LLaVA-OneVision（Li 等，2024 年 8 月）之前"]
+  ],
+  "14-agent-engineering/01-the-agent-loop": [
+    ["2026 年的每个智能体，都是 2022 年 ReAct 循环的某种变体——包括 Claude Code、Cursor、Devin 和 Operator。推理词元与工具调用、观察结果交错出现，直到触发停止条件。在接触任何框架之前，先彻底掌握这个循环。", "智能体循环（agent loop）是 AI 智能体反复执行的过程：模型读取上下文、选择下一步、调用工具、观察结果，直到触发停止条件。2026 年的每个智能体都是 2022 年 ReAct 循环的某种变体，包括 Claude Code、Cursor、Devin 和 Operator。在使用任何框架之前，先用 Python 标准库构建这个循环。"]
+  ],
+  "14-agent-engineering/13-langgraph-stateful-graphs": [
+    ["使用 create_react_agent、create_supervisor，或自行构建图。", "使用 `create_react_agent`（自 LangGraph 1.0 起弃用，推荐改用 `langchain.agents.create_agent`）、`create_supervisor`，或自行构建图。"]
+  ],
+  "15-autonomous-systems/22-cais-caisi-societal-risk": [
+    ["# CAIS、CAISI 与社会规模风险", "# CAIS、CAISSI（原 CAISI）与社会规模风险"],
+    ["> AI 安全中心（CAIS", "> CAISSI 是超级智能创新与标准推进中心（Center for Advancing Innovation and Standards for Super Intelligence），隶属美国 NIST，与 AI 实验室开展自愿协议和非密级能力评估。它原名 AI 标准与创新中心（CAISI），NIST 于 2026 年将其更名。它常与研究社会规模 AI 风险的非营利组织 AI 安全中心（CAIS）混淆。本课区分两者，并梳理各自的工作。AI 安全中心（CAIS"],
+    ["NIST 的 AI 标准与创新中心（CAISI）", "NIST 的超级智能创新与标准推进中心（CAISSI，原 CAISI）"],
+    ["CAISI 是 NIST 内的美国政府中心", "CAISSI 是 NIST 内的美国政府中心"],
+    ["### CAISI —— AI 标准与创新中心", "### CAISSI —— 超级智能创新与标准推进中心"],
+    ["- 隶属 NIST。", "- 隶属 NIST。2026 年之前称为 AI 标准与创新中心（CAISI）；2026 年，NIST 根据第 14434 号行政命令（2026 年 9 月 29 日）采用了“超级智能”这一用语。"],
+    ["CAISI 的角色是 METR", "CAISSI 的角色是 METR"],
+    ["CAISI 报告是非密级的", "CAISSI 报告是非密级的"],
+    ["（CAISI、SB-53）", "（CAISSI、SB-53）"],
+    ["| CAISI | “美国政府 AI 安全” | NIST 中心；自愿协议；非密级评估 |", "| CAISSI | “美国政府 AI 安全” | NIST 中心，2026 年前称 CAISI；自愿协议；非密级评估 |"],
+    ["[NIST CAISI](https://www.nist.gov/caisi) — 面向政府的 AI 标准与创新中心。", "[NIST CAISSI](https://www.nist.gov/caissi) — 面向政府的超级智能标准与评估中心，原称 CAISI。"]
+  ],
+  "17-infrastructure-and-production/04-vllm-serving-internals": [
+    ["固定大小块（默认 16 词元）", "固定大小块（vLLM v0.34.0 默认每块 64 词元；使用 ROCm 的 `ROCM_ATTN` 后端时为 16 词元）"],
+    ["旋钮是 `--gpu-memory-utilization`（默认 0.9），它告诉 vLLM 在加载权重与激活值后为 KV 块保留多少 HBM。", "旋钮是 `--gpu-memory-utilization`，表示一个 vLLM 实例可使用的 GPU HBM 总比例：在这份额度中扣除权重与激活值后，剩余空间才分配给 KV 块，因此 0.5 限制的是整个实例最多使用半张卡的显存。vLLM v0.34.0 使用可扩展 KV 缓存时默认值为 1.0；该缓存在 CUDA 和 ROCm 上默认开启，按实测空闲显存确定缓存大小。使用旧的估算式容量计算时，默认值为 0.92。通常使用可扩展缓存时不必显式设置此参数。这个上限有一个例外：设置 `--kv-cache-memory-bytes` 时，vLLM 按指定字节数确定 KV 缓存大小，并忽略 `--gpu-memory-utilization`；此时 0.5 不再将实例限制在半张卡的显存内。"],
+    ["| `--gpu-memory-utilization` | “内存旋钮” | 加载权重和激活值后为 KV 块保留的 HBM 比例。 |", "| `--gpu-memory-utilization` | “内存旋钮” | 单个实例可使用的 HBM 总比例；扣除权重和激活值后才分配 KV 块。设置 `--kv-cache-memory-bytes` 时忽略此参数。 |"]
+  ],
+  "17-infrastructure-and-production/06-sglang-radixattention": [
+    ["> 将 KV 缓存视为存放在基数树中的一等、可复用资源，调度会随之改变：vLLM 使用 FCFS（先到先服务），而缓存感知调度器会优先处理共享更长前缀的请求——本质上是深度优先的基数遍历，以使热点分支保留在 HBM。SGLang 是围绕这个思想构建服务的引擎。在具有 ShareGPT 风格 1K 提示词的 Llama 3.1 8B 上，SGLang 达到约 16,200 tok/s，vLLM 为约 12,500，即约 29% 优势；在前缀密集 RAG 工作负载上优势达到 6.4 倍；在语音克隆形状的工作负载上，缓存命中率超过 86%。到 2026 年，它已部署在 xAI、LinkedIn、Cursor、Oracle、GCP、Azure、AWS 的 40 万+ GPU 上。前缀顺序不一致时，6.4 倍会消失；排序就是工程师手中的杠杆。", "> 将 KV 缓存视为存放在基数树中的一等、可复用资源，调度会随之改变：不同于 vLLM 默认的 FCFS（先到先服务），缓存感知调度器优先处理共享更长前缀的请求——本质上是深度优先的基数遍历，使热点分支保留在 HBM。SGLang 围绕这一思想构建服务，但其发布版默认策略仍是 `fcfs`，最长前缀调度需要显式设置 `--schedule-policy lpm`（按 SGLang v0.5.23 核对）。其论文报告：相对于 2023 年的基线系统，在论文的基准任务中吞吐量最高提升 6.4 倍，缓存命中率为 50%–99%。SGLang 文档称其已运行在超过 400,000 张 GPU 上。陷阱在于前缀顺序不一致时收益会消失——排序是工程师手中的杠杆。"],
+    ["经典服务将每个请求的提示词视为不透明。即使 5,000 个 RAG 请求都以相同的 2,000-词元系统提示词和相同检索前言开头，vLLM 仍会将这段 2,000-词元前缀 prefill 5,000 次。GPU 重复做同一项工作。", "没有前缀缓存的服务引擎将每个请求的提示词视为不透明。即使 5,000 个 RAG 请求都以相同的 2,000-词元系统提示词和相同检索前言开头，它仍会对这段前缀执行 5,000 次 prefill，令 GPU 反复做相同工作。这是 SGLang 于 2023 年发布时开源服务系统的状态。vLLM 自 v0.4.0（2024 年 3 月）起就提供自动前缀缓存，当前版本对支持的模型默认启用。"],
+    ["- Llama 3.1 8B、H100、ShareGPT 1K 提示词：SGLang 约 16,200 tok/s，vLLM 约 12,500（约 29% 优势）。\n- 前缀密集 RAG（相同系统 + 相同文档、问题不同）：SGLang 最多 6.4 倍。\n- 语音克隆工作负载：86.4% 前缀缓存命中率。\n- SGLang 客户的生产命中率：取决于提示词纪律，介于 50–99%。\n- 2026 年部署在 40 万+ GPU 上。", "除最后一项外，下列数字均来自 SGLang 论文（arXiv:2312.07104），比较对象是 2023 年的基线系统。\n\n- 在论文的智能体控制、逻辑推理、few-shot 基准、JSON 解码、RAG 流水线与多轮聊天任务中，吞吐量最高提升 6.4 倍。\n- 这些基准的缓存命中率为 50%–99%；缓存感知调度平均达到最优命中率的 96%。\n- 在为 Chatbot Arena 提供服务的一个月中，LLaVA-NeXT-34B 的命中率为 52.4%，Vicuna-33B 为 74.1%；后者的平均首词元延迟缩短了 1.7 倍。\n- 与当前 vLLM 比较，没有可直接背诵的一手来源数字。两个引擎如今都缓存前缀，应使用自己的流量测量。\n- 根据 SGLang 文档（2026 年 12 月查阅），超过 400,000 张 GPU 在运行 SGLang。"],
+    ["6.4 倍依赖一致的提示词模板排序。", "如此规模的收益依赖一致的提示词模板排序。"],
+    ["研究中的真实案例是：将动态内容移出可缓存前缀后，一次部署通过一项变更就将缓存命中率从 7% 提升至 74%。", "论文的消融实验说明了这一点：更高的缓存命中率会带来更大的批次、更高的吞吐量和更低的延迟（图 8）。\n\n一个公开报告的案例是：ProjectDiscovery 称，将动态内容移出可缓存前缀后，一项变更就将其部署的缓存命中率从 7% 提升至 74%。这是该公司在自身流量上的自报数字，不是本课程的测量结果。"],
+    ["失败（回到 vLLM 级吞吐）的场景：", "失败（没有共享前缀可复用）的场景："],
+    ["以基数树为索引的调度器，才将内核技巧转化为 29% 的生产优势。", "以基数树为索引的调度器，才将内核技巧转化为生产收益。"],
+    ["两个系统并非严格竞争者。2026 年 vLLM 增加了前缀缓存（`--enable-prefix-caching`）和缓存感知路由器（Rust 编写的 vLLM Router）。差距缩小但未完全消失：SGLang 整个栈以基数为先，vLLM 是后加。对于以前缀复用为主的工作负载，SGLang 仍是默认选择；对于没有强前缀模式的通用服务，vLLM 仍然相当或更好。", "两个系统并非严格竞争者，而且都缓存前缀。vLLM 在 v0.4.0（2024 年 3 月）通过 `--enable-prefix-caching` 提供自动前缀缓存；当前 vLLM 对支持的模型默认开启（按 2026 年 11 月的 v0.34.0 核对，使用 `--no-enable-prefix-caching` 可关闭）。两者的设计不同：vLLM 对每个 KV 块连同其全部前缀进行哈希，复用提示词开头最长的完整块序列，默认调度为先到先服务；SGLang 用基数树索引缓存，其默认 `--schedule-policy` 同样是 `fcfs`（按 2026 年 11 月的 v0.5.23 核对），`--schedule-policy lpm` 才按最长共享前缀调度。对于以前缀复用为主的工作负载，先测试启用 `--schedule-policy lpm` 的 SGLang；对于没有明显前缀模式的通用服务，vLLM 是通常的默认选项。两者都应使用自己的流量测量。"],
+    ["展示 6.4 倍如何崩塌。", "展示收益如何消失。"],
+    ["[vLLM — Prefix Caching](https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/) —— vLLM 自身的类基数实现，用于比较", "[vLLM — Automatic Prefix Caching](https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/) —— vLLM 的哈希实现，每个 KV 块的哈希与其前缀串联，用于比较"]
+  ],
+  "17-infrastructure-and-production/28-self-hosted-serving-selection": [
+    ["因 Go、CGo 和 HTTP 序列化，比 llama.cpp 慢约 15–30%，在接近生产的负载下吞吐差距可达 3 倍。", "在接近生产的负载下使用之前，应在自己的硬件上与 llama.cpp 和 vLLM 做基准比较。"],
+    ["v0.15.1（2026 年 2 月）支持 PyTorch 2.10、RTX Blackwell SM120 和 H200 优化。", "而且发布频繁：v0.15.1（2026 年 2 月）是修复 RTX Blackwell（SM120）问题的补丁版本，之后在 2026 年 11 月发布了 v0.34.0。"],
+    ["比 llama.cpp 慢 15–30%；生产吞吐差距 3 倍", "面向单机设计；接近生产负载前应先做基准测试"],
+    ["广泛适用的生产默认项；v0.15.1 发布于 2026 年 2 月", "广泛适用的生产默认项；v0.34.0 发布于 2026 年 11 月"],
+    ["**Apple Silicon（M 系列）** → llama.cpp（Metal），Ollama 封装了它。", "**Apple Silicon（M 系列）** → llama.cpp（Metal），Ollama 封装了它。vLLM 快速入门还列出了通过 vLLM-Metal 在 macOS 上运行的路径。"],
+    ["- vLLM v0.15.1：2026 年 2 月；支持 PyTorch 2.10 和 Blackwell SM120。", "- vLLM v0.15.1：2026 年 2 月，修复 RTX Blackwell（SM120）问题。v0.34.0：2026 年 11 月。"],
+    ["- Ollama 相比 llama.cpp 的吞吐差距：慢 15–30%；生产负载下相差 3 倍。", "- Ollama 与 llama.cpp 或 vLLM 的吞吐比较：没有一手来源数字，应在自己的硬件上测量。"]
+  ],
+  "18-ethics-safety-alignment/02-reward-hacking-goodhart": [
+    ["古德哈特的原始表述是：", "古德哈特定律的常见表述采用 Marilyn Strathern 在 1997 年的措辞："]
+  ],
+  "18-ethics-safety-alignment/18-frontier-safety-frameworks-rsp-pf-fsf": [
+    ["英国 AISI、美国 CAISI 和欧盟 AI 办公室", "英国 AISI、美国 CAISSI（原 CAISI）和欧盟 AI 办公室"]
+  ],
+  "18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea": [
+    ["成为欧盟人工智能法案监管路线的国内制衡力量。", "成为欧盟人工智能法案监管路线的国内制衡力量。2026 年，NIST 再次将其更名为超级智能创新与标准推进中心（Center for Advancing Innovation and Standards for Super Intelligence，CAISSI）。"],
+    ["| CAISI | “美国 AI 标准中心” | 2025 年 6 月由 AI Safety Institute 更名而来，采取促进增长的路线 |", "| CAISI | “美国 AI 标准中心” | 2025 年 6 月由 AI Safety Institute 更名而来，采取促进增长的路线；2026 年更名为 CAISSI |"]
+  ],
+  "18-ethics-safety-alignment/28-alignment-research-ecosystem": [
+    ["英国 AISI / CAISI 合作", "英国 AISI / CAISSI（原 CAISI）合作"]
+  ],
+  "19-capstone-projects/49-lm-eval-harness": [
+    ["无法定义任务的高分模型，可能只是偶然答对。评测框架把任务定义、指标、运行器和排行榜组成一个短小且可替换的整体。", "语言模型评测框架（LM evaluation harness）是在固定任务集上运行模型并报告可比得分的代码，将任务定义、指标、运行器和排行榜组成一个短小且可替换的整体。本课从零构建一个小型 LM 评测框架，其结构与 EleutherAI 的 lm-evaluation-harness 相同。模型在一个你无法定义的任务上表现出色，可能只是偶然答对。"]
+  ]
+}

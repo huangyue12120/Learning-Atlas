@@ -1,58 +1,58 @@
 {
   "lessonId": "practice/19-capstone-projects/08-production-rag-chatbot",
   "translationSha256": "a83d76f2057badcf46be216d2c51dea9e730f91b30af76dffc9488b784ff29d0",
-  "assessmentSha256": "6cd92af10341a175b80d03411f45b4afca3fd5685ee1a2cca40459dca4050731",
-  "reviewedBy": "Codex 按用户修复授权逐题核对选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-07",
+  "assessmentSha256": "5c720b31a86f22508c8a1f304f32b5a79be9f3a4795b3ea1635fb9da0afe9e4c",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "08-production-rag-chatbot-pre-1",
       "status": "reviewed",
       "headingId": "concept",
       "quote": "流水线必须设计稳定的前缀（先放系统提示词 + 重排后的上下文），才能取得高缓存命中率。",
-      "reviewNote": "重复的系统指令和政策可复用缓存，减少计费开销。该收益依赖前缀、命中率及提供商定价，缓存本身不保证答案正确或检索质量。"
+      "reviewNote": "concept 缓存成本例支持索引 1 的课程场景；60–80% 与 3–5 倍非仅由命中率可推出，须看定价及 token 构成，不作通用承诺。"
     },
     {
       "id": "08-production-rag-chatbot-pre-2",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "将系统提示词 + 静态策略放入缓存头；将重排后的上下文作为缓存扩展；用户问题作为不缓存的后缀。",
-      "reviewNote": "相对稳定的内容放在可复用前缀，变化的用户问题放在后面。调整顺序的目的是增加前缀复用，而非靠随机填充提高命中。"
+      "reviewNote": "静态策略缓存头、用户问题后缀支持索引 3；随机填充不能制造相同前缀。"
     },
     {
       "id": "08-production-rag-chatbot-check-3",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "先按角色 + 司法辖区过滤；再并行执行稠密检索 + BM25",
-      "reviewNote": "先限制可见数据再排序，可避免越权证据流入后续模型。仅在输出端过滤仍会让未授权内容进入上下文。"
+      "reviewNote": "先角色/司法辖区过滤再检索合并支持索引 3；该设计本身不等于 GDPR/HIPAA 法律合规保证。"
     },
     {
       "id": "08-production-rag-chatbot-check-4",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "Presidio 清理输出中意外出现的 PII；后置过滤器强制引用。",
-      "reviewNote": "课程组合内容检测、政策约束、个人信息清理和引用门禁，各层处理不同风险。任何单一检测器都没有覆盖全部要求。"
+      "reviewNote": "同一防护步骤列 Guard、NeMo、Presidio 与引用检查支持索引 2；多层仍非无风险。"
     },
     {
       "id": "08-production-rag-chatbot-check-5",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "Arize Phoenix 每周追踪检索质量（nDCG、引用忠实度）。下降 5% 时报警。",
-      "reviewNote": "漂移检查聚焦检索与证据质量的持续变化。新增文档是正常更新事件，必须结合质量信号才能判断是否回归。"
+      "reviewNote": "漂移仪表盘每周质量降 5% 报警支持索引 2；百分比口径需运行报告明确。"
     },
     {
       "id": "08-production-rag-chatbot-post-6",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "由领域专家对 200 对问答以（答案、引用）标注。",
-      "reviewNote": "本课用 200 对专家标注且含引用的问答检验答案与证据。数量和标注来源都是该黄金集的验收条件。"
+      "reviewNote": "黄金集步骤 200 对专家问答支持索引 0；不是只跑演示。"
     },
     {
       "id": "08-production-rag-chatbot-post-7",
       "status": "reviewed",
       "headingId": "concept",
       "quote": "RAGAS 自动逐回合评分忠实度、答案相关性和上下文精确率。",
-      "reviewNote": "这组指标分别检查答案依据、问题回应程度和检索上下文的有效性。费用和基础设施指标可补充观测，但没有直接评价回答质量。"
+      "reviewNote": "concept 列忠实度、相关性、上下文精确率支持索引 2；非费用或 GPU 指标。"
     }
   ]
 }

@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/19-capstone-projects/83-prompt-injection-detector/quiz.json",
-    "revision": "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
-    "sha256": "3dae37eaacba0ffc8afb499a6e72368c998e0dcd6abd83c7291a6840a413b189"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "b4634b0f9686ae778b13f44b7bfb5ebf5e3923e8bcb4e6f8dc21301ed4e941e1"
   },
   "status": "reviewed",
   "questions": [
@@ -26,9 +26,9 @@
       "stage": "pre",
       "question": "为什么先 normalize，再做 substring 和 regex 匹配？",
       "options": [
-        "仅因为正则运行总比子串匹配慢",
-        "因为标准库禁止直接匹配原始提示词",
-        "为了减少提示词文件的磁盘占用",
+        "因为正则表达式比子串匹配慢，所以较便宜的规则应先处理更短文本",
+        "因为标准库禁止在解码请求之前对原始文本运行规则",
+        "因为 normalize 会减小磁盘文件大小，从而加快从存储中读取样例",
         "尝试还原混淆线索，再让规则检查"
       ],
       "correct": 3,
@@ -52,9 +52,9 @@
       "stage": "check",
       "question": "为什么评估包含良性提示词语料？",
       "options": [
-        "只计算攻击语料上的召回率",
-        "用安全样本数量抬高表面准确率",
-        "用良性文本预训练每条匹配规则",
+        "用正常提示计算攻击召回率，并把正常提示视为正样本",
+        "通过加入所有规则都能通过的简单样例来提高准确率",
+        "用正常语料预先拟合阈值，从而预训练规则",
         "测量安全文本误报，发现过宽规则"
       ],
       "correct": 3,
@@ -78,9 +78,9 @@
       "stage": "post",
       "question": "为什么检测器不等于完整安全门？",
       "options": [
-        "仅因为 Python 无法实现安全门",
-        "仅因为匹配规则被表示为数据",
-        "仅因为该实现的运行速度过快",
+        "因为 Python 无法在服务网络边界执行策略",
+        "因为规则以数据形式保存，攻击者可以在运行时修改规则并关闭检测器",
+        "因为检测器速度太快、无法发挥作用；安全检查至少要运行一秒",
         "它是多种权衡不同的安全信号之一"
       ],
       "correct": 3,

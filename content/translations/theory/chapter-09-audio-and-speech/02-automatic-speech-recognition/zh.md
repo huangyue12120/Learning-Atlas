@@ -2,15 +2,15 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/02. automatic speech recognition.md
+  path: chapter 10 - audio and speech/02. automatic speech recognition.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 16d9539ebee0c7b0e194d75b11d0ca50b82d6e0837b50300e628ed32227da00c
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 75ba38ba2fca233c9a0a400933b36881e3513c395dd67005b0d0528c21ac048d
 status: reviewed
 ---
 # 自动语音识别
 
-*自动语音识别（ASR）把口语音频转成书面文本。本文介绍从经典 GMM-HMM 流水线到现代神经网络 ASR 的发展，涵盖 CTC、RNN-T、注意力编码器—解码器模型 LAS、Whisper 和端到端识别。*
+*自动语音识别（ASR）把口语音频转成书面文本。本文介绍从 GMM-HMM 到现代端到端识别的演进，涵盖 CTC、RNN-T、词元—时长转导器（TDT）、注意力编码器—解码器模型 LAS、Whisper，以及连接多模态大语言模型的语音编码器。*
 
 - **自动语音识别**（ASR）把口语转成书面文本。它是人工智能领域最早研究的问题之一：20 世纪 50 年代的系统已经能识别单个数字；如今，语音助手、转录服务和字幕系统都广泛使用 ASR。
 
@@ -76,6 +76,14 @@ $$p(y | t, u) = \text{softmax}(W \cdot \text{tanh}(W_\text{enc} \mathbf{h}_t^\te
 
 - RNN-T 在每个时间步可以输出零个或多个标签：它可以先输出非空白词元，再进入下一个时间步；也可以输出空白符号并直接前进。训练时，算法会在二维的时间—标签网格上执行前向—后向计算，复杂度为 $O(T \cdot U)$，其中 $U$ 是输出长度。RNN-T 天然支持流式识别：编码器从左向右处理音频，预测网络逐步生成文本。因此，它成为 Google Pixel 手机等设备端流式 ASR 的主流架构。
 
+- **词元—时长转导器（Token-and-Duration Transducer，TDT）**（Xu 等，2023）针对 RNN-T 解码中的冗余计算：声学帧比词密集，普通 RNN-T 往往要逐帧评估停顿或持续元音并输出空白。TDT 将“输出什么”和“跨越多久”分开，联合网络使用独立归一化的两个输出头：词元头给出含空白符的 $P_T(v \mid t,u)$，时长头给出小范围帧跳数（如 $d\in\{0,1,2,3,4\}$）的 $P_D(d\mid t,u)$。
+
+- 联合概率分解为：
+
+$$P(v, d \mid t, u) = P_T(v \mid t, u) \cdot P_D(d \mid t, u)$$
+
+- 解码器输出词元或空白且 $d>0$ 时，编码器索引直接前进 $d$ 帧，不必逐帧输出中间空白。在相应论文实验中，减少联合网络求值可带来约 $2\times$–$2.8\times$ 的解码提速，同时保持或改善识别准确率；NVIDIA **Parakeet-TDT** 系列采用了此思路。**编者注：**速度取决于配置和硬件，不能外推为端到端延迟保证；解码也必须限制空白零时长等无进展转移。
+
 - **Listen, Attend and Spell**（LAS，Chan 等，2016）是使用注意力的编码器—解码器模型，采用了第 06 章介绍的序列到序列架构。它包含三个组件：
   - **Listener（编码器）**：金字塔式双向 LSTM 处理完整输入序列，并在每层拼接相邻两个隐藏状态，使序列长度缩短到原来的八分之一，得到较短的编码器隐藏状态序列。
   - **注意力层**：解码器每生成一步，就对所有编码器状态计算注意力权重，并据此形成上下文向量。这里使用第 07 章介绍的注意力机制。
@@ -121,7 +129,7 @@ $$\mathcal{L} = -\log \frac{\exp(\text{sim}(\mathbf{c}_t, \mathbf{q}_t) / \kappa
 
 - **Fast Conformer**（Rekesh 等，2023，NVIDIA NeMo）用**下采样注意力**替代标准 Conformer 的二次复杂度自注意力。它先用步长卷积压缩输入序列（通常压缩 8 倍），再计算注意力，最后还原序列。注意力计算量因此从 $O(T^2)$ 降到 $O(T^2/64)$，同时保留全局上下文。模型可以训练长达数分钟的语句，而不受显存限制。Fast Conformer 是 NVIDIA NeMo 工具包的默认编码器，也是其生产模型的基础。
 
-- **Parakeet**（NVIDIA，2024）是一组面向英语的高精度 ASR 模型，使用 Fast Conformer 编码器和 CTC、RNN-T 解码器，并以 64,000 小时英语语音训练。发布时，参数量为 0.6B 和 1.1B 的 Parakeet 模型在标准基准上取得了最低的词错误率，在大多数英语测试集上超过 Whisper large-v3。它们结合了高效的 Fast Conformer、较强的数据增强（SpecAugment、速度扰动、噪声混合）和大规模监督训练数据，说明工程化组合成熟组件也能推进性能。
+- **Parakeet**（NVIDIA，2024）是一组使用 Fast Conformer 编码器、配合 CTC、RNN-T 或 **TDT** 解码器的高精度 ASR 模型，以数万小时语音训练。**Parakeet-TDT** 的 0.6B、1.1B 等模型通过跳帧兼顾准确率与吞吐，在所报告的多数英语基准中超过 Whisper large-v3，却只需解码部分帧。高效主干、SpecAugment/速度扰动/噪声混合等增强与 TDT 相结合，说明不只增加参数量也能改善效率和准确率；不同版本的语言范围、数据与性能仍须分别核对。
 
 - **Canary**（NVIDIA，2024）扩展 NeMo 框架，支持多语言和多任务 ASR。它使用 Fast Conformer 编码器和基于注意力的解码器，而非 CTC 或 RNN-T；同一个模型可以转录多种语言并进行翻译。它与 Whisper 一样支持多任务，但采用了效率更高的 Fast Conformer 主干。Canary 支持英语、德语、西班牙语和法语，识别准确率具有竞争力。
 
@@ -133,7 +141,9 @@ $$\mathcal{L} = -\log \frac{\exp(\text{sim}(\mathbf{c}_t, \mathbf{q}_t) / \kappa
 
 - **大规模多语种语音**（Massively Multilingual Speech，MMS；Pratap 等，2023，Meta）把 wav2vec 2.0 的预训练扩展到 1,100 多种语言，训练数据包括宗教录音和其他多语种音频。MMS 覆盖的语言数超过此前的 ASR 系统，让许多资源匮乏语言首次拥有语音识别能力。
 
-- 现代 ASR 正沿着几种路线发展：用于流式识别的 Conformer 编码器配合 CTC 或 RNN-T；用于离线识别和多任务处理的编码器—解码器 Transformer；面向低资源场景的自监督预训练；以及扩大数据和模型规模以提升准确率。具体选择取决于延迟预算、可用算力、语言数量，以及应用需要流式还是批量处理。
+- **连接多模态大语言模型的语音编码器**把声学感知直接接入 LLM（更广泛的架构见第 13 章）。预训练 Whisper 或 Conformer 编码器生成声学帧嵌入，轻量**音频投影器/适配器**（常见为带步幅的时间下采样卷积加 MLP）将其映射到 LLM 的嵌入空间，再与文本指令拼接后联合处理，如 Qwen2-Audio、Gemini 等音频—语言系统。LLM 的知识与指令能力有助于利用提示识别罕见专名，在转录、翻译和语音问答间切换，并用语义上下文消解声学歧义。**编者注：**具体投影器取决于模型，上下文也可能诱发幻觉，不能把语言合理性当作音频中确实出现的证据。
+
+- 现代 ASR 大致呈现五条路线：用于快速流式识别的 Conformer 配合 CTC/RNN-T/TDT，离线多任务编码器—解码器，自监督低资源预训练，指令驱动的多模态语音—文本 LLM，以及数据与计算规模扩展。选择取决于延迟、显存、语言覆盖，以及更重视流式输出还是丰富语义理解；解码器支持流式不代表任意编码器配置都支持。
 
 - **语言模型集成**把声学模型捕捉到的语音信息与语言知识结合起来，改善识别结果。解码时，系统会综合声学模型得分 $p(\mathbf{x} | \mathbf{y})$（音频与转录的匹配程度）和语言模型得分 $p(\mathbf{y})$（转录作为句子的可能性）。
 
@@ -200,6 +210,83 @@ $$\text{WER} = \frac{S + D + I}{N}$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 用 JAX 从头实现 CTC 损失函数。创建一段简短的 logits 序列和目标标签序列，用 CTC 前向算法计算目标序列的总概率，再计算负对数似然损失。
+**PyTorch**
+
+```python
+import torch
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+def ctc_forward(log_probs, targets):
+    """
+    CTC forward algorithm (log-domain for numerical stability).
+    log_probs: (T, V) log probabilities over vocabulary (index 0 = blank)
+    targets: (U,) target label indices (no blanks)
+    Returns: log probability of the target sequence under CTC.
+    """
+    T, V = log_probs.shape
+    U = len(targets)
+
+    # Build the extended label sequence with blanks: [blank, y1, blank, y2, ..., yU, blank]
+    S = 2 * U + 1
+    labels = torch.zeros(S, dtype=torch.long)
+    labels[1::2] = targets
+
+    # Initialise alpha (log domain)
+    NEG_INF = -1e30
+    alpha = torch.full((T, S), NEG_INF)
+    alpha[0, 0] = log_probs[0, labels[0]]  # start with blank
+    alpha[0, 1] = log_probs[0, labels[1]]  # or first label
+
+    # Fill forward
+    for t in range(1, T):
+        for s in range(S):
+            a = alpha[t - 1, s]
+            if s > 0:
+                a = torch.logaddexp(a, alpha[t - 1, s - 1])
+            if s > 1 and labels[s] != 0 and labels[s] != labels[s - 2]:
+                a = torch.logaddexp(a, alpha[t - 1, s - 2])
+            alpha[t, s] = a + log_probs[t, labels[s]]
+
+    # Total log probability: sum of last two states at final time step
+    log_prob = torch.logaddexp(alpha[T - 1, S - 1], alpha[T - 1, S - 2])
+    return log_prob, alpha
+
+# --- Toy example ---
+T = 12   # input length (time steps)
+V = 5    # vocab size (0=blank, 1='c', 2='a', 3='t', 4='x')
+targets = torch.tensor([1, 2, 3], dtype=torch.long)  # "c", "a", "t"
+
+# Create random logits and convert to log-probabilities
+torch.manual_seed(42)
+logits = torch.randn(T, V)
+log_probs = F.log_softmax(logits, dim=-1)
+
+log_prob, alpha = ctc_forward(log_probs, targets)
+ctc_loss = -log_prob
+
+print(f"Target sequence: {targets.tolist()} ('c', 'a', 't')")
+print(f"Input length T={T}, Vocab size V={V}")
+print(f"CTC log-probability: {log_prob.item():.4f}")
+print(f"CTC loss (neg log-prob): {ctc_loss.item():.4f}")
+
+# Visualise the forward variable (alpha) lattice
+fig, ax = plt.subplots(figsize=(12, 5))
+alpha_linear = torch.exp(alpha - alpha.max())  # normalise for visibility
+im = ax.imshow(alpha_linear.T.numpy(), aspect='auto', origin='lower', cmap='viridis')
+ax.set_xlabel('Time step (t)')
+ax.set_ylabel('Extended label index (s)')
+
+label_names = ['_', 'c', '_', 'a', '_', 't', '_']  # _ = blank
+ax.set_yticks(range(len(label_names)))
+ax.set_yticklabels(label_names)
+ax.set_title(f'CTC Forward Variable (alpha lattice) | Loss = {ctc_loss.item():.2f}')
+plt.colorbar(im, ax=ax, label='Normalised probability')
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -279,6 +366,98 @@ plt.tight_layout(); plt.show()
 ```
 
 2. 构建一个简单的编码器-解码注意力基架构（一个最小的LAS-like架构）在JAX中。使用1D卷积编码器和单层解码器，带有点积注意力。在合成数据上运行它，并可视化注意力权重。
+**PyTorch**
+
+```python
+import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+class MinimalLAS(nn.Module):
+    """Minimal attention-based encoder-decoder for ASR."""
+
+    def __init__(self, input_dim, hidden_dim, vocab_size):
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.vocab_size = vocab_size
+        self.encoder = nn.Linear(input_dim, hidden_dim)
+        self.attn_q = nn.Linear(hidden_dim, hidden_dim, bias=False)
+        self.attn_k = nn.Linear(hidden_dim, hidden_dim, bias=False)
+        self.attn_v = nn.Linear(hidden_dim, hidden_dim, bias=False)
+        self.dec_wh = nn.Linear(hidden_dim, hidden_dim, bias=False)
+        self.dec_wx = nn.Linear(vocab_size, hidden_dim, bias=False)
+        self.dec_wc = nn.Linear(hidden_dim, hidden_dim, bias=False)
+        self.dec_b = nn.Parameter(torch.zeros(hidden_dim))
+        self.out = nn.Linear(hidden_dim, vocab_size)
+
+    def encode(self, x):
+        return torch.tanh(self.encoder(x))
+
+    def attend(self, query, enc_out):
+        q = self.attn_q(query)                     # (hidden,)
+        k = self.attn_k(enc_out)                   # (T_enc, hidden)
+        v = self.attn_v(enc_out)                   # (T_enc, hidden)
+        scores = (k @ q) / math.sqrt(q.shape[-1])  # (T_enc,)
+        weights = F.softmax(scores, dim=-1)        # (T_enc,)
+        context = weights @ v                      # (hidden,)
+        return context, weights
+
+    def decode_step(self, h_prev, y_prev_onehot, enc_out):
+        y_emb = self.dec_wx(y_prev_onehot)
+        context, attn_w = self.attend(h_prev, enc_out)
+        h = torch.tanh(self.dec_wh(h_prev) + y_emb + self.dec_wc(context) + self.dec_b)
+        logits = self.out(h)
+        return h, logits, attn_w
+
+# --- Setup ---
+torch.manual_seed(0)
+input_dim = 40       # e.g., 40 mel bands
+hidden_dim = 64
+vocab_size = 10      # small vocab for demo
+T_enc = 30           # encoder time steps
+T_dec = 8            # decoder steps
+
+model = MinimalLAS(input_dim, hidden_dim, vocab_size)
+x = torch.randn(T_enc, input_dim)
+targets = torch.randint(0, vocab_size, (T_dec,))
+
+with torch.no_grad():
+    enc_out = model.encode(x)
+    h = torch.zeros(hidden_dim)
+    all_logits, all_attn = [], []
+    for t in range(T_dec):
+        tok = targets[t] if t > 0 else torch.tensor(0)
+        y_prev = F.one_hot(tok, vocab_size).float()
+        h, logits, attn_w = model.decode_step(h, y_prev, enc_out)
+        all_logits.append(logits)
+        all_attn.append(attn_w)
+    all_attn = torch.stack(all_attn)      # (T_dec, T_enc)
+    all_logits = torch.stack(all_logits)  # (T_dec, vocab_size)
+
+# --- Visualise attention weights ---
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+im = axes[0].imshow(all_attn.numpy(), aspect='auto', cmap='Blues', origin='lower')
+axes[0].set_xlabel('Encoder time step')
+axes[0].set_ylabel('Decoder step')
+axes[0].set_title('Attention Weights (decoder -> encoder)')
+plt.colorbar(im, ax=axes[0])
+
+im2 = axes[1].imshow(F.softmax(all_logits, dim=-1).numpy(), aspect='auto',
+                     cmap='Oranges', origin='lower')
+axes[1].set_xlabel('Vocabulary index')
+axes[1].set_ylabel('Decoder step')
+axes[1].set_title('Output Token Probabilities')
+plt.colorbar(im2, ax=axes[1])
+
+plt.suptitle('Minimal Attention-based ASR Model (untrained)')
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -393,6 +572,108 @@ plt.tight_layout(); plt.show()
 ```
 
 3. 从头开始计算Word Error Rate（WER），使用动态规划（编辑距离）进行评估，并与参考进行比较。可视化编辑距离矩阵。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+def compute_wer(reference, hypothesis):
+    """
+    Compute WER using dynamic programming (Levenshtein distance on words).
+    Returns WER, number of substitutions, deletions, insertions, and the DP matrix.
+    """
+    ref_words = reference.split()
+    hyp_words = hypothesis.split()
+    N = len(ref_words)
+    M = len(hyp_words)
+
+    # DP matrix: d[i, j] = edit distance between ref[:i] and hyp[:j]
+    d = torch.zeros((N + 1, M + 1), dtype=torch.int32)
+    d[:, 0] = torch.arange(N + 1, dtype=torch.int32)
+    d[0, :] = torch.arange(M + 1, dtype=torch.int32)
+
+    for i in range(1, N + 1):
+        for j in range(1, M + 1):
+            sub_cost = int(d[i - 1, j - 1]) + (0 if ref_words[i - 1] == hyp_words[j - 1] else 1)
+            del_cost = int(d[i - 1, j]) + 1
+            ins_cost = int(d[i, j - 1]) + 1
+            d[i, j] = min(sub_cost, del_cost, ins_cost)
+
+    # Backtrack to count operations
+    i, j = N, M
+    S, D, I = 0, 0, 0
+    while i > 0 or j > 0:
+        if i > 0 and j > 0 and d[i, j] == d[i - 1, j - 1] and ref_words[i - 1] == hyp_words[j - 1]:
+            i -= 1; j -= 1
+        elif i > 0 and j > 0 and d[i, j] == d[i - 1, j - 1] + 1:
+            S += 1; i -= 1; j -= 1
+        elif i > 0 and d[i, j] == d[i - 1, j] + 1:
+            D += 1; i -= 1
+        elif j > 0 and d[i, j] == d[i, j - 1] + 1:
+            I += 1; j -= 1
+        else:
+            break
+
+    wer = (S + D + I) / N if N > 0 else 0.0
+    return wer, S, D, I, d
+
+# --- Test cases ---
+reference = "the cat sat on the mat"
+hypotheses = [
+    "the cat sat on the mat",          # perfect
+    "the cat sit on the mat",          # 1 substitution
+    "the cat on the mat",              # 1 deletion
+    "the big cat sat on the mat",      # 1 insertion
+    "a dog sat in a rug",              # multiple errors
+]
+
+print(f"Reference: '{reference}'\n")
+print(f"{'Hypothesis':<40s} {'WER':>6s} {'S':>3s} {'D':>3s} {'I':>3s}")
+print("-" * 60)
+results = []
+for hyp in hypotheses:
+    wer, S, D, I, dp = compute_wer(reference, hyp)
+    results.append((hyp, wer, S, D, I, dp))
+    print(f"{hyp:<40s} {wer:>6.1%} {S:>3d} {D:>3d} {I:>3d}")
+
+# Visualise the DP matrix for the worst case
+worst = results[-1]
+hyp_words = worst[0].split()
+ref_words = reference.split()
+dp_matrix = worst[5].numpy()
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+im = axes[0].imshow(dp_matrix, cmap='YlOrRd', origin='upper')
+axes[0].set_xticks(range(len(hyp_words) + 1))
+axes[0].set_xticklabels([''] + hyp_words, rotation=45, ha='right', fontsize=9)
+axes[0].set_yticks(range(len(ref_words) + 1))
+axes[0].set_yticklabels([''] + ref_words, fontsize=9)
+axes[0].set_xlabel('Hypothesis words')
+axes[0].set_ylabel('Reference words')
+axes[0].set_title(f'Edit Distance Matrix\nWER = {worst[1]:.1%}')
+for i in range(dp_matrix.shape[0]):
+    for j in range(dp_matrix.shape[1]):
+        axes[0].text(j, i, str(dp_matrix[i, j]), ha='center', va='center', fontsize=8)
+plt.colorbar(im, ax=axes[0])
+
+names = [f'Hyp {i+1}' for i in range(len(results))]
+wers = [r[1] * 100 for r in results]
+colors = ['#27ae60' if w == 0 else '#f39c12' if w < 30 else '#e74c3c' for w in wers]
+axes[1].barh(names, wers, color=colors)
+axes[1].set_xlabel('WER (%)')
+axes[1].set_title('Word Error Rate Comparison')
+for i, (w, r) in enumerate(zip(wers, results)):
+    axes[1].text(w + 1, i, f'{w:.0f}% (S={r[2]}, D={r[3]}, I={r[4]})',
+                 va='center', fontsize=9)
+axes[1].set_xlim(0, max(wers) * 1.4)
+
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -464,7 +745,7 @@ results = []
 for hyp in hypotheses:
     wer, S, D, I, dp = compute_wer(reference, hyp)
     results.append((hyp, wer, S, D, I, dp))
-    print(f"'{hyp}':<40s} {wer:>6.1%} {S:>3d} {D:>3d} {I:>3d}")
+    print(f"{hyp:<40s} {wer:>6.1%} {S:>3d} {D:>3d} {I:>3d}")
 
 # Visualise the DP matrix for the worst case
 worst = results[-1]
@@ -504,6 +785,96 @@ plt.tight_layout(); plt.show()
 ```
 
 4. 实现SpecAugment（频率遮挡和时间遮挡）在log-mel频谱图上，并可视化原始版本和增强版本。从合成信号生成频谱图。
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# --- Generate synthetic log-mel spectrogram ---
+torch.manual_seed(42)
+fs = 16000
+duration = 2.0
+t = torch.arange(0, duration, 1.0 / fs)
+
+# Simulate speech: chirp signal with harmonics
+f0 = 120.0
+x = sum(torch.sin(2 * math.pi * f0 * k * t * (1 + 0.1 * t)) / k for k in range(1, 10))
+x = x + 0.05 * torch.randn_like(t)
+
+# Compute log-mel spectrogram
+frame_len = 400  # 25 ms
+hop_len = 160    # 10 ms
+n_fft = 512
+n_mels = 80
+
+hamming = torch.hamming_window(frame_len, periodic=False)
+frames = x.unfold(0, frame_len, hop_len)
+windowed = frames * hamming
+spectra = torch.abs(torch.fft.rfft(windowed, n=n_fft)) ** 2
+
+def hz_to_mel(f): return 2595.0 * math.log10(1.0 + f / 700.0)
+def mel_to_hz(m): return 700.0 * (10.0 ** (m / 2595.0) - 1.0)
+
+mel_points = torch.linspace(hz_to_mel(0.0), hz_to_mel(fs / 2.0), n_mels + 2)
+hz_pts = mel_to_hz(mel_points)
+bins = torch.floor((n_fft + 1) * hz_pts / fs).to(torch.int32)
+
+n_freqs = n_fft // 2 + 1
+fb = torch.zeros((n_mels, n_freqs))
+for m in range(n_mels):
+    lo, mid, hi = int(bins[m]), int(bins[m + 1]), int(bins[m + 2])
+    if mid > lo:
+        k = torch.arange(lo, mid, dtype=torch.float32)
+        fb[m, lo:mid] = (k - lo) / (mid - lo)
+    if hi > mid:
+        k = torch.arange(mid, hi, dtype=torch.float32)
+        fb[m, mid:hi] = (hi - k) / (hi - mid)
+
+log_mel = torch.log(spectra @ fb.T + 1e-10)
+
+# --- SpecAugment ---
+def spec_augment(spec, n_freq_masks=2, freq_mask_width=15,
+                 n_time_masks=2, time_mask_width=25):
+    """Apply SpecAugment: frequency and time masking."""
+    augmented = spec.clone()
+    T, F_dim = spec.shape
+
+    for _ in range(n_freq_masks):
+        f_width = int(torch.randint(1, freq_mask_width + 1, ()))
+        f_start = int(torch.randint(0, max(1, F_dim - freq_mask_width), ()))
+        augmented[:, f_start : f_start + f_width] = 0.0
+
+    for _ in range(n_time_masks):
+        t_width = int(torch.randint(1, time_mask_width + 1, ()))
+        t_start = int(torch.randint(0, max(1, T - time_mask_width), ()))
+        augmented[t_start : t_start + t_width, :] = 0.0
+
+    return augmented
+
+log_mel_aug = spec_augment(log_mel)
+
+# --- Visualise ---
+fig, axes = plt.subplots(2, 1, figsize=(14, 8))
+
+im0 = axes[0].imshow(log_mel.T, aspect='auto', origin='lower', cmap='inferno',
+                       extent=[0, duration, 0, n_mels])
+axes[0].set_title('Original Log-Mel Spectrogram')
+axes[0].set_xlabel('Time (s)'); axes[0].set_ylabel('Mel Band')
+plt.colorbar(im0, ax=axes[0], label='Log Energy')
+
+im1 = axes[1].imshow(log_mel_aug.T, aspect='auto', origin='lower', cmap='inferno',
+                       extent=[0, duration, 0, n_mels])
+axes[1].set_title('After SpecAugment (frequency + time masking)')
+axes[1].set_xlabel('Time (s)'); axes[1].set_ylabel('Mel Band')
+plt.colorbar(im1, ax=axes[1], label='Log Energy')
+
+plt.tight_layout(); plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -600,3 +971,5 @@ plt.colorbar(im1, ax=axes[1], label='Log Energy')
 
 plt.tight_layout(); plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2010%20-%20audio%20and%20speech/02.%20automatic%20speech%20recognition.md)中追溯。

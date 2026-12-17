@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/41-workbench-for-real-repos/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "e4dbeb1f7fd0d44d83e0f983695a1a08c8d1049e5fa37e9a564fd400e9840062"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "92d330492bd6c02a557d55e0720ca4b7729142d97a7a594a56159f4a0bd195dd"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "让同一个任务分别通过 prompt-only 和 workbench-guided pipeline 的目标是什么？",
       "options": [
-        "对 GPU 做基准测试",
-        "比较模型",
-        "用数字而不是论点生成一份可以交给质疑者的前后对比报告",
-        "选择服务商"
+        "比较词元吞吐，以此评测 GPU",
+        "分别用不同厂商 API 比较模型",
+        "形成有数字与证据、可供质疑者复核的前后报告",
+        "把更快管线作为合同中标依据选厂商"
       ],
       "correct": 2,
       "explanation": "这些数字负责论证；案例建立在接近真实的任务上，而不是玩具任务。"
@@ -39,13 +39,13 @@
       "stage": "check",
       "question": "LangChain 的 Anatomy of an Agent Harness 在 Terminal Bench 2.0 中衡量了什么？",
       "options": [
-        "顶级模型下降了 25 名",
-        "所有模型都收敛到前三名",
-        "harness 改动没有改变排名",
-        "只改变 harness，同一个模型就从前 30 名之外升到第 5 名"
+        "简化 harness 后顶级模型下降二十五名",
+        "Harness 改动没有改变任何模型名次",
+        "Harness 相同后全部模型都进入前三",
+        "课程案例中，同模型改 harness 后从前三十名之外升到第五"
       ],
       "correct": 3,
-      "explanation": "同一个模型出现 25 名的排名差距，是 harness 与模型影响对比的核心证据。"
+      "explanation": "本题识别课程引用的历史 harness 案例。编者注：名次取决于当时榜单、预算与任务设置，不是当前排名或任意 harness 改动的收益保证。"
     },
     {
       "id": "q4",
@@ -53,51 +53,51 @@
       "question": "本课引用的 preprints.org 论文给出的企业 Agent 项目失败率是多少？",
       "options": [
         "8%",
-        "约 88% 无法进入生产环境，失败主要集中在 runtime，而不是推理",
+        "约 88% 未进入生产，来源将许多失败归于运行时问题",
         "约 50%",
-        "没有失败"
+        "只要有验证门禁，就没有项目无法进入生产"
       ],
       "correct": 1,
-      "explanation": "Harness Engineering for Language Agents 这篇预印本将失败追溯到 runtime 问题（状态过时、重试脆弱、上下文膨胀）。"
+      "explanation": "本题复述冻结课程所引预印本的约 88% 说法。编者注：这不是本轮对企业项目总体失败率的独立核实，不能仅凭预印本转述确立总体比例或因果；应回到样本、定义与原始调查。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "在长上下文条件下，WebAgent baseline 的准确率会怎样？",
       "options": [
-        "保持不变",
-        "从 40–50% 降到 10% 以下，主要因为无限循环和目标丢失",
-        "提高 30%",
-        "降低一半但仍高于 30%"
+        "与短上下文相比基本不变，差距不到一个百分点",
+        "课程所述实验中从 40%–50% 降至不足 10%，主要表现为循环和目标丢失",
+        "增加三十个百分点",
+        "减半，但最长上下文仍超过 30%"
       ],
       "correct": 1,
-      "explanation": "长上下文坍缩正是 Ralph Loop 和 handoff packet 要吸收的问题。"
+      "explanation": "本题识别课程给出的长上下文失败案例。编者注：比例只适用于原实验，不证明所有 WebAgent 或长上下文系统都会按同样幅度下降，也不证明交接方案一定修复全部问题。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "本课如何看待 false negative（prompt-only 更快的情况）？",
       "options": [
-        "单步事实任务、单行 lint 和 formatter 运行用 prompt-only 更快；应如实列出它们，避免把 workbench 说成过度工程",
-        "它们证明 workbench 失败",
-        "它们不存在",
-        "它们使 harness 论点失效"
+        "单步事实、一行 lint 或格式化等小任务可能 prompt-only 更快，应如实列出",
+        "证明工作台在全部小任务上失败",
+        "不存在这种情况，工作台对所有任务都更快",
+        "使整个 harness 论点失效"
       ],
       "correct": 0,
-      "explanation": "如实列出 prompt-only 更快的案例，可以保持 harness 论证的可信度。"
+      "explanation": "报告应保留对工作台不利的结果。编者注：这里的 false negative 是课程口语用法；比较须控制模型、任务、预算并重复测量，不能挑选案例。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "根据本课，应该在什么场合引用这份报告？",
       "options": [
-        "内部 HR 审查",
-        "只在黑客松中",
-        "有人想“只为本 sprint”删除 verification gate，或新 Agent 产品上线且需要可移植的节时基准时",
-        "只在营销演示文稿中"
+        "只在有奖金的产品演示活动中",
+        "在内部 HR 审查工程师 Agent 预算时",
+        "有人提议本轮暂时移除验证门禁时，提供相关实测依据",
+        "只在营销材料中证明节省时间"
       ],
       "correct": 2,
-      "explanation": "这些数字可以脱离具体解释传播；当压力试图绕过操作面时，应引用这份报告。"
+      "explanation": "实测报告可支持讨论验证门禁的成本与价值。编者注：报告不是不可挑战的权威，应核对它是否适用于当前任务及风险。"
     }
   ]
 }

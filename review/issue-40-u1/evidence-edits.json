@@ -1,0 +1,526 @@
+{
+  "00-setup-and-tooling/01-dev-environment": {
+    "mappingSha256": "84cb83d55188777c04c3617b1ba07279ab90fa56c93e6190cebbdaf566cbb0a6",
+    "translationSha256": "696e72dfab8cd4af437a09f4f49352c82dd64d1c7289e8434b9793e7f3b5e957",
+    "assessmentSha256": "df7179dc755c2611fd5a22592402bd93574d24c72761c68660bc655047f5a04b",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "virtual-environment": {
+        "reviewNote": "题干询问项目隔离依赖版本；概念段直接说明虚拟环境按项目隔离依赖，正确项为索引 1。其他选项把创建要求、解释器速度或 GPU 访问误作虚拟环境作用。"
+      },
+      "cuda-purpose": {
+        "reviewNote": "编者注将 CUDA 定义为 NVIDIA 并行计算平台；候选正确项索引为 2，明确 GPU 并行矩阵运算。不能把该项泛化到 Apple MPS，正文单独说明 MPS 检查。"
+      },
+      "stack-order": {
+        "reviewNote": "概念段给出自底向上的依赖关系，支持系统基础先于包管理器、运行时和 AI 库；候选正确项索引为 1。此顺序描述课程的四层栈，不意味着所有安装器必须按单一命令顺序运行。"
+      },
+      "uv-purpose": {
+        "headingId": "第-2-步-使用-uv-配置-python",
+        "quote": "uv pip install numpy matplotlib jupyter",
+        "reviewNote": "本题考查 uv 安装 Python 包并解析依赖，候选正确项索引为 1；该命令直接佐证安装用途。译文中的 10–100 倍速度说法不是本题答案成立所需证据，也未由此映射背书为普遍性能保证。"
+      },
+      "gpu-check": {
+        "reviewNote": "GPU 步骤给出的 torch.cuda.is_available() 与候选正确项索引 1 完全对应；题干明确限定 NVIDIA CUDA GPU。解释另提示 Apple Silicon 应检查 MPS，避免将 CUDA False 误判为其 GPU 不可用。"
+      }
+    }
+  },
+  "00-setup-and-tooling/02-git-and-collaboration": {
+    "mappingSha256": "28796adbced89c74549d5528b6fe336c0f8446227b9441931fa5661dbd22185a",
+    "translationSha256": "a6bc08ed6065530d325d767d0f2a7a514b1efbcc407858a5d1252aeb8a4a72f1",
+    "assessmentSha256": "3b03833bc45357e0d1d4999c34bab9364959fffc0a6898d51a8732d1af90ede9",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "version-control": {
+        "reviewNote": "本课说明 Git 记录项目变更、可回溯并支持协作；候选正确项索引为 2。其余选项把版本控制误说成云端储存、自动部署或模型转换。"
+      },
+      "repository": {
+        "reviewNote": "编者注定义仓库为受版本控制的项目文件及提交历史，直接对应候选正确项索引 0；不是仅指远程网站或某个单文件。"
+      },
+      "daily-workflow": {
+        "reviewNote": "编者注明确 add、commit、push 的先后顺序，候选正确项索引为 2。push 是远程备份步骤，不与本地提交混为一谈。"
+      },
+      "new-branch": {
+        "reviewNote": "练习与命令表均说明 git checkout -b 用于创建分支并切换；目标命令含分支名 experiment/new-optimizer，候选正确项索引 0 与该操作一致。"
+      },
+      "ignore-checkpoints": {
+        "headingId": "学习目标",
+        "quote": "编写 `.gitignore` 以排除模型检查点和大型二进制文件",
+        "reviewNote": "学习目标支持将大型检查点排除出 Git，候选正确项索引为 0。‘可重新生成’是常见工作流理由而非所有权重都可无成本重建；不将其泛化为每个项目都必须忽略模型文件。"
+      }
+    }
+  },
+  "00-setup-and-tooling/03-gpu-setup-and-cloud": {
+    "mappingSha256": "ad48c8f2cd0de645da8a7ee885cfa715ea17821d3847847bb2c2a396beeb9732",
+    "translationSha256": "57a2adf26131c930b2ed14e05b1f9080853b5d9a31f403ee81d7ccc12a8deb79",
+    "assessmentSha256": "c11e66c78cd4767586193c89ab7016aab88043f08233a483fb164e6c8d781c8e",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "gpu-parallelism": {
+        "reviewNote": "编者注说明 GPU 的大量并行核心适合矩阵运算；候选正确项索引为 2。对比选项的高时钟、更多系统 RAM 或自动扩容并非 GPU 加速训练的核心解释。"
+      },
+      "vram": {
+        "reviewNote": "术语表将 VRAM 定义为 GPU 专用且独立于系统 RAM 的显存，支持候选正确项索引 2；题目未把容量限制误写成计算速度限制。"
+      },
+      "nvidia-smi": {
+        "reviewNote": "本地 NVIDIA GPU 步骤直接运行 nvidia-smi 检查设备，候选正确项索引 1。它能显示设备状态，但并不单独证明 PyTorch CUDA 环境可用；题干只问识别与当前状态。"
+      },
+      "synchronize": {
+        "reviewNote": "编者注和基准代码都说明 CUDA 操作异步，前后 synchronize 等待排队工作完成后再计时；候选正确项索引 0。它不负责传输数据、清空缓存或释放显存。"
+      },
+      "fp16-vram": {
+        "reviewNote": "练习明确给定只计 fp16 权重且每参数 2 字节，24 GB / 2 字节约为 120 亿参数，候选正确项索引 2。此为权重容量粗估，不包含激活、梯度、优化器状态、碎片或单位差异。"
+      }
+    }
+  },
+  "00-setup-and-tooling/04-apis-and-keys": {
+    "mappingSha256": "3b2e12210d85d64c9c92699b52190b13df1aa3cd1a6396e253fd339afe0c12f8",
+    "translationSha256": "fc62903137f32abfa89d8e6f9a4bd1acd6d14f837cea247350387671d107ba8e",
+    "assessmentSha256": "9a3127f944daece8168edf14d5a3db623681ddc374bf89afc8dcfee055f0e498",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "api-key-purpose": {
+        "reviewNote": "关键术语定义 API key 用于识别账户并授权请求，候选正确项索引 1。用量与计费追踪在解析中补充，不是唯一用途。"
+      },
+      "no-hardcoding": {
+        "reviewNote": "安全存储步骤要求不把 key 写进代码；解析指出提交到公开仓库可能泄漏并被滥用，候选正确项索引 3。"
+      },
+      "dotenv": {
+        "quote": "或者使用 `.env` 文件（将其加入 `.gitignore`）：",
+        "reviewNote": "课程示例明确要求将本地 .env 排除在 Git 之外，候选正确项索引 0。解析补充 dotenv 不是所有 SDK 自动加载，需显式加载或在启动环境中设置变量。"
+      },
+      "anthropic-header": {
+        "reviewNote": "原始 HTTP 示例使用 x-api-key 请求头传递 ANTHROPIC_API_KEY；候选正确项索引 3。仅适用于此处 Anthropic API 示例，不泛化为所有供应商的认证头。"
+      },
+      "rate-limit": {
+        "reviewNote": "编者注把超过速率限制通常映射为 429；候选正确项索引 1。解析建议遵从重试提示并采用指数退避，不能把固定等待时间视为所有 API 的要求。"
+      }
+    }
+  },
+  "00-setup-and-tooling/05-jupyter-notebooks": {
+    "mappingSha256": "0a0e587f4210e9648df781263c942f8eba2b9fee6d0c831a8d614815afa3647b",
+    "translationSha256": "3510714588e263be008d12d946d35851db664527537676a019fc0499ab883ede",
+    "assessmentSha256": "88375160526731e28beaed7d31ae5788307e2d41c9b42ebf0d86f88e493f28bc",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "notebook": {
+        "reviewNote": "问题段描述 notebook 可分块运行代码、显示输出并混合说明；候选正确项索引 0。题目与解析同时区分 notebook 和依赖管理、版本控制。"
+      },
+      "kernel": {
+        "reviewNote": "概念段定义内核为后台 Python 进程，执行单元格并保留共享内存状态，候选正确项索引 0；不是浏览器本身或独立脚本。"
+      },
+      "time-magics": {
+        "reviewNote": "Magic command 段区分 %timeit 多次运行取统计量与 %%time 单次计时；候选正确项索引 1。课程将前者用于微基准，未声称平均值适合所有统计目的。"
+      },
+      "execution-order": {
+        "reviewNote": "常见陷阱段示例先运行第 5 格、再第 2 格、再第 7 格，说明隐藏状态会使从上到下重跑失败；候选正确项索引 0。"
+      },
+      "move-to-script": {
+        "reviewNote": "课程明示‘在 notebook 探索，在脚本交付’，并建议可复用工具、训练流水线和生产代码移入脚本；候选正确项索引 1。不是要求所有探索代码立即迁移。"
+      }
+    }
+  },
+  "00-setup-and-tooling/06-python-environments": {
+    "mappingSha256": "ccce2a7afc7172515880a4a609bcdde3b4a557d3034ea38dc3625e43727f751a",
+    "translationSha256": "08782f664277e32040694cb28f0dcfca8a6460ca357a3628adffa64da7310326",
+    "assessmentSha256": "81a33bd611f0c2455dae91d7dfa899fbcfefd59ed77e0273313d0c18bc76c915",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "isolation": {
+        "reviewNote": "问题段与图示均以项目隔离包集合避免全局版本冲突，候选正确项索引 1。隔离不能代替依赖锁定或驱动兼容性检查。"
+      },
+      "lockfile": {
+        "reviewNote": "Lockfile 小节支持将依赖（包括传递依赖）固定为精确版本，候选正确项索引 1。它支持版本可复现，不单独保证跨操作系统的所有二进制完全相同。"
+      },
+      "verify-venv": {
+        "quote": "which python       # should show .venv/bin/python, not /usr/bin/python\nwhich pip           # should show .venv/bin/pip",
+        "reviewNote": "常见错误段要求同时检查解释器和 pip 路径；候选正确项索引 2。原选项只提 which python，不足以单独证明 pip 也在虚拟环境中；解析补上 which pip / python -m pip 的检查，集成前需保留该限定或补全选项，不将解释器路径偷换成 pip 路径证据。"
+      },
+      "conda-pip": {
+        "reviewNote": "课程示例说明 pip 装入 conda 环境会绕过 conda 求解器的状态追踪并可能造成冲突，候选正确项索引 1。并非所有 pip 包都会必然破坏环境；对仅由 pip 提供的包，正文建议先装 conda 包、最后装 pip 包。"
+      },
+      "cuda-mismatch": {
+        "reviewNote": "编者注明确 PyTorch CUDA 构建需与 NVIDIA 驱动兼容，但不要求版本号完全相等；候选正确项索引 0。旧段落‘11.8 与 12.x 不能配合’过于绝对，不能作为本题无条件规则，正文已保留兼容性限定。"
+      }
+    }
+  },
+  "00-setup-and-tooling/07-docker-for-ai": {
+    "mappingSha256": "b87f4367d3f44338956855e43664387e8d65ec64972d4ae95d3af7da04e8d04c",
+    "translationSha256": "b2b3d6a2d2e670ff6b1678e189c987e463bf6a796a40c8f755a982a36d3b0458",
+    "assessmentSha256": "4e722f016be2c900203d6896dc629ef4e1751309b5012fefb7b59363ea20ac9c",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "container-vm": {
+        "reviewNote": "概念段说明容器共享宿主/后端虚拟机内核，而 VM 运行独立客体内核；候选正确项索引 2。Windows/macOS Docker Desktop 运行于后端 VM，不能把容器误称为在宿主 OS 上原生共享内核。"
+      },
+      "dockerfile": {
+        "reviewNote": "核心词汇定义 Dockerfile 为逐层构建镜像的指令；候选正确项索引 1。缓存层是构建结果，不是 Dockerfile 本身的执行环境。"
+      },
+      "volumes": {
+        "reviewNote": "volume 步骤说明容器删除或重建时未挂载的可写层数据不再保留；候选正确项索引 0。解析明确停止同一容器本身不会删除数据，故题目范围是重建间持久化。"
+      },
+      "nvidia-toolkit": {
+        "reviewNote": "术语表说明 NVIDIA Container Toolkit 通过运行时 hook 与 --gpus 暴露宿主 GPU；候选正确项索引 2。它不安装驱动或替代宿主 CUDA 驱动配置。"
+      },
+      "compose-network": {
+        "reviewNote": "Compose 步骤说明服务共享自动创建的网络，容器可用服务名解析彼此；候选正确项索引 3。qdrant 是网络内主机名，不应使用容器 IP 或 localhost 访问另一服务。"
+      }
+    }
+  },
+  "00-setup-and-tooling/08-editor-setup": {
+    "mappingSha256": "72644ca3193cf9f70af884ac78854d78d9a034eda4b8223d54171f9d1599069a",
+    "translationSha256": "781e9d4e22d269a132beba0921f9f02a511b6968875653848d64b6364acded55",
+    "assessmentSha256": "071dc2f5d4a4b8c311dca7aed0b6bfe105645cc56b09565191f082e312322a92",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "lsp": {
+        "reviewNote": "术语表将 LSP 说明为编辑器与语言服务器交换请求和结果的标准；候选正确项索引 3。补全、诊断与类型信息的覆盖取决于服务器和配置，不保证所有语言具备相同功能。"
+      },
+      "format-on-save": {
+        "reviewNote": "术语表与设置段说明保存时运行 Black/Ruff 等格式化器以统一风格；候选正确项索引 0。效果依赖团队共享配置，格式化不能代替测试或调试。"
+      },
+      "remote-ssh": {
+        "reviewNote": "Remote SSH 步骤说明远程文件系统、终端和调试可在本地 VS Code 界面中操作；候选正确项索引 3。具体需远端服务端和可用 SSH 连接，并非文件运行在本机。"
+      },
+      "notebook-scrolling": {
+        "reviewNote": "设置段针对长训练日志输出提供可滚动面板，候选正确项索引 3；它限制界面呈现区域，不会限制程序日志总量或自动减少内存。"
+      },
+      "type-checking": {
+        "reviewNote": "类型检查编者注把能力限定为依据注解发现部分参数类型错误；候选正确项索引 2。不可将其泛化为运行前发现所有错误、张量形状错误或运行时行为。"
+      }
+    }
+  },
+  "00-setup-and-tooling/09-data-management": {
+    "mappingSha256": "8e3afc68dfadc9da3b81602b6f6639a8872e885ea6e8735b70981bd1a99b4e47",
+    "translationSha256": "15489b2d2a0040727033cab017e77670d04f914f001b0a6a823c4f4b888489a9",
+    "assessmentSha256": "a00e526309c6c302d5c9290da39ab71f463c306bb448a39c1e6d70050a2f8f9d",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "splits": {
+        "reviewNote": "数据划分步骤要求测试集用于训练完成后的最终评估，候选正确项索引 0。‘无偏’仅在测试集未被用于训练/调参且抽样方案适当时成立，不能把固定 10% 当普适比例。"
+      },
+      "hf-hub": {
+        "reviewNote": "概念段说明 Hugging Face Hub 托管和共享模型、数据集与演示工件，候选正确项索引 3；datasets 库是访问数据集的工具，不是 Hub 的全部用途。"
+      },
+      "parquet": {
+        "reviewNote": "格式表将 Parquet 描述为列式、压缩且支持选择性读取；候选正确项索引 1。其优势依赖分析/列读取场景与数据，不能把正文‘最佳格式’理解为任何存储场景中的普遍结论。"
+      },
+      "streaming": {
+        "reviewNote": "流式步骤说明按需创建 IterableDataset，不必下载完整数据集；候选正确项索引 2。仍会读取实际迭代所需数据，不等于零网络传输或可随机访问完整本地副本。"
+      },
+      "dvc": {
+        "reviewNote": "大型文件步骤说明 DVC 在 Git 中追踪小型指针、将实际数据存于远端，以便跨机器复现实验；候选正确项索引 3。与仅 .gitignore 相比，DVC 提供数据版本追踪，但仍依赖正确配置远端存储。"
+      }
+    }
+  },
+  "00-setup-and-tooling/10-terminal-and-shell": {
+    "mappingSha256": "fe511dcde4f308942c7f0b90c7dc3e84da691735ee9549d29611225abf099394",
+    "translationSha256": "dc14738ca18d6c859ab1bca034b287d304bc242025596db1c2914a1505cedfb4",
+    "assessmentSha256": "e1a4973e682dd8e42b42e88daa62acaed00c9ef007949948133fed78c4df2c97",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "pipe": {
+        "reviewNote": "题干、管道定义与命令示例都说明前一命令 stdout 接到后一命令 stdin，候选正确索引 2；不意味着命令必然并行执行或输出写入文件。"
+      },
+      "sighup": {
+        "reviewNote": "正文将 nohup 说明为忽略 hangup 信号，解析说明关闭终端时子进程通常收到 SIGHUP 并按默认动作终止；候选正确索引 2。具体进程管理器、shell 和信号处理可能改变个别进程行为，题干保留‘通常’。"
+      },
+      "tmux": {
+        "reviewNote": "tmux 步骤展示持久会话、detach/attach 与多个 pane，支持候选正确索引 2。tmux 不会自动重启失败训练，也不应与 nohup 的日志重定向能力混同。"
+      },
+      "redirect": {
+        "reviewNote": "重定向步骤演示 `> output.log 2>&1`；先将 stdout 指向文件，再让 stderr 指向当时 stdout 的同一位置，支持候选正确索引 3。不是双倍内存或运行两次。"
+      },
+      "port-forward": {
+        "reviewNote": "SSH 步骤使用 `ssh -L` 将本地端口转发至 GPU 主机上可访问的 localhost:8888，支持候选正确索引 0；需远端 Jupyter 已监听该端口且 SSH 连接可用，不是 scp/rsync 文件传输。"
+      }
+    }
+  },
+  "00-setup-and-tooling/11-linux-for-ai": {
+    "mappingSha256": "d220ec502d8ec4bd1f0e7b0d2cdc784a2b09e686cf7e6b11f4bc76f9cb235819",
+    "translationSha256": "21c408fc96e99ec33b77b9bdf0fd3a1a119e46ea6e404ac45a619bffe061085f",
+    "assessmentSha256": "18dad75e3b30c194b99e2974ba9b594128aaf26bfaead870694c2097a561b2a5",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "home": {
+        "reviewNote": "文件系统布局明确 `~` 指当前用户家目录，并给出常见 `/home/username` 路径，支持候选正确索引 2；不是根目录、临时目录或系统程序目录。"
+      },
+      "sudo": {
+        "reviewNote": "用户与 sudo 小节说明 sudo 可按授权配置以提升权限执行单条命令，支持候选正确索引 0；实际权限取决于 sudoers 配置和调用者授权。"
+      },
+      "chmod": {
+        "reviewNote": "权限小节将 `chmod +x` 用于添加执行位，支持候选正确索引 2。题干已限定文件系统允许执行且仅缺执行位；若目录不可访问或挂载为 noexec，该命令并不足以修复。"
+      },
+      "disk-space": {
+        "reviewNote": "磁盘空间段示例组合 `du`、深度限制与按大小倒序排序来定位顶层大目录，支持候选正确索引 2；权限不足、挂载边界或排除路径会影响所见结果，不代表所有空间问题都由最大目录造成。"
+      },
+      "sed": {
+        "reviewNote": "跨 macOS/Linux 注意事项说明 BSD sed 的 `-i ''` 与 GNU sed 的 `-i` 用法差异，支持候选正确索引 3；具体语法仍应结合目标 sed 实现及脚本兼容要求。"
+      }
+    }
+  },
+  "00-setup-and-tooling/12-debugging-and-profiling": {
+    "mappingSha256": "77536801d6d02a0875850244eaf38f4c715a6d308fafc97010f278f2dc596bae",
+    "translationSha256": "710c5f5818e37d0e664920010568f88709d544860acee7bdf5b4f0e4765431ed",
+    "assessmentSha256": "6ef24f731c3523e2d4c5128a0465ee509fbd776008008506439c3c974d2e939a",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "silent-failure": {
+        "reviewNote": "问题与概念段指出程序可不抛异常却因设备、数据或训练逻辑错误产生不可靠结果，支持候选正确索引 2；普通软件也可能静默出错，不能说这是 AI 独有。"
+      },
+      "profiler": {
+        "reviewNote": "性能分析章节以计时代码段和资源消耗定位瓶颈，支持候选正确索引 0。不同 profiler 能采集的时间、内存或 GPU 指标依工具而异，不能由此推断业务正确性或 bug 数量。"
+      },
+      "data-leakage": {
+        "reviewNote": "数据泄漏章节明确列出训练/测试重叠、标签进入特征和未来信息等风险，支持候选正确索引 1；异常高准确率只是排查线索，不单独证明发生泄漏。"
+      },
+      "data-loading": {
+        "reviewNote": "计时章节建议分别测量数据加载、前向与反向阶段，支持先测数据加载的候选正确索引 2。60% 是示例而非固定占比，DataLoader 调参须先确认瓶颈。"
+      },
+      "nan-root-cause": {
+        "reviewNote": "NaN 损失章节建议检查梯度并在故障步设条件断点以查看张量值，支持候选正确索引 3；该方法帮助定位而不保证单独确定根因，解析列出的学习率、log(0) 和除零均为可能原因。"
+      }
+    }
+  },
+  "01-math-foundations/01-linear-algebra-intuition": {
+    "mappingSha256": "c39b6692f4d5b1321e3ae71179ce2c82dac8576cfd71b3ab7d1810d815d64a0a",
+    "translationSha256": "9e17fefe112c3cd68a3d16bc0a16ef2c65001d531b904d965d38b08e317d2f92",
+    "assessmentSha256": "68bae376b300d96a4642a57e065cfa4b9a54ac3508d442a3176e01edaed361e0",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "dot-product": {
+        "reviewNote": "点积小节说明符号反映方向对齐，支持候选正确索引 1；原始点积同时受向量长度影响，若比较余弦相似度还需归一化。"
+      },
+      "embedding": {
+        "reviewNote": "正文将 embedding 描述为把词等离散对象表示为向量，支持候选正确索引 3；768 维只是示例规模，不是所有模型的固定维度。"
+      },
+      "linear-independence": {
+        "reviewNote": "线性无关定义及其具体例子给出 v3=2v1+v2，支持候选正确索引 0；三向量因此线性相关，但不据此声称任意三维向量组必然相关。"
+      },
+      "matrix-rank": {
+        "reviewNote": "基与秩小节将秩解释为独立列向量数并关联独立信息维数，支持候选正确索引 0；秩也等于独立行数，题目问主要含义而非计算复杂度。"
+      },
+      "lora": {
+        "reviewNote": "LoRA 段明确以两个较小低秩矩阵表示权重更新，支持候选正确索引 0；题目考查更新参数化，不等同于量化、剪枝或只训练输出头。"
+      }
+    }
+  },
+  "01-math-foundations/02-vectors-matrices-operations": {
+    "mappingSha256": "39592cd8657450b92ed05cc31a0fb1db442603afd0a6d2596fdd1a1a270c16f8",
+    "translationSha256": "b0076f34c29abf031484bf32e6b8c76192c2394149c0a2027c829a79229b95ff",
+    "assessmentSha256": "f8bae1b16f8db41e7e002cd30205b3636b00d2584cbca6609e55fe8a7ee89c29",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "matrix-multiplication-shape": {
+        "reviewNote": "正文给出 `(m × n) @ (n × p) = (m × p)`，支持候选正确索引 2；约束是左列数等于右行数。"
+      },
+      "identity-matrix": {
+        "reviewNote": "单位矩阵定义为主对角线为 1、其余为 0，且对兼容形状乘法不变，支持候选正确索引 2；转置并非单位矩阵定义。"
+      },
+      "element-wise-versus-matmul": {
+        "reviewNote": "正文区分 Hadamard 对应元素乘法与矩阵乘法的行列点积，支持候选正确索引 1；逐元素乘法不局限向量，数组库亦可能允许广播。"
+      },
+      "bias-broadcasting": {
+        "reviewNote": "解析明确列批次需用 `b[:, None]` 形成 `(输出数, 1)` 才沿列广播，支持候选正确索引 3；一维偏置遵循末尾维度对齐，不保证符合列批次期望。"
+      },
+      "zero-determinant": {
+        "reviewNote": "正文说明零行列式对应至少压缩一个维度且矩阵不可逆，支持候选正确索引 0；关联线性系统可能无解或有无穷多解。"
+      },
+      "transpose-operation": {
+        "reviewNote": "正文直接定义转置交换行与列并给出元素索引位置变化，支持候选正确索引 1；不保证可逆或保持任意向量夹角。"
+      }
+    }
+  },
+  "01-math-foundations/03-matrix-transformations": {
+    "mappingSha256": "60674f1239840ea3492bf0a25847c4fecdd37a50cd7b670c4927910db2c1126f",
+    "translationSha256": "7880dd0cb6cfd585598fb7dc2f946029fdbf8b2e47ab19150e1467bcd2df9365",
+    "assessmentSha256": "88229fb6357e89fdec9a2adc2afccc3b0a1eeb613a5d93f917bf043b3e62f5cf",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "eigenvector": {
+        "reviewNote": "特征值段定义非零向量满足 `Av=λv`，支持候选正确索引 0；λ 可为负或零，故‘方向不变’并非完整定义。"
+      },
+      "determinant": {
+        "reviewNote": "二维行列式是有向面积缩放因子，绝对值为面积倍数，负号反映取向翻转，支持候选正确索引 2。"
+      },
+      "composition-order": {
+        "reviewNote": "复合变换段说明先 A 后 B 对应 `B @ A`，且矩阵乘法通常不交换，支持索引 2；均匀缩放和旋转等特殊情形可能交换。"
+      },
+      "rnn-stability": {
+        "reviewNote": "题干限定线性递推且初始状态在模大于 1 的特征方向有非零分量，该分量逐步乘特征值并指数增长，支持索引 2；非线性 RNN 梯度还依赖激活导数与 Jacobian。"
+      },
+      "eigendecomposition": {
+        "reviewNote": "示例矩阵的特征值分别为 3 和 1，对应 `[1,1]` 与 `[1,-1]`，支持沿前者放大三倍、后者不变的候选索引 3。"
+      }
+    }
+  },
+  "01-math-foundations/04-calculus-for-ml": {
+    "mappingSha256": "3edeceb36b4b8f5840657c3caab96bd879800d0e2949e494e210f2182d21c554",
+    "translationSha256": "ee180c3bd40ce7ae2a1a634a823ea52f2c6f6058f3ba77b1a70b9081a2488d20",
+    "assessmentSha256": "d9a3e95ad29db6ff0eddf4527d131512266672e5e2843a7a182588600eb71a02",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "derivative": {
+        "reviewNote": "导数小节定义一点处瞬时变化率并以切线斜率说明，支持候选正确索引 0；须在导数存在的条件下理解。"
+      },
+      "gradient": {
+        "reviewNote": "梯度由各偏导数组成并指向局部最陡上升方向，支持候选正确索引 2；最小化时沿负方向更新。"
+      },
+      "gradient-descent": {
+        "reviewNote": "题中更新式对应按学习率缩放并沿负梯度更新，支持候选正确索引 3；步长过大或局部条件不满足时不保证损失下降。"
+      },
+      "newton-cost": {
+        "reviewNote": "稠密 Hessian 为 N×N，存储 O(N²)，常规直接求解约 O(N³)，支持候选正确索引 1；Hessian-vector 与迭代方法成本不同。"
+      },
+      "central-difference": {
+        "reviewNote": "代码直接实现两侧函数值差除以 `2h`，支持候选正确索引 2；这是近似，精度受步长与浮点误差影响。"
+      }
+    }
+  },
+  "01-math-foundations/05-chain-rule-and-autodiff": {
+    "mappingSha256": "a99631b8ed50f2407ddabfa0bf4fe3a89d6233a9dd84de8a43f25efe869a7cd7",
+    "translationSha256": "bf49bbf80f913ca7ade48bff330c8a725832eff06b1af7dd5677d62d039ce469",
+    "assessmentSha256": "5d9bf357a57159187394d8f976f3bf449c527926986163c53f07954ae59616f7",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "chain-rule": {
+        "reviewNote": "链式法则公式 `f'(g(x))*g'(x)` 直接支持复合函数导数乘积的候选正确索引 1，导数在相应输入处求值。"
+      },
+      "graph": {
+        "reviewNote": "计算图描述计算操作及依赖关系，值沿图前传、梯度反向流动，支持候选正确索引 0；不是仅画层结构或训练曲线。"
+      },
+      "reverse-mode": {
+        "reviewNote": "前向模式按输入方向传播，反向模式对标量损失一次反传可得各参数梯度，支持候选正确索引 1；不意味着更高数值精度或零中间内存。"
+      },
+      "accumulation": {
+        "reviewNote": "共享节点可经多条路径影响输出，反向贡献必须相加，支持 `+=` 的候选正确索引 0；此处不是小批次求均值或梯度裁剪。"
+      },
+      "gradient-check": {
+        "reviewNote": "梯度检查以有限差分、具体为中心差分近似，与自动微分结果比较，支持候选正确索引 2；它是数值核验，不是监控非零梯度或裁剪阈值。"
+      }
+    }
+  },
+  "01-math-foundations/06-probability-and-distributions": {
+    "mappingSha256": "7f758a20e53eb8a9d48f805d06b09d659d09e92cedc8bf7462ed442ab7e6457a",
+    "translationSha256": "69998a302b98387b80224926051f58691c59f2916d99648c8707b79425878820",
+    "assessmentSha256": "6037707cea74538f93f8751de2d2a05b3020a6752e8c1a56c3591f6ff6c7e58d",
+    "reviewedAt": "2026-12-12",
+    "links": {
+      "pmf-pdf": {"reviewNote": "PMF 直接给离散结果的概率，PDF 需区间积分，正文两段定义支持目标索引 0；密度值本身可大于 1，不是单点概率。"},
+      "clt": {"reviewNote": "正文编者注限定 iid、有限正方差及标准化均值，支持目标索引 0；无限方差、任意相关或未缩放均值不满足本课版本。"},
+      "softmax-trick": {"reviewNote": "有限 logits 同减最大值在分子分母抵消，最大指数输入变为零，支持目标索引 0；不是单位方差标准化，不保证 NaN/Inf 或所有累加误差安全。"},
+      "cross-entropy": {"reviewNote": "正文负对数定义随正确类概率降低而增大，支持目标索引 1；不是预测熵，也不是忽略真实类别的平均。"},
+      "log-probability": {
+        "quote": "先计算各项的对数概率，再把乘法变为加法，就能避免小概率连乘造成的下溢。",
+        "reviewNote": "小概率连乘容易下溢，先取对数后求和对应目标索引 0。零概率记为负无穷，已下溢的数值也无法靠事后取对数恢复。"
+      }
+    }
+  },
+  "01-math-foundations/07-bayes-theorem": {
+    "mappingSha256": "89d3b5eae0aa15129db353189903c4707d5c9034d1b8c227bc4e44e59573c7c7",
+    "translationSha256": "dc2aa8ee9e566c3d05521a554160d15a71e66702b6d83751e550f280827c3c42",
+    "assessmentSha256": "bbaf625437f916e7ead3381fcdceb4cc57346ab05fbd3af81c5754e163a069cb",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "prior": {
+        "reviewNote": "先验定义及题干共同限定为观察本轮证据前对假设的信念，候选正确索引 3；证据之后的信念是后验，似然与边缘概率是不同项。"
+      },
+      "rare-disease": {
+        "reviewNote": "按题设患病率 0.0001、灵敏度 0.99、特异度 0.99，阳性后验为 0.99×0.0001/(0.99×0.0001+0.01×0.9999)≈0.98%，支持索引 3。此结果依赖题设基率和检测参数，不是现实筛查的通用阳性预测值。"
+      },
+      "smoothing": {
+        "reviewNote": "Naive Bayes 小节说明未见词的零似然会使乘积归零，给计数加伪计数可避免该问题，支持索引 1。实际伪计数取值与特征模型有关，不限定所有平滑都必须是 add-one。"
+      },
+      "map": {
+        "reviewNote": "MLE 小节只最大化数据似然，MAP 小节额外乘参数先验，支持索引 2；该先验可体现正则化偏好，但不保证 MAP 总比 MLE 更优，也不意味着无需计算似然。"
+      },
+      "beta": {
+        "reviewNote": "顺序贝叶斯更新使用 Beta(1,1) 均匀先验，7 次成功与 3 次失败分别加到两个形状参数，得到 Beta(8,4)，支持索引 0。该共轭计数更新针对 Beta-Binomial 设定。"
+      }
+    }
+  },
+  "01-math-foundations/08-optimization": {
+    "mappingSha256": "45fb1a6aff78b7195a228e915313f54a3b2ab25a01cf6286925c03753ddbc298",
+    "translationSha256": "e6bbfb9610031d260e04b4aa4749b8dc06a91a7697e9fe6e26732ca45fdc150b",
+    "assessmentSha256": "382ea0f502d34bb27b1d62062fe14e5d050d6f427e39ca60a931c739b1d3ee66",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "optimization": {
+        "reviewNote": "梯度下降小节将优化定义为寻找使函数最小或最大的输入，题干结合训练损失限定为寻找较小损失的权重，支持索引 0；硬件加速和压缩参数属于不同优化目标。"
+      },
+      "large-lr": {
+        "reviewNote": "学习率段说明步长过大可能越过谷底、反弹或发散，支持索引 1。具体轨迹取决于目标曲率、初始化和算法；并非任何大于某固定值的学习率都必然发散。"
+      },
+      "adam": {
+        "reviewNote": "Adam 小节说明其跟踪梯度的一阶矩与平方梯度的二阶矩，并据此调整逐参数步长，支持索引 2；二阶矩不等于损失 Hessian 或精确二阶导数。"
+      },
+      "noise": {
+        "reviewNote": "mini-batch SGD 小节明确指出随机梯度噪声有时可帮助离开浅局部极小或鞍点，支持索引 1。‘有时’是可能性而非保证逃逸或全局收敛；噪声也可能妨碍稳定收敛。"
+      },
+      "cosine": {
+        "reviewNote": "学习率调度公式从 lr_max 平滑衰减至 lr_min，支持索引 1；这是给定周期 T 的半余弦退火形式，实际是否重启或循环需由具体调度器另行设定。"
+      }
+    }
+  },
+  "01-math-foundations/09-information-theory": {
+    "mappingSha256": "232d4efd21fff6583799c8fdbc9fd7c05e38fefb569ba178806413230c3cf971",
+    "translationSha256": "11fe3413423dc666cbcd14b72f735437c529252a101bbef864828809fb48e81e",
+    "assessmentSha256": "cd806c2b5d66431bca4d2accf21d2b97750c62d54a7da789017d97cf3bb87c5c",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "entropy": {
+        "reviewNote": "熵小节定义 H(P) 为分布结果惊奇度的期望，支持索引 3；具体数值依赖对数底数，且与物理热力学熵的单位解释不同。"
+      },
+      "cross-entropy": {
+        "reviewNote": "分类损失小节将交叉熵最小化与最大化训练标签似然联系起来，支持索引 2；此处指分类概率预测，不是潜空间解码、权重惩罚或连续目标回归。"
+      },
+      "kl": {
+        "reviewNote": "正文关系式 H(P,Q)=H(P)+D_KL(P||Q) 且固定训练标签分布 P 时 H(P) 对模型参数为常数，支持索引 0。等价性以目标分布固定及可计算交叉熵为前提，KL 并非始终为零。"
+      },
+      "perplexity": {
+        "reviewNote": "困惑度小节将其解释为交叉熵的指数，并用 50 个等可能 token 作直观比喻，支持索引 2；它是整个评估语料上的几何平均不确定性，不表示每句或每位置恰有 50 个候选。"
+      },
+      "mi": {
+        "reviewNote": "互信息深入理解段明确指出 MI 可捕捉线性、非线性与非单调依赖，而 Pearson 相关系数只量化线性关联，支持索引 3。有限样本中的 MI 估计仍受估计器、样本量和特征处理影响。"
+      }
+    }
+  },
+  "01-math-foundations/15-statistics-for-ml": {
+    "mappingSha256": "9230ddcebabe5676288c036bfca5cbc482e95a4e5976fb98277ea58eb201bf7e",
+    "translationSha256": "cf6e289b32cd2f30bacee84f43aab375f42e57ee2dc216eff4575a857b587407",
+    "assessmentSha256": "5106b453427c84edc4cd82a78bf6c64bc8f4be94e364f30f843077c927fd32fb",
+    "reviewedAt": "2026-12-12",
+    "links": {
+      "p-value": {"reviewNote": "假设检验段给出 H0 与检验模型成立时同等或更极端结果的概率，支持目标索引 1；不是 H0 的后验或效果大小。"},
+      "bessel": {
+        "quote": "样本量大于 1，且观测独立同分布、总体方差有限时，除以 n−1 得到的样本方差是总体方差的无偏估计。",
+        "reviewNote": "在引文的样本条件下，除以 n−1 校正以样本均值计算离差造成的低估，对应选项 1。"
+      },
+    "multiple-comparison": {"reviewNote": "独立且所有 H0 为真的条件下 1−0.95^20 约为 64%，支持目标索引 3；Bonferroni 控制另不需要独立。"},
+    "practical": {"reviewNote": "显著与实际意义分离的正文支持目标索引 0；0.9237−0.9234 为 0.03 个百分点，p=0.001 是题设而非从样本量推得。"},
+      "bootstrap": {
+        "headingId": "bootstrap-方法",
+        "quote": "非参数 bootstrap 可用于估计 AUC、F1、precision@k、中位数或模型指标差的抽样分布，无须假定总体正态。",
+        "reviewNote": "可重采样估计 AUC 或 F1 的抽样分布，对应选项 4。同小节明确抽样结构、模型配对以及小样本的限制。"
+      }
+    }
+  },
+  "01-math-foundations/16-sampling-methods": {
+    "mappingSha256": "e7bca132b271006427a6751bc893850e877c2720d8900f6c516c04bb89ff1007",
+    "translationSha256": "6e04ec4b94cfe3352f41519d22ed0f85e5e5583bf94d2c3f41a64f96f2d28149",
+    "assessmentSha256": "4332e3c2159b5061b4964b520204f5c5e446fe7d3bb8835941fba835d17f7a34",
+    "reviewedAt": "2026-12-12",
+    "links": {
+      "temperature": {
+        "quote": "在 logits 有限且并非全部相等时，降低正温度会提高每个最大 logit 所对应词元的概率。",
+        "reviewNote": "在题干条件下分布更集中，对应选项 4。全等和最高值并列时的行为以同一段落为准。"
+      },
+      "top-p": {
+        "quote": "Top-p 抽样按概率降序排列词元，保留累计概率达到阈值 p 的最短前缀，候选数量随分布而变。",
+        "reviewNote": "top-k 固定候选数，top-p 在累计概率达到阈值时截断，对应选项 2；恰好等于阈值也满足条件。"
+      },
+      "reparameterization": {"reviewNote": "z=μ+σε 在固定 ε 下可微，正文编者注支持目标索引 3；障碍是普通 sample 缺少计算路径，不是正态分布数学上没有导数。"},
+      "mh-scale": {"reviewNote": "提议尺度段明确大步长常使低概率提议被拒，支持目标索引 1；依赖目标分布与提议，不保证所有尺度都具有同一接受率。"},
+      "rejection-dimension": {"reviewNote": "正文编者注限定独立维度且单维接受率固定 a，联合概率相乘得 a^d，支持目标索引 0；不推广为任意拒绝采样的维度规律。"}
+    }
+  }
+}

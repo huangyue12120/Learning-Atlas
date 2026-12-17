@@ -1,44 +1,44 @@
 {
   "lessonId": "practice/01-math-foundations/10-dimensionality-reduction",
   "translationSha256": "d59c867a2878a24e3a40d05bd0970604a1f01902d84562c560e622edc37a0b74",
-  "assessmentSha256": "5cc1995e9053fadc5c60bf345079ec84830130f9f75241a1c5eb65082190918b",
-  "reviewedBy": "Codex 逐题核对题干、四个选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-06",
+  "assessmentSha256": "dafc49c00b7ef9d03be7df3d5cecbc477c01b40c781ac827df0026a0360831d9",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "curse",
       "status": "reviewed",
       "headingId": "pca-find-the-directions-that-matter",
       "quote": "若每条轴保持相同网格分辨率，所需格点数随维数指数增长；",
-      "reviewNote": "在每条轴都保持固定网格分辨率时，所需格点数会随维数指数增加。困难依赖分布与内在维数，不能断言任意高维数据都在角点。"
+      "reviewNote": "索引 0 对应各轴固定网格精度的指数覆盖需求；正文编者注与解析均排除对所有高维分布的泛化。"
     },
     {
       "id": "pca",
       "status": "reviewed",
       "headingId": "pca-find-the-directions-that-matter",
       "quote": "协方差的正交特征向量给特征空间方向，特征值给该方向捕获的方差；",
-      "reviewNote": "PCA 求协方差矩阵特征向量，按捕获方差排序；第一个主成分指向最大扩散。"
+      "reviewNote": "协方差正交特征向量按方差排序，支持索引 2；不是聚类、监督选特征或决定最优维数。"
     },
     {
       "id": "variance",
       "status": "reviewed",
       "headingId": "pca-find-the-directions-that-matter",
       "quote": "前 50 个主成分解释 95% 方差，仅表示保留了 95% 的总方差，",
-      "reviewNote": "累计解释方差为 95% 表示保留了该数据的 95% 总方差。剩余成分未必全是噪声，且解释方差不等于分类准确率。"
+      "reviewNote": "95% 是总方差保留率，支持索引 1；既不等于分类准确率，也不意味着删去特定像素。"
     },
     {
       "id": "tsne",
       "status": "reviewed",
       "headingId": "pca-find-the-directions-that-matter",
       "quote": "标准 scikit-learn t-SNE 主要用于可视化，没有直接将新样本映射到已有坐标的 transform；",
-      "reviewNote": "该实现提供 fit/fit_transform，没有直接把新样本映射到已有嵌入的 transform。它主要用于可视化；其他扩展实现及其他降维算法的能力需分别判断。"
+      "reviewNote": "索引 0 描述局部可视化及全局距离限制；解析明确标准实现缺少新样本 transform，不将实现限制推广为所有扩展都不可用。"
     },
     {
       "id": "kernel",
       "status": "reviewed",
       "headingId": "kernel-pca",
       "quote": "普通 PCA 只找线性子空间；同心圆投向任一直线都会重叠。",
-      "reviewNote": "标准 PCA 只找线性子空间；kernel PCA 把非线性结构隐式映射为线性。"
+      "reviewNote": "非线性同心圆示例支持索引 3；核与超参数仍需选择，不能保证任意核都能展开任意流形。"
     }
   ]
 }

@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/15-autonomous-systems/01-long-horizon-agents/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 7cf7fe08cf58b6389c2786f3bd6f329a0ce3b78a0a236091aeaa91fddb5a4647
   anchor:
     heading: The Concept
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 05 - probability/02. probability concepts.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: b1e9e26c552f860a7aa4c7e281f7a76e2e1f4bc61a0f05891f5f7ff8b2519ab7
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 9488bd43acb8b0ad89345cc640db8cdae5c3bd8a84e5fae186966277811153de
   anchor:
     heading: Probability Concepts
     slug: probability-concepts

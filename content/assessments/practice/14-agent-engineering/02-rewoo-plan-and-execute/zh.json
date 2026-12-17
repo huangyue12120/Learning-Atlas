@@ -3,23 +3,23 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/02-rewoo-plan-and-execute/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "8d1c9f618ba159f3a01dce47cd1fc1138033da2b44dee2b9dc0329875f4b9260"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "6487e45afd10a7db7b63b7460e12a83e2b683baa307b18460ca79503b384fafa"
   },
   "status": "reviewed",
   "questions": [
     {
       "id": "q1",
       "stage": "pre",
-      "question": "为什么 ReAct 的 prompt 长度会随深度呈平方级增长？",
+      "question": "若每步新增上下文近似定长并完整重发历史，ReAct 的累计输入量为何随步数呈平方级增长？",
       "options": [
-        "每一步都携带完整的历史上下文，包括此前的每个 Thought 和 Observation",
-        "模型在每一步都会重新对自己进行分词",
-        "每次调用都会重复发送工具 schema",
-        "服务商按字节而不是按 token 收费"
+        "每一步都携带完整历史，包括此前所有思考和观察",
+        "模型每步都从头重新分词此前的全部输出",
+        "每次调用都完整复制工具 schema，使提示词大小相乘",
+        "服务商按字节而非词元计费，因此长提示词每步更贵"
       ],
       "correct": 0,
-      "explanation": "ReAct 在每一步都会重新包含先前的 Thought 和 Observation，因此 prompt 总长度会随深度平方级增长。"
+      "explanation": "在题设下，第 t 步输入随 t 线性增长，累计为 1+2+…+T，即 O(T²)。编者注：单次 prompt 并非平方增长；截断、摘要和缓存会改变实际输入、计算或计费成本，不能混为一个量。"
     },
     {
       "id": "q2",
@@ -45,17 +45,17 @@
         "token 数约增加 2 倍，准确率提高 10 个百分点"
       ],
       "correct": 1,
-      "explanation": "论文报告称，ReWOO 相比 ReAct 的 token 消耗约减少 5 倍，绝对准确率提高 4 个百分点。"
+      "explanation": "本题复述 ReWOO 论文在其 HotpotQA 设置下报告的约五倍词元节省和四个绝对准确率百分点提升。编者注：这不是任意模型、任务或生产部署的收益保证。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "ReWOO 计划节点中的 #E1 这类占位符表示什么？",
       "options": [
-        "一个在分发时替换的引用，指向此前某个 Worker 节点的输出",
-        "Planner 的版本标识符",
-        "Worker 1 返回的错误码",
-        "用于获取证据的重试计数器"
+        "在分发时用先前 Worker 节点输出替换的引用",
+        "告诉 Worker 运行哪个计划修订版的 Planner 版本标识",
+        "Worker 1 工具调用未完成时返回的错误码",
+        "限制首节点证据获取次数的重试计数器"
       ],
       "correct": 0,
       "explanation": "计划节点使用 #E1、#E2 这样的证据引用，执行器会在运行时将它们替换为上游 Worker 的输出。"
@@ -65,23 +65,23 @@
       "stage": "check",
       "question": "为什么 ReWOO 比 ReAct 更容易定位失败？",
       "options": [
-        "Planner 在每次出错后都会重新生成一个 DAG",
-        "任何错误都会让 Worker 直接终止整个运行",
-        "ReWOO 会把每个失败调用重试最多十次",
-        "Worker 中的错误会变成 Solver 可在原计划旁看到的字符串，因此降级按节点发生，而不是按步骤发生"
+        "每次 Worker 报错后 Planner 都重发新 DAG 并丢弃旧证据",
+        "Worker 一有错误就使整个运行崩溃，堆栈直接显示失败节点",
+        "Solver 运行前用更强模型将每个失败调用重试十次",
+        "Worker 错误成为与原计划并列送给 Solver 的字符串，按节点降级"
       ],
       "correct": 3,
-      "explanation": "按节点记录失败，并在上下文中保留原计划，Solver 就能优雅降级，而不会在推理进行到一半时被错误打断。"
+      "explanation": "本课将 Worker 失败作为节点结果交给 Solver，有助于定位和按节点降级。编者注：降级能力取决于任务与剩余证据，不能把错误字符串当成成功证据或保证最终答案正确。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "与普通 ReWOO 相比，哪种任务形态最适合 Plan-and-Act？",
       "options": [
-        "纯算术题",
-        "一条包含 40 步的网页或移动端导航轨迹",
-        "两步即可完成的事实查询",
-        "单轮分类任务"
+        "只需求一个数值答案的纯算术问题",
+        "包含 40 步的网页或移动端导航轨迹",
+        "从一个搜索页面完成的两步事实查询",
+        "对一条短消息进行单轮分类"
       ],
       "correct": 1,
       "explanation": "Plan-and-Act 面向长时程任务（超过 30 步）的网页和移动端 Agent；在这类任务中，单条 ReAct 轨迹容易失去连贯性。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "ReWOO 的 Planner 蒸馏结果对生产环境中的 Agent 有什么启示？",
       "options": [
-        "每一步都必须使用前沿模型",
-        "一个约 7B 的小型 Planner 可以达到大型教师模型的水平，因为它从不读取 Observation",
-        "参数量低于 7B 时规划质量就会下降",
-        "蒸馏需要基于梯度的强化学习数据"
+        "包括最终答案合成在内，每一步都必须使用前沿模型",
+        "约 7B 的小 Planner 可在所报告设置中匹配大教师，规划不读取观察",
+        "Planner 一低于 7B 参数，规划质量就急剧下降",
+        "蒸馏必须使用从真实工具调用收集的梯度强化学习数据"
       ],
       "correct": 1,
-      "explanation": "由于 Planner 不读取 Observation，大型教师模型生成的规划轨迹可以干净地迁移给小型微调 Planner。"
+      "explanation": "不读取观察使规划轨迹更容易从大教师迁移到较小的微调 Planner。编者注：可匹配描述论文实验结果，不是仅凭无观察就能保证任何小模型达到教师水平的定理。"
     }
   ]
 }

@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 03 - calculus/04. function approximation.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: bfcce007ae7e93ffbde47ba03512db504e57e6716c76b88e7af3d34309e1499e
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 81056ecdea3d594449a2af7f05abb2e689036628090dc9009e46096f3e9c3a8c
 status: reviewed
 ---
 # 函数逼近
@@ -94,6 +94,29 @@ $$f(\mathbf{x}) \approx f(\mathbf{a}) + \nabla f(\mathbf{a})^T (\mathbf{x} - \ma
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 使用不断增加的泰勒项逼近 $e^x$，并可视化近似如何改进。
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+x = torch.linspace(-2, 3, 300)
+plt.plot(x.numpy(), torch.exp(x).numpy(), "k-", linewidth=2, label="eˣ (exact)")
+
+colors = ["#e74c3c", "#3498db", "#27ae60", "#9b59b6"]
+for n, color in zip([1, 2, 4, 8], colors):
+    approx = sum(x**k / math.factorial(k) for k in range(n + 1))
+    plt.plot(x.numpy(), approx.numpy(), color=color, linestyle="--", label=f"{n} terms")
+
+plt.ylim(-2, 15)
+plt.legend()
+plt.title("Taylor approximation of eˣ")
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -116,6 +139,27 @@ plt.show()
 **编者注：**这段代码中的 $n$ 表示最高幂次，因此实际包含 $n+1$ 项；图例标作 $n$ terms。
 
 2. 用不同数量的泰勒项近似 $\sin(1)$，并计算拉格朗日余项给出的误差上界。
+**PyTorch**
+
+```python
+import math
+import torch
+
+x = 1.0
+exact = torch.sin(torch.tensor(x, dtype=torch.float64)).item()
+
+taylor = 0.0
+for n in range(8):
+    sign = (-1) ** n
+    factorial = math.factorial(2 * n + 1)
+    taylor += sign * x ** (2 * n + 1) / factorial
+    error = abs(exact - taylor)
+    bound = x ** (2 * n + 3) / math.factorial(2 * n + 3)
+    print(f"terms={n+1}  approx={taylor:.10f}  error={error:.2e}  bound={bound:.2e}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -133,6 +177,25 @@ for n in range(8):
 ```
 
 3. 比较 $\cos(x)$ 在 $x=0$ 附近的线性近似和二阶泰勒近似。将它们与原函数绘在一起，观察各自在什么范围内较准确。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+x = torch.linspace(-3, 3, 300)
+plt.plot(x.numpy(), torch.cos(x).numpy(), "k-", linewidth=2, label="cos(x)")
+plt.plot(x.numpy(), torch.ones_like(x).numpy(), "--", color="#e74c3c", label="linear: 1")
+plt.plot(x.numpy(), (1 - x**2 / 2).numpy(), "--", color="#3498db", label="quadratic: 1 - x²/2")
+plt.plot(x.numpy(), (1 - x**2 / 2 + x**4 / 24).numpy(), "--", color="#27ae60", label="4th order")
+plt.ylim(-2, 2)
+plt.legend()
+plt.title("Taylor approximations of cos(x)")
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -147,3 +210,5 @@ plt.legend()
 plt.title("Taylor approximations of cos(x)")
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2003%20-%20calculus/04.%20function%20approximation.md)中追溯。

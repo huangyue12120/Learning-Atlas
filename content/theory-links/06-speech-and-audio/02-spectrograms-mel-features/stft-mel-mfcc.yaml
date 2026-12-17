@@ -3,8 +3,8 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: 2a7f2c2a64ca8733c4bb7fd129fbdc27e80a79348087ac6bf5b8f27225fecf6a
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 41adfdb9f8a0508fbb3f8211dc451e8740baaf09c636a42a2a6e771d5dba027d
   anchor:
     heading: The Concept
     slug: the-concept
@@ -15,15 +15,15 @@ card:
   intuition: "短窗内近似把声音视为平稳，逐窗做 FFT 得到时频图；梅尔滤波重排频率分辨率，DCT 再压缩平滑谱包络。"
   key_points:
     - "STFT 将重叠帧乘窗后分别做 FFT；长窗提高频率分辨率却降低时间定位，短窗则相反。"
-    - "Hann 窗减弱帧边界突变造成的频谱泄漏，幅度或功率谱保留每帧频率能量。"
+    - "Hann 窗减弱帧边界突变造成的频谱泄漏；幅度谱表示各频率分量的幅度，功率谱由幅度平方得到，用于表达频带能量。"
     - "梅尔滤波器组聚合频率分箱，取对数后做 DCT 得到 MFCC，通常只保留较低阶系数。"
   application: "逐步断言帧数、FFT 分箱、梅尔通道和 MFCC 维度，并用不同窗长观察瞬态与纯音的时频分辨率变化。"
   check_question: "为什么把 STFT 窗长增大后，两个相近纯音更容易分开，但短促事件的时间位置会更模糊？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 09 - audio and speech/01. digital signal processing.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 1c39b35b0c2eeaee22cf5bea77b2a377a78c362b09b7878239dd52770d813d6b
+  path: chapter 10 - audio and speech/01. digital signal processing.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: b0975e97819dabfdd8dd0e24cf4d5b1cf57a2fe7859e6a1bfba250de53af246f
   anchor:
     heading: Digital Signal Processing
     slug: digital-signal-processing

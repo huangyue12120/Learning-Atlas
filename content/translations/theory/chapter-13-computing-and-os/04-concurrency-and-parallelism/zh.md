@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 13 - computing and OS/04. concurrency and parallelism.md
+  path: chapter 16 - computing and OS/04. concurrency and parallelism.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 9e820998a2225a64c0bb19211c30b7f82d6a5fec8fd421972e04bd7cb2c600bd
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: da510929f8bc81af771df845feb976ba01564570153a676b7ca8ad9dc6f5b674
 status: reviewed
 ---
 # 并发与并行

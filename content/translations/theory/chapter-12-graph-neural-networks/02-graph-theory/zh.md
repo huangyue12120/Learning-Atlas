@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 12 - graph neural networks/02. graph theory.md
+  path: chapter 15 - graph neural networks/02. graph theory.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: a8ed6736218a9dfbb6fe333ccb28bc48b7f8825459e7aed25d9016798f1c8f99
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 2591ef30109e36d7e2d789ec06d7b4f7f39192f9bf795bb995c1cedc327b5713
 status: reviewed
 ---
 # 图论
@@ -156,11 +156,40 @@ $$Q = \frac{1}{2|E|} \sum_{ij} \left( A_{ij} - \frac{d_i d_j}{2|E|} \right) \del
 
 - **蛋白质相互作用网络**：节点代表蛋白质，边表示物理相互作用或功能关联。分析这类图有助于寻找药物靶点和研究疾病机制。
 
-- **道路与交通网络**：节点代表交叉路口，边代表带有距离或通行时间权重的路段。导航系统会用图上的最短路径算法规划路线。自动驾驶中的运动预测（第 11 章）也会把交通参与者之间的交互表示为图。
+- **道路与交通网络**：节点代表交叉路口，边代表带有距离或通行时间权重的路段。导航系统会用图上的最短路径算法规划路线。自动驾驶中的运动预测（第 14 章）也会把交通参与者之间的交互表示为图。
 
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 用邻接矩阵构建一个小图，并计算基本性质：各节点的度、长度为 2 的路径数，以及图是否连通。
+
+**PyTorch**
+
+```python
+import torch
+
+# A simple graph: 5 nodes
+# 0-1, 0-2, 1-2, 2-3, 3-4
+A = torch.tensor([[0, 1, 1, 0, 0],
+                  [1, 0, 1, 0, 0],
+                  [1, 1, 0, 1, 0],
+                  [0, 0, 1, 0, 1],
+                  [0, 0, 0, 1, 0]], dtype=torch.float32)
+
+# Degree
+degrees = A.sum(dim=1)
+print(f"Degrees: {degrees}")
+
+# Paths of length 2
+A2 = A @ A
+print(f"Paths of length 2 (node 0 to 3): {int(A2[0, 3])}")
+
+# Connected? Check if (A+I)^(n-1) has all nonzero entries
+An = torch.linalg.matrix_power(A + torch.eye(5), 4)
+connected = bool(torch.all(An > 0))
+print(f"Connected: {connected}")
+```
+
+**JAX**
 
 ```python
 import jax.numpy as jnp
@@ -189,6 +218,33 @@ print(f"Connected: {connected}")
 
 2. 计算图拉普拉斯矩阵及其特征值，验证最小特征值为 0，且对应的特征向量为常数向量（特征向量的符号和尺度可能不同）。
 
+**PyTorch**
+
+```python
+import torch
+
+A = torch.tensor([[0, 1, 1, 0, 0],
+                  [1, 0, 1, 0, 0],
+                  [1, 1, 0, 1, 0],
+                  [0, 0, 1, 0, 1],
+                  [0, 0, 0, 1, 0]], dtype=torch.float32)
+
+D = torch.diag(A.sum(dim=1))
+L = D - A
+
+eigenvalues, eigenvectors = torch.linalg.eigh(L)
+print(f"Eigenvalues: {eigenvalues}")
+print(f"Smallest eigenvector: {eigenvectors[:, 0]}")
+print(f"Fiedler value (algebraic connectivity): {eigenvalues[1].item():.4f}")
+
+# Verify: x^T L x measures smoothness
+x = torch.tensor([1.0, 1.0, 1.0, -1.0, -1.0])  # two groups
+smoothness = x @ L @ x
+print(f"Smoothness of two-group signal: {smoothness.item():.2f}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -213,6 +269,44 @@ print(f"Smoothness of two-group signal: {smoothness:.2f}")
 ```
 
 3. 对含有两个社区的图进行谱聚类。用 Fiedler 向量表示节点，并按向量分量的正负号将节点分组。
+
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Two communities of 5 nodes each, weakly connected
+A = torch.zeros((10, 10))
+# Community 1: nodes 0-4 (dense)
+for i in range(5):
+    for j in range(i + 1, 5):
+        A[i, j] = A[j, i] = 1.0
+# Community 2: nodes 5-9 (dense)
+for i in range(5, 10):
+    for j in range(i + 1, 10):
+        A[i, j] = A[j, i] = 1.0
+# One bridge edge
+A[2, 7] = A[7, 2] = 1.0
+
+D = torch.diag(A.sum(dim=1))
+L = D - A
+eigenvalues, eigenvectors = torch.linalg.eigh(L)
+
+# Fiedler vector (2nd smallest eigenvalue)
+fiedler = eigenvectors[:, 1]
+communities = (fiedler > 0).to(torch.int32)
+
+print(f"Fiedler vector: {fiedler}")
+print(f"Clusters: {communities}")
+
+plt.bar(range(10), fiedler.numpy(), color=["#3498db" if c == 0 else "#e74c3c" for c in communities.tolist()])
+plt.xlabel("Node"); plt.ylabel("Fiedler vector value")
+plt.title("Spectral Clustering via Fiedler Vector")
+plt.show()
+```
+
+**JAX**
 
 ```python
 import jax.numpy as jnp
@@ -249,3 +343,5 @@ plt.show()
 ```
 
 **说明：**Fiedler 向量的整体符号可以翻转，因此两组的标签 0 和 1 也可能互换；这不影响分组结果。
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2015%20-%20graph%20neural%20networks/02.%20graph%20theory.md)中追溯。

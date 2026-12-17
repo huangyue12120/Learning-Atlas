@@ -4,8 +4,8 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/10-llms-from-scratch/15-speculative-decoding-eagle3/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: def5e4c4173038ac537a9f1d501d385a9d6cd1445180fb8abe0a8df4ac5eaaec
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 355af548cfeef6fcc883db67ea295379d385678e53c617179d751b51b5bf74b9
 status: reviewed
 ---
 
@@ -79,7 +79,7 @@ Leviathan、Kalman、Matias（ICML 2023）的定理表明，输出分布与直�
 | Medusa | 验证器上的额外 LM 头 | 0.65-0.75 | 2-3× | 约 1B 个 SFT 词元 |
 | EAGLE-1 | 基于隐藏状态的一层 Transformer | 0.70-0.80 | 2.5-3× | 约 60B 个词元 |
 | EAGLE-2 | EAGLE-1 + 动态草稿树 | 0.80-0.88 | 3-4× | 约 60B 个词元 |
-| EAGLE-3 | 多层特征融合 + TTT | 0.88-0.92 | 3.5-6.5× | 约 60–200B 个词元 |
+| EAGLE-3 | 多层特征融合 + TTT | 0.88-0.92 | 3.0-6.5× | 约 60–200B 个词元 |
 | Lookahead | 无草稿（Jacobi 迭代） | N/A | 1.3-1.6× | 无 |
 
 `α` 列表示聊天基准中沿接受路径的逐词元接受率，草稿模型使用与基准匹配的聊天数据训练。这些数值属于较高区间。Phase 10 · 25 引用的另一组配置中，EAGLE-3 的接受率为 0.82；Phase 17 · 05 则按生产环境通用聊天接受率 0.6–0.8 规划部署。选择 `N` 前，应先在自己的流量上测量 `α`。

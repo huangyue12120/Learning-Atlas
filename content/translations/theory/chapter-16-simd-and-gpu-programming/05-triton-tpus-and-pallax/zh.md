@@ -2,17 +2,17 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 16 - SIMD and GPU programming/05. triton, TPUs and pallax.md
+  path: chapter 19 - CUDA and GPU programming/03. triton, TPUs and pallax.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 00c10d97716897e230e9254a75371024506e61be836fd5f3b8591e1a86a65b80
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 5a2b1bed8c372d861ebb51ee61a9ce6c359fba8ce2edae6b6baef288a21cf60a
 status: reviewed
 ---
 # Triton、TPU 与 Pallas
 
-*CUDA C 功能强大但较为冗长。Triton 让你能用 Python 编写 GPU 内核。TPU 则是另一类硬件选择，取舍与 GPU 不同。本文介绍 Triton 内核编程，以 Flash Attention 为案例说明内核优化，并讲解 TPU 架构、JAX/Pallas 以及如何选择合适的工具。Vulkan 与跨平台 GPU 计算见文件 07。*
+*CUDA C 功能强大但较为冗长。Triton 与较新的 tile 内核 DSL 减少了样板代码；TPU 和 JAX Pallas 则提供专用芯片上的编译路径。本文介绍现代 GPU 内核 DSL、Flash Attention、Google TPU 代际，以及带 Mosaic 的 JAX Pallas。Vulkan、Metal/MLX、ROCm/HIP 与跨平台计算见本章第 04 篇。*
 
-- 上一篇介绍了 CUDA C GPU 编程。本文沿抽象层次向上一步：Triton 用 Python 和约 20% 的开发工作量即可获得约 80% 的 CUDA 性能。TPU 与 Vulkan 则为特定用例提供了其他硬件目标。
+- 上一篇介绍了 CUDA C GPU 编程。本文沿抽象层次向上一步：Triton 用 Python 减少编写内核的样板代码。**编者注：**原文以工作量和性能比例说明取舍，本文表格中的相关百分比也是经验估计，不是跨内核或硬件的保证。TPU 与 Vulkan 则为特定用例提供了其他硬件目标。
 
 ## Triton：GPU 内核的 Python
 
@@ -74,7 +74,7 @@ z = add(x, y)
 - **与 CUDA 的关键区别**:
     - 没有显式线程管理。你思考的是 **块** (程序)，而不是线程。
     - `tl.arange(0, BLOCK_SIZE)` 创建一个偏移量向量，用于整个块。该向量上的所有操作都会自动向量化。
-    - `mask` 处理边界条件（类似文件 03 的 AVX-512 掩码寄存器），无需单独的标量清理循环。
+    - `mask` 处理边界条件（类似 AVX-512 掩码寄存器；编者注：原文此处标为第 01 篇，实际 x86 专题已迁至第 16 章第 07 篇），无需单独的标量清理循环。
     - `tl.load` 和 `tl.store` 会自动处理合并访问。
     - `@triton.jit` 在首次调用时把函数编译为 PTX（GPU 汇编），然后缓存编译后的内核。
 
@@ -114,6 +114,8 @@ def softmax_kernel(
 
 ### Triton 自动调优
 
+> 编者注：下列自动调优片段是上游占位伪代码，签名与函数体中的 `...` 需要补齐，不能直接执行。
+
 - Triton 支持**自动调优**：尝试多个配置并选择最快的配置：
 
 ```python
@@ -143,10 +145,19 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K, ...):
 | 共享内存 | 自动 | 手动 |
 | 合并访问 | 自动 | 手动 |
 | warp 级原语 | 有限 | 完整（shuffle、vote 等） |
-| 硬件支持 | 仅 NVIDIA（AMD 为实验性支持） | 仅 NVIDIA |
+| 硬件支持 | NVIDIA 与 AMD ROCm | 仅 NVIDIA |
 
 - **使用 Triton** 用于：融合内核、自定义注意力模式、激活函数、大多数 ML 研究内核需求。
 - **使用 CUDA C** 的场景：追求最高性能（最后 5%–20%）、需要 warp 级原语、存在复杂的数据依赖并行性，或 Triton 无法表达所需模式。
+
+### 现代 GPU 内核 DSL 生态
+
+- Python Triton 易写，原始 CUTLASS/CUDA C++ 控制细但复杂；面向 tile 的 DSL 尝试填补二者之间的工程空隙。
+- **Triton 3**引入 TMA 描述符加载（如 `tl.make_tensor_descriptor`）、编译器驱动的 warp 专门化、多阶段流水线，以及 Gluon、Meta TLX 等较低层控制路径；AMD ROCm 后端支持 Instinct 上的 wave 流水线。这里是冻结原文的功能概览，具体接口依版本而定。
+- Stanford 的 **ThunderKittens** 是嵌入 C++ 的轻量 tile DSL，从 $16\times16$ 寄存器/共享内存块出发，用 `load`、`mma`、`exp`、`store` 等原语映射 Tensor Core、TMA 和 warp-group 流水线，减少 PTX 与模板样板。
+- **CuTe DSL 和 TileLang**把更显式的硬件控制带进 Python。
+- NVIDIA **CuTe DSL**在 Python 中暴露布局代数、TMA、共享内存 swizzle、Blackwell `tcgen05` 和 TMEM，减少 C++ 编译负担。
+- **TileLang**允许显式声明共享内存缓冲区和软件流水线阶段，由编译器推断布局、线程映射与重排，适用于 MLA 等复杂注意力。性能仍须在具体内核与设备上测量。
 
 ## 案例研究：Flash Attention
 
@@ -187,15 +198,36 @@ For each block of Q rows:
 
 - GPU 会调度数千个独立线程，而脉动阵列是一条确定性的单一数据流：没有线程调度、warp 分歧或分支预测。这样的简洁结构使 MXU 执行矩阵乘法时极为节能。
 
-- **HBM**: TPU 使用与 GPU 相同的 High Bandwidth Memory。TPU v5e 每片芯片有 16 GB HBM2e；TPU v5p 有 95 GB HBM2e。
+- **HBM 与 TPU 代际**：现代 TPU 将脉动 MXU、高带宽内存、加速嵌入查找和稀疏任务的 **SparseCore** 与高速 ICI 互连组合。
 
-- **ICI**（芯片间互连）：TPU pod 通过定制高速网络连接数百个 TPU。JAX 原生支持跨 TPU pod 的数据并行和模型并行（第 6 章）。
+| TPU 代际 | 定位 | 每芯片 HBM | HBM 带宽 | 每芯片峰值计算 | 最大 pod 规模 |
+| --- | --- | --- | --- | --- | --- |
+| v5p | 大规模训练 | 95 GiB | 2,765 GB/s | BF16 459 TFLOPS | 8,960 芯片 |
+| v6e（Trillium） | 高能效训练与推理 | 32 GiB | 1,638 GB/s | BF16 918 TFLOPS | 256 芯片 |
+| v7（Ironwood） | 前沿推理与大规模训练 | 192 GiB | 7,380 GB/s | BF16 2,307 TFLOPS、原生 FP8 4,614 TFLOPS | 9,216 芯片 |
 
-- **BFloat16**: TPU 是第一个使用 bfloat16 (第 13 章，文件 02) 的。BF16 与 float32 具有相同的指数范围（防止训练过程中溢出），但有更小的有效数字精度。 这对机器学习来说是一个理想的权衡，因为梯度值跨度大，但不需要 23 位精度。
+- 原文用 v5p、Trillium、Ironwood 说明演进：Trillium 提高矩阵峰值与能效，Ironwood 面向推理和推理模型，大幅扩展 HBM、原生 FP8 与三维环面 Superpod。**编者注：**表中保留冻结原文的容量、带宽和规模口径，峰值、拓扑与可用配置须按具体产品核对；不能由数字直接推断端到端速度。
+
+- **ICI（芯片间互连）**通过光交换的二维或三维环面直接连接 TPU，无须使用外部 InfiniBand 交换机。数据、张量和流水线并行（第 06、21 章）可由 XLA 编译为集体通信。
+
+- **BFloat16**: TPU 是第一个使用 bfloat16 (第 16 章第 02 篇) 的。BF16 与 float32 具有相同的指数范围（防止训练过程中溢出），但有更小的有效数字精度。 这对机器学习来说是一个理想的权衡，因为梯度值跨度大，但不需要 23 位精度。
 
 ### 通过 JAX 和 Pallas 进行 TPU 编程
 
-- 通过 **JAX** 和 **XLA** 对 TPU 进行编程。 您编写 Python/JAX 代码、`jax.jit` 将其编译为 XLA HLO，然后 XLA 将 HLO 编译为 TPU 特定指令。 没有 CUDA、没有 C++。
+- 通过 **JAX** 和 **XLA** 对 TPU 进行编程。编写 Python/JAX 代码，`jax.jit` 将其编译为 XLA HLO，再由 XLA 编译为 TPU 指令，无须 CUDA 或 C++。下面的 PyTorch 与 JAX 对照展示同一矩阵乘法在两种框架中的写法。
+
+```python
+import torch
+
+@torch.compile
+def matmul(a, b):
+    return a @ b
+
+# Runs on CPU, GPU, or TPU (via torch_xla) depending on the device
+a = torch.ones((1024, 1024))
+b = torch.ones((1024, 1024))
+c = matmul(a, b)
+```
 
 ```python
 import jax
@@ -211,7 +243,7 @@ b = jnp.ones((1024, 1024))
 c = matmul(a, b)
 ```
 
-- **Pallas** 是 JAX 的内核编写 API，相当于 JAX 生态中的 Triton。它允许你编写由 XLA 编译到 GPU 或 TPU 的低级内核：
+- **Pallas 与 Mosaic**提供 JAX 内的 tile 级内核控制，包括片上 SRAM、`BlockSpec` 和手动流水线，与 `jax.jit` 等变换配合使用。**编者注：**自动微分及融合支持取决于具体原语与后端，并非所有自定义内核都无条件支持。
 
 ```python
 from jax.experimental import pallas as pl
@@ -231,7 +263,11 @@ def add_pallas(x, y):
     )(x, y)
 ```
 
-- Pallas 比 Triton 更新、成熟度也更低，但它是为 TPU 编写自定义内核的唯一方式（因为 TPU 不支持 CUDA）。
+> **编者注：**上例按 `x.shape[0] // 128` 划分网格，只覆盖完整块。一般长度需要向上取整，并用安全的填充或掩码处理末块。
+
+- Pallas 通过 XLA 内基于 MLIR 的 **Mosaic** 编译路径降低内核。
+- **Mosaic TPU**面向 TPU TensorCore、向量处理单元、SparseCore 和异步 DMA，服务于 v5p、Trillium、Ironwood 上的 FlashAttention 与 MoE 等内核。
+- **Mosaic GPU**与 Pallas 的 Triton 后端并行，向 JAX/Python 暴露 Hopper/Blackwell 的 TMA、`wgmma`、warp 专门化与异步屏障。这里介绍编译路径，不把 API 或硬件支持固定为所有版本都具备。
 
 ### GPU 与 TPU
 
@@ -257,11 +293,13 @@ def add_pallas(x, y):
 | ML 训练 (JAX, 大规模) | TPU 或 NVIDIA GPU | Google 规模的训练可用 TPU 控制成本，GPU 更灵活 |
 | 自定义融合内核 | Triton (Python) 或 CUDA C | Triton 用于开发速度快，CUDA 用于峰值性能 |
 | JAX 自定义内核 | Pallas | TPU 的唯一选择，GPU 上也能运行 |
-| 跨平台推理 | Vulkan (文件 07) 或 ONNX Runtime | 可在任何 GPU 供应商上运行 |
-| 移动/边缘推理 | Metal (Apple), Vulkan (Android), NNAPI | 平台特定的加速器 |
-| 浏览器推理 | WebGPU (文件 07) | 在浏览器中唯一的选择 |
-| 纯 CPU 推理 | ONNX Runtime + AVX/NEON | 无需 GPU，使用 SIMD（文件 02–03） |
+| 跨平台推理 | Vulkan（本章第 04 篇） 或 ONNX Runtime | 覆盖多个厂商，取决于设备驱动、执行后端和算子支持 |
+| 移动/边缘推理 | Metal/MLX（Apple）、Vulkan（Android） | 平台特定的加速器 |
+| 浏览器推理 | WebGPU（本章第 04 篇） | 浏览器 GPU 计算的一种接口；也可按环境选用 WASM、WebGL 或 WebNN |
+| 纯 CPU 推理 | ONNX Runtime + AVX/NEON | 无需 GPU，使用 SIMD（编者注：原文标为第 01 篇，ARM/x86 专题实际在第 16 章第 06–07 篇） |
 | 新型硬件 | 供应商特定的 SDK | 每个加速器都有自己的工具链 |
+
+> **编者注：**后文 JAX 练习包含全局归约，`jit` 不保证把整条运算链编译成一个内核；实际融合与内核数应查看编译器输出或 profiler。
 
 ## 编码任务（使用带 GPU 运行时的 Colab）
 
@@ -368,6 +406,47 @@ print(f"Speedup:           {unfused_time/fused_time:.2f}x")
 ```
 
 3. 测量 JAX 的 XLA 编译器如何自动融合操作。比较一串操作在使用和不使用 `jit` 时的表现。
+
+```python
+import torch
+import time
+
+def chain_ops(x):
+    x = x * 2.0
+    x = x + 1.0
+    x = torch.clamp(x, min=0.0)  # ReLU
+    x = x / x.sum()
+    return x
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+chain_compiled = torch.compile(chain_ops)
+x = torch.randn(10000, 1000, device=device)
+
+# Warm up
+_ = chain_compiled(x)
+if device == "cuda":
+    torch.cuda.synchronize()
+
+# Eager (each op is a separate kernel launch)
+start = time.time()
+for _ in range(100):
+    y = chain_ops(x)
+if device == "cuda":
+    torch.cuda.synchronize()
+eager_time = (time.time() - start) / 100
+
+# Compiled (TorchInductor fuses operations)
+start = time.time()
+for _ in range(100):
+    y = chain_compiled(x)
+if device == "cuda":
+    torch.cuda.synchronize()
+compiled_time = (time.time() - start) / 100
+
+print(f"Eager:    {eager_time*1000:.2f} ms")
+print(f"Compiled: {compiled_time*1000:.2f} ms")
+print(f"Speedup:  {eager_time/compiled_time:.1f}x (compiler fuses the 4 operations)")
+```
 ```python
 import jax
 import jax.numpy as jnp
@@ -406,3 +485,5 @@ print(f"JIT:   {jit_time*1000:.2f} ms")
 print(f"Speedup: {eager_time/jit_time:.1f}x (XLA fuses the 4 operations into 1 kernel)")
 ```
 
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2019%20-%20CUDA%20and%20GPU%20programming/03.%20triton%2C%20TPUs%20and%20pallax.md)中追溯。

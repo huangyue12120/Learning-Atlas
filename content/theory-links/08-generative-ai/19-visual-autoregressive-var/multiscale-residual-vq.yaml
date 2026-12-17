@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/08-generative-ai/19-visual-autoregressive-var/docs/en.md
-  revision: 3f9715c62a3bedcffb68a260f1a65ee2dd9cc10a
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 55797a05debe7039fc9f6388a8d1a09d8a9686249e5bd8ebfc1971755409ec49
   anchor:
     heading: VQ-VAE Multi-Scale Tokenizer
@@ -21,9 +21,9 @@ card:
   check_question: "为什么高分辨率尺度应量化前面尺度的残差，而不是独立重新编码整幅潜变量？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 10 - multimodal learning/03. image and video tokenisation.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: d36271e5fb3af4873c60838206b32911f6e02667ede19b85f0ae1c2887cf5ef5
+  path: chapter 13 - multimodal learning/03. image and video tokenisation.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 44837ee9bfbdc3d50492139129f45fcf3527ea8a84949c871e11b04690d93380
   anchor:
     heading: Residual Quantisation and Multi-Scale Codebooks
     slug: residual-quantisation-and-multi-scale-codebooks

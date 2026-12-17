@@ -3,16 +3,88 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/13-tools-and-protocols/08-building-an-mcp-client/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "812e7aa2995c79271ca6cce0aea6e1e4b5fcc2f287d18eefa64875733ce05cb2"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "af61a2a1761cf31d6027b42ec524f5d2ca771ef3fa228e5602410a07af07368b"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"mcp-client-q1","stage":"pre","question":"支持两个协议时代的 stdio 客户端应该先发送什么？","options":["Mcp-Session-Id","server/discover","initialize","HTTP GET"],"correct":1,"explanation":"先做发现探测，可以清楚区分现代的逐请求元数据与旧版初始化。"},
-    {"id":"mcp-client-q2","stage":"check","question":"发现探测返回 -32022，且其中一个版本彼此支持。客户端该怎么做？","options":["用支持的版本重试现代发现","发送 initialize","打开 HTTP GET","忽略服务器"],"correct":0,"explanation":"-32022 是已识别的现代证据，客户端应留在现代分支并重试。"},
-    {"id":"mcp-client-q3","stage":"check","question":"什么条件足以选择旧版时代？","options":["任意 -32601 错误","peer 在旧版 allowlist 中","peer 在 allowlist 中且有界 initialize 探测返回有效的受支持旧版结果","单独一次发现超时"],"correct":2,"explanation":"allowlist 只允许进行探测；只有针对配置旧版 revision 的、结构有效的 initialize 正向结果才能证明旧版时代。"},
-    {"id":"mcp-client-q4","stage":"check","question":"客户端发现两个都叫 search 的工具时应如何处理？","options":["静默覆盖其中一个","信任启动顺序","按声明的策略加前缀或拒绝","创建协议 session"],"correct":2,"explanation":"显式加前缀或拒绝可以让路由保持可见且确定。"},
-    {"id":"mcp-client-q5","stage":"post","question":"客户端已经协商旧版时代，而旧版结果缺少 resultType，应如何解释？","options":["解释为 input_required","解释为 complete","解释为传输错误","解释为 server/discover"],"correct":1,"explanation":"对较早协议版本，客户端将缺少 resultType 的结果解释为 complete。"},
-    {"id":"mcp-client-q6","stage":"post","question":"现代传输丢失后，路由恢复前必须做什么？","options":["重连、重新发现并重新列出工具","用 Last-Event-ID 恢复","回显 Mcp-Session-Id","复用旧连接元数据"],"correct":0,"explanation":"客户端要重建 peer bookkeeping，并只用新的 request id 重试安全操作。"}
+    {
+      "id": "mcp-client-q1",
+      "stage": "pre",
+      "question": "支持两个协议时代的 stdio 客户端应该先发送什么？",
+      "options": [
+        "Mcp-Session-Id",
+        "server/discover",
+        "initialize",
+        "HTTP GET"
+      ],
+      "correct": 1,
+      "explanation": "本课双版本时代客户端先用发现探测识别 target 的逐请求元数据模式，再按明确策略判断是否可探测旧版。编者注：这是本课 MCP 2026-07-28 迁移设计，不是任何 MCP 客户端的通用启动顺序。"
+    },
+    {
+      "id": "mcp-client-q2",
+      "stage": "check",
+      "question": "发现探测返回 -32022，且其中一个版本彼此支持。客户端该怎么做？",
+      "options": [
+        "用双方支持的版本重试发现",
+        "发送 initialize，回退到旧版",
+        "打开到服务端的 HTTP GET 流",
+        "忽略服务端并直接判失败"
+      ],
+      "correct": 0,
+      "explanation": "按 target 快照，-32022 是已识别的版本不支持信号；有共同受支持版本时在同一模式下重试。编者注：应校验返回结构及本地允许的版本，不能接受任意对端建议或无限重试。"
+    },
+    {
+      "id": "mcp-client-q3",
+      "stage": "check",
+      "question": "什么条件足以选择旧版时代？",
+      "options": [
+        "任意 -32601 错误",
+        "对端在允许列表中，且有界 initialize 探测返回有效旧版结果",
+        "对端在旧版允许列表中，无须 initialize 探测确认",
+        "仅凭发现超时，因为假定慢服务端使用旧版"
+      ],
+      "correct": 1,
+      "explanation": "允许列表只授权进行探测；本课还要求得到针对已配置旧版修订、结构有效的 initialize 正向结果。编者注：超时、找不到方法或允许列表本身均不足以证明协议版本，须防止错误驱动的无条件降级。"
+    },
+    {
+      "id": "mcp-client-q4",
+      "stage": "check",
+      "question": "客户端发现两个都叫 search 的工具时应如何处理？",
+      "options": [
+        "静默以一个覆盖另一个",
+        "根据启动顺序选胜者",
+        "按声明策略加前缀或拒绝冲突",
+        "为每个工具创建协议会话"
+      ],
+      "correct": 2,
+      "explanation": "显式命名或拒绝策略可让重名工具的路由可见且确定。编者注：前缀也需唯一、稳定并与真实对端绑定，不能仅凭显示名称授予调用权限。"
+    },
+    {
+      "id": "mcp-client-q5",
+      "stage": "post",
+      "question": "客户端已经协商旧版时代，而旧版结果缺少 resultType，应如何解释？",
+      "options": [
+        "解释为 input_required",
+        "解释为 complete",
+        "解释为传输错误",
+        "解释为 server/discover"
+      ],
+      "correct": 1,
+      "explanation": "本课迁移设计在已经确认旧版的前提下，把缺少 resultType 的旧版结果按 complete 解释。编者注：不能将该兼容规则用于未确认版本或任意格式错误结果；旧版身份成立也不免除其余结果结构校验。"
+    },
+    {
+      "id": "mcp-client-q6",
+      "stage": "post",
+      "question": "现代传输丢失后，路由恢复前必须做什么？",
+      "options": [
+        "重连、重新发现并重新列出工具",
+        "用 Last-Event-ID 恢复",
+        "回显 Mcp-Session-Id",
+        "复用旧连接元数据"
+      ],
+      "correct": 0,
+      "explanation": "本课 target 迁移方案在传输丢失后重建对端记录，只用新请求 ID 重试安全操作。编者注：新 ID 不会自动使非幂等操作安全；若上次结果不明，应查询状态或使用业务幂等键，不能盲目重放删除、付款等操作。"
+    }
   ]
 }

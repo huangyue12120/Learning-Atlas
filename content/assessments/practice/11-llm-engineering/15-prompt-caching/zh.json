@@ -3,15 +3,75 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/11-llm-engineering/15-prompt-caching/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "3f624cc7f773612c358d95b98fb8cbbc4ca1ae7e048844ef95baa794cfc9b8ff"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "ff72876a96726a2bf4492f277ece2fdf43600bcde385d62c70d5040bcddd2328"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"prompt-caching-11-1","stage":"post","question":"相对于基础输入价格，Anthropic 对缓存读取提供多少折扣？","options":["25% 折扣","90% 折扣","75% 折扣","50% 折扣"],"correct":1,"explanation":"缓存读取的价格比基础输入价格低 90%，因此反复使用相同前缀时可以显著降低输入成本。"},
-    {"id":"prompt-caching-11-2","stage":"post","question":"为什么动态时间戳应放在 cache breakpoint 之后，而不是之前？","options":["Anthropic 明确拒绝缓存块中的时间戳","时间戳会让 tokenizer 混乱","时间戳比静态文本消耗更多 token","缓存只有在前缀逐字节相同的情况下才命中；变化的时间戳会让它之后的全部内容都无法匹配"],"correct":3,"explanation":"缓存匹配依赖稳定的字节级前缀。把每次都会变化的时间戳放在断点之前，会破坏后续静态内容的缓存命中。"},
-    {"id":"prompt-caching-11-3","stage":"post","question":"OpenAI 的 prompt caching 如何配置？","options":["按项目打开的 system-level 开关","自动进行前缀匹配，不需要配置","创建并引用一个 CachedContent API 对象","显式添加 cache_control 标记"],"correct":1,"explanation":"OpenAI 会自动对相同的 prompt 前缀进行匹配，不需要应用额外创建缓存对象或添加显式标记。"},
-    {"id":"prompt-caching-11-4","stage":"post","question":"对 Anthropic 来说，1 小时扩展 TTL 相比默认 5 分钟需要多少写入溢价？","options":["写入溢价的 4 倍","写入溢价的 2 倍（比基线高 50%）","没有写入溢价","相同"],"correct":1,"explanation":"扩展到 1 小时的缓存生命周期会使用更高的写入价格，写入溢价为默认 5 分钟方案的 2 倍，即比基线高 50%。"},
-    {"id":"prompt-caching-11-5","stage":"post","question":"Anthropic 的 25% 写入溢价需要复用几次才能回本？","options":["5 次","10 次","1 次","2 次"],"correct":3,"explanation":"缓存写入比基础输入价格高 25%，在之后的两次读取中节省的成本即可抵消这次写入溢价。"}
+    {
+      "id": "prompt-caching-11-1",
+      "stage": "post",
+      "question": "相对于基础输入价格，Anthropic 对缓存读取提供多少折扣？",
+      "options": [
+        "优惠 25%",
+        "优惠 90%",
+        "优惠 75%",
+        "优惠 50%"
+      ],
+      "correct": 1,
+      "explanation": "按本课使用的价格假设，缓存读取按基础输入价格的 10% 计费，即优惠 90%。编者注：这只指命中缓存的输入部分，不是整次请求、输出或所有模型的统一折扣；价格、模型资格与缓存条件须按部署时的服务条款核对。"
+    },
+    {
+      "id": "prompt-caching-11-2",
+      "stage": "post",
+      "question": "为什么动态时间戳应放在 cache breakpoint 之后，而不是之前？",
+      "options": [
+        "Anthropic 会以请求校验错误明确拒绝缓存块中的时间戳",
+        "时间戳会让分词器混乱，每次把数字拆成不稳定的词元片段",
+        "时间戳比静态文本消耗更多词元，使缓存块保留成本过高",
+        "缓存命中依赖完全相同的前缀，变化的时间戳会破坏它之后的匹配"
+      ],
+      "correct": 3,
+      "explanation": "将变化内容放在可复用静态前缀之后，才能保留此前缀的缓存机会。编者注：这里的逐字节相同是本课的工程简写；实际匹配受模型、序列化、块边界、最小长度及服务端策略影响。时间戳变化不会使它之前的所有前缀一律失效，也不能仅靠调整布局保证命中。"
+    },
+    {
+      "id": "prompt-caching-11-3",
+      "stage": "post",
+      "question": "OpenAI 的 prompt caching 如何配置？",
+      "options": [
+        "按项目切换一个 system 级开关",
+        "自动进行前缀匹配，无须显式创建缓存对象或标记",
+        "创建并引用 CachedContent API 对象",
+        "显式添加 cache_control 标记"
+      ],
+      "correct": 1,
+      "explanation": "本课把 OpenAI 的自动前缀匹配与显式创建缓存对象、添加缓存标记的接口作比较。编者注：无需显式标记不等于完全没有可配置项，也不保证任何长度、模型或请求都命中；保留时间、路由选项与折扣以实际支持的接口版本为准。"
+    },
+    {
+      "id": "prompt-caching-11-4",
+      "stage": "post",
+      "question": "对 Anthropic 来说，1 小时扩展 TTL 相比默认 5 分钟需要多少写入溢价？",
+      "options": [
+        "写入溢价的 4 倍",
+        "写入溢价的 2 倍",
+        "无写入溢价",
+        "相同"
+      ],
+      "correct": 1,
+      "explanation": "编者注：冻结源将第 2 项设为答案，但正文的成本说法自相矛盾，不能据此确认为正确。按正文另一处的 5 分钟写入总价 1.25B、1 小时总价 2B，溢价分别为 0.25B 和 1B，后者是前者的 4 倍，总写入价则是 1.6 倍；并非“溢价 2 倍”。本候选保留 target 索引仅用于追溯，此题属于发布阻断项，须澄清价格假设及溢价定义后单独处理，不自动改答案。"
+    },
+    {
+      "id": "prompt-caching-11-5",
+      "stage": "post",
+      "question": "Anthropic 的 25% 写入溢价需要复用几次才能回本？",
+      "options": [
+        "5 次",
+        "10 次",
+        "1 次",
+        "2 次"
+      ],
+      "correct": 3,
+      "explanation": "编者注：冻结源答案为 2 次复用，但按本课 25% 写入溢价和读取价 0.1B 的假设，一次写入加一次读取只需 1.25B+0.1B=1.35B，低于两次普通输入的 2B，因此仅需 1 次成功复用就已回本。2 是包括首次写入在内的总请求数，不是复用次数。本候选不擅改 target 索引；此题须在发布前纠正或明确题意，未命中、过期重写及其他费用另算。"
+    }
   ]
 }

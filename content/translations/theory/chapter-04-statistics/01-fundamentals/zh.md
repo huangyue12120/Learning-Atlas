@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 04 - statistics/01. fundamentals.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 5dc7e55d4737fdcc4825b22f0589fe4a4c27d8d2f8209f9e1f0bf47e2af7ca47
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 1ac8a472c02e52761d0803f8d7a28c976ace93f4f441959540efeb30d86bf6f7
 status: reviewed
 ---
 # 统计学基础
@@ -121,6 +121,28 @@ $$= \frac{1}{8} \cdot \frac{81 + 1 + 1 + 1 + 0 + 0 + 16 + 256}{16} = \frac{356}{
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 计算一个已加载骰子的期望值，其中面6的概率为0.3，其余面的概率均等。通过模拟100,000次掷骰来验证。
+**PyTorch**
+
+```python
+import torch
+
+# Loaded die: face 6 has p=0.3, others share 0.7 equally
+probs = torch.tensor([0.14, 0.14, 0.14, 0.14, 0.14, 0.30])
+faces = torch.tensor([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+
+# Analytical expected value
+ev = torch.sum(faces * probs)
+print(f"Expected value (formula): {ev:.4f}")
+
+# Simulation
+torch.manual_seed(42)
+indices = torch.multinomial(probs, num_samples=100_000, replacement=True)
+rolls = faces[indices]
+print(f"Expected value (simulation): {rolls.mean():.4f}")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -140,6 +162,29 @@ print(f"Expected value (simulation): {rolls.mean():.4f}")
 ```
 
 2. 计算工作示例中数据集的四个矩（均值、方差、偏度、峰度），然后修改数据并观察每个矩如何变化。
+**PyTorch**
+
+```python
+import torch
+
+x = torch.tensor([2, 4, 4, 4, 5, 5, 7, 9], dtype=torch.float32)
+
+mean = torch.mean(x)
+variance = torch.mean((x - mean) ** 2)
+std = torch.sqrt(variance)
+skewness = torch.mean(((x - mean) / std) ** 3)
+kurtosis = torch.mean(((x - mean) / std) ** 4)
+
+print(f"Mean:     {mean:.3f}")
+print(f"Variance: {variance:.3f}")
+print(f"Std Dev:  {std:.3f}")
+print(f"Skewness: {skewness:.3f}")
+print(f"Kurtosis: {kurtosis:.3f}")
+print(f"Excess K: {kurtosis - 3:.3f}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -159,7 +204,37 @@ print(f"Kurtosis: {kurtosis:.3f}")
 print(f"Excess K: {kurtosis - 3:.3f}")
 ```
 
-3. 并排绘制公平骰子的 PMF 和 CDF。改变概率，观察分布形状如何变化。
+3. 并排绘制公平骰子的 PMF 和 CDF。改变概率，观察分布形状如何变化。**编者注：**下列代码采用 `where="mid"`，把阶跃画在相邻点中间；骰子 CDF 应在整数取值处跳跃且右连续，所以这只是累计概率的示意图，不能把阶跃位置当成严格的 CDF 定义。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+faces = torch.arange(1, 7)
+pmf = torch.ones(6) / 6  # fair die; try changing these!
+cdf = torch.cumsum(pmf, dim=0)
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
+
+ax1.bar(faces.numpy(), pmf.numpy(), color="#3498db", alpha=0.8)
+ax1.set_title("PMF")
+ax1.set_xlabel("Face")
+ax1.set_ylabel("P(X = x)")
+ax1.set_ylim(0, 0.5)
+
+ax2.step(faces.numpy(), cdf.numpy(), where="mid", color="#e74c3c", linewidth=2)
+ax2.set_title("CDF")
+ax2.set_xlabel("Face")
+ax2.set_ylabel("P(X ≤ x)")
+ax2.set_ylim(0, 1.1)
+
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -185,3 +260,5 @@ ax2.set_ylim(0, 1.1)
 plt.tight_layout()
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2004%20-%20statistics/01.%20fundamentals.md)中追溯。

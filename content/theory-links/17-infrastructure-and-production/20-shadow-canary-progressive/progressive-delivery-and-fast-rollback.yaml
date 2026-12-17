@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/20-shadow-canary-progressive/docs/en.md
-  revision: 8fec9cc19ee7c73b92582899b5455333d30d718e
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 5bbd6ad29833b7a488b8c6b7219fbec5c25ffd8e7f6e52db72415f44db1c60a7
   anchor:
     heading: Rollback is the weapon
@@ -21,9 +21,9 @@ card:
   check_question: "为什么固定模型 digest 加策略开关比重新部署一个旧版本更适合作为快速回滚？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 18 - ML systems design/03. large scale infrastructure.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 841b9c77948b5562ca325220c837cf0ded6c3c88e452745191849ad678ecfd61
+  path: chapter 21 - ML systems design/03. large scale infrastructure.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 97e9933a19b4319b68b00cabdec6df06d8df9f47df6d0ed9b295ec22328e7956
   anchor:
     heading: CI/CD
     slug: ci-cd

@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 01 - vectors/05. basis and duality.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: aecbf0a19ef6ef139ef07ccb978b9760cd5c40c0852729313244238cdd70fedc
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 0a54a1667fb0777a4c5bd8187a8579a06c4452203551fbff6ff937666fededae
 status: reviewed
 ---
 # 基与对偶性
@@ -35,7 +35,7 @@ status: reviewed
 
 - **基变换**用另一组基重新表示同一个向量。向量本身没有移动，改变的是描述它的坐标。
 
-- 具体做法是乘以**基变换矩阵** $P$。$P$ 的各列是新基向量在旧坐标系中的坐标；要换回原坐标，需要乘以 $P^{-1}$。
+- **基变换矩阵** $P$ 的各列是新基向量在旧坐标系中的坐标。**编者注：**原文这一句的变换方向容易误解；准确说，$P$ 将新基坐标转换为旧基坐标，$P^{-1}$ 将旧基坐标转换为新基坐标。下文的咖啡馆例子和代码采用的正是这一方向。
 
 - 想象两个朋友为同一家咖啡馆指路。你用街道坐标：$(3, 2)$ 表示“向东 3 个街区，向北 2 个街区”。朋友用对角线坐标：$\mathbf{b}_1 = (1, 1)$（东北）和 $\mathbf{b}_2 = (-1, 1)$（西北）。同一家咖啡馆可以用两种坐标语言描述。
 
@@ -94,6 +94,29 @@ $$P^{-1} = \frac{1}{2}\begin{bmatrix} 1 & 1 \\ -1 & 1 \end{bmatrix} \quad\Righta
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 用两组不同的基表示同一个向量，并验证它们代表同一个点。尝试自选一组基，看看这个向量的坐标如何变化。
+**PyTorch**
+
+```python
+import torch
+
+v = torch.tensor([3.0, 2.0])
+
+# Standard basis: coordinates are just the components
+print(f"Standard basis coords: {v}")
+
+# New basis: (1,1) and (-1,1)
+P = torch.tensor([[1.0, -1.0],
+                  [1.0,  1.0]])
+new_coords = torch.linalg.solve(P, v)
+print(f"New basis coords: {new_coords}")
+
+# Verify: reconstruct from new coords
+reconstructed = new_coords[0] * P[:, 0] + new_coords[1] * P[:, 1]
+print(f"Reconstructed: {reconstructed}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -114,6 +137,39 @@ print(f"Reconstructed: {reconstructed}")
 ```
 
 2. 根据任务 1 中 $P^{-1}$ 的各行构造朋友那组基的对偶基，并验证每个标尺恰好读出一个坐标。再确认：只有在正交归一基中，与基向量做点积才能直接读出对应坐标。
+**PyTorch**
+
+```python
+import torch
+
+v = torch.tensor([3.0, 2.0])
+
+# The friend's basis (1,1) and (-1,1), stacked as columns
+P = torch.tensor([[1.0, -1.0],
+                  [1.0,  1.0]])
+
+# The dual basis: the rows of P^{-1}
+P_inv = torch.linalg.inv(P)
+b1_star, b2_star = P_inv[0], P_inv[1]
+print(f"b1* = {b1_star}, b2* = {b2_star}")
+
+# Each ruler reads one coordinate in the friend's basis (matches task 1!)
+print(f"b1*(v) = {torch.dot(b1_star, v).item()}")  # 2.5
+print(f"b2*(v) = {torch.dot(b2_star, v).item()}")  # -0.5
+
+# Calibration: 1 on its own basis vector, 0 on the other
+print(f"b1*(b1) = {torch.dot(b1_star, P[:, 0]).item()}, b1*(b2) = {torch.dot(b1_star, P[:, 1]).item()}")
+
+# The trap: dotting with b1 itself does NOT give the coordinate
+print(f"b1 . v = {torch.dot(P[:, 0], v).item()}  (5.0, not 2.5 -- b1 is not orthonormal)")
+
+# The standard basis IS orthonormal, so there the shortcut works
+e1 = torch.tensor([1.0, 0.0])
+print(f"e1 . v = {torch.dot(e1, v).item()}  (3.0, the first standard coordinate)")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -142,3 +198,5 @@ print(f"b1 . v = {jnp.dot(P[:, 0], v)}  (5.0, not 2.5 -- b1 is not orthonormal)"
 e1 = jnp.array([1.0, 0.0])
 print(f"e1 . v = {jnp.dot(e1, v)}  (3.0, the first standard coordinate)")
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2001%20-%20vectors/05.%20basis%20and%20duality.md)中追溯。

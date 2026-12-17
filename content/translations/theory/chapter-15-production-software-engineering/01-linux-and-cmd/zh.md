@@ -2,10 +2,10 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 15 - production software engineering/01. linux and CMD.md
+  path: chapter 18 - production software engineering/01. linux and CMD.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 9aca3225191627bb64a5a357054f25f3c662fc4070d981b5fa7573d487fc5476
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 880aeaf9c23ea54edf0cd974e28ce612502b82c0804b4c52ef891fa233c62393
 status: reviewed
 ---
 # Linux 与命令行
@@ -18,7 +18,7 @@ status: reviewed
 
 ## Shell
 
-- **Shell** 是读取并执行命令的程序，是用户与操作系统之间的接口（见第 13 章）。Linux 上常见的 shell 包括 bash；macOS 默认使用 zsh。
+- **Shell** 是读取并执行命令的程序，是用户与操作系统之间的接口（见第 16 章）。Linux 上常见的 shell 包括 bash；macOS 默认使用 zsh。
 
 - 命令的一般形式为：`command [options] [arguments]`
 
@@ -168,11 +168,11 @@ chmod u+w,g-w file.txt    # add write for owner, remove write for group
 chown henry:ml_team file  # change owner and group
 ```
 
-- **注意**：文件开头带有 `#!/usr/bin/env python3` 的脚本若要通过 `./script.py` 直接运行，需要有执行权限，可用 `chmod +x` 添加。没有执行权限时，仍可通过 `python3 script.py` 运行。
+- **注意**：文件开头带有 `#!/usr/bin/env python3` 的脚本若要通过 `./script.py` 直接运行，需要有执行权限，可用 `chmod u+x` 为所有者添加。**编者注：**`chmod +x` 省略了权限对象，受当前 umask 限制，不能保证给所有人添加执行权限。没有执行权限时，仍可通过 `python3 script.py` 运行。
 
 ## 进程管理
 
-- **进程**是正在运行的程序（见第 13 章）。Shell 提供了管理进程的常用命令：
+- **进程**是正在运行的程序（见第 16 章）。Shell 提供了管理进程的常用命令：
 
 ```bash
 ps aux                    # list all running processes
@@ -303,7 +303,7 @@ gpustat                                      # cleaner GPU overview (pip install
 # Training management
 nohup python train.py > train.log 2>&1 &     # background training that survives logout
 tail -f train.log                            # monitor training output
-kill %1                                      # kill last background job
+kill %1                                      # send SIGTERM to shell job 1
 
 # Disk usage (datasets are huge)
 df -h                                        # disk space on all mounts

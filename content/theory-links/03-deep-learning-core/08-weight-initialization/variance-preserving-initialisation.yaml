@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/03-deep-learning-core/08-weight-initialization/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: d2d02eb67945d316cf036a5323bf8f77da058e03a23656c0aa55fa17859c1adb
   anchor:
     heading: Variance Propagation Through Layers
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 06 - machine learning/03. deep learning.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: d2e677b6ca1dafa667a4f4ff12dfddee367392dd6940f25f5b6934ed21cd071d
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 1c62e1096a2e71f10b89ec2a64f3d666f5136e5bcbbe57d0dfc01bd0ec374f39
   anchor:
     heading: Deep Learning
     slug: deep-learning

@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/38-verification-gates/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "30f1fb24838d6d29fe6bd84241ffa310459939f08bbe61cb84ca7376074deb16"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "138b8ebd22e780e185bc5b29ec787903f365ffa7ccef2096d058bc8bf28473cc"
   },
   "status": "reviewed",
   "questions": [
@@ -13,36 +13,36 @@
       "stage": "pre",
       "question": "verification gate 要回答的唯一问题是什么？",
       "options": [
-        "任务真的完成了吗？（读取 scope、rule、feedback 和 diff 产物）",
-        "这个 prompt 最优吗？",
-        "这个模型运行快吗？",
-        "token budget 是否充足？"
+        "按范围、规则、反馈和差异检查，任务是否达到完成定义",
+        "提示措辞、长度和少样本示例是否最优",
+        "模型延迟、吞吐和冷启动是否够快",
+        "词元支出、限额和余量是否健康"
       ],
       "correct": 0,
-      "explanation": "verification gate 是一个作用于 workbench 产物、并生成通过/失败结论的确定性函数。"
+      "explanation": "本课的门禁对明确的完成条件给出可复核结论。编者注：通过只能证明已配置检查满足，未覆盖的正确性或业务适配仍需审查，不能把门禁通过等同绝对完成。"
     },
     {
       "id": "q2",
       "stage": "pre",
       "question": "为什么 verification gate 必须是确定性的？",
       "options": [
-        "相同的产物集合每次都必须产生相同结论；LLM judge 属于 reviewer（定性判断），而不是 gate（状态判断）",
-        "服务商要求这样做",
-        "确定性是免费的",
-        "它可以省钱"
+        "相同产物应得到相同结论；本课将 LLM 定性评判放在 Reviewer 中",
+        "服务商拒绝对同一输入给不同结论的门禁",
+        "确定性门禁运行维护完全免费",
+        "不调用模型就没有任何成本"
       ],
       "correct": 0,
-      "explanation": "将模型判断混入 gate，会破坏确定性判断与定性判断之间的分工。"
+      "explanation": "固定输入和检查规则便于复现验收结论。编者注：这是本课的分工设计，真实门禁若包含外部测试或模型评估，需明确波动、版本和重试处理。"
     },
     {
       "id": "q3",
       "stage": "check",
       "question": "verification gate 的 override discipline 是什么？",
       "options": [
-        "block 严重级别的发现只能由人类覆盖，并在签名审计日志中记录 override_reason 和 overridden_by 用户 ID",
-        "禁止覆盖",
-        "任何人都可以静默覆盖",
-        "覆盖需要经理的电子邮件"
+        "只有人可覆盖阻断，签名审计记录须含 override_reason 和 overridden_by",
+        "禁止任何覆盖，任务永远阻断直到代码修复",
+        "团队任何人都可静默设标志，不留记录",
+        "必须由 Manager 邮件批准并附在提交消息中"
       ],
       "correct": 0,
       "explanation": "签名后的覆盖记录写入 outputs/verification/overrides.jsonl；Agent 不能自我覆盖。"
@@ -52,52 +52,52 @@
       "stage": "check",
       "question": "本课引用的 Hybrid Norm 配对是什么？",
       "options": [
-        "GPU 和 CPU 分工",
-        "Hot/cold prompt",
-        "可验证奖励（测试、schema、exit code）回答“问题解决了吗？”；LLM rubric 回答“它可读、安全且符合风格吗？”",
-        "缓存与不缓存"
+        "GPU 与 CPU 分工：门禁在 CPU，Reviewer 模型在 GPU",
+        "热提示与冷提示",
+        "测试和退出码检查可验证结果，LLM rubric 判断可读性等定性质量",
+        "缓存与无缓存：门禁读新产物，Reviewer 读缓存"
       ],
       "correct": 2,
-      "explanation": "Anthropic 2026 年的指导是：gate 负责第一类问题；reviewer（第 39 课）负责第二类问题。"
+      "explanation": "本课结合可执行验收与定性评审。编者注：测试、退出码只覆盖所查条件，LLM 定性结论也需证据，二者都不是完整正确性的单独证明。"
     },
     {
       "id": "q5",
       "stage": "check",
       "question": "如何为 gates 分层构建 defense-in-depth？",
       "options": [
-        "Pre-commit hook → CI status check → pre-tool authz hook → pre-merge gate；每层都是确定性的，因此一层的失败会被下一层捕获",
-        "只在合并时设置一个 gate",
-        "只有聊天提醒",
-        "只有 IDE warning"
+        "仅在人工读 diff 时显示 IDE 告警",
+        "pre-commit、CI、工具执行前授权和合并前门禁分层检查",
+        "只在合并时由 Reviewer Agent 运行一个门禁",
+        "在聊天中提醒 Agent 结束前自查"
       ],
-      "correct": 0,
-      "explanation": "多个不可绕过的层可以捕获单层会遗漏的问题。"
+      "correct": 1,
+      "explanation": "不同边界分层检查可减少单点遗漏。编者注：本地 hook 可被跳过，不能直接称所有层都不可绕过；关键授权与合并限制须在可信执行边界强制落实。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "coverage_floor check 可以防止什么？",
       "options": [
-        "Hot-path 延迟",
-        "Agent 静默删除失败的测试；如果测得的覆盖率低于 floor，或比上次合并下降超过 1 个百分点，gate 就会失败",
-        "冷启动",
-        "过时的 lockfile"
+        "修改后的热路径延迟回归",
+        "覆盖率跌破下限时阻断，以发现部分删测试或降低测试强度的风险",
+        "运行器冷启动导致会话第一条命令缓慢",
+        "陈旧锁文件允许安装未审版本"
       ],
       "correct": 1,
-      "explanation": "没有 floor，Agent 就可以静默降低覆盖率，以保持结论为绿色。"
+      "explanation": "覆盖率下限可阻断部分测试退化。编者注：删除失败测试未必降低覆盖率，覆盖率还可能被操纵；应结合测试变更审查、测试数和断言质量检查。"
     },
     {
       "id": "q7",
       "stage": "post",
       "question": "什么时候 --strict mode 应将每个 warn 提升为 block？",
       "options": [
-        "始终",
-        "从不",
-        "只有星期日",
-        "发布分支、阻塞发布的 PR、事故后的分诊；不应作为日常默认值，因为对所有事项都严格会损害流程"
+        "从不，提升告警会隐藏日常发现",
+        "周日，团队有时间清理积压时",
+        "发布分支、阻断交付的 PR 和事故后排查，按风险启用",
+        "只要出现告警就始终严格，否则团队一定忽略"
       ],
-      "correct": 3,
-      "explanation": "--strict 按分支选择启用；应将它保留给高风险时刻。"
+      "correct": 2,
+      "explanation": "本课建议按风险决定是否将全部 warn 提升为 block。编者注：这是策略选择，安全硬边界应始终阻断，不以分支模式放宽；高噪声规则应校准而不是任意忽略。"
     }
   ]
 }

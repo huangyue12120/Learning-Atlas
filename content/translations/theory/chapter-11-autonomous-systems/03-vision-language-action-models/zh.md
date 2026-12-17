@@ -2,25 +2,25 @@
 kind: theory-translation
 source:
   repository: maths-cs-ai-compendium
-  path: chapter 11 - autonomous systems/03. vision-language-action models.md
+  path: chapter 14 - autonomous systems/03. vision-language-action models.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 7d6cdced73a21e8209a4596ef979b6a21f713ab59f1edff40f6e91fd6d61476f
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 9fd6d0332e9b93f742e6b5c2f90cc33d8393f595b732bbb696871ccbc2e90d2a
 status: reviewed
 ---
 # 视觉语言动作模型
 
-*视觉语言动作模型（VLA）把视觉感知、语言理解与动作执行整合进一个神经网络。本文介绍 VLA 架构、动作词元化、RT-2、Octo、OpenVLA、预训练方法、泛化、跨机器人形态模型和评测基准。*
+*视觉语言动作模型（VLA）把视觉感知、语言理解与动作执行整合进一个神经网络。本文介绍 VLA 架构、动作词元化、RT-2、Octo、OpenVLA、OpenVLA-OFT、流匹配 VLA（如 $\pi_0$）、双系统机器人架构（Helix 与 GR00T N1）、预训练方法、泛化、跨机器人形态模型和评测基准。*
 
 - 前几篇介绍了感知和机器人学习。传统系统把它们拆成不同模块：感知模块检测物体，语言模块解释指令，控制模块生成动作。工程师分别设计、训练和调试这些模块。
 
 - **视觉语言动作模型（VLA）**把整条处理流程合并到一个神经网络中。模型端到端地接收图像和自然语言指令，并输出运动控制命令。
 
-- 这延续了第 10 章介绍的多模态整合趋势：多模态模型把视觉理解和语言理解放进同一架构，VLA 又把动作纳入其中。语言提供了灵活的任务接口，例如“拿起红色杯子，把它放到架子上”；大规模预训练的视觉语言模型已经能理解图像和指令。
+- 这延续了第 13 章介绍的多模态整合趋势：多模态模型把视觉理解和语言理解放进同一架构，VLA 又把动作纳入其中。语言提供了灵活的任务接口，例如“拿起红色杯子，把它放到架子上”；大规模预训练的视觉语言模型已经能理解图像和指令。
 
 ## 从视觉语言到动作
 
-- 第 10 章介绍过**视觉语言模型（VLM）**，例如 LLaVA 和 Flamingo。它们接收图像和文字，输出文字，可以理解场景、回答问题并遵循指令。
+- 第 13 章介绍过**视觉语言模型（VLM）**，例如 LLaVA 和 Flamingo。它们接收图像和文字，输出文字，可以理解场景、回答问题并遵循指令。
 
 - VLA 把输出改为**机器人动作**。模型不再生成“红色杯子在桌子左边”这样的文字，而是生成一串运动指令，控制机械臂抓取杯子。
 
@@ -34,7 +34,7 @@ status: reviewed
 
 - 典型的 VLA 包含三个组件：
 
-    - **视觉编码器**：把相机图像转换成视觉词元。常用预训练 ViT（第 8 章）或 SigLIP 编码器（第 10 章）。编码器把图像切成图块，再将每个图块嵌入为一个词元，这与标准视觉 Transformer 的做法相同。
+    - **视觉编码器**：把相机图像转换成视觉词元。常用预训练 ViT（第 8 章）或 SigLIP 编码器（第 13 章）。编码器把图像切成图块，再将每个图块嵌入为一个词元，这与标准视觉 Transformer 的做法相同。
 
     - **语言模型主干**：使用预训练的大语言模型（LLM），例如 LLaMA 或 PaLM，处理视觉词元和语言词元交错组成的序列。模型同时关注指令与视觉特征，才能理解“拿起**红色**杯子”。
 
@@ -45,7 +45,7 @@ status: reviewed
 $$\text{Image} \xrightarrow{\text{ViT}} \text{visual tokens} \quad + \quad \text{Instruction} \xrightarrow{\text{tokeniser}} \text{language tokens} \quad \xrightarrow{\text{LLM}} \quad \text{action tokens}$$
 
 
-- 视觉词元和语言词元经过拼接或交错后输入 Transformer 主干，主干再自回归地生成动作词元。整体结构与第 10 章介绍的 VLM 相同，只是输出模态从文字换成了动作。
+- 视觉词元和语言词元经过拼接或交错后输入 Transformer 主干，主干再自回归地生成动作词元。整体结构与第 13 章介绍的 VLM 相同，只是输出模态从文字换成了动作。
 
 ## 动作词元化
 
@@ -59,7 +59,7 @@ $$\text{Image} \xrightarrow{\text{ViT}} \text{visual tokens} \quad + \quad \text
 
 - **动作分块**让模型一次预测多个未来时间步，而不是只预测一个动作。若块大小为 $H$，模型会输出 $H \times d$ 个词元，其中 $d$ 是动作维度。这有助于生成平滑、连贯的动作。逐步预测容易产生抖动，因为每次预测都可能彼此独立；动作分块则要求模型规划一段短轨迹，保留其中的时间结构。
 
-- 更复杂的方法使用 VQ-VAE（第 10 章）进行**学习式词元化**。VQ-VAE 编码器把连续动作序列映射为离散码本索引，解码器再从索引重建连续动作。LLM 生成码本索引，而不是均匀分箱的数值。这与图像词元化器（第 10 章）把视觉信息压缩为紧凑离散码的做法相似。
+- 更复杂的方法使用 VQ-VAE（第 13 章）进行**学习式词元化**。VQ-VAE 编码器把连续动作序列映射为离散码本索引，解码器再从索引重建连续动作。LLM 生成码本索引，而不是均匀分箱的数值。这与图像词元化器（第 13 章）把视觉信息压缩为紧凑离散码的做法相似。
 
 ## 代表性 VLA 模型
 
@@ -81,17 +81,37 @@ $$\text{Image} \xrightarrow{\text{ViT}} \text{visual tokens} \quad + \quad \text
 
 - **OpenVLA**（斯坦福大学、加州大学伯克利分校）从开源 VLM（基于 Llama）出发，用机器人数据进行微调。它采用 70 亿参数的主干网络、统一的动作词元化方案（每个维度 256 个分箱），并使用 Open X-Embodiment 数据集训练。它的架构接近标准 VLM，只需在词表中加入动作词元，因此更容易利用现有 LLM 基础设施进行训练和部署。
 
-- **$\pi_0$**（Physical Intelligence）代表了原文撰写时的先进水平。它以预训练 VLM 为主干，并使用**流匹配**动作头（第 8 章）。流匹配通过学习速度场，把噪声逐步变换成动作分布，从而生成平滑、时间连贯的动作轨迹。$\pi_0$ 展现了跨机器人形态的通用性，能执行双臂操作和灵巧手控制等任务。
+- **OpenVLA-OFT**（Kim 等，2025，Optimised Fine-Tuning）用**连续动作块的并行解码**替代逐个生成离散词元。原始 OpenVLA 顺序生成 7 个分箱动作词元，原文以约 5 Hz 控制频率和量化抖动说明其限制。OFT 使用轻量连续 MLP 动作头与 **L1 回归**目标，也讨论扩散或流匹配动作头，并以 FiLM 条件化加强语言落地。原文报告动作生成吞吐量提升超过 25 倍，LIBERO 成功率从 76.5% 升至 97.1%，并实现真实 ALOHA 双臂控制；这些是具体实验指标，不能等同于任意机器人上的端到端控制加速。
+
+- **$\pi_0$（Pi-Zero）**（Black 等，2024，Physical Intelligence）把 PaliGemma 预训练 VLM 的语义表示，与独立的**连续流匹配动作专家**结合。较轻的 Transformer 动作专家关注 VLM 缓存的视觉与语言表示，在连续动作块上积分速度场（见本章第 02 篇）。原文记录其跨单臂、双臂和移动操作机器人、超过一万小时数据的预训练，以及 **50 Hz** 动作输出，示例包括叠衣、组装纸盒和清理餐具。
+
+## 双系统机器人架构（系统 1 与系统 2）
+
+- 边聊天边倒茶时，较慢的有意识思考决定下一步，快速感觉运动系统则不断调整握力与姿态。第 11 章认知科学用 Kahneman 的双过程框架区分自动直觉的**系统 1**和审慎分析的**系统 2**。
+
+- 单体 VLA 也面临速度与语义推理的矛盾。原文以大型 VLM 每次前向 100–200 毫秒（5–10 Hz），对比灵巧控制和滑移恢复需要的 50–200 Hz 反馈，说明分工动机；这些频率是架构示例。
+
+- **双系统机器人架构**在联合训练或紧密耦合的系统中，将高层多模态推理与低层动作执行分开。
+
+- **系统 2：慢速语义推理器**以约 5–10 Hz 异步处理相机和语言，识别新物体、跟踪多步任务，并输出紧凑的场景与目标条件嵌入。
+
+- **系统 1：快速反应动作策略**是轻量视觉运动 Transformer，常采用扩散或流匹配，以约 50–200 Hz 运行。它将系统 2 的意图与高频腕部、头部相机及关节状态结合，生成反应迅速的关节目标和手指轨迹。
+
+- 原文用两种 2025 年的人形基础模型说明这一方案。
+
+- **Helix**（Figure AI）将约 7–9 Hz 的 7B 参数系统 2 VLM，与约 80M 参数、**200 Hz** 的系统 1 结合，控制腕、躯干、头部和手指。演示使用共享权重完成新物体抓取与两个人形机器人的双臂协作；演示结果不等于所有环境中的保证。
+
+- **GR00T N1**（NVIDIA）是开放权重的人形通用基础模型，将系统 2 VLM 与系统 1 扩散 Transformer 动作头结合，使用真实轨迹、人类第一视角视频和 Isaac Lab、NVIDIA Cosmos 生成的合成轨迹组成的数据金字塔训练。
 
 ## 预训练流程
 
 - VLA 能利用预训练 VLM 主干已有的视觉和语言能力。训练过程通常分为几个阶段：
 
-    1. **VLM 预训练**：使用互联网上数十亿组图像—文字对训练视觉语言模型，也可以直接采用现成模型。CLIP、SigLIP 和 LLaVA 式训练都属于这类方法（第 10 章）。
+    1. **VLM 预训练**：使用互联网上数十亿组图像—文字对训练视觉语言模型，也可以直接采用现成模型。CLIP、SigLIP 和 LLaVA 式训练都属于这类方法（第 13 章）。
 
     2. **机器人数据协同训练**：用互联网数据和机器人示范数据的混合数据微调 VLM。互联网数据有助于保留视觉和语言理解能力，避免灾难性遗忘；机器人数据则教会模型生成动作。混合比例很重要：机器人数据过多会损害语言理解，过少则学不会动作生成。
 
-    3. **任务专用微调**：可选地针对特定任务或机器人继续微调示范数据，常用 LoRA（第 10 章）控制需要训练的参数数量。
+    3. **任务专用微调**：可选地针对特定任务或机器人继续微调示范数据，常用 LoRA（第 13 章）控制需要训练的参数数量。
 
 - 机器人数据量比互联网数据少几个数量级。VLM 的预训练数据可能有数十亿张图像，而最大的机器人数据集 Open X-Embodiment 在所有机器人形态上也只有数百万帧。数据不足使预训练 VLM 尤其重要：视觉和语言表示可以迁移，机器人数据只需教会模型把这些表示映射为动作。
 
@@ -144,6 +164,30 @@ $$\text{Image} \xrightarrow{\text{ViT}} \text{visual tokens} \quad + \quad \text
 
 1. 实现动作词元化：把连续动作分箱，再从分箱索引重建动作。观察分箱数如何影响量化误差。
 
+**PyTorch**
+
+```python
+import torch
+
+# Continuous action: 7 dimensions (6 DoF + gripper)
+action_true = torch.tensor([0.023, -0.051, 0.012, 0.1, -0.03, 0.005, 0.8])
+action_min = torch.tensor([-0.1, -0.1, -0.1, -0.5, -0.5, -0.5, 0.0])
+action_max = torch.tensor([ 0.1,  0.1,  0.1,  0.5,  0.5,  0.5, 1.0])
+
+for n_bins in [16, 64, 256, 1024]:
+    # Tokenise: map continuous value to bin index
+    normalised = (action_true - action_min) / (action_max - action_min)
+    tokens = torch.clamp((normalised * n_bins).to(torch.int64), 0, n_bins - 1)
+
+    # Detokenise: map bin index back to continuous value
+    reconstructed = (tokens.float() + 0.5) / n_bins * (action_max - action_min) + action_min
+
+    error = torch.linalg.norm(action_true - reconstructed).item()
+    print(f"bins={n_bins:4d}  tokens={tokens.tolist()}  error={error:.6f}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -167,6 +211,47 @@ for n_bins in [16, 64, 256, 1024]:
 2. 对比动作分块和单步预测。生成平滑轨迹，为单步预测加入噪声，再与分块预测比较。
 
 代码同时计算了 single_step 和累计漂移轨迹，但图中绘制的是后者；它没有直接绘制带独立噪声的单步预测。
+
+**PyTorch**
+
+```python
+import math
+import torch
+import matplotlib.pyplot as plt
+
+# Ground truth smooth trajectory (e.g., reaching motion)
+t = torch.linspace(0, 2 * math.pi, 100)
+gt_x = torch.sin(t)
+gt_y = 1 - torch.cos(t)
+gt = torch.stack([gt_x, gt_y], dim=1)
+
+# Single-step: each prediction has independent noise
+torch.manual_seed(42)
+noise_ss = torch.randn(100, 2) * 0.05
+# Cumulative drift from single-step errors
+single_step_cumulative = torch.cumsum(noise_ss, dim=0) * 0.3 + gt
+
+# Chunked (chunk_size=10): noise is correlated within chunks, smoother
+chunk_size = 10
+torch.manual_seed(7)
+chunks = []
+for i in range(0, 100, chunk_size):
+    chunk_noise = torch.randn(2) * 0.05
+    chunk = gt[i:i + chunk_size]
+    chunks.append(chunk + chunk_noise)
+chunked = torch.cat(chunks, dim=0)
+
+plt.figure(figsize=(8, 4))
+plt.plot(gt_x.numpy(), gt_y.numpy(), "k-", linewidth=2, label="Ground truth")
+plt.plot(single_step_cumulative[:, 0].numpy(), single_step_cumulative[:, 1].numpy(),
+         "r-", alpha=0.7, label="Single-step (drifts)")
+plt.plot(chunked[:, 0].numpy(), chunked[:, 1].numpy(), "b-", alpha=0.7, label="Chunked (stable)")
+plt.legend(); plt.axis("equal"); plt.grid(True)
+plt.title("Action Chunking vs Single-Step Prediction")
+plt.show()
+```
+
+**JAX**
 
 ```python
 import jax
@@ -209,6 +294,36 @@ plt.show()
 
 代码只绘制样本和回归均值，没有实际实现扩散或流匹配动作头。
 
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Two valid ways to reach around an obstacle: left or right
+torch.manual_seed(0)
+
+mode1 = torch.randn(200, 2) * 0.15 + torch.tensor([-1.0, 0.5])
+mode2 = torch.randn(200, 2) * 0.15 + torch.tensor([ 1.0, 0.5])
+samples = torch.cat([mode1, mode2], dim=0)
+
+# Regression predicts the mean = average of modes (invalid!)
+mean_pred = samples.mean(dim=0)
+
+plt.figure(figsize=(6, 5))
+plt.scatter(samples[:, 0].numpy(), samples[:, 1].numpy(), s=5, alpha=0.5, label="True action distribution")
+plt.plot(mean_pred[0].item(), mean_pred[1].item(), "rx", markersize=15, markeredgewidth=3,
+         label="Regression mean (invalid!)")
+plt.plot(-1, 0.5, "g^", markersize=12, label="Mode 1 (go left)")
+plt.plot(1, 0.5, "b^", markersize=12, label="Mode 2 (go right)")
+plt.legend(); plt.grid(True)
+plt.title("Multimodal Actions: Why Regression Fails")
+plt.xlabel("Action dim 1"); plt.ylabel("Action dim 2")
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -235,3 +350,5 @@ plt.title("Multimodal Actions: Why Regression Fails")
 plt.xlabel("Action dim 1"); plt.ylabel("Action dim 2")
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2014%20-%20autonomous%20systems/03.%20vision-language-action%20models.md)中追溯。

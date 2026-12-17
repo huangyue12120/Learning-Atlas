@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/10-llms-from-scratch/05-scaling-distributed/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: b9ae0ccea1f097aa7d3715f6578a007b167d065be32530ebb83dec516b2ca406
 status: reviewed
 ---

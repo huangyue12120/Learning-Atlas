@@ -4,14 +4,14 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/14-agent-engineering/01-the-agent-loop/docs/en.md
-  revision: 7c3323508a5186739feecd76838ba1ae962c736f
-  sha256: 5f40298b9c1cbabd41a85ede8679c80c55b9a6c9ed92ac661ecd1f9aba18b83e
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: bedde2d42a1bdfdba1e8fc12964d4ec2bc70a848e2ac8e8473d11850a9220f42
 status: reviewed
 ---
 
 # 智能体循环：观察、思考、行动
 
-> 2026 年的每个智能体，都是 2022 年 ReAct 循环的某种变体——包括 Claude Code、Cursor、Devin 和 Operator。推理词元与工具调用、观察结果交错出现，直到触发停止条件。在接触任何框架之前，先彻底掌握这个循环。
+> 智能体循环（agent loop）是 AI 智能体反复执行的过程：模型读取上下文、选择下一步、调用工具、观察结果，直到触发停止条件。2026 年的每个智能体都是 2022 年 ReAct 循环的某种变体，包括 Claude Code、Cursor、Devin 和 Operator。在使用任何框架之前，先用 Python 标准库构建这个循环。
 
 **类型：** 构建
 **语言：** Python（标准库）

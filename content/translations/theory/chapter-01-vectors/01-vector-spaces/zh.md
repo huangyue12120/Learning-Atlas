@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 01 - vectors/01. vector spaces.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 1edd2e5bee4f13a5b527ff6743684a7de9bade90744a1bfdacb647c80068ee8b
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 22aa4ba123b765fa50ed2df63aa7c5ac70888a4b061866a7fe1f6d0d1cb7250a
 status: reviewed
 ---
 # 向量空间
@@ -45,7 +45,7 @@ $$\mathbf{a} = [a_1, a_2, a_3]$$
 - 例如，我们可以用向量表示任何对象，比如一个人，其中$h_1$是身高（厘米），$h_2$是体重（千克），$h_3$是年龄。
 
 $$\mathbf{h} = [185, 75, 30]$$
-- 现在我们已经创建了一个包含表示人的向量的向量空间。
+- 现在我们已经创建了一个包含表示人的向量的向量空间。**编者注：**严格说，身高、体重、年龄组成的观测点被嵌入 $\mathbb{R}^3$；有效的人体观测集合本身不对任意加法和实数缩放封闭，不能因此称为向量空间。下文图像、音频示例同样是把数据表示在一个环境向量空间中；像素值等合法数据范围不必构成子空间。
 
 - 我们可以表示多个人，再比较他们之间的距离。
 
@@ -62,7 +62,7 @@ $$\mathbf{h} = [185, 75, 30]$$
 
 - 在 AI/ML 中，我们几乎把所有对象都表示为向量，因此线性代数构成了这个领域的基础。
 
-- 向量加法可以通过将一个向量放在另一个向量的尾部，然后从原点到末端绘制来完成。
+- 向量加法可以用首尾相接法表示：把第二个向量的起点放在第一个向量的终点，再从第一个向量的起点画到第二个向量的终点。**编者注：**原文的 tail 表述不准确；这里采用与下图一致的首尾相接法，不是把两支箭头的尾部重合后直接连到任一终点。
 
 ![向量加法：向量 \(a\)（红色）加上向量 \(b\)（蓝色）等于结果向量 \(a + b\)（绿色虚线）](../images/vector_addition.svg)
 
@@ -71,7 +71,7 @@ $$\mathbf{h} = [185, 75, 30]$$
 
 - 向量也可以相减，所有加法规则同样适用。
 
-- 将向量乘以标量会按该因子缩放向量，方向保持不变。
+- 将向量乘以标量会按该因子缩放向量。**编者注：**原文在此称方向保持不变，但只有正标量保持非零向量的方向；负标量使方向反转，零标量得到没有方向的零向量。这也与前文及下图中的 $-\mathbf{v}$ 一致。
 
 ![标量乘法：向量 \(v\)（红色），2\(v\)（蓝色，加倍），-\(v\)（紫色，反转）](../images/scalar_multiplication.svg)
 
@@ -104,7 +104,7 @@ $$\mathbf{h} = [185, 75, 30]$$
 ![分配律：缩放的总和等于缩放向量的总和](../images/distributivity.svg)
 
 
-- 向量的缩放和其分量的缩放之和相同。
+- 先把两个向量相加再缩放，与先分别缩放两个向量再相加，结果相同。
 
 - **分配律 2**：对于任何标量 $c$、$d$ 和向量 $\mathbf{v}$， $(c + d)\mathbf{v} = c\mathbf{v} + d\mathbf{v}$
 
@@ -138,6 +138,24 @@ $$\mathbf{h} = [185, 75, 30]$$
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 运行代码来验证分配性性质，然后修改并试着测试其他规则！
+**PyTorch**
+
+```python
+import torch
+
+u = torch.tensor([1, 2])
+v = torch.tensor([3, 0])
+c = 2
+
+lhs = c * (u + v)
+rhs = c * u + c * v
+
+print(f"LHS: {lhs}")
+print(f"RHS: {rhs}")
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 
@@ -153,6 +171,32 @@ print(f"RHS: {rhs}")
 ```
 
 2. 运行代码来可视化不同的向量，然后修改坐标值以理解每个轴如何影响位置。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+# Try changing these vectors!
+a = torch.tensor([3, 2, 4])
+b = torch.tensor([1, 4, 2])
+c = torch.tensor([4, 1, 3])
+
+fig = plt.figure()
+ax = fig.add_subplot(111, projection="3d")
+
+for vec, name, color in [(a, "a", "red"), (b, "b", "blue"), (c, "c", "green")]:
+    ax.quiver(0, 0, 0, *vec.tolist(), color=color, arrow_length_ratio=0.1, linewidth=2, label=name)
+
+lim = int(torch.stack([a, b, c]).abs().max().item()) + 1
+ax.set_xlim([0, lim]); ax.set_ylim([0, lim]); ax.set_zlim([0, lim])
+ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
+ax.legend()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -198,3 +242,5 @@ plt.show()
 | ∧ | 且 | $P \land Q$ |
 | ∨ | 或 | $P \lor Q$ |
 | ∴ | 因此 | $x = 2$，因此 $x^2 = 4$ |
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2001%20-%20vectors/01.%20vector%20spaces.md)中追溯。

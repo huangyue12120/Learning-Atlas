@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/06-speech-and-audio/13-neural-audio-codecs/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: b7d7b2f9fb6792789448f4fa8361bc5c51b479a8f6ec7af4b5def48f3d1b9448
   anchor:
     heading: "The core trick: Residual Vector Quantization (RVQ)"
@@ -21,9 +21,9 @@ card:
   check_question: "若每个音频帧从使用 4 个码本增至 8 个码本，语言模型每帧需要预测的离散索引数量如何变化？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/01. quantisation.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: d4f8131dbcb120ce518005d0ba6814466873b4ae50d7e5228260cd0e95e1ef55
+  path: chapter 20 - AI inference/01. quantisation.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: e17279a4704ea31b0fb86d0e8f5c93f1f3ba92591fc7449159ab93476c1a0a9a
   anchor:
     heading: Quantisation
     slug: quantisation

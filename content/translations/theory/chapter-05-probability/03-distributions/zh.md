@@ -4,8 +4,8 @@ source:
   repository: maths-cs-ai-compendium
   path: chapter 05 - probability/03. distributions.md
   branch: main
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 1e051833fd2dde6957d8c2bc859d0dd7075bd09518aae0632904c0a039c75efa
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 7edd1da43d5e8a2f5c3229bb20ea1f22c798dd7af5635b2aeb15dec66e730097
 status: reviewed
 ---
 # 概率分布
@@ -21,7 +21,7 @@ status: reviewed
 
 - 概率分布的**支持集**是随机变量可能取值的集合：离散情形包括 PMF 非零的取值；连续情形包括 PDF 非零的区域及其边界。例如，骰子的支持集是 $\{1,2,3,4,5,6\}$，正态分布的支持集是所有实数 $(-\infty, \infty)$。**编者注：**原文将支持集简化为 PMF 或 PDF 为正的取值；连续分布的边界点即使密度为零，也可能属于支持集。
 
-- 概率分布分为两类：离散分布（可能结果可数，用 PMF 描述）和连续分布（可能结果不可数，用 PDF 描述）。
+- 本文主要介绍离散分布（用 PMF 描述）与具有 PDF 的连续分布。**编者注：**这不是所有概率分布的穷尽分类；还存在混合分布和没有 PDF 的奇异连续分布，不能仅凭可能结果不可数就断定存在 PDF。
 
 - **伯努利分布**是最简单的分布。一次试验有两个结果：成功（1）的概率为 $p$，失败（0）的概率为 $1-p$，其中 $0 \le p \le 1$。
 
@@ -63,11 +63,11 @@ $$P(X = k) = (1-p)^{k-1} p, \quad k = 1, 2, 3, \ldots$$
 $$P(X = k) = \binom{k-1}{r-1} p^r (1-p)^{k-r}, \quad k = r, r+1, r+2, \ldots$$
 - 均值：$E[X] = r/p$。方差：$\text{Var}(X) = r(1-p)/p^2$。
 
-- 负二项分布也常用于对过度离散的计数数据建模（方差大于均值）；标准泊松分布要求方差等于均值，无法描述这类过度离散。
+- 负二项分布也常用于对过度离散的计数数据建模（方差大于均值）；标准泊松分布要求方差等于均值，无法描述这类过度离散。**编者注：**计数回归通常采用失败次数 $Y=X-r$ 的参数化，其均值为 $r(1-p)/p$、方差为 $r(1-p)/p^2$；在 $0<p<1$ 时方差大于均值。本文公式中的 $X$ 统计总试验次数，方差与均值之比为 $(1-p)/p$，不总大于 1。
 
 - 现在我们进入连续分布。
 
-- **均匀分布**：区间 $[a, b]$（$a<b$）内的所有值等概率。PDF 是一个平坦的矩形。
+- **均匀分布**：区间 $[a, b]$（$a<b$）内 PDF 恒定，是一个平坦的矩形。**编者注：**连续情形下单个点的概率为零；“所有值等概率”应理解为区间内等长子区间具有相同概率。
 
 $$f(x) = \frac{1}{b - a}, \quad a \le x \le b$$
 - 均值：$E[X] = \frac{a+b}{2}$。方差：$\text{Var}(X) = \frac{(b-a)^2}{12}$。
@@ -77,7 +77,7 @@ $$f(x) = \frac{1}{b - a}, \quad a \le x \le b$$
 - **正态（高斯）分布**：统计学中最重要的分布之一。在满足中心极限定理条件时，许多独立同分布、方差有限的随机变量的样本均值会随样本量增加而趋近正态分布，无论原始分布是什么形状。**编者注：**原文把这一结论简化为独立随机变量的平均值趋于正态；实际还需满足适当条件，例如同分布且方差有限。
 
 $$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
-- 均值：$E[X] = \mu$。方差：$\text{Var}(X) = \sigma^2$。
+- 均值：$E[X] = \mu$。方差：$\text{Var}(X) = \sigma^2$，此处密度公式要求 $\sigma>0$。**编者注：**中心极限定理的严格收敛对象是标准化后的样本均值 $\sqrt{n}(\bar X_n-\mu)/\sigma$；未标准化的样本均值本身会集中到 $\mu$，而不是收敛到一个固定的非退化正态分布。
 
 - **标准正态分布**的 $\mu = 0$、$\sigma = 1$。任何正态变量 $X$ 都可以通过 $Z = (X - \mu)/\sigma$ 标准化为标准正态变量 $Z$。
 
@@ -89,7 +89,7 @@ $$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x - \mu)^2}{2\sigma^2}\
     - 约 95% 的数据落在均值的 $\pm 2\sigma$ 范围内；
     - 约 99.7% 的数据落在均值的 $\pm 3\sigma$ 范围内。
 
-- 在机器学习中，正态分布几乎无处不在：权重初始化、数据增强中的噪声以及 MSE 损失背后的假设（隐式地假设误差服从高斯分布），以及变分自编码器中的重参数化技巧。
+- 在机器学习中，正态分布常见于权重初始化、数据增强噪声、MSE 的概率解释及变分自编码器的重参数化技巧。**编者注：**独立、同方差高斯误差的负对数似然与平方误差目标相差常数和正比例因子；使用 MSE 本身不要求误差必须服从高斯分布。
 
 - **指数分布**：对泊松过程中事件之间的时间间隔建模。如果事件以速率 $\lambda>0$ 到达，等待时间服从 Exponential$(\lambda)$ 分布。
 
@@ -98,7 +98,7 @@ $$f(x) = \lambda e^{-\lambda x}, \quad x \ge 0$$
 
 - 与离散变量的几何分布一样，指数分布也具有**无记忆性**：$P(X > s + t \mid X > s) = P(X > t)$。再等待 $t$ 个时间单位的概率，不取决于此前已经等待了多久。
 
-- **伽马分布**是指数分布的推广。它描述泊松过程中直到第 $\alpha$ 个事件发生所需的时间（指数分布对应 $\alpha = 1$）。公式中的 $\alpha,\beta>0$。
+- **伽马分布**是指数分布的推广。公式中的 $\alpha,\beta>0$；当 $\alpha$ 为正整数时，它描述速率为 $\beta$ 的泊松过程中直到第 $\alpha$ 个事件发生所需的时间（指数分布对应 $\alpha = 1$）。**编者注：**原文的“第 $\alpha$ 个事件”等待时间解释只适用于整数形状参数；一般伽马分布允许非整数 $\alpha$。
 
 $$f(x) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha - 1} e^{-\beta x}, \quad x > 0$$
 - $\alpha$ 是形状参数，$\beta$ 是速率参数；二者共同决定分布的形状和尺度。$\Gamma(\alpha)$ 是伽马函数，它把阶乘推广到实数：对于正整数，$\Gamma(n) = (n-1)!$。
@@ -152,6 +152,28 @@ $$f(x) = \frac{\Gamma\!\left(\frac{\nu+1}{2}\right)}{\sqrt{\nu\pi}\,\Gamma\!\lef
 ## 编程任务（使用 Colab 或笔记本）
 
 1. 绘制 $n=20$、不同 $p$ 值下的二项分布 PMF。观察分布形状如何从右偏，经对称变为左偏。**编者注：**代码按 $p=0.2, 0.5, 0.8$ 的顺序绘图；原文把两侧偏态的方向写反了。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+n = 20
+ks = torch.arange(0, n + 1, dtype=torch.float32)
+
+fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True)
+for ax, p, color in zip(axes, [0.2, 0.5, 0.8], ["#e74c3c", "#3498db", "#27ae60"]):
+    pmf = torch.distributions.Binomial(total_count=n, probs=p).log_prob(ks).exp()
+    ax.bar(ks.numpy(), pmf.numpy(), color=color, alpha=0.7)
+    ax.set_title(f"Binomial(n={n}, p={p})")
+    ax.set_xlabel("k")
+axes[0].set_ylabel("P(X = k)")
+plt.tight_layout()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -172,6 +194,31 @@ plt.show()
 ```
 
 2. 验证泊松分布对二项分布的近似。设 $n = 1000$、$p = 0.003$，比较二项分布 $(n, p)$ 与泊松分布 $(\lambda = np)$。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+n, p = 1000, 0.003
+lam = n * p
+ks = torch.arange(0, 15, dtype=torch.float32)
+
+binom_pmf = torch.distributions.Binomial(total_count=n, probs=p).log_prob(ks).exp()
+poisson_pmf = torch.distributions.Poisson(rate=lam).log_prob(ks).exp()
+
+plt.figure(figsize=(8, 4))
+plt.bar((ks - 0.15).numpy(), binom_pmf.numpy(), width=0.3, color="#3498db", alpha=0.7, label=f"Binomial({n},{p})")
+plt.bar((ks + 0.15).numpy(), poisson_pmf.numpy(), width=0.3, color="#e74c3c", alpha=0.7, label=f"Poisson({lam})")
+plt.xlabel("k")
+plt.ylabel("P(X = k)")
+plt.title("Poisson approximation to Binomial")
+plt.legend()
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
@@ -195,6 +242,22 @@ plt.show()
 ```
 
 3. 从正态分布中采样并验证经验法则。计算落在 1、2 和 3 个标准差内的样本比例。
+**PyTorch**
+
+```python
+import torch
+
+torch.manual_seed(42)
+mu, sigma = 5.0, 2.0
+samples = mu + sigma * torch.randn(100_000)
+
+for k, expected in zip([1, 2, 3], [0.6827, 0.9545, 0.9973]):
+    within = torch.abs(samples - mu) <= k * sigma
+    print(f"Within {k}σ: {within.float().mean():.4f} (expected: {expected:.4f})")
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -208,7 +271,39 @@ for k in [1, 2, 3]:
     print(f"Within {k}σ: {within.mean():.4f} (expected: {[0.6827, 0.9545, 0.9973][k-1]:.4f})")
 ```
 
-4. 探索贝塔分布如何随 $\alpha$ 和 $\beta$ 变化。绘制几种分布形状，观察它们如何从均匀分布变为偏斜分布或集中分布。**编者注：**按常用偏度定义，$\mathrm{Beta}(2,5)$ 右偏，$\mathrm{Beta}(5,2)$ 左偏；原文代码中的图例把两者标反。
+4. 探索贝塔分布如何随 $\alpha$ 和 $\beta$ 变化。绘制几种分布形状，观察它们如何从均匀分布变为偏斜分布或集中分布。**编者注：**按常用偏度定义，$\mathrm{Beta}(2,5)$ 右偏，$\mathrm{Beta}(5,2)$ 左偏；原文代码中的图例把两者标反。JAX 版本只在 $[0.01,0.99]$ 上用梯形积分归一化，得到的是绘图区间内的数值近似；尤其对 $\mathrm{Beta}(0.5,0.5)$，端点附近被截掉的概率质量不可忽略，因此曲线高度不能直接当作完整贝塔密度。
+**PyTorch**
+
+```python
+import torch
+import matplotlib.pyplot as plt
+
+x = torch.linspace(0.01, 0.99, 200)
+
+plt.figure(figsize=(10, 5))
+params = [
+    (1.0, 1.0, "Uniform"),
+    (2.0, 5.0, "Left skew"),
+    (5.0, 2.0, "Right skew"),
+    (5.0, 5.0, "Symmetric"),
+    (0.5, 0.5, "U-shape"),
+]
+colors = ["#999", "#e74c3c", "#3498db", "#27ae60", "#9b59b6"]
+
+for (a, b, label), color in zip(params, colors):
+    y = torch.distributions.Beta(a, b).log_prob(x).exp()
+    plt.plot(x.numpy(), y.numpy(), label=f"α={a:g}, β={b:g} ({label})", color=color, linewidth=2)
+
+plt.xlabel("x")
+plt.ylabel("Density")
+plt.title("Beta distribution shapes")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+**JAX**
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -237,3 +332,5 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.show()
 ```
+
+> 非 Python 实现不在本地学习路径中维护；可在[上游原文的 Jacobi（Rust）示例](https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2005%20-%20probability/03.%20distributions.md)中追溯。

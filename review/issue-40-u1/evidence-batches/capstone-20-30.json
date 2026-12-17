@@ -1,0 +1,138 @@
+{
+  "19-capstone-projects/20-agent-harness-loop-contract": {
+    "inputSha256": "4abe27deccedc5d6cf9245e8c72229d888294e01f8c1999cfb28e72841e480e7",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "20-agent-harness-loop-contract-pre-1": {"reviewNote": "_transition 集中改变状态支持索引 2 的迁移不变量；规则仍需测试。"},
+      "20-agent-harness-loop-contract-pre-2": {"reviewNote": "请求后 resume(payload) 支持索引 1 的让出控制权。"},
+      "20-agent-harness-loop-contract-check-3": {"reviewNote": "AWAITING_TOOL 为唯一自身产生拉取点状态，支持索引 1；预算拉取点另有原因。"},
+      "20-agent-harness-loop-contract-check-4": {"reviewNote": "HookAbort 跳过、tool.error、on_error、REFLECTING 顺序支持索引 1。"},
+      "20-agent-harness-loop-contract-check-5": {"reviewNote": "命令式 hook 与观测式 event 分工支持索引 1。"},
+      "20-agent-harness-loop-contract-post-6": {"reviewNote": "下一拉取点转 IDLE 支持索引 1；墙钟预算是协作式检查，不抢占正在运行的工具。"},
+      "20-agent-harness-loop-contract-post-7": {"reviewNote": "固定契约与确定性桩支持索引 1；不是证明真实模型行为确定。"}
+    }
+  },
+  "19-capstone-projects/21-tool-registry-schema-validation": {
+    "inputSha256": "a327b3a836896d73c95ea897f216f3fdcfcf08ba439f7782fc0b1c53a8e75fd3",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "21-tool-registry-schema-validation-pre-1": {"reviewNote": "schema 数据与 handler 代码分离支持索引 1；校验不执行处理器。"},
+      "21-tool-registry-schema-validation-check-2": {"reviewNote": "明确未实现组合/引用关键字支持索引 1；不冒充完整 JSON Schema。"},
+      "21-tool-registry-schema-validation-check-3": {"reviewNote": "重名须显式 override 支持索引 1；避免无声覆盖。"},
+      "21-tool-registry-schema-validation-check-4": {"reviewNote": "明确排除 bool 作为 integer/number 支持索引 3。"},
+      "21-tool-registry-schema-validation-post-5": {"reviewNote": "嵌套 user/email 的 JSON Pointer 支持索引 1；不使用点分路径。"},
+      "21-tool-registry-schema-validation-post-6": {"reviewNote": "通过形状校验仍可能恶意执行支持索引 1；副作用需独立隔离。"}
+    }
+  },
+  "19-capstone-projects/22-jsonrpc-stdio-transport": {
+    "inputSha256": "63a59212346ea3c1dad84d3c718c51c7e94ffbef9878d795eef1227ea6822086",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "22-jsonrpc-stdio-transport-pre-1": {"reviewNote": "无 id 且不得响应定义支持索引 0；id:null 不是省略 id。"},
+      "22-jsonrpc-stdio-transport-pre-2": {"reviewNote": "字符串换行转义与单行编码支持索引 3；漂亮打印的多行 JSON 不适用此 framing。"},
+      "22-jsonrpc-stdio-transport-check-3": {"reviewNote": "坏行返回 id:null、-32700 支持索引 1。"},
+      "22-jsonrpc-stdio-transport-check-4": {"reviewNote": "未映射普通异常为 -32603 并保存类名支持索引 3；不是参数错误。"},
+      "22-jsonrpc-stdio-transport-check-5": {"reviewNote": "所有通知均不响应支持纯通知批次索引 0；不是空数组响应。"},
+      "22-jsonrpc-stdio-transport-post-6": {"reviewNote": "下一行重新解析支持索引 2；坏行不终止独立后续记录。"},
+      "22-jsonrpc-stdio-transport-post-7": {"reviewNote": "传输、注册表和分发器的职责划分支持索引 0。"}
+    }
+  },
+  "19-capstone-projects/23-function-call-dispatcher": {
+    "inputSha256": "6509ff322a56f672f0dc035aa0740e5e1a206b9c1f8cac62e031c1f2f5de5442",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "23-function-call-dispatcher-pre-1": {"reviewNote": "超时写入可能已提交支持索引 3；不能把未收到结果等同未执行。"},
+      "23-function-call-dispatcher-pre-2": {"reviewNote": "在途 future 共享支持索引 1；进程内去重不是持久 exactly-once。"},
+      "23-function-call-dispatcher-check-3": {"reviewNote": "timeout/transient 重试结合幂等门禁支持索引 1；不重试确定性参数错误。"},
+      "23-function-call-dispatcher-check-4": {"reviewNote": "获取到完成释放信号量支持索引 1 的扇出上限；不是模式校验。"},
+      "23-function-call-dispatcher-check-5": {"reviewNote": "相同参数可为不同语义请求支持索引 2；调用者应提供逻辑操作身份。"},
+      "23-function-call-dispatcher-post-6": {"reviewNote": "schema 校验映射 -32602 支持索引 0；先于 handler。"},
+      "23-function-call-dispatcher-post-7": {"reviewNote": "timeout 与 max_attempts 错误包络支持索引 1；保留失败而非无限重试。"}
+    }
+  },
+  "19-capstone-projects/24-plan-execute-control-flow": {
+    "inputSha256": "a07784000547e6bc982983a9e5168c3690684234a1a155bd82e6fcf08e40112e",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "24-plan-execute-control-flow-pre-1": {"reviewNote": "结构化计划后确定性执行支持索引 1；不暴露模型思维链。"},
+      "24-plan-execute-control-flow-pre-2": {"reviewNote": "重规划读取并发出 expected_outcome 支持索引 0；字段存在不代表自动验收。"},
+      "24-plan-execute-control-flow-check-3": {"reviewNote": "三字段 plan.diff 支持索引 2 的新增删除修订。"},
+      "24-plan-execute-control-flow-check-4": {"reviewNote": "max_steps 跨重规划累计，另设 max_replans 支持索引 0；两种预算不混用。"},
+      "24-plan-execute-control-flow-check-5": {"reviewNote": "首次空列表 failed/no_plan 支持索引 2；空不代表成功。"},
+      "24-plan-execute-control-flow-post-6": {"reviewNote": "同 ID 的 tool_name/args 变化支持 revised 索引 1；不把新增混入。"},
+      "24-plan-execute-control-flow-post-7": {"reviewNote": "failed:replan_budget 明确支持索引 1；不能算作目标达成。"}
+    }
+  },
+  "19-capstone-projects/25-verification-gates-observation-budget": {
+    "inputSha256": "315059af58d60b29b2fe90736fc8f538156d6f46a1cef7d39440352859f6caad",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "25-verification-gates-observation-budget-pre-1": {"reviewNote": "确定性输入函数及带原因决定支持索引 3；不声称模型评审总错误。"},
+      "25-verification-gates-observation-budget-check-2": {"reviewNote": "便宜检查先短路支持索引 1；复杂度限定本课账本实现。"},
+      "25-verification-gates-observation-budget-check-3": {"reviewNote": "成功调用才记观察支持索引 0；拒绝决定应另有审计记录。"},
+      "25-verification-gates-observation-budget-check-4": {"reviewNote": "10-5=5>3，差超窗口拒绝支持索引 0。"},
+      "25-verification-gates-observation-budget-post-5": {"reviewNote": "工具返回后截断 8000 支持索引 0；调用前可估算但未知实际长度。"},
+      "25-verification-gates-observation-budget-post-6": {"reviewNote": "ChainOutcome 逐门决定支持索引 3 的首要产物；仍须结合执行轨迹证明未执行。"}
+    }
+  },
+  "19-capstone-projects/26-sandbox-runner-denylist": {
+    "inputSha256": "a9995fc5d52cdc3dbdcdb327cb633c255c02c3ee10c193990ab34730c2768c7b",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "26-sandbox-runner-denylist-pre-1": {"reviewNote": "解释器 -c 暴露任意代码能力支持索引 3；shell 比喻不是说它必然调用 shell。"},
+      "26-sandbox-runner-denylist-check-2": {"reviewNote": "realpath 后按目录边界检查支持索引 0；仅字符串前缀不够，仍有 TOCTOU 边界。"},
+      "26-sandbox-runner-denylist-check-3": {"reviewNote": "-100 拒绝哨兵结合 denied 支持索引 0；不当作真实子进程退出码。"},
+      "26-sandbox-runner-denylist-check-4": {"reviewNote": "shell=False 默认支持索引 2 的减少解释面；不是完整沙箱。"},
+      "26-sandbox-runner-denylist-post-5": {"reviewNote": "证据正确为 resource.setrlimit；索引 2 保留源 os.setrlimit 拼写但解析有显式纠错和 preexec_fn 多线程警告。"},
+      "26-sandbox-runner-denylist-post-6": {"reviewNote": "解析后仍在根目录支持索引 1；不是逢 .. 一律拒绝。"}
+    }
+  },
+  "19-capstone-projects/27-eval-harness-fixture-tasks": {
+    "inputSha256": "605e2ae423057c04172461df73407b791ec1206b81a65b8ff542536bcd3a0e92",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "27-eval-harness-fixture-tasks-pre-1": {"reviewNote": "确定性 true/false 检查支持索引 0；验证器稳定性与模型采样随机性不同。"},
+      "27-eval-harness-fixture-tasks-check-2": {"reviewNote": "1-(1-3/5)^5=0.98976 支持索引 2；题干限定插件公式，不混为无偏组合估计。"},
+      "27-eval-harness-fixture-tasks-check-3": {"reviewNote": "多次重试可能掩盖首次质量支持索引 1；不将任意 k 次成功等同 pass@1。"},
+      "27-eval-harness-fixture-tasks-check-4": {"reviewNote": "重建 buggy 初始文件支持索引 3；避免继承前次修复。"},
+      "27-eval-harness-fixture-tasks-post-5": {"reviewNote": "退出码零验证器支持索引 1；运行测试仍需隔离，零码不证明测试充分。"},
+      "27-eval-harness-fixture-tasks-post-6": {"reviewNote": "逐样本结果及验证消息支持索引 0；提供排查线索不单独确定因果根因。"}
+    }
+  },
+  "19-capstone-projects/28-observability-otel-traces": {
+    "inputSha256": "231260979d5a04d526e47c1c9046d959b1aed1703bfcf98f344bbac246098461",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "28-observability-otel-traces-pre-1": {"reviewNote": "共享标准属性支持索引 0 的减少定制；不保证任意后端自动配置。"},
+      "28-observability-otel-traces-check-2": {"reviewNote": "ERROR、status_message 和 exception 事件支持索引 2；异常仍向外传播。"},
+      "28-observability-otel-traces-check-3": {"reviewNote": "累计桶相减得区间计数支持索引 1；分位数由桶近似而非直接精确给出。"},
+      "28-observability-otel-traces-check-4": {"reviewNote": "工具名与调用 ID 属性逐字支持索引 3；不是供应商模型属性。"},
+      "28-observability-otel-traces-post-5": {"reviewNote": "按工具直方图支持索引 2；p95 是桶估计，计数不能独立给分位数。"},
+      "28-observability-otel-traces-post-6": {"reviewNote": "手写教 wire format、生产接真实 SDK 支持索引 0；不是性能优越性主张。"}
+    }
+  },
+  "19-capstone-projects/29-end-to-end-coding-task-demo": {
+    "inputSha256": "2fe0f0ad8b751b6df59162b44d8ed4d22479eee592c196d2e160222ed2a2c271",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "29-end-to-end-coding-task-demo-pre-1": {"reviewNote": "确定性无外部依赖支持索引 3；验证工作台不是验证模型能力。"},
+      "29-end-to-end-coding-task-demo-check-2": {"reviewNote": "状态段按 SURVEY 到 VERIFY 顺序支持索引 1；短引文仅首迁移，须结合完整列表。"},
+      "29-end-to-end-coding-task-demo-check-3": {"reviewNote": "INSPECT 后 FIX 支持索引 3；识别边界错误与写文件分步。"},
+      "29-end-to-end-coding-task-demo-check-4": {"reviewNote": "四组件顺序直接支持索引 2；拒绝调用不进入沙箱。"},
+      "29-end-to-end-coding-task-demo-post-5": {"reviewNote": "替换策略不改契约支持索引 3；不免除真实模型的安全和预算测试。"},
+      "29-end-to-end-coding-task-demo-post-6": {"reviewNote": "step_budget 及 solved=False/halted_reason 支持索引 0；预算停止不是成功。"}
+    }
+  },
+  "19-capstone-projects/30-bpe-tokenizer-from-scratch": {
+    "inputSha256": "2727e012404531ffbc421437b1c47b12db12f1c6462a0209053c9441a50722d3",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "30-bpe-tokenizer-from-scratch-pre-1": {"reviewNote": "0x00–0xFF 初始字母表支持索引 1；覆盖来自字节而非词汇训练。"},
+      "30-bpe-tokenizer-from-scratch-check-2": {"reviewNote": "统计相邻最高频对并改写支持索引 3；重叠对需按实现顺序处理。"},
+      "30-bpe-tokenizer-from-scratch-check-3": {"reviewNote": "最低 rank 可用合并优先支持索引 1；不是对新文本重训频率。"},
+      "30-bpe-tokenizer-from-scratch-check-4": {"reviewNote": "关闭特殊识别按组成字节编码支持索引 1；字面标记不自动获得特殊 ID。"},
+      "30-bpe-tokenizer-from-scratch-post-5": {"reviewNote": "任意输入已有字节表示支持索引 0；非法 ID 仍可解码失败。"},
+      "30-bpe-tokenizer-from-scratch-post-6": {"reviewNote": "保留句编码长度下降支持索引 0 的一般趋势；不保证每次增加词表均缩短特定句。"}
+    }
+  }
+}

@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/19-capstone-projects/13-mcp-server-with-registry/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: c221986f36b94c8082b1492ce684e5904ae3fcbe9c8b8368c5289e2e005a1740
   anchor:
     heading: The Two Discovery Layers
@@ -21,9 +21,9 @@ card:
   check_question: "如果 Registry 中有某工具的说明，但运行时 tools/list 已不再提供它，客户端应以哪份信息决定调用，为什么？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 18 - ML systems design/01. systems design fundamentals.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 57b3e7928b7703f36f63ffb24177f8d20637b02c12c929b7f54d3fa575b1fd3c
+  path: chapter 21 - ML systems design/01. systems design fundamentals.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 93e507c94d9a32fd9fee9488c255a77c4f0b5f4d55522617afa7c09b8d549d63
   anchor:
     heading: Client-Server Architecture
     slug: client-server-architecture

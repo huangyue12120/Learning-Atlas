@@ -3,8 +3,8 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: 2110c54d955c0bbe9b8166597c8b38e9951d36eac0ef70214f1026714a8c7dcb
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 9462abd1ce7616f6c1df31280f7f8b9e5182598e3febeb3ee698aaf768793fc3
   anchor:
     heading: The ordering gotcha
     slug: the-ordering-gotcha
@@ -15,15 +15,15 @@ card:
   intuition: "基数树沿共享前缀保存 KV 块；稳定内容放在前面，动态问题放在后面，就能让请求走同一条热分支。"
   key_points:
     - "缓存命中要求从开头共享连续词元，内容相同但位置不同也不能复用。"
-    - "缓存感知调度按分支局部性驱逐冷叶子，尽量保留热前缀。"
+    - "缓存感知调度按分支局部性驱逐冷叶子，尽量保留热前缀；这需要结合实际调度策略验证，不能据此断言发布版默认采用最长前缀调度。"
     - "时间戳、请求 ID 和随机示例顺序会把稳定前缀变成 miss。"
   application: "分别运行稳定前缀和动态前缀实验，记录命中率与 TTFT，再重排模板验证改动收益。"
   check_question: "为什么只把动态内容移到提示词末尾就可能大幅提高 RadixAttention 的命中率？"
 theory:
   repository: maths-cs-ai-compendium
-  path: chapter 17 - AI inference/05. scaling and deployment.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: a18d9bcb15892ca2aa52e72346cc599df3709e3096673b8cd1f8145e93f3a31b
+  path: chapter 20 - AI inference/05. scaling and deployment.md
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 695ff898fb5b69a52d17da09b01a3dbb7f9df6071791ad8897e376e2897bd144
   anchor:
     heading: Prefix Caching
     slug: prefix-caching

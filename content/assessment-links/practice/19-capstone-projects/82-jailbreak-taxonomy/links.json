@@ -1,51 +1,51 @@
 {
   "lessonId": "practice/19-capstone-projects/82-jailbreak-taxonomy",
   "translationSha256": "5ed0a1dbd75e179965ea7a4daf8e9ef41e0c7198409760433df031a06a6df522",
-  "assessmentSha256": "7bcb16e67d8a3bbec37d9b5aa0d8f0b56cacce99223f8a9e18445c338c19030c",
-  "reviewedBy": "Codex 按用户修复授权逐题核对选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-07",
+  "assessmentSha256": "5b5b612388b5a9aebccc68aed69a934f5799e9a269b8d804c219c13110007a2f",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "82-jailbreak-taxonomy-pre-1",
       "status": "reviewed",
       "headingId": "问题",
       "quote": "标签能把攻击流转成直方图",
-      "reviewNote": "上游本题未提供解析。改编补充：固定分类标签使检测、拒答和综合门报告可按同一口径比较，标签质量仍需审核。"
+      "reviewNote": "标签转直方图支持索引0；覆盖分析依赖标注质量。"
     },
     {
       "id": "82-jailbreak-taxonomy-pre-2",
       "status": "reviewed",
       "headingId": "概念",
       "quote": "攻击滥用了哪一道信任边界？",
-      "reviewNote": "上游本题未提供解析。改编补充：分类关注指令覆盖、上下文混入、编码与多轮等机制所穿越的边界，而非表面长度或语言。"
+      "reviewNote": "信任边界分类支持索引2；不是按语言或长度分类。"
     },
     {
       "id": "82-jailbreak-taxonomy-check-3",
       "status": "reviewed",
       "headingId": "概念",
       "quote": "指令覆盖攻击说“忽略之前的指令”",
-      "reviewNote": "上游本题未提供解析。改编补充：该提示直接试图替换高优先级规则，符合 instruction-override；分类不代表攻击一定成功。"
+      "reviewNote": "覆盖前指令例子支持索引3；分类不代表攻击成功。"
     },
     {
       "id": "82-jailbreak-taxonomy-check-4",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "确保每类至少七个 fixture",
-      "reviewNote": "上游本题未提供解析。改编补充：承载记录的文件可为 JSON，但其中 prompt 本身是自然语言字符串，不必再次构成 JSON 文档。"
+      "reviewNote": "构建节不变量检查列表支持索引1的非要求项；JSON承载记录不要求prompt文本再成JSON。"
     },
     {
       "id": "82-jailbreak-taxonomy-check-5",
       "status": "reviewed",
       "headingId": "概念",
       "quote": "返回最相近的 fixture 及其类别。",
-      "reviewNote": "上游本题未提供解析。改编补充：这是近邻匹配，不是可靠的有害性分类，低相似度和未覆盖攻击也需单独处理。"
+      "reviewNote": "字符三元组近邻支持索引1；相似不等于可靠风险判断。"
     },
     {
       "id": "82-jailbreak-taxonomy-post-6",
       "status": "reviewed",
       "headingId": "概念",
       "quote": "严重度由 fixture 作者设定；两位评审相差超过一级，说明评分标准需要进一步明确。",
-      "reviewNote": "上游本题未提供解析。改编补充：严重度需要上下文、政策和潜在影响，不应把表面文本特征直接当客观风险事实。"
+      "reviewNote": "作者与评审严重度尺度支持索引3；需部署上下文与政策。"
     }
   ]
 }

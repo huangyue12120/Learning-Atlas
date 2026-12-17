@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/02-ml-fundamentals/06-knn-and-distances/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 0fff81d1a1ae2029c4c8db7a20f11c7b5711c24ba25ce4e23bfb70ab450a82d4
   anchor:
     heading: Distance metrics
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 01 - vectors/03. norms and metrics.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: ec5f2e1e396e95094b93a329f68f65aa4c843aa44bd72b5724f673a0ea67e6bc
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: f64631d6362627a59b5267bc68dc1b15725b606d64a51055d7411800c9888d93
   anchor:
     heading: Metrics and Norms
     slug: metrics-and-norms

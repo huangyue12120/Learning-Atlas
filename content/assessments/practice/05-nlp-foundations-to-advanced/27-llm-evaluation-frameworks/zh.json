@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "b2b3b39be2258c16853ab01a0d7347bea641da6c4fb3c460ffe228e4d0c2d3cd"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "b59fb5d14017a35f9fed72fe2f6bedfe831843ded3ab4faa502c35b5ff8c0650"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "为什么 Exact Match 和词元级 F1 不足以评估现代 LLM 输出？",
       "options": [
-        "它们不可微",
-        "它们无法识别语义等价；“June 29th, 2007”和“June 29, 2007”虽然正确，EM 仍可能得 0 分",
-        "它们需要 GPU",
-        "它们速度太慢"
+        "它们不可微，所以不能用于输出排名",
+        "不能充分识别措辞不同但语义等价的正确答案",
+        "长输出的字符串匹配必须使用 GPU",
+        "数千题的基准也无法高效运行这些指标"
       ],
       "correct": 1,
       "explanation": "严格匹配和词元 F1 无法识别人类会判为正确的改写或格式差异。"
@@ -26,91 +26,91 @@
       "stage": "pre",
       "question": "RAGAS 的 faithfulness（事实一致性）指标衡量什么？",
       "options": [
-        "延迟",
-        "每秒词元数",
-        "答案中的每条主张是否被检索上下文蕴含，通过 NLI 进行判断",
-        "检索召回率"
+        "RAG 流水线每个阶段的端到端延迟",
+        "模型每秒生成词元数",
+        "答案主张是否受到检索上下文支持",
+        "回答所需段落的检索召回率"
       ],
       "correct": 2,
-      "explanation": "Faithfulness 使用 NLI 蕴含关系逐条检查答案主张与检索上下文的一致性。"
+      "explanation": "Faithfulness 检查回答主张相对于给定上下文的支持程度。编者注：具体实现可使用 LLM 判断或蕴含模型，不能把所有版本都等同于固定 NLI 分类器；上下文支持不证明现实事实真实，评判器也可能出错。"
     },
     {
       "id": "llm-evaluation-frameworks-05-3",
       "stage": "check",
       "question": "为什么在信任评估分数前，必须用人工标签校准 judge 模型？",
       "options": [
-        "这是 GDPR 的要求",
-        "如果 judge 与人工标签之间的 Spearman 相关系数过低（例如低于 0.7），这个分数更像噪声而不是信号",
-        "校准会让 judge 运行更快",
-        "校准是分词问题"
+        "缓存重复判断，从而加速 judge",
+        "与人工判断的一致性太低时，评分可能不能代表目标质量",
+        "GDPR 对任何涉及个人数据的模型评判都强制要求",
+        "这是 judge 文本与人工文本之间的分词问题"
       ],
       "correct": 1,
-      "explanation": "没有校准，就无法判断 judge 分数反映的是质量，还是模型自身的偏差。"
+      "explanation": "应在代表性人工标注样本上验证 judge，判断其分数是否对应目标质量，并检查不同错误类型。编者注：Spearman 相关性只是诊断之一，0.7 不是通用合格线；低相关也不等于纯噪声，高总体相关仍可能掩盖系统性偏差。"
     },
     {
       "id": "llm-evaluation-frameworks-05-4",
       "stage": "check",
       "question": "在 LLM-as-judge 设置中，什么是自评偏差？",
       "options": [
-        "judge 在缓存输出上运行更快",
-        "judge 会忽略系统提示词",
-        "更低的延迟",
-        "使用同一 LLM 家族生成答案并进行评判，会比使用独立 judge 高估 10%–20% 的分数"
+        "judge 对缓存输出打分快，导致结果偏移",
+        "judge 忽略评分标准所在的系统提示词",
+        "生成与评判复用模型所降低的延迟",
+        "同一模型家族可能偏好自身或相似风格的输出，抬高评分"
       ],
       "correct": 3,
-      "explanation": "生成模型与 judge 属于同一家族时，分数会出现向上的偏差；评估时应使用不同模型家族。"
+      "explanation": "生成器与评判器相关时，可能共享偏好和盲点。编者注：原中文选项的 10%–20% 缺少实验条件，不作固定增幅；改用不同家族也不能消除偏差，仍需盲评、顺序控制、人工校准与分群检查。"
     },
     {
       "id": "llm-evaluation-frameworks-05-5",
       "stage": "check",
       "question": "与简单的“打 0–1 分”提示相比，G-Eval 特别增加了什么？",
       "options": [
-        "更大的上下文",
-        "带有明确评估步骤的思维链评分标准，因此分数更稳定",
-        "多语言评分",
-        "更低成本"
+        "带明确评估步骤的结构化思维链评分流程",
+        "供 judge 阅读的更大上下文窗口",
+        "跨许多目标语言的多语言评分",
+        "把输出合并到一次 judge 调用以降低成本"
       ],
-      "correct": 1,
-      "explanation": "G-Eval 的结构化评估步骤比自由形式的“给它打分”提示更可靠。"
+      "correct": 0,
+      "explanation": "G-Eval 使用明确的标准与评估步骤组织评分，而非仅要求任意打分。编者注：原方法还涉及表单式评分与概率加权等设计；明确步骤不是可靠性的充分条件，不能据此保证任何任务都比简单提示更稳定。"
     },
     {
       "id": "llm-evaluation-frameworks-05-6",
       "stage": "post",
       "question": "为什么只报告汇总平均分很危险？",
       "options": [
-        "汇总指标需要 GPU",
-        "汇总指标会忽略 judge",
-        "汇总结果太大",
-        "0.85 的平均分可能掩盖 5% 的灾难性失败；必须检查分数分布的底部区间"
+        "汇总会忽略 judge，直接比较原始输出",
+        "汇总结果太大，无法和单条测试用例一起存储",
+        "0.85 的平均分可能掩盖低分区间中的灾难性失败",
+        "汇总需要随基准规模增长的 GPU 显存"
       ],
-      "correct": 3,
-      "explanation": "平均值会掩盖尾部失败；查看最低 10% 等区间才能发现高严重度问题。"
+      "correct": 2,
+      "explanation": "平均分可能掩盖少量高严重度错误，应查看分布、失败样例与风险切片。编者注：最低 10% 是示例，不是充分检查；严重失败未必被评分器判为低分，还需独立的安全与业务约束检查。"
     },
     {
       "id": "llm-evaluation-frameworks-05-7",
       "stage": "post",
       "question": "为什么要在 CI 中固定 judge 模型及其版本？",
       "options": [
-        "这是 Anthropic 的要求",
-        "升级 judge 会改变所有指标；如果不固定 judge，纵向比较就会失效",
-        "为了避免分词器漂移",
-        "为了降低成本"
+        "Anthropic 要求 CI 中的所有 judge 都固定版本",
+        "升级 judge 可能移动指标基线，破坏跨时间可比性",
+        "避免 judge 与受测模型间的分词器漂移",
+        "固定版本的 API 单价更低"
       ],
       "correct": 1,
-      "explanation": "升级 judge 会悄悄改变指标基线；固定版本可以保持不同运行之间的可比性。"
+      "explanation": "固定 judge 及评判配置有助于减少评测漂移。编者注：不是每次升级都必然改变所有分数；还须记录提示词、数据集、参数和评分逻辑，必要时对新旧 judge 做桥接评测，版本固定本身不保证完全确定性。"
     },
     {
       "id": "llm-evaluation-frameworks-05-8",
       "stage": "post",
       "question": "DeepEval 相对于 RAGAS 处在什么位置？",
       "options": [
-        "完全取代 RAGAS",
-        "DeepEval 是一种分词器",
-        "DeepEval 像面向 LLM 的 pytest（CI 门禁、G-Eval、幻觉指标）；RAGAS 专注于无参考答案的 RAG 监控",
-        "DeepEval 只能使用托管服务"
+        "完全取代 RAGAS，包含其所有 RAG 指标的超集",
+        "是 RAGAS 切分 judge 提示词时调用的分词器",
+        "本课把 DeepEval 用于 LLM 回归测试，把 RAGAS 用于 RAG 评估",
+        "DeepEval 只能托管，而 RAGAS 只能在本地笔记本运行"
       ],
       "correct": 2,
-      "explanation": "DeepEval 主要负责 CI/CD 回归测试，RAGAS 则处理无参考答案的 RAG 监控。"
+      "explanation": "本课用 DeepEval 组织 CI/CD 回归检查，用 RAGAS 说明 RAG 指标评估。编者注：两者能力有重叠且随版本发展；RAGAS 不只用于监控，也不是所有指标都无需参考答案，应按具体指标的输入要求选择。"
     }
   ]
 }

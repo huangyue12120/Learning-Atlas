@@ -15,7 +15,7 @@ const cleanups: Array<() => void> = [];
 const correctFirstQuizAnswers = {
   "dot-product": 1,
   embedding: 3,
-  "linear-independence": 1,
+  "linear-independence": 0,
   "matrix-rank": 0,
   lora: 0
 };
@@ -132,6 +132,10 @@ const t7TheoryIds = [
   "theory/chapter-16-simd-and-gpu-programming/06-risc-v-and-embedded-systems",
   "theory/chapter-16-simd-and-gpu-programming/07-vulkan-compute-and-cross-platform-gpu",
   "theory/chapter-18-ml-systems-design/05-ml-design-examples",
+  "theory/chapter-20-bleeding-edge-ai/05-brain-machine-interfaces"
+] as const;
+
+const archivedT7TheoryIds = [
   "theory/chapter-19-applied-ai/01-ai-for-finance",
   "theory/chapter-19-applied-ai/02-protein-design",
   "theory/chapter-19-applied-ai/03-drug-discovery",
@@ -140,18 +144,8 @@ const t7TheoryIds = [
   "theory/chapter-20-bleeding-edge-ai/01-quantum-machine-learning",
   "theory/chapter-20-bleeding-edge-ai/02-neuromorphic-computing",
   "theory/chapter-20-bleeding-edge-ai/03-datacentres-in-space",
-  "theory/chapter-20-bleeding-edge-ai/04-decentralised-ai",
-  "theory/chapter-20-bleeding-edge-ai/05-brain-machine-interfaces"
+  "theory/chapter-20-bleeding-edge-ai/04-decentralised-ai"
 ] as const;
-
-const emptyT7TheoryIds = new Set([
-  "theory/chapter-19-applied-ai/03-drug-discovery",
-  "theory/chapter-19-applied-ai/04-agentic-systems",
-  "theory/chapter-19-applied-ai/05-healthcare",
-  "theory/chapter-20-bleeding-edge-ai/03-datacentres-in-space",
-  "theory/chapter-20-bleeding-edge-ai/04-decentralised-ai",
-  "theory/chapter-20-bleeding-edge-ai/05-brain-machine-interfaces"
-]);
 
 const officialTheoryMainUrl = /^https:\/\/github\.com\/HenryNdubuaku\/intelligent-systems-compendium\/blob\/main\//;
 
@@ -620,14 +614,14 @@ test("loads published lesson content and resources by lessonId", async () => {
   assert.equal(allSetupCourses[1].itemContent.theoryCards[0].title, "Git：让一次实验可以被准确追溯");
 });
 
-test("publishes all 311 visible theory cards with the complete rich-content contract", async () => {
+test("publishes all 308 approved theory cards with the complete rich-content contract", async () => {
   const baseUrl = await startTestServer();
   const course = await fetch(`${baseUrl}/api/course`).then((response) => response.json());
   const lessons = course.flatMap((phase: { lessons: Array<{ id: string }> }) => phase.lessons.filter((lesson: { available: boolean }) => lesson.available));
   const contents = await Promise.all(lessons.map(({ id }: { id: string }) =>
     fetch(`${baseUrl}/api/lesson/content?lessonId=${encodeURIComponent(id)}`).then((response) => response.json())));
   const cards = contents.flatMap((content: { theoryCards: Array<Record<string, unknown>> }) => content.theoryCards);
-  assert.equal(cards.length, 311);
+  assert.equal(cards.length, 308);
   for (const card of cards) {
     assert.equal(typeof card.context, "string");
     assert.equal(typeof card.intuition, "string");
@@ -704,9 +698,9 @@ test("serves all published phases with a dynamic target", async () => {
   const baseUrl = await startTestServer();
   const curriculum = await fetch(`${baseUrl}/api/curriculum`).then((response) => response.json());
   assert.equal(curriculum.practice.length, 20);
-  assert.equal(curriculum.theory.length, 20);
+  assert.equal(curriculum.theory.length, 26);
   assert.equal(curriculum.summary.publishedPracticePhaseCount, 20);
-  assert.equal(curriculum.summary.reviewedTheoryNoteCount, 104);
+  assert.equal(curriculum.summary.reviewedTheoryNoteCount, 95);
   assert.equal(curriculum.target.kind, "start");
   assert.equal(curriculum.target.lessonId, "practice/00-setup-and-tooling/01-dev-environment");
   const publishedAgentPhase = curriculum.practice[14];
@@ -795,7 +789,7 @@ test("publishes every T1 theory translation with official main source links", as
     assert.equal(content.source.path, note.sourcePath);
     assert.equal(content.source.branch, "main");
     assert.equal(content.source.revision, "main");
-    assert.equal(content.source.reviewedRevision, "9850ee574a370bc1cde59de98b394e953775b67d");
+    assert.equal(content.source.reviewedRevision, "106eb29316ccc119d56becef3eba1d23dd107cae");
     assert.equal(content.sourceUrl, note.sourceUrl);
     assert.equal(content.latestSourceUrl, note.latestSourceUrl);
     assert.match(content.markdown.trimStart(), /^#\s+.+/);
@@ -836,7 +830,7 @@ test("publishes every T2 theory translation with official main source links", as
     assert.equal(content.source.path, note.sourcePath);
     assert.equal(content.source.branch, "main");
     assert.equal(content.source.revision, "main");
-    assert.equal(content.source.reviewedRevision, "9850ee574a370bc1cde59de98b394e953775b67d");
+    assert.equal(content.source.reviewedRevision, "106eb29316ccc119d56becef3eba1d23dd107cae");
     assert.equal(content.sourceUrl, note.sourceUrl);
     assert.equal(content.latestSourceUrl, note.latestSourceUrl);
     assert.match(content.markdown.trimStart(), /^#\s+.+/);
@@ -877,7 +871,7 @@ test("publishes every T3 theory translation with official main source links", as
     assert.equal(content.source.path, note.sourcePath);
     assert.equal(content.source.branch, "main");
     assert.equal(content.source.revision, "main");
-    assert.equal(content.source.reviewedRevision, "9850ee574a370bc1cde59de98b394e953775b67d");
+    assert.equal(content.source.reviewedRevision, "106eb29316ccc119d56becef3eba1d23dd107cae");
     assert.equal(content.sourceUrl, note.sourceUrl);
     assert.equal(content.latestSourceUrl, note.latestSourceUrl);
     assert.match(content.markdown.trimStart(), /^#\s+.+/);
@@ -918,7 +912,7 @@ test("publishes every T4 theory translation with official main source links", as
     assert.equal(content.source.path, note.sourcePath);
     assert.equal(content.source.branch, "main");
     assert.equal(content.source.revision, "main");
-    assert.equal(content.source.reviewedRevision, "9850ee574a370bc1cde59de98b394e953775b67d");
+    assert.equal(content.source.reviewedRevision, "106eb29316ccc119d56becef3eba1d23dd107cae");
     assert.equal(content.sourceUrl, note.sourceUrl);
     assert.equal(content.latestSourceUrl, note.latestSourceUrl);
     assert.match(content.markdown.trimStart(), /^#\s+.+/);
@@ -959,7 +953,7 @@ test("publishes every T5 theory translation with official main source links", as
     assert.equal(content.source.path, note.sourcePath);
     assert.equal(content.source.branch, "main");
     assert.equal(content.source.revision, "main");
-    assert.equal(content.source.reviewedRevision, "9850ee574a370bc1cde59de98b394e953775b67d");
+    assert.equal(content.source.reviewedRevision, "106eb29316ccc119d56becef3eba1d23dd107cae");
     assert.equal(content.sourceUrl, note.sourceUrl);
     assert.equal(content.latestSourceUrl, note.latestSourceUrl);
     assert.match(content.markdown.trimStart(), /^#\s+.+/);
@@ -1000,14 +994,14 @@ test("publishes every T6 theory translation with official main source links", as
     assert.equal(content.source.path, note.sourcePath);
     assert.equal(content.source.branch, "main");
     assert.equal(content.source.revision, "main");
-    assert.equal(content.source.reviewedRevision, "9850ee574a370bc1cde59de98b394e953775b67d");
+    assert.equal(content.source.reviewedRevision, "106eb29316ccc119d56becef3eba1d23dd107cae");
     assert.equal(content.sourceUrl, note.sourceUrl);
     assert.equal(content.latestSourceUrl, note.latestSourceUrl);
     assert.match(content.markdown.trimStart(), /^#\s+.+/);
   }
 });
 
-test("publishes every T7 theory translation with official main source links", async () => {
+test("publishes retained T7 theory translations and marks retired references archived", async () => {
   const baseUrl = await startTestServer();
   const curriculum = await fetch(`${baseUrl}/api/curriculum`).then((response) => response.json());
   const notes = curriculum.theory.flatMap((chapter: { notes: Array<{
@@ -1025,7 +1019,7 @@ test("publishes every T7 theory translation with official main source links", as
     return note;
   });
 
-  assert.equal(t7Notes.length, 15);
+  assert.equal(t7Notes.length, 6);
   for (const note of t7Notes) {
     assert.equal(note.readKind, "internal");
     assert.equal(note.readLanguage, "zh");
@@ -1041,14 +1035,17 @@ test("publishes every T7 theory translation with official main source links", as
     assert.equal(content.source.path, note.sourcePath);
     assert.equal(content.source.branch, "main");
     assert.equal(content.source.revision, "main");
-    assert.equal(content.source.reviewedRevision, "9850ee574a370bc1cde59de98b394e953775b67d");
+    assert.equal(content.source.reviewedRevision, "106eb29316ccc119d56becef3eba1d23dd107cae");
     assert.equal(content.sourceUrl, note.sourceUrl);
     assert.equal(content.latestSourceUrl, note.latestSourceUrl);
-    if (emptyT7TheoryIds.has(note.theoryId)) {
-      assert.equal(content.markdown.trim(), "");
-    } else {
-      assert.match(content.markdown.trimStart(), /^#\s+.+/);
-    }
+    assert.match(content.markdown.trimStart(), /^#\s+.+/);
+  }
+  for (const theoryId of archivedT7TheoryIds) {
+    const response = await fetch(`${baseUrl}/api/theory/resolve?theoryId=${encodeURIComponent(theoryId)}`);
+    assert.equal(response.status, 200);
+    const reference = await response.json();
+    assert.equal(reference.status, "unavailable");
+    assert.equal(reference.reason, "archived");
   }
 });
 
@@ -1067,11 +1064,11 @@ test("publishes the reviewed sampling theory reader and rejects unsafe resources
   assert.equal(content.title, "抽样");
   assert.equal(content.source.branch, "main");
   assert.equal(content.source.revision, "main");
-  assert.equal(content.source.reviewedRevision, "9850ee574a370bc1cde59de98b394e953775b67d");
+  assert.equal(content.source.reviewedRevision, "106eb29316ccc119d56becef3eba1d23dd107cae");
   assert.equal(content.sourceUrl, "https://github.com/HenryNdubuaku/intelligent-systems-compendium/blob/main/chapter%2004%20-%20statistics/03.%20sampling.md");
   assert.equal((content.markdown.match(/!\[/g) ?? []).length, 2);
   assert.equal((content.markdown.match(/^\$\$/gm) ?? []).length, 2);
-  assert.equal((content.markdown.match(/```python/g) ?? []).length, 3);
+  assert.equal((content.markdown.match(/```python/g) ?? []).length, 6);
   assert.match(content.latestSourceUrl, /HenryNdubuaku.+\/blob\/main\//);
 
   const image = await fetch(`${baseUrl}/api/theory/assets/images/sampling_methods.svg`);

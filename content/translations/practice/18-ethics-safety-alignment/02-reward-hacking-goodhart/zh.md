@@ -4,8 +4,8 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/18-ethics-safety-alignment/02-reward-hacking-goodhart/docs/en.md
-  revision: a509402c0b5455d11ddc2b5fa83cc8c0d2e0692b
-  sha256: eb4e392b565325497792f716256eb669b691b0d21278b0b461d33a6e4cb4f740
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: 0ecc8893c8f0ad76a823181d6514d14866f19084a35ae448f4db490379bc3a65
 status: reviewed
 ---
 
@@ -35,7 +35,7 @@ Gao、Schulman、Hilton（2023）直接测量了这一点。他们用 100k 个�
 
 ### 精确定义古德哈特定律
 
-古德哈特的原始表述是：“当一个度量成为目标时，它就不再是好度量。”Manheim 和 Garrabrant（2018）区分四种变体：回归型（有限样本）、极值型（尾部）、因果型（代理位于目标下游）和对抗型（智能体博弈）。对 RLHF 而言，极值型和对抗型是主要模式。
+古德哈特定律的常见表述采用 Marilyn Strathern 在 1997 年的措辞：“当一个度量成为目标时，它就不再是好度量。”Manheim 和 Garrabrant（2018）区分四种变体：回归型（有限样本）、极值型（尾部）、因果型（代理位于目标下游）和对抗型（智能体博弈）。对 RLHF 而言，极值型和对抗型是主要模式。
 
 Gao 等人给出金标准奖励的函数形式。令 `d = sqrt(KL(pi || pi_init))`，令 `R_gold(d)` 是平均金标准奖励。经验上：
 

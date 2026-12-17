@@ -75,21 +75,24 @@ test("delete undo is scoped, single use, expires server-side, and never overwrit
 
 test("prediction drafts neither score nor change mastery; review insertion requires explicit request and is idempotent", async t => {
   const { api } = await fixture(t);
-  const quiz = (await api("/api/quiz")).data;
+  const lessonId = "practice/01-math-foundations/01-linear-algebra-intuition";
+  const lessonQuery = `?lessonId=${encodeURIComponent(lessonId)}`;
+  const quiz = (await api(`/api/quiz${lessonQuery}`)).data;
   assert.ok(quiz.questions.every((q: any) => ["pre", "check", "post"].includes(q.stage) && q.correct === undefined));
-  const draft = (await api("/api/reader-draft")).data;
+  const draft = (await api(`/api/reader-draft${lessonQuery}`)).data;
   const pre = quiz.questions.find((q: any) => q.stage === "pre");
-  await api("/api/reader-draft", "PUT", { ...draft, predictions: { [pre.id]: 0 } });
-  assert.deepEqual((await api("/api/learning-state")).data, { completed: false, review: false });
-  assert.equal((await api("/api/quiz/attempts")).data, null);
-  assert.deepEqual((await api("/api/review-items")).data, []);
+  assert.ok(pre);
+  await api(`/api/reader-draft${lessonQuery}`, "PUT", { ...draft, predictions: { [pre.id]: 0 } });
+  assert.deepEqual((await api(`/api/learning-state${lessonQuery}`)).data, { completed: false, review: false });
+  assert.equal((await api(`/api/quiz/attempts${lessonQuery}`)).data, null);
+  assert.deepEqual((await api(`/api/review-items${lessonQuery}`)).data, []);
   const answers = Object.fromEntries(quiz.questions.map((q: any) => [q.id, 0]));
-  const result = (await api("/api/quiz/attempts", "POST", { answers })).data;
+  const result = (await api(`/api/quiz/attempts${lessonQuery}`, "POST", { answers })).data;
   assert.ok(result.results.every((r: any) => Number.isInteger(r.correctOption)));
   const text = "确认复习本题";
-  const first = (await api("/api/review-items", "POST", { text })).data;
-  const second = (await api("/api/review-items", "POST", { text })).data;
-  assert.equal(first.id, second.id); assert.equal((await api("/api/review-items")).data.length, 1);
+  const first = (await api(`/api/review-items${lessonQuery}`, "POST", { text })).data;
+  const second = (await api(`/api/review-items${lessonQuery}`, "POST", { text })).data;
+  assert.equal(first.id, second.id); assert.equal((await api(`/api/review-items${lessonQuery}`)).data.length, 1);
 });
 
 test("quiz answer validation follows each question's actual option count", () => {

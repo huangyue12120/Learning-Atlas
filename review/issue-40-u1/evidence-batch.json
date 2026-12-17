@@ -1,0 +1,162 @@
+{
+  "01-math-foundations/10-dimensionality-reduction": {
+    "inputSha256": "86115d6554ed1668258846b0452b9f17d401d7c3aa941a4623e60a53bd96a3fd",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "curse": {"reviewNote": "索引 0 对应各轴固定网格精度的指数覆盖需求；正文编者注与解析均排除对所有高维分布的泛化。"},
+      "pca": {"reviewNote": "协方差正交特征向量按方差排序，支持索引 2；不是聚类、监督选特征或决定最优维数。"},
+      "variance": {"reviewNote": "95% 是总方差保留率，支持索引 1；既不等于分类准确率，也不意味着删去特定像素。"},
+      "tsne": {"reviewNote": "索引 0 描述局部可视化及全局距离限制；解析明确标准实现缺少新样本 transform，不将实现限制推广为所有扩展都不可用。"},
+      "kernel": {"reviewNote": "非线性同心圆示例支持索引 3；核与超参数仍需选择，不能保证任意核都能展开任意流形。"}
+    }
+  },
+  "01-math-foundations/11-singular-value-decomposition": {
+    "inputSha256": "db562445765475dee85580914fbe673377bb9cab2138edae2da7fc9b8342b8a2",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "svd-advantage": {"reviewNote": "任意实矩阵有 SVD，而特征对角化需要方阵且可对角化，支持索引 2；不据此保证更快或更省内存。"},
+      "low-rank": {"reviewNote": "截断主要奇异分量支持索引 3；最佳近似限定 Frobenius/谱范数与秩至多 k，并非所有误差指标。"},
+      "geometry": {"reviewNote": "Vᵀ、Σ、U 依次为输入正交变换、缩放、输出正交变换，支持索引 2；正交变换可含反射，非一概纯旋转。"},
+      "pca": {"reviewNote": "避免显式 AᵀA 的条件数平方支持索引 2；满列秩二范数情形直接成立，秩亏时条件数已无穷，不能承诺所有病态问题消失。"},
+      "recommendation": {"reviewNote": "用户与电影潜因子的奇异值加权点积支持索引 1；本节先填补缺失值，普通 SVD 不能直接对含未知条目的矩阵求分解。"}
+    }
+  },
+  "01-math-foundations/13-numerical-stability": {
+    "inputSha256": "737b6247af3c55974802ebed595e617413d22ac1b8fa607f20c09eafd371b262",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "float32-range": {"reviewNote": "表中 float32 最大有限量级约 3.4e38，支持索引 1；其余分别为其他精度或无依据量级。"},
+      "binary": {"reviewNote": "0.1、0.2 是无限循环二进制小数，有限浮点存储近似支持索引 1；不是 Python 整数舍入或硬件错误。"},
+      "softmax": {"reviewNote": "有限 logits 减最大值使最大指数输入为零，支持索引 3；防 exp 上溢不等于任意输入或累加都无误差。"},
+      "gradient": {"reviewNote": "两近等浮点函数值相减放大相对误差，支持索引 2；合适步长依函数尺度和精度，不能固定认为越小越好。"},
+      "bfloat": {"reviewNote": "8 位指数的较大范围支持索引 2；与 float16 同为 16 位且尾数更少，不能保证永不溢出或更高精度。"}
+    }
+  },
+  "01-math-foundations/14-norms-and-distances": {
+    "inputSha256": "50052e21b5af99a42b99c680fad35f21807e57e2a4492a0c41ecf24be9bf197b",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "cosine": {"reviewNote": "模长归一后的方向夹角支持索引 0；题干明确两向量均非零，排除除零边界。"},
+      "manhattan": {"reviewNote": "各坐标绝对位移求和符合网格行走，支持索引 3；不是直线长度或只取最大轴。"},
+      "lasso": {"reviewNote": "L1 约束在坐标轴的角点使稀疏解更常见，支持索引 1；是几何直觉而非每个优化问题都得到零权重的保证。"},
+      "wasserstein": {"reviewNote": "有限一阶矩下 W1 对称有限，KL 可能无穷且不对称，支持索引 3；不延伸为所有参数化都存在有用梯度。"},
+      "mahalanobis": {"reviewNote": "协方差白化后 L2 支持相关且尺度不同的场景，索引 0；需可靠且可逆或经正则处理的协方差，不保证比 L2 更快。"}
+    }
+  },
+  "01-math-foundations/17-linear-systems": {
+    "inputSha256": "214a8c14c297c417de4ceac217763562c80596891468c2a5d7e7c9b653309002",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "column-space": {"reviewNote": "Ax 为列的线性组合，b 不在列空间即无精确解，支持索引 0；不把唯一解等价可逆推广至矩形矩阵。"},
+      "pivoting": {"reviewNote": "当前列可用元素按绝对值选最大主元支持索引 2；意在减小舍入误差放大，并不降低稠密消元渐近复杂度。"},
+      "cholesky": {"reviewNote": "λ>0 保证实矩阵 XᵀX+λI 对称正定，支持索引 3；速度与存储收益依实现，绝非无舍入误差。"},
+      "condition": {"reviewNote": "15-log10(10^8)=7，支持索引 1；结合正文编者注限定最坏情形粗估，不是每次必然损失八位。"},
+      "lu-reuse": {"reviewNote": "可逆固定矩阵的分解 O(n³) 只做一次，新右端前后代入 O(n²)，支持索引 0；有置换时同步处理右端。"}
+    }
+  },
+  "01-math-foundations/18-convex-optimization": {
+    "inputSha256": "4e3f64d15d04a4e109434a1aa9904fb6c443307b7466f04088fc74ec94682083",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "convex": {"reviewNote": "凸定义域上函数值不高于弦线支持索引 1；凸函数不必唯一驻点、处处递增或只定义于正数。"},
+      "ml": {"reviewNote": "线性逻辑回归交叉熵对权重凸，支持索引 3；此处不添加非凸正则，其他选项涉及同时联合优化的非凸目标。"},
+      "newton": {"reviewNote": "梯度 10x+3、Hessian 10，无阻尼精确 Newton 一步得 -0.3，支持索引 1；初值非最优且忽略浮点误差。"},
+      "kkt": {"reviewNote": "λg=0 意味着至少一个为零，支持索引 1；活跃约束乘子也可为零，必要性另需约束资格。"},
+      "sgd": {"reviewNote": "小批量噪声可能帮助逃离部分鞍点，支持索引 2；正文编者注明确非任意网络的全局最优保证。"}
+    }
+  },
+  "01-math-foundations/19-complex-numbers": {
+    "inputSha256": "be4c2b675515cccd8a60fa5db8fd92032e270685b3bb858fb9b1adec980ab903",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "i": {"reviewNote": "定义 i²=-1 支持索引 1；乘 i 对应复平面逆时针四分之一周旋转。"},
+      "euler": {"reviewNote": "编者注明示欧拉公式 cosθ+i sinθ，支持索引 0；其余选项不具实虚两部分的正确关系。"},
+      "multiply": {"reviewNote": "展开为 3+14i+8i²=-5+14i，支持索引 0；正文分配律与 i²=-1 足以推导。"},
+      "rope": {"reviewNote": "query/key 复数旋转的相位差编码相对位置，支持索引 3；可用实数成对坐标实现，不以复数存储为必要条件。"},
+      "roots": {"reviewNote": "N>1 的全部单位根对称相消，支持索引 3；题干和编者注都排除 N=1。"}
+    }
+  },
+  "01-math-foundations/20-fourier-transform": {
+    "inputSha256": "c545c6f7a218147d2137b55dc794e1e83f81046ccf77185caee02f2f351e1915",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "transform": {"reviewNote": "频率分量包含幅度与相位，支持索引 3；傅里叶变换本身并非去噪、采样或压缩。"},
+      "fft": {"reviewNote": "基二 FFT 每层 O(N)、log2N 层对比直接 DFT N 个长度 N 的和，支持索引 3；本课奇数回退不具所有长度同样速度保证。"},
+      "convolution": {"reviewNote": "题干限定周期序列，循环卷积对应 DFT 逐点乘积，支持索引 3；线性卷积另需至少 N+M−1 补零。"},
+      "padding": {"reviewNote": "补零加密频率网格而不增加观测信息，支持索引 0；真实分辨还受观察时长、窗和信噪比影响。"},
+      "position": {"reviewNote": "不同频率表达精细与粗略位置尺度，支持索引 2；正文绝对唯一性的直觉须结合本节编者注，不能推广至任意有限精度及长度。"}
+    }
+  },
+  "01-math-foundations/21-graph-theory": {
+    "inputSha256": "c475f9bc4a863d8611193ff5220a5577afbf6742ab4e4357645ea1b8bcaca2a3",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "adjacency": {"reviewNote": "无权图 Aij=1 定义为直接边，支持索引 3；不是度数、特征值或路径计数。"},
+      "bfs": {"reviewNote": "FIFO 分层遍历首次发现给无权最短路，支持索引 1；带权最短路不能一般用此结论。"},
+      "laplacian": {"reviewNote": "题干限定无向非负权连通图，零特征值重数等于连通分量数 1，支持索引 3。"},
+      "message-passing": {"reviewNote": "正文均值聚合与权重乘法支持索引 2；非线性 sigma 已在题干显式给出，示例代码本身未调用激活，不把该代码描述为完整非线性 GNN。"},
+      "fiedler": {"reviewNote": "按 Fiedler 分量正负二分支持索引 2；题干和解析保留启发式限定及零分量处理，不背书正文最佳划分的绝对表述。"}
+    }
+  },
+  "01-math-foundations/22-stochastic-processes": {
+    "inputSha256": "940b0fa7a8966eb47881f32b47f31cba9cb46c843550b86311e9a832b232b3a4",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "markov": {"reviewNote": "给定当前状态后与更早历史条件独立，支持索引 1；正文编者注补充确定完整过程仍需初始分布。"},
+      "random-walk": {"reviewNote": "独立对称单位步长方差 n、标准差 sqrt(n)，支持索引 1；不是带漂移或相关步长的普遍尺度。"},
+      "stationary": {"reviewNote": "πP=π 定义不变分布，支持索引 3；收敛到唯一平稳分布另需有限齐次不可约非周期等条件，不能由存在性直接推出。"},
+      "langevin": {"reviewNote": "固定 dt 下 T→0 时 sqrt(2Tdt) 噪声项消失而漂移保留，支持索引 2；不保证步长任意时梯度下降稳定。"},
+      "diffusion": {"reviewNote": "逐步加入高斯噪声并接近纯噪声支持索引 3；有限步终点取决于噪声日程，解析使用近似而非恒等。"}
+    }
+  },
+  "19-capstone-projects/01-terminal-native-coding-agent": {
+    "inputSha256": "cf9993930775fc9221eadaaa8008b19ac27070a3f364cf5068289a2a4ae18077",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "01-terminal-native-coding-agent-pre-1": {"reviewNote": "概念四面为规划行动观察恢复，索引 1；年份描述课程设定，不是所有终端产品共有标准。"},
+      "01-terminal-native-coding-agent-pre-2": {"reviewNote": "可丢弃工作树及隔离宿主访问支持索引 2；具体安全边界需沙箱配置保证，不能只凭品牌断言绝不逃逸。"},
+      "01-terminal-native-coding-agent-check-3": {"reviewNote": "PreToolUse 位于执行之前，支持索引 2；命令护栏是补充策略而非完整隔离证明。"},
+      "01-terminal-native-coding-agent-check-4": {"reviewNote": "观察层截断限制上下文和成本，支持索引 3；不是防 shell 注入或恢复状态。"},
+      "01-terminal-native-coding-agent-check-5": {"reviewNote": "构建步骤七明确 150k 触发历史压缩，支持索引 2；阈值是本课配置，不是通用 API 默认值。"},
+      "01-terminal-native-coding-agent-post-6": {"reviewNote": "构建评测指定 mini-swe-agent，支持索引 1；其他工具未被选为本实验基线。"},
+      "01-terminal-native-coding-agent-post-7": {"reviewNote": "pass@1、轮数、美元成本三指标支持索引 3；不能以检索、语音指标替代编码任务结果。"}
+    }
+  },
+  "19-capstone-projects/02-rag-over-codebase": {
+    "inputSha256": "5cb814bb30d473d2096406f01ce73cdee0d5a4cd7823981ff2f4049ed5961be6",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "02-rag-over-codebase-pre-1": {"reviewNote": "问题段列举生成与重复代码污染检索，支持索引 3；不说明所有余弦搜索均无效或嵌入只看字节。"},
+      "02-rag-over-codebase-pre-2": {"reviewNote": "函数类 AST 节点边界分块支持索引 2；不是固定窗口或压缩。"},
+      "02-rag-over-codebase-check-3": {"reviewNote": "概念明确稠密、BM25、自然语言摘要三表示，支持索引 3；符号图是额外结构。"},
+      "02-rag-over-codebase-check-4": {"reviewNote": "交叉编码器联合评分查询候选，支持索引 0；候选现已改为可改善排序，不再断言效果必优于余弦。"},
+      "02-rag-over-codebase-check-5": {"reviewNote": "路径行号锚点用于可核验引用，支持索引 0；有格式不等于语义忠实，还需核查证据内容。"},
+      "02-rag-over-codebase-post-6": {"reviewNote": "变更块重嵌入及受影响边重算支持索引 3；60 秒是实验目标，策略本身不保证硬件无关的时限。"},
+      "02-rag-over-codebase-post-7": {"reviewNote": "引用忠实度针对论断与来源对应，支持索引 0；MRR、nDCG 只评排序，存在锚点仍需语义验证。"}
+    }
+  },
+  "19-capstone-projects/03-realtime-voice-assistant": {
+    "inputSha256": "e365d83ed91d970e567bcf2021c9ea119734fe3c222adf40036704ebce2df95f",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "03-realtime-voice-assistant-pre-1": {"reviewNote": "全程流水流式处理减少串行阻塞延迟，支持索引 1；800ms 为课程目标，非 REST 协议不支持音频。"},
+      "03-realtime-voice-assistant-pre-2": {"reviewNote": "部分转写轮次检测判断语义完成，支持索引 2；区别于 VAD、说话人识别与克隆。"},
+      "03-realtime-voice-assistant-check-3": {"reviewNote": "取消 TTS、丢弃旧输出并恢复 ASR 支持索引 0；这是本课抢话控制链。"},
+      "03-realtime-voice-assistant-check-4": {"reviewNote": "300ms 后短语提供等待反馈支持索引 1；不改变 WER 或重置抖动缓冲。"},
+      "03-realtime-voice-assistant-check-5": {"reviewNote": "首 LLM token 到首音频块局部预算 200ms，支持索引 0；不是端到端 800ms。"},
+      "03-realtime-voice-assistant-post-6": {"reviewNote": "误截断率最接近轮次控制错误，支持索引 1；正文构建步骤将其定义为用户中途 TTS 被取消，解析却含过早关断输入，两种事件不同，集成前须统一事件及分母定义，暂不作为精确定量批准。"},
+      "03-realtime-voice-assistant-post-7": {"reviewNote": "背压段列暂存转写与提高 VAD 阈值，支持索引 1；3% 是实验条件，不是所有网络的通用最优策略。"}
+    }
+  },
+  "01-math-foundations/12-tensor-operations": {
+    "inputSha256": "c3122c854495fbf795d45df58066f25d5550d4dc3cc157ae3c422363dd10b055",
+    "reviewedAt": "2026-12-13",
+    "links": {
+      "shape": {"reviewNote": "各轴大小的元组支持索引 0；总元素数为各轴大小之积，不是 shape 本身。"},
+      "layout": {"reviewNote": "本题限定 Conv2d 批量输入逻辑轴序，NCHW 支持索引 3；解析明确 channels_last 是物理存储格式。"},
+      "broadcast": {"reviewNote": "补齐为 (1,7,1,5) 后逐轴广播得 (8,7,6,5)，支持索引 0；四个备选形状逐轴核对。"},
+      "einsum": {"reviewNote": "d 在两个输入出现而不在输出，收缩求和支持索引 3；不是保留、转置或单纯广播。"},
+      "view": {"reviewNote": "步幅不兼容的合并导致 view 失败，支持索引 0；正文和解析均明确非连续并不一概禁止 view。"}
+    }
+  }
+}

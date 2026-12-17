@@ -4,14 +4,14 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/07-transformers-deep-dive/02-self-attention-from-scratch/docs/en.md
-  revision: f7aadc1d61a9fbbe2bdb107d1e2bf0a6caeea299
-  sha256: cbac89a4606c12e6dbcfdc1c68844732107a7e279377b0f3f5c6a37e213fd4db
+  revision: 765c686696f161b328a846a91bceab24e84211d6
+  sha256: c4acefbef70501ae3dbf55f6aec698e5610446bf737879002d2ec8ed3c261a6c
 status: reviewed
 ---
 
 # 从头实现自注意力
 
-> 注意力就像一张查询表，每个单词都在问：“谁对我重要？”——并学习答案。
+> 自注意力（self-attention）让序列中的每个词元查看其他所有词元，并决定它们各自有多重要：每个单词都在问“谁对我重要？”，并学习答案。本课使用 NumPy，从零构建缩放点积自注意力与多头自注意力，包括查询、键、值投影和因果掩码。
 
 **类型：** 构建  
 **学习实现：** Python  

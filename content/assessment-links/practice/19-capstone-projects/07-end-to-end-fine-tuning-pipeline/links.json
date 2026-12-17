@@ -1,58 +1,58 @@
 {
   "lessonId": "practice/19-capstone-projects/07-end-to-end-fine-tuning-pipeline",
   "translationSha256": "5a7c7e58043aeff9d251e3cb223c8fc046a8542c66214d20eff49eace7ed3ba5",
-  "assessmentSha256": "130855946acf06ecbb726ddd874cdddbfda89772bc697950d15cde27260caac6",
-  "reviewedBy": "Codex 按用户修复授权逐题核对选项、解析与正文证据；非外部人工签核",
-  "reviewedAt": "2026-11-07",
+  "assessmentSha256": "32685079d1552f1643d343e94fc567f5bf8bc4508e8a0de67442c2de3ee13eb3",
+  "reviewedBy": "Codex 逐题核对候选测验与正文证据",
+  "reviewedAt": "2026-12-13",
   "links": [
     {
       "id": "07-end-to-end-fine-tuning-pipeline-pre-1",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "计算它与 MMLU-Pro、MT-Bench-v2 和 RewardBench-2 测试集的 MinHash。拒绝任何重叠。",
-      "reviewNote": "训练集包含基准答案会使评测结果失真。污染检查关注训练与测试数据的重叠，驱动和格式兼容性属于其他检查。"
+      "reviewNote": "污染检查与术语表支持索引 1 的训练测试隔离目标；正文步骤只写验证划分，集成前须补训练划分也要排查，MinHash 非绝对无泄漏证明。"
     },
     {
       "id": "07-end-to-end-fine-tuning-pipeline-pre-2",
       "status": "reviewed",
       "headingId": "问题",
       "quote": "在任务专用数据上先经过 SFT 再经过 DPO",
-      "reviewNote": "两个阶段提供不同训练信号：示范回答与偏好或奖励。选择顺序源于学习目标的衔接，并非声称某框架缺少实现或模型必须换架构。"
+      "reviewNote": "领域 SFT 再偏好/奖励优化的流程支持索引 2；不是 DPO 必须换架构的数学要求。"
     },
     {
       "id": "07-end-to-end-fine-tuning-pipeline-check-3",
       "status": "reviewed",
       "headingId": "关键术语",
       "quote": "预测未来 N 个词元的草稿头；vLLM 用目标模型验证",
-      "reviewNote": "草稿头提前提出候选，目标模型验证这些候选，从而减少串行解码轮次。课程中的 2–3 倍收益是实验目标，实际加速取决于接受率与运行配置。"
+      "reviewNote": "术语表草稿头预测未来 token、目标验证支持索引 3；不背书固定倍数加速。"
     },
     {
       "id": "07-end-to-end-fine-tuning-pipeline-check-4",
       "status": "reviewed",
       "headingId": "关键术语",
       "quote": "目标模型接受的草稿词元比例",
-      "reviewNote": "接受率统计目标模型接受的草稿词元比例，直接影响有效步长。困惑度和 PSI 分别衡量预测损失与分布变化，不能替代该计数。"
+      "reviewNote": "术语表接受率为目标接受的草稿比例，支持索引 0；不等于困惑度。"
     },
     {
       "id": "07-end-to-end-fine-tuning-pipeline-check-5",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "生成三种量化版本：GPTQ-INT4-Marlin、AWQ-INT4、供 llama.cpp 使用的 GGUF-Q4_K_M。",
-      "reviewNote": "课程选择三种具体量化格式及内核路径。浮点精度名称和通用模型交换格式不等于本题要求的三种量化产物。"
+      "reviewNote": "量化步骤逐个列 GPTQ/AWQ/GGUF 三产物，支持索引 0；非通用浮点精度。"
     },
     {
       "id": "07-end-to-end-fine-tuning-pipeline-post-6",
       "status": "reviewed",
       "headingId": "动手构建",
       "quote": "使用 MOF 2026 模板，包含数据、训练、评测、安全、许可和可复现性章节",
-      "reviewNote": "MOF 模板要求披露完整训练与发布信息。只写前置元数据不足以覆盖课程要求，数据集说明也不能直接替代模型卡。"
+      "reviewNote": "模型卡步骤指定 MOF 2026，支持索引 1；限定冻结课程模板，不宣称法律或行业强制规范。"
     },
     {
       "id": "07-end-to-end-fine-tuning-pipeline-post-7",
       "status": "reviewed",
       "headingId": "concept",
       "quote": "K8s 部署，以及按队列等待时间设置 HPA。",
-      "reviewNote": "队列等待时间反映请求积压及用户等待，可作为服务容量需求信号。温度与网络量并不直接描述推理排队情况。"
+      "reviewNote": "concept 明确按队列等待时间设 HPA，支持索引 2；实际扩缩容仍需窗口与稳定策略。"
     }
   ]
 }

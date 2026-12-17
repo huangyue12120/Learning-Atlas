@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/03-reflexion-verbal-rl/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "5224af343bcbcca37c4e9490b81a201248abd257c7364b7c43560b50234f0a5a"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "0d1383b72981e806b867c5f925549c476253e9fd924255b765d4d861ee8a1b8f"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "Reflexion 用什么取代了标准强化学习中的参数更新？",
       "options": [
-        "情景记忆，使用参数化记忆",
-        "梯度更新，改为在试验之间保存自然语言反思",
-        "策略网络，使用随机搜索",
-        "奖励塑形，使用恒定奖励"
+        "用存于模型权重的参数记忆替代情景记忆",
+        "用在试验之间保存的自然语言反思替代梯度更新",
+        "用固定候选动作集上的随机搜索替代策略网络",
+        "用每个环境步骤都加相同奖励替代奖励塑形"
       ],
       "correct": 1,
       "explanation": "Reflexion 将自然语言反思存入情景记忆，而不是更新模型权重。"
@@ -52,12 +52,12 @@
       "stage": "check",
       "question": "为什么 self-evaluation 比 scalar feedback 更弱？",
       "options": [
-        "模型评判自己时没有外部依据，可能会对自己的答案直接盖章认可",
-        "它的计算速度更慢",
-        "它总是需要更大的模型",
-        "它无法运行工具"
+        "评判模型每次需重读完整轨迹，所以计算更慢",
+        "它不能运行工具，评判者看不到真实环境输出",
+        "自评模型缺少外部依据，可能直接认可自己的答案",
+        "它总需要比生成原答案更大的模型"
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "自评缺少外部校验，因此自信的幻觉也可能得到高分；应将其与基于工具的验证结合起来。"
     },
     {
@@ -65,25 +65,25 @@
       "stage": "check",
       "question": "本课列出的哪些情况不适合使用 Reflexion？",
       "options": [
-        "网络中断这类外部暂时性故障",
-        "HotpotQA 多跳问题",
-        "可以用测试评分的代码生成任务",
-        "ALFWorld 导航任务"
+        "网络中断这类外部暂时故障",
+        "用维基百科搜索工具回答 HotpotQA 多跳问题",
+        "每次尝试可用单元测试评分的代码生成",
+        "模拟家庭环境中的 ALFWorld 导航"
       ],
       "correct": 0,
-      "explanation": "对暂时性的外部故障进行反思，只会产生无法帮助未来运行的经验。"
+      "explanation": "只对一次暂时网络故障归纳任务策略，通常不能修复外部故障。编者注：这不排除从失败中学到重试或恢复策略；应区分环境问题与 Agent 可改进的决策。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "在 Reflexion 模式中，什么是 memory rot（记忆腐化）？",
       "options": [
-        "进程重启时丢失反思内容",
-        "反思 prompt 超出上下文窗口",
-        "反思内容被服务商加密",
-        "情景缓冲区充满过时或错误的反思，拖慢或偏置未来试验"
+        "反思被服务商加密，后续试验无法读取",
+        "反思提示词超过上下文窗口，最旧条目被裁剪",
+        "情景缓冲区堆积过时或错误反思，偏置后续试验",
+        "两次试验间只要进程重启，反思就丢失"
       ],
-      "correct": 3,
+      "correct": 2,
       "explanation": "累积的过时或错误反思会损害行为；可以通过压缩或 TTL 清理来缓解。"
     },
     {
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "哪种生产模式与本课描述的 Reflexion 最为相似？",
       "options": [
-        "Claude Code 将 CLAUDE.md 中的经验附加到未来会话",
-        "Anthropic 的 prompt caching",
-        "Cursor 的 apply-edits 流程",
-        "OpenAI 的 batch API"
+        "将 CLAUDE.md 中记录的经验带入未来 Claude Code 会话",
+        "Anthropic 对较长共享系统提示词前缀做缓存",
+        "Cursor 将模型差异合并进文件的 apply-edits 流程",
+        "OpenAI 以折扣处理异步补全的 batch API"
       ],
       "correct": 0,
-      "explanation": "CLAUDE.md 经验、pro-workflow 的 learn-rule 和 Letta 的 sleep-time compute，都把情景反思缓冲区外置保存。"
+      "explanation": "本题比较将经验持久保存并用于后续会话这一结构。编者注：指令文件本身不自动实现 Reflexion 的评估与反思步骤；不实经验仍需验证和清理。"
     }
   ]
 }

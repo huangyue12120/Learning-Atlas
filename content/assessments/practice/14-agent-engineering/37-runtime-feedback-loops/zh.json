@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/14-agent-engineering/37-runtime-feedback-loops/quiz.json",
-    "revision": "a56b4b8ad43a3767c771953d217036813f697bc7",
-    "sha256": "1d924c422adddff1721f9ed62ab2e06ca8340fb615376409dcad6e4f39b0fdbe"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "075e805284a0a681d4b276e510a43081b604883019a5e84b81684cd587a50c72"
   },
   "status": "reviewed",
   "questions": [
@@ -13,10 +13,10 @@
       "stage": "pre",
       "question": "feedback runner 会强制 Agent 做什么？",
       "options": [
-        "对想象中的输出做出反应",
-        "对事实做出反应：每条命令的结构化 stdout/stderr/exit/duration 记录都会被捕获并写入循环",
-        "跳过验证",
-        "使用不同的模型"
+        "依据模型想象的命令输出行动",
+        "依据每条命令记录的 stdout、stderr、退出码和时长行动",
+        "相信模型总结，跳过修改后的验证",
+        "按上个退出码为每条命令选不同模型"
       ],
       "correct": 1,
       "explanation": "这个 runner 填补了“测试通过”（想象）与“测试确实运行且退出码为零”（记录）之间的差距。"
@@ -26,10 +26,10 @@
       "stage": "pre",
       "question": "feedback 与 telemetry 有什么区别？",
       "options": [
-        "feedback 面向本次运行的下一轮；telemetry 面向运维人员跨时间审查运行结果（文件和保留期限都不同）",
-        "两者是同一件事",
-        "telemetry 是付费的",
-        "telemetry 使用 OTel；feedback 使用 GraphQL"
+        "反馈服务于本轮下一步，遥测服务于操作人员跨运行分析",
+        "二者完全相同，同文件同时供双方读取",
+        "遥测收费，反馈免费且默认随所有运行时提供",
+        "遥测用 OTel，反馈用 WebSocket 上的 GraphQL"
       ],
       "correct": 0,
       "explanation": "两者共享一些字段，但位于不同文件中并采用不同保留期限；feedback 发生在单次运行内，telemetry 用于跨运行分析。"
@@ -39,23 +39,23 @@
       "stage": "check",
       "question": "每条 feedback record 中必须出现哪个字段？",
       "options": [
-        "exit_code（如果为空，必须拒绝推进循环）",
+        "exit_code，课程要求非 null",
         "embedding_vector",
         "model_id",
         "prompt_cache_token"
       ],
       "correct": 0,
-      "explanation": "exit_code 是明确无歧义的成功信号；exit 为空意味着没有取得进展。"
+      "explanation": "本课的命令反馈契约要求显式记录退出码。编者注：exit 0 只表示进程按自身约定成功退出，不证明任务完成或确有测试执行；未启动、超时和信号终止需明确定义状态，不能伪造为零。"
     },
     {
       "id": "q4",
       "stage": "check",
       "question": "这个 runner 如何截断大型输出？",
       "options": [
-        "使用 gzip 压缩",
-        "随机采样",
-        "只保留前 10 行",
-        "确定性地保留开头和结尾，并使用“truncated N lines”标记，使相同输出始终产生相同记录"
+        "将完整输出 gzip 压缩后放进每条记录",
+        "每次用时钟重设种子随机抽行",
+        "只保留前十行，丢弃其余且不留标记",
+        "确定地保留头尾并标注截断行数，使同一输出得到一致记录"
       ],
       "correct": 3,
       "explanation": "确定性截断既能让记录可重放，又能限制 token 成本；结尾通常包含失败摘要。"
@@ -65,23 +65,23 @@
       "stage": "check",
       "question": "为什么要在写入时脱敏，而不是读取时脱敏？",
       "options": [
-        "读取时脱敏会破坏 JSON",
-        "磁盘上的文件正是攻击者可能接触到的对象；只在读取时脱敏会让密钥留在 JSONL 文件中",
-        "写入时更快",
-        "压缩"
+        "每条只清理一次，比每次读取再清理更快",
+        "读取时脱敏会破坏 JSON 解析",
+        "脱敏缩小记录，改善压缩和轮换",
+        "读取时才脱敏会让磁盘 JSONL 中仍保存秘密"
       ],
-      "correct": 1,
-      "explanation": "追加前应脱敏匹配 Bearer、password=、api_key=、AKIA……、xox[baprs]- 的行；每季度审计这些模式。"
+      "correct": 3,
+      "explanation": "应在写入前尽量识别并脱敏敏感内容，避免原文先落盘。编者注：正则清单不能覆盖所有秘密格式，仍需减少采集、控制权限并验证脱敏结果；季度复查也不是完备性保证。"
     },
     {
       "id": "q6",
       "stage": "post",
       "question": "parent_command_id 能为 workbench 提供什么？",
       "options": [
-        "更快的文件 I/O",
-        "更低的内存占用",
-        "重试会关联到父级尝试，使 reviewer 和审计都能看到失败链；否则重试看起来像独立的成功",
-        "更便宜的推理"
+        "文件 I/O 更快",
+        "每次重试仅存短指针，内存更少",
+        "将重试连到父尝试，审计能看见失败链而非彼此独立的成功",
+        "模型只读父记录，推理更便宜"
       ],
       "correct": 2,
       "explanation": "父级关联会让 reviewer（第 39 课）和 verification gate 看见重试链。"
@@ -91,13 +91,13 @@
       "stage": "post",
       "question": "为什么要将 feedback_record.jsonl 限制为 1 MB 并进行轮换？",
       "options": [
-        "磁盘速度太慢",
-        "Agent 只读取当前文件；轮换可以限制运行时成本，而 CI 产物仍会捕获完整集合",
-        "JSON 无法处理更大的文件",
-        "服务商按字节收费"
+        "日志超过一兆字节，磁盘追加就太慢",
+        "Agent 只读取当前文件，轮换限制热路径开销，历史由 CI 产物保存",
+        "JSON 解析器约一兆字节就内存不足",
+        "服务商按字节收费，超过一兆字节就提高每次调用费用"
       ],
       "correct": 1,
-      "explanation": "受限的当前文件加轮换历史，是 logrotate 使用的同一种模式；它让 hot loop 的成本可预测。"
+      "explanation": "限制当前文件并保留轮换历史可约束加载量。编者注：一兆字节是课程预算，不是解析器上限；历史保留还需真实配置，轮换本身不会自动上传 CI 或保证审计完整。"
     }
   ]
 }

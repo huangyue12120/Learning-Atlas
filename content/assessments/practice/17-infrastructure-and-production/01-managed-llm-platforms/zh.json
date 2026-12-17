@@ -3,8 +3,8 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/17-infrastructure-and-production/01-managed-llm-platforms/quiz.json",
-    "revision": "39ea8a1c6d0b61f071226eff7ede4d4105fed820",
-    "sha256": "449cfc444f6a9a7daae2d4b0cd33cdeb0fc06964a39ca6af78c1ebc37c929d8d"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "10d3c0e3aea6888f8c389601f660007cc36d9d33a1ef253f8a78f78cd25420cb"
   },
   "status": "reviewed",
   "questions": [
@@ -37,7 +37,7 @@
     {
       "id": "q3",
       "stage": "check",
-      "question": "在等价的 Llama 3.1 405B 部署上，Azure OpenAI（PTU）与 Bedrock 按需服务的实测中位 TTFT 差距大约是多少？",
+      "question": "按本课给出的比较示例，预留容量与共享按需容量的两组中位首词元延迟相差约多少？",
       "options": [
         "约 250 ms",
         "约 5 ms",
@@ -45,7 +45,7 @@
         "约 25 ms"
       ],
       "correct": 3,
-      "explanation": "正确：课程给出 Azure OpenAI 中位 TTFT 约 50 ms、Bedrock 按需约 75 ms，差距约 25 ms，源于 PTU 专用容量胜过共享按需。其余选项与课程记录的数字不符。"
+      "explanation": "课程示例给出约 50 ms 与 75 ms，相差约 25 ms。课程未提供足以重建该跨平台对比的模型、区域、负载和测量配置，数字只用于读表与计算，不可用作采购基准。"
     },
     {
       "id": "q4",
@@ -71,33 +71,33 @@
         "20–30%"
       ],
       "correct": 0,
-      "explanation": "正确：课程明确 Azure PTU 的盈亏平衡通常在 40–60% 的持续利用率。其余区间均非课程给出的平衡点。"
+      "explanation": "本课用 40–60% 演示预留与按需的盈亏平衡区间。实际交叉点取决于每小时预留价格、按需费率、吞吐量、使用率和最低容量，需用同一负载和计价口径计算。"
     },
     {
       "id": "q6",
       "stage": "post",
-      "question": "为什么本课建议 2026 年产品关键 LLM 调用至少使用两个供应商？",
+      "question": "按本课的策略，为何可考虑为产品关键的 LLM 请求保留两家供应商？",
       "options": [
-        "超大规模云厂商只有在同时使用竞争对手时才签 BAA",
-        "单一供应商的价格总是更高",
-        "这是 SOC 2 Type II 的强制要求",
-        "前沿模型每月轮换，锁定单一供应商会错过约三分之二的前沿能力"
+        "SOC 2 Type II 要求至少两家",
+        "单一供应商合同使词元单价每年固定上涨 40%",
+        "模型相对优势会变化，多供应商方案可保留切换余地",
+        "超大规模云供应商拒绝给只用一家供应商的客户签署 BAA"
       ],
-      "correct": 3,
-      "explanation": "正确：2026 年前沿每月轮换，锁定单一供应商会被挡在约三分之二的前沿之外，所以建议关键调用至少用两家。BAA、价格、SOC 2 等说法都不是课程给出的理由。"
+      "correct": 2,
+      "explanation": "可替换的供应方式为故障、容量与模型选择保留余地。课程的每月轮换说法没有给出可普遍采用的周期，两家供应商也不是普遍的合规或可靠性要求。"
     },
     {
       "id": "q7",
       "stage": "post",
-      "question": "下列哪项最准确地概括了三个平台的 FinOps 归因面？",
+      "question": "按本课所列的配置，三家平台的成本归因各有什么特点？",
       "options": [
-        "三者都提供相同的逐请求归因",
-        "Bedrock 原生最干净，Vertex 借助 BigQuery 最灵活，Azure 没有额外埋点时最不透明",
-        "Vertex 完全没有归因能力",
-        "Azure 原生最干净，而 Bedrock 最不透明"
+        "三家都提供一致的逐请求归因，且无需标签",
+        "本课描述 Bedrock 的按应用归因较直接，Vertex 可用 BigQuery 灵活分析，Azure 在缺少插桩时的细粒度归因较难",
+        "Vertex 不支持成本归因，必须经网关代理每次调用",
+        "Azure 原生归因最直接，Bedrock 无插桩时不透明，Vertex 的归因方式固定"
       ],
       "correct": 1,
-      "explanation": "正确：课程总结 Bedrock 原生归因最干净、Vertex 借助 BigQuery 最灵活、Azure 不额外埋点时最不透明。其余选项把三者的归因能力描述颠倒或抹平了差异。"
+      "explanation": "这里比较课程所列配置的操作负担。是否能按应用或请求归因还取决于标签、账单导出、日志和资源配置，不能据此给平台能力排固定名次。"
     }
   ]
 }

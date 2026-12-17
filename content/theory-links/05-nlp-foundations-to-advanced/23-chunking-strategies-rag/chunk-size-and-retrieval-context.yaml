@@ -3,7 +3,7 @@ status: approved
 practice:
   repository: ai-engineering-from-scratch
   path: phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: b8b7d9323c9387e7f6b96b5590b767631de766b169b081a128bc70c9648b7372
   anchor:
     heading: "Step 5: evaluate"
@@ -22,8 +22,8 @@ card:
 theory:
   repository: maths-cs-ai-compendium
   path: chapter 07 - computational linguistics/05. advanced text generation.md
-  revision: 9850ee574a370bc1cde59de98b394e953775b67d
-  sha256: 88d96b617b14ea399f3e1806f8ca281a8215a43486dc366d24ad62da99c53303
+  revision: 106eb29316ccc119d56becef3eba1d23dd107cae
+  sha256: 2c7925b6e0db823584255db0d4fb15c626b9429c442eff8c5d7458023b6b5a5c
   anchor:
     heading: Advanced Text Generation
     slug: advanced-text-generation

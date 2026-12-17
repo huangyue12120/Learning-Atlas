@@ -4,7 +4,7 @@ language: zh-CN
 source:
   repository: ai-engineering-from-scratch
   path: phases/04-computer-vision/25-vision-language-models/docs/en.md
-  revision: d0ac5d9f8abb205b1f6cffd5f71cb6d2816ee051
+  revision: 765c686696f161b328a846a91bceab24e84211d6
   sha256: 8998f05f5d863f11139112ef6d845dce76cd3efc7756d6ea040ccb3bad018578
 status: reviewed
 ---

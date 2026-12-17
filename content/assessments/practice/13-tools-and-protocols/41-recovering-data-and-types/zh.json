@@ -3,18 +3,114 @@
   "source": {
     "repository": "ai-engineering-from-scratch",
     "path": "phases/13-tools-and-protocols/41-recovering-data-and-types/quiz.json",
-    "revision": "f7aadc1d61a9fbbe2bdb107d1e2bf0a6caeea299",
-    "sha256": "a9172931f77ae0bcca39a1f29c70289017e28ad3047e4c416e290081470a30f3"
+    "revision": "765c686696f161b328a846a91bceab24e84211d6",
+    "sha256": "e0addc10eecc3d73ae092f79766edfef3687e1205b0567d6466ed3644d51eb6a"
   },
   "status": "reviewed",
   "questions": [
-    {"id":"data-types-q1","stage":"pre","question":"一段清单显示 addl 0x4(%rax), %ecx，其中 %rax 保存第一个参数。这条指令证明了该参数类型的什么？","options":["它指向一个在偏移 4 处有一个 4 字节字段的对象，没有名字、没有结构体大小、也没有关于其他字节的信息","该参数是一个 int","它指向一个结构体，其偏移 4 处的字段是一个名为 balance 的 4 字节整数","该对象长 8 字节"],"correct":0,"explanation":"位移给出偏移，l 后缀给出宽度。名字、结构体大小和其他成员都不在这些字节中。"},
-    {"id":"data-types-q2","stage":"check","question":"把 System V 规则应用到 struct account { char kind; int balance; short code; double rate; const char *label; }。各成员偏移和大小是多少？","options":["0, 8, 16, 24, 32，大小 40，因为每个成员都对齐到 8","0, 1, 5, 7, 15，大小 23，因为成员是紧凑排列的","0, 4, 8, 12, 16，大小 24，因为每个成员都对齐到 4","0, 4, 8, 16, 24，大小 32，因为每个成员去到它对齐的倍数中的最低偏移，而大小是最严格对齐（8）的倍数"],"correct":3,"explanation":"int 需要 4，所以去到 4；double 需要 8，所以去到 16；指针随后在 24；而 32 已经是 8 的倍数。有九个字节是填充。"},
-    {"id":"data-types-q3","stage":"check","question":"在 -O2 下，一个循环从一个指针读取偏移 4、36、68、100、132、164、196 和 228 处的 4 字节值，并每轮把指针前进 256。这个 pass 应该报告什么？","options":["八个 4 字节字段和一个至少 232 字节的结构体","步长 4，即这些偏移的最大公约数","偏移 4 处一个 4 字节字段，元素步长 32，因为 256 是 8 乘 32 且恰好有 8 个偏移，所以循环被展开了 8 次","步长 256，偏移 4 处一个字段"],"correct":2,"explanation":"相隔 d 字节的同宽度访问，加上一个为 k 乘 d 的循环步长和 k 个不同的偏移，就是同一次元素访问的 k 个副本。折叠它们给出一个字段和步长 32。"},
-    {"id":"data-types-q4","stage":"check","question":"在可重定位的 -g 目标文件中，.debug_str_offsets 的每个条目在文件里都是零。读取器如何为 form 为 DW_FORM_strx1 的 DW_AT_name 找到字符串？","options":["它从 .debug_line_str 读取字符串","它应用 .rela.debug_str_offsets 的 R_X86_64_32 重定位，然后读取 str_offsets_base 加 4 乘索引处的 4 字节条目，即进入 .debug_str 的偏移","它把索引当作进入 .debug_str 的直接偏移来读","它在 .debug_str 中搜索成员名字"],"correct":1,"explanation":"在一个可重定位目标文件中，字符串偏移表保存占位符。重定位加数携带真实偏移，而 str_offsets_base（即 8）跳过表头。"},
-    {"id":"data-types-q5","stage":"check","question":"describe 包含 movq (%rdi), %rax，后跟 callq *0x10(%rax)。在一个 Rect 上这次调用到达哪个虚函数？","options":["析构函数，因为槽 0 是第一个条目","不运行程序就无法得知","Rect::area()，因为 vptr 指向地址点，而 0x10 除以 8 是槽 2，vtable 重定位和 DW_AT_vtable_elem_location 都把它指派给 area","Rect::name()，因为 0x10 是 typeinfo 指针之后的第二个条目"],"correct":2,"explanation":"vptr 保存地址点，它在符号之后 16 字节处，位于 offset-to-top 和 typeinfo 指针之后。槽 0 和 1 是两个析构函数，槽 2 是 area，槽 3 是 name。"},
-    {"id":"data-types-q6","stage":"post","question":"Itanium 修饰名 _ZNK4Rect4areaEv 编码了什么？","options":["Rect::area() const：_Z 前缀，N 开启一个嵌套名，K 标记一个 const 成员函数，4Rect 和 4area 是长度前缀的名字，E 关闭，v 是一个空参数列表","一个 Rect 的 vtable","Rect::area(void*)","area(Rect)，带一个参数"],"correct":0,"explanation":"Itanium C++ ABI 第 5.1 节：特殊名 _ZTV、_ZTI 和 _ZTS 分别是 vtable、typeinfo 和 typeinfo 名字；一个普通函数先编码它的嵌套名、再编码它的参数类型。"},
-    {"id":"data-types-q7","stage":"post","question":"没有 DWARF 的 Ghidra 为 bump 打印 *(int *)(param_1 + 4)。哪一个单独的改变能让它打印 a->balance？","options":["重新运行自动分析","在 Data Type Manager 中建一个带 4 字节 int 成员（偏移 4）的结构体类型，应用到该参数上，反编译器随后把它传播；DWARF 会自动提供那个结构体，而恢复出的布局让你可以手工为它定型","把反编译器切换到另一种调用约定","把 param_1 重命名为 a"],"correct":1,"explanation":"两个目标文件中的指令完全相同。当该参数有一个可用的数据类型时，反编译器的输出才改变，无论该类型来自 DWARF 还是来自分析者。"},
-    {"id":"data-types-q8","stage":"post","question":"这个 pass 从三个构建为 struct account 恢复了五个字段和大小 32。其中哪一样它仍然无法从指令中恢复？","options":["每个字段的宽度","数组的元素步长","成员名字、const 限定符，以及偏移 24 处指针的确切被指向类型","哪个字段保存一个浮点值"],"correct":2,"explanation":"宽度来自助记符，步长来自循环，浮点来自 SSE 标量指令。名字和限定符只存在于源码和 DWARF 中，而被指向类型只知道其元素相隔 1 字节。"}
+    {
+      "id": "data-types-q1",
+      "stage": "pre",
+      "question": "一段清单显示 addl 0x4(%rax), %ecx，其中 %rax 保存第一个参数。这条指令证明了该参数类型的什么？",
+      "options": [
+        "它以首参数为基址，在偏移 4 读取 4 字节；按字段解释时，仍不知道名称或结构体大小",
+        "参数是 int，因为 addl 从它的地址读四字节",
+        "它指向一个结构体，偏移 4 是名为 balance 的 4 字节整数字段",
+        "对象长 8 字节，因为偏移 4 的字段就是最后四字节"
+      ],
+      "correct": 0,
+      "explanation": "位移与 l 后缀确定相对基址的偏移 4 和访问宽度 4 字节，不携带字段名、其他成员或对象总大小。编者注：单条指令严格证明的是地址计算和访问宽度，不能唯一证明源级 struct 字段、int 类型或有效对象存在；冻结正确项按课程字段恢复模型作此限定。"
+    },
+    {
+      "id": "data-types-q2",
+      "stage": "check",
+      "question": "把 System V 规则应用到 struct account { char kind; int balance; short code; double rate; const char *label; }。各成员偏移和大小是多少？",
+      "options": [
+        "0、8、16、24、32，大小 40；所有成员对齐到 8",
+        "0、1、5、7、15，大小 23；所有成员紧密排列",
+        "0、4、8、12、16，大小 24；所有成员对齐到 4",
+        "0、4、8、16、24，大小 32；各成员取满足自身对齐的最低可用偏移"
+      ],
+      "correct": 3,
+      "explanation": "本课 System V AMD64 的自然布局中，int 对齐 4，double 和指针对齐 8；内部填充为 3+6=9 字节，末尾恰到 32，无额外尾填充。编者注：结论假定未启用 packing 或额外对齐属性，不能仅写“System V”就推广到所有架构和数据模型。"
+    },
+    {
+      "id": "data-types-q3",
+      "stage": "check",
+      "question": "在 -O2 下，一个循环从一个指针读取偏移 4、36、68、100、132、164、196 和 228 处的 4 字节值，并每轮把指针前进 256。这个 pass 应该报告什么？",
+      "options": [
+        "至少 232 字节结构体中的八个 4 字节字段，没有数组",
+        "步长为偏移最大公约数 4，只有一个字段",
+        "偏移 4 处一个 4 字节字段，元素步长 32；循环展开了 8 次",
+        "步长 256，偏移 4 一个字段，循环未展开"
+      ],
+      "correct": 2,
+      "explanation": "这些同宽访问相隔 32 字节，一轮推进 256=8×32，按本课数组访问模式可折叠为同一字段的八次访问。编者注：这是结合夹具与循环数据流的布局推断；仅有这些数值仍可构造其他源级布局，不是唯一恢复原始声明的证明。"
+    },
+    {
+      "id": "data-types-q4",
+      "stage": "check",
+      "question": "在可重定位的 -g 目标文件中，.debug_str_offsets 的每个条目在文件里都是零。读取器如何为 form 为 DW_FORM_strx1 的 DW_AT_name 找到字符串？",
+      "options": [
+        "直接按属性内的字节偏移读取 .debug_line_str",
+        "先应用重定位，再读取 str_offsets_base + 4×index 处的表项，得到 .debug_str 偏移",
+        "把索引直接当成 .debug_str 字节偏移，不查表",
+        "搜索 .debug_str 中的成员名，取第一个匹配字符串"
+      ],
+      "correct": 1,
+      "explanation": "本课 DWARF32 可重定位对象的 .debug_str_offsets 保存占位值，重定位加数提供真实字符串偏移；str_offsets_base=8 跳过头部，再按四字节表项索引。编者注：DW_FORM_strx1 的 1 是索引编码宽度，不是偏移表项宽度；DWARF64 的表项宽度不同。"
+    },
+    {
+      "id": "data-types-q5",
+      "stage": "check",
+      "question": "describe 包含 movq (%rdi), %rax，后跟 callq *0x10(%rax)。在一个 Rect 上这次调用到达哪个虚函数？",
+      "options": [
+        "析构函数，因为槽 0 是首项，0x10 表示 deleting 变体",
+        "不运行就完全无法判断，因为 vtable 在运行时选择",
+        "Rect::area()，因为 0x10÷8 是槽 2，vtable 重定位把该槽指向 area",
+        "Rect::name()，因为 0x10 是 typeinfo 指针后的第二项"
+      ],
+      "correct": 2,
+      "explanation": "本课 Rect 主虚表的 vptr 指向越过 offset-to-top 与 typeinfo 的地址点；两个析构槽之后，槽 2 为 area，槽 3 为 name。编者注：需结合本课 Itanium C++ ABI、实际动态类型与表项重定位；单条间接调用不能为任意对象或其他 ABI 指定同一函数。"
+    },
+    {
+      "id": "data-types-q6",
+      "stage": "post",
+      "question": "Itanium 修饰名 _ZNK4Rect4areaEv 编码了什么？",
+      "options": [
+        "Rect::area() const：嵌套名、K 表示 const、长度前缀名字，v 表示无显式参数",
+        "Rect 的 vtable，area 是第一个虚槽，由嵌套前缀命名",
+        "Rect::area(void*)",
+        "area(Rect)，一个参数，K 表示 Rect 参数为 const 值"
+      ],
+      "correct": 0,
+      "explanation": "按 Itanium C++ ABI，_Z 引入修饰名，N…E 包围嵌套名，K 限定成员函数，4Rect 与 4area 编码名字，v 表示空显式参数列表。编者注：这个普通非模板函数名不编码返回类型，也不因含类名就表明是虚函数或确定虚槽位置。"
+    },
+    {
+      "id": "data-types-q7",
+      "stage": "post",
+      "question": "没有 DWARF 的 Ghidra 为 bump 打印 *(int *)(param_1 + 4)。哪一个单独的改变能让它打印 a->balance？",
+      "options": [
+        "启用激进指令查找器，重新运行自动分析",
+        "建立偏移 4 有 int 成员的结构体类型，并将其指针类型应用到参数",
+        "把 bump 切换为另一种调用约定",
+        "仅把 param_1 重命名为 a"
+      ],
+      "correct": 1,
+      "explanation": "字段类型信息能把偏移解引用显示为成员访问，不需要改变机器指令。编者注：要逐字显示 a->balance，还需参数名 a 和成员名 balance；仅给一个未命名的 int 字段并不产生这两个名字。冻结题把类型设置作为关键改变，不能将它当作从指令自动恢复源命名的证明。"
+    },
+    {
+      "id": "data-types-q8",
+      "stage": "post",
+      "question": "这个 pass 从三个构建为 struct account 恢复了五个字段和大小 32。其中哪一样它仍然无法从指令中恢复？",
+      "options": [
+        "各字段宽度，因为读写指令不显示宽度",
+        "数组元素步长，因为索引比例完全隐藏了它",
+        "成员名、const 限定符与偏移 24 指针的确切被指向类型",
+        "哪个字段保存浮点值，尽管有 SSE 标量指令"
+      ],
+      "correct": 2,
+      "explanation": "在本课多函数交叉分析中，访问宽度、数组步长与浮点运算提供布局证据；成员名、const 与精确 pointee 类型仍无法仅由这些指令唯一恢复。编者注：一字节步进兼容多种源类型，单独出现 SSE 移动也不足以证明浮点语义，必须结合实际运算和数据流。"
+    }
   ]
 }
