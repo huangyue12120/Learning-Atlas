@@ -971,7 +971,8 @@ app.addEventListener("submit", async (event) => {
         body: JSON.stringify(backup)
       });
       await reloadRestoredLesson();
-      showUndo(result.undo, `已恢复备份；保留 ${result.restored.unknownLessonRecords} 条当前目录外记录。`);
+      const theorySummary = result.restored.theoryStatesPreserved ? "旧版备份不含理论状态，现有理论记录保留。" : `已恢复 ${result.restored.theoryLearningStates} 条理论记录，其中 ${result.restored.unknownTheoryRecords} 条来源暂缺。`;
+      showUndo(result.undo, `已恢复备份；保留 ${result.restored.unknownLessonRecords} 条当前实践目录外记录。${theorySummary}`);
     } catch (error) {
       button.disabled = false;
       status.textContent = error instanceof SyntaxError ? "备份不是有效的 JSON 文件。" : error.message;

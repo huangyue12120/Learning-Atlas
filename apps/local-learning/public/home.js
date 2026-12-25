@@ -1,4 +1,5 @@
 import { escapeHtml } from "/markdown.js";
+import { filterTheoryDirectory, theoryDirectory, unavailableTheoryRecords } from "/theory-directory.js";
 import { applyTheme, observeSystemTheme, saveTheme, themePreference, themeSelect } from "/theme.js";
 
 
@@ -28,17 +29,6 @@ function phaseCards(phases) {
       <p>${phase.lessonCount} 节课程${available ? `，${phase.availableLessonCount} 节已发布` : "，等待接入阅读器"}</p>
       ${available && phase.firstLessonId ? `<a href="/learn?lessonId=${encodeURIComponent(phase.firstLessonId)}" aria-label="进入${escapeHtml(title)}">进入本阶段</a>` : '<span class="phase-staged-note">待后续版本开放</span>'}
     </article>`;
-  }).join("");
-}
-
-function theoryDirectory(chapters) {
-  if (!chapters.length) return '<div class="home-empty"><h3>理论目录还没有内容</h3><p>刷新目录后再试。</p></div>';
-  return chapters.map((chapter) => {
-    const notes = chapter.notes.map((note) => {
-      const external = note.readKind === "external";
-      return `<a href="${escapeHtml(note.readUrl)}"${external ? ' target="_blank" rel="noreferrer"' : ""}><span>${escapeHtml(note.position)} ${escapeHtml(note.title)}</span><small>${note.readLanguage === "zh" ? "已审核中文" : "英文原文"}</small></a>`;
-    }).join("");
-    return `<details class="home-theory-chapter"><summary><span>${escapeHtml(chapter.position)}</span><strong>${escapeHtml(chapter.title)}</strong><small>${chapter.notes.length} 节</small></summary><div class="home-theory-notes">${notes}</div></details>`;
   }).join("");
 }
 
@@ -86,6 +76,7 @@ function updateCarousel(nextIndex, announce = true) {
 
 function render() {
   const target = curriculum.target;
+  const theoryTarget = curriculum.theoryLearning.target;
   const targetHref = target.url ?? "#practice-course";
   document.title = "Learning Atlas | 从原理走到运行";
   app.innerHTML = `
@@ -128,11 +119,13 @@ function render() {
         </section>
         <section id="theory-course" class="theory-directory-section" aria-labelledby="theory-title">
           <div class="theory-directory-intro"><h2 id="theory-title">${curriculum.summary.theoryChapterCount} 章完整理论课程</h2><p>有审核中文全文时在应用内阅读；其余条目打开官方上游最新英文原文。</p></div>
-          <div class="home-theory-directory">${theoryDirectory(curriculum.theory)}</div>
+          ${theoryTarget ? `<div class="home-theory-continue"><div><h3>${escapeHtml(theoryTarget.title)}</h3><p>${theoryTarget.kind === "unavailable" ? "上次理论来源暂不可读，个人记录仍保留。" : `浏览位置 ${theoryTarget.readingPercent}% · 不代表掌握`}</p></div><a data-continue-theory class="secondary-action" href="${escapeHtml(theoryTarget.url)}">${escapeHtml(theoryTarget.label)}</a></div>` : ""}
+          ${theoryDirectory(curriculum.theory, { states: curriculum.theoryLearning.states, home: true })}
+          ${unavailableTheoryRecords(curriculum.theory, curriculum.theoryLearning.states)}
         </section>
         <section class="course-relationship" aria-labelledby="relationship-title">
           <p id="relationship-title" data-scrub-copy>实践主线回答怎样构建，理论课程回答为什么成立。上下文理论卡把两者连接在当前任务需要的位置。</p>
-          <div class="course-relationship-grid"><article><h2>实践优先</h2><p>学习状态、笔记、自测、助理和工作区继续属于实践课程。</p></article><article><h2>理论独立</h2><p>理论课程可以完整浏览，目前不记录个人进度，也不制造掌握感。</p></article></div>
+          <div class="course-relationship-grid"><article><h2>实践优先</h2><p>笔记、自测、助理和工作区继续围绕实践课程展开。</p></article><article><h2>理论独立</h2><p>理论单独保存浏览位置、已理解和需复习状态；继续理论不会覆盖实践目标，浏览百分比也不代表掌握。</p></article></div>
         </section>
         <section class="home-action" aria-labelledby="action-title"><h2 id="action-title">从第一节可运行课程开始</h2><p>你的学习数据只保存在本机。</p><a class="primary-action" href="${escapeHtml(targetHref)}">${escapeHtml(target.label)}</a></section>
       </main>
@@ -150,6 +143,11 @@ function renderError(message) {
 app.addEventListener("change", (event) => {
   if (event.target.id === "home-theme-select") saveTheme(event.target.value);
   if (event.target.matches("[data-phase-jump]")) updateCarousel(Number(event.target.value));
+  if (event.target.matches("[data-theory-state-filter]")) filterTheoryDirectory(event.target.closest("[data-theory-directory]"));
+});
+
+app.addEventListener("input", event => {
+  if (event.target.matches("[data-theory-filter]")) filterTheoryDirectory(event.target.closest("[data-theory-directory]"));
 });
 
 app.addEventListener("click", (event) => {

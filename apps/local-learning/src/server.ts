@@ -1,5 +1,6 @@
 import { assessmentEvidence } from "./assessment-evidence.ts";
 import { theoryChapterTitle, theoryIdentities, theorySlug, theoryStructure } from "./theory-structure.ts";
+import { canonicalTheoryId, migrateTheoryLearning, replaceTheoryStates, restoredTheoryStates, saveTheoryFlags, saveTheoryReading, theoryLearningStates, theoryReadingFrom, theoryStateFor, type TheoryLearningState } from "./theory-learning.ts";
 import { boundedHistory, sectionEvidence } from "./tutor-context.ts";
 import { eventStream } from "../public/event-stream.js";
 import { createUndoStore } from "./undo.ts";
@@ -205,10 +206,13 @@ function officialTheoryUrl(path: string) {
 
 export function publishableTheoryDocument(sourceFile: string, translationFile: string): PublishedTheoryDocument | null {
   if (!existsSync(sourceFile) || !existsSync(translationFile)) return null;
+  const hasBody = (value: string) => Boolean(value.replace(/<!--[\s\S]*?-->/g, "").replace(/^#{1,6}\s.*$/gm, "").trim());
+  if (!hasBody(readFileSync(sourceFile, "utf8"))) return null;
   const document = readFileSync(translationFile, "utf8");
   const match = document.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!match) return null;
   const [, frontmatter, markdown] = match;
+  if (!hasBody(markdown)) return null;
   if (yamlScalar(frontmatter, /^status:\s*(.+)$/m) !== "reviewed" || markdown.includes("待中文复核")) return null;
   if (yamlScalar(frontmatter, /^  repository:\s*(.+)$/m) !== "maths-cs-ai-compendium") return null;
   const sourcePath = yamlScalar(frontmatter, /^  path:\s*(.+)$/m);
@@ -317,6 +321,7 @@ export function theoryContentFor(theoryId: string, index = theoryIndex(), source
     theoryId: note.theoryId,
     title: note.title,
     markdown: translation.markdown,
+    fingerprint: createHash("sha256").update(`${translation.sha256}\n${translation.markdown}`).digest("hex"),
     source: {
       repository: "maths-cs-ai-compendium",
       path: note.sourcePath,
@@ -478,6 +483,7 @@ function curriculumFor(database: DatabaseSync) {
     practice,
     target: learningTarget(course),
     theory: theoryCatalog,
+    theoryLearning: theoryLearningFor(database, theoryCatalog),
     summary: {
       practicePhaseCount: practice.length,
       publishedPracticePhaseCount: phases.length,
@@ -485,6 +491,26 @@ function curriculumFor(database: DatabaseSync) {
       theoryNoteCount: theoryNotes.length,
       reviewedTheoryNoteCount: theoryNotes.filter((note) => note.readKind === "internal").length
     }
+  };
+}
+
+function theoryLearningFor(database: DatabaseSync, chapters: TheoryChapter[]) {
+  const states = theoryLearningStates(database);
+  const notes = chapters.flatMap(chapter => chapter.notes);
+  const recent = states.filter(state => state.lastReadAt)
+    .sort((left, right) => right.lastReadAt!.localeCompare(left.lastReadAt!) || left.theoryId.localeCompare(right.theoryId))[0];
+  const note = recent ? notes.find(note => note.theoryId === recent.theoryId) : notes.find(note => note.readKind === "internal");
+  const targetId = recent?.theoryId ?? note?.theoryId;
+  return {
+    states,
+    target: targetId ? {
+      theoryId: targetId,
+      title: note?.title ?? targetId,
+      kind: recent ? (note?.readKind === "internal" ? "continue" : "unavailable") : "start",
+      label: recent ? (note?.readKind === "internal" ? "继续理论阅读" : "查看上次理论来源状态") : "开始理论阅读",
+      readingPercent: recent?.readingPercent ?? 0,
+      url: `/theory?theoryId=${encodeURIComponent(targetId)}${recent?.sourceLessonId ? `&lessonId=${encodeURIComponent(recent.sourceLessonId)}` : ""}`
+    } : null
   };
 }
 
@@ -631,6 +657,7 @@ function createDatabase(dataDirectory: string) {
   if (modelConfigColumns.some((column) => column.name === "web_search_api_key")) {
     database.exec("UPDATE model_config SET web_search_api_key = ''");
   }
+  migrateTheoryLearning(database);
   return database;
 }
 
@@ -713,18 +740,20 @@ function exportedQuizAttempts(database: DatabaseSync) {
 
 function learningDataExport(database: DatabaseSync) {
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     exportedAt: new Date().toISOString(),
     learningStates: exportedLearningStates(database),
     notes: exportedNotes(database),
     tutorMessages: exportedTutorMessages(database),
     reviewItems: exportedReviewItems(database),
     quizAttempts: exportedQuizAttempts(database),
+    theoryLearningStates: theoryLearningStates(database),
     readerDrafts: (database.prepare("SELECT lesson_id AS lessonId, data, quiz_fingerprint AS fingerprint, updated_at AS updatedAt FROM reader_drafts ORDER BY lesson_id").all() as any[]).map(row => ({ ...row, data: JSON.parse(row.data) }))
   };
 }
 
 type RestoredLearningData = {
+  theoryLearningStates: TheoryLearningState[] | null;
   readerDrafts: Array<{ lessonId: string; data: ReturnType<typeof validatedDraft>; fingerprint: string; updatedAt: string }>;
   learningStates: ExportedLearningState[];
   notes: Array<Omit<Note, "id"> & { lessonId: string }>;
@@ -765,8 +794,9 @@ function importedLessonId(row: Record<string, unknown>) {
 }
 
 function restoreDataFrom(data: Record<string, unknown>): RestoredLearningData {
-  if (data.schemaVersion !== 3 && data.schemaVersion !== 4) throw new Error("仅支持 schemaVersion 为 3 或 4 的 Learning Atlas JSON 备份。");
+  if (![3, 4, 5].includes(data.schemaVersion as number)) throw new Error("仅支持 schemaVersion 为 3、4 或 5 的 Learning Atlas JSON 备份。");
   return {
+    theoryLearningStates: data.schemaVersion === 5 ? restoredTheoryStates(importRows(data, "theoryLearningStates")) : null,
     readerDrafts: (data.schemaVersion === 3 ? [] : importRows(data, "readerDrafts")).map(row => ({
       lessonId: importedLessonId(row), data: validatedDraft(row.data), fingerprint: importedText(row, "fingerprint", 100)!, updatedAt: importedTimestamp(row, "updatedAt")!
     })),
@@ -825,6 +855,7 @@ function restoreLearningData(database: DatabaseSync, source: Record<string, unkn
     for (const attempt of data.quizAttempts) quizStatement.run(attempt.lessonId, attempt.score, attempt.total, attempt.answers, attempt.createdAt);
     const draftStatement = database.prepare("INSERT INTO reader_drafts (lesson_id, data, quiz_fingerprint, updated_at) VALUES (?, ?, ?, ?)");
     for (const draft of data.readerDrafts) draftStatement.run(draft.lessonId, JSON.stringify(draft.data), draft.fingerprint, draft.updatedAt);
+    if (data.theoryLearningStates !== null) replaceTheoryStates(database, data.theoryLearningStates);
     database.exec("RELEASE restore_data");
   } catch (error) {
     database.exec("ROLLBACK TO restore_data; RELEASE restore_data");
@@ -837,7 +868,11 @@ function restoreLearningData(database: DatabaseSync, source: Record<string, unkn
     reviewItems: data.reviewItems.length,
     quizAttempts: data.quizAttempts.length,
     readerDrafts: data.readerDrafts.length,
-    unknownLessonRecords: Object.values(data).flat().filter(row => !known.has(row.lessonId)).length
+    theoryLearningStates: data.theoryLearningStates?.length ?? 0,
+    theoryStatesPreserved: data.theoryLearningStates === null,
+    unknownTheoryRecords: (data.theoryLearningStates ?? []).filter(state => !resolveTheoryReference(state.theoryId)).length,
+    unknownLessonRecords: [...data.learningStates, ...data.notes, ...data.tutorMessages, ...data.reviewItems, ...data.quizAttempts, ...data.readerDrafts]
+      .filter(row => !known.has(row.lessonId)).length
   };
 }
 
@@ -881,6 +916,10 @@ function markdownExport(database: DatabaseSync) {
     "## 课程状态",
     "",
     stateLines,
+    "",
+    "## 理论学习状态",
+    "",
+    ...data.theoryLearningStates.map(state => `- \`${state.theoryId}\`：${state.completed ? "已标记理解" : "未标记理解"}；${state.review ? "需复习" : "未标记复习"}；浏览位置 ${state.readingPercent}%（不代表掌握）；小节 \`${state.anchor}\``),
     "",
     "## 笔记",
     "",
@@ -1532,8 +1571,26 @@ export function createApp(dataDirectory = join(applicationDirectory, "data")): A
             : sendJson(response, 404, { error: "理论内容不存在。" });
         }
         if (request.method === "GET" && url.pathname === "/api/theory/resolve") {
-          const reference = resolveTheoryReference(url.searchParams.get("theoryId") ?? "");
+          const requestedId = url.searchParams.get("theoryId") ?? "";
+          let reference = resolveTheoryReference(requestedId);
+          if (!reference && /^theory\/[a-z0-9-]+\/[a-z0-9-]+$/.test(requestedId) && theoryStateFor(database, requestedId).updatedAt) {
+            reference = { status: "unavailable", theoryId: requestedId, reason: "source-missing", related: [] };
+          }
           return reference ? sendJson(response, 200, reference) : sendJson(response, 404, { error: "理论条目不存在。" });
+        }
+        if (["/api/theory/learning-state", "/api/theory/reading-position"].includes(url.pathname) && ["GET", "PUT"].includes(request.method ?? "")) {
+          const theoryId = canonicalTheoryId(url.searchParams.get("theoryId") ?? "");
+          const reference = resolveTheoryReference(theoryId);
+          const state = theoryStateFor(database, theoryId);
+          if (!reference && !state.updatedAt) return sendJson(response, 404, { error: "理论条目不存在。" });
+          if (request.method === "GET") return sendJson(response, 200, state);
+          const content = theoryContentFor(theoryId);
+          if (!content) return sendJson(response, 409, { error: "当前条目没有可发布的中文正文；已有学习记录保留。" });
+          const body = await readJson(request);
+          if (url.pathname === "/api/theory/learning-state") return sendJson(response, 200, saveTheoryFlags(database, theoryId, body));
+          const reading = theoryReadingFrom(body);
+          if (reading.fingerprint !== content.fingerprint) return sendJson(response, 409, { error: "正文已更新，请刷新后恢复阅读；原有记录保留。" });
+          return sendJson(response, 200, saveTheoryReading(database, theoryId, reading));
         }
         if (request.method === "GET" && url.pathname.startsWith("/api/theory/assets/")) {
           return serveTheoryAsset(url.pathname, response);

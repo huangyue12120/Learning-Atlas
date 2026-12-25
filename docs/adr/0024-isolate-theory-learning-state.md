@@ -1,0 +1,13 @@
+# Isolate theory learning state behind stable identities
+
+Learning Atlas v0.36.0 extends ADR 0022's reference-only first release with R0/R1 theory reading and explicit learning state. Practice remains the default learning path. Theory notes, review items, assessments, tutor conversations, workspaces and marimo remain outside this release.
+
+The canonical `theoryId` from the U2 identity registry is the only theory learner-data key. Path-derived aliases resolve to that identity before reading, writing or importing records. An archived identity does not inherit state into related, non-equivalent notes. Unknown but well-formed identities from backups remain retained records, not newly published content.
+
+Theory data lives in a separate `theory_learning_state` SQLite table, with no foreign-key cascade from source files or practice lessons. Its first transactional migration advances `PRAGMA user_version` from 0 to 1; reopening is idempotent and a future database version is rejected. Existing practice tables and the practice continue target remain independent. `source_lesson_id` is a return-navigation context, never ownership of the theory record.
+
+The saved position includes a pixel offset, a section anchor and relative offset, a browsing percentage, and a fingerprint of the reviewed source hash plus Chinese Markdown. Unchanged content restores the anchor and offset, with pixels as fallback. Changed content restores only a surviving section's start, or the top if that section disappeared. An explicit URL anchor takes priority. Position writes require the current content fingerprint. Browsing to 100% never sets understanding or review flags; those require the learner's explicit action.
+
+JSON backup schema 5 includes `theoryLearningStates`. Imports are validated and transactional: schema 3/4 replaces the legacy practice data but preserves current theory records; schema 5 replaces both datasets, including when its theory array is empty. Aliases normalize to canonical IDs, and canonical/alias duplicates reject the import. Missing sources and archived records survive export/import without fabricated content or state transfer. The whole-import undo snapshot includes theory data; any subsequent theory or practice write blocks undo overwriting newer work.
+
+The homepage offers independent practice and theory continue targets. If the latest theory source is unavailable, it links to an explicit source-status page instead of silently switching to another note. Neither English fallback, stale/draft content, an empty source nor an empty or heading-only Chinese body can accept new theory learning-state writes. The original English `main` link and human-review/fingerprint publication gates remain in force.

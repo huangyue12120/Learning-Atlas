@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { RequestError } from "./security.ts";
 
-const learnerTables = ["learning_state", "notes", "tutor_messages", "review_items", "quiz_attempts", "reader_drafts"];
+const learnerTables = ["learning_state", "notes", "tutor_messages", "review_items", "quiz_attempts", "reader_drafts", "theory_learning_state"];
 type Snapshot = Array<{ table: string; rows: Record<string, any>[] }>;
 
 export function createUndoStore(database: DatabaseSync, now = Date.now) {

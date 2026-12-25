@@ -41,7 +41,7 @@ Theory notes use a stable identifier derived from their first published snapshot
 
 Theory identity is not recomputed from the current source path after a move. The executable registry in `apps/local-learning/src/theory-structure.ts` records `theoryId`, `basePath`, `targetPath`, `translationPath`, `aliases`, and non-equivalent `relatedPaths`; see [the U2 migration contract](issue-40-u2-structure-migration.md). Existing translation directories remain keyed by the canonical stable ID. A new path-derived ID for a relocated note is an alias, never a second learner-data key. Splits without a single equivalent successor retain an archived old identity and separate new identities, not automatic progress or review inheritance.
 
-`GET /api/theory/resolve` canonicalizes known IDs and aliases. `available` describes source availability, not Chinese publication approval (`note.readKind` still controls that); `unavailable` distinguishes `archived` from `source-missing`, and unknown IDs return 404. Missing source content must not delete learner records or serve archived Chinese as current content. `planTheorySourceMigration()` supplies review-required source remapping plans only. Theory-link paths, anchors, fingerprints and approval still require explicit review; alias lookup never bypasses these gates. This registry does not yet define theory SQLite or backup migrations, which remain R0 work.
+`GET /api/theory/resolve` canonicalizes known IDs and aliases. `available` describes source availability, not Chinese publication approval (`note.readKind` still controls that); `unavailable` distinguishes `archived` from `source-missing`. Unknown IDs return 404 unless a retained learner record exists, in which case the API reports `source-missing`. Missing source content must not delete learner records or serve archived Chinese as current content. `planTheorySourceMigration()` supplies review-required source remapping plans only. Theory-link paths, anchors, fingerprints and approval still require explicit review; alias lookup never bypasses these gates. Theory SQLite and backup compatibility are defined below and in [ADR 0024](adr/0024-isolate-theory-learning-state.md).
 
 Each theory-link file represents one link from a stable practice-lesson anchor to one theory note. It includes both source locations, the theory-note anchor, and a structured contextual card. Multiple approved links may share one practice anchor; the reader renders each approved card at that section. For published Phase 0–19 content, `practice.anchor.slug` must appear on exactly one corresponding heading in the translated lesson so the card is injected at the intended location. The application renders only approved links whose practice and theory fingerprints are current. Published Phase 0–19 cards must have the complete card contract; during a migration window, an older approved card may use a summary-only fallback that explicitly says its extension is pending and never invents missing learning content. A changed source hash marks the corresponding translation stale; it never overwrites it automatically.
 
@@ -95,7 +95,39 @@ Run `python3 scripts/check_translation_correspondence.py <translation-file>...` 
 
 `/api/quiz` exposes `stage` and a content fingerprint, without answers. Grading exposes `correctOption`; predictions are draft state only. `/api/reader-draft?lessonId=...` supports GET/PUT for note/tutor/review text, answer/prediction selections and expanded cards. Choices bind to the quiz fingerprint and clear when questions change. Model credentials are excluded.
 
-JSON backup schema 4 adds `readerDrafts`; schema 3 remains accepted with no drafts. Unknown lesson records are retained. `/api/undo` accepts the server-issued token and scope, enforces a 60-second lifetime and rejects whole-import restoration after any subsequent learner-data write. Snapshot and learner tables remain local SQLite data and never enter versioned content.
+JSON backup schema 4 adds `readerDrafts`; schema 3 remains accepted with no drafts. Schema 5 adds independent theory learning state as described below. Unknown lesson records are retained. `/api/undo` accepts the server-issued token and scope, enforces a 60-second lifetime and rejects whole-import restoration after any subsequent practice or theory learner-data write. Snapshot and learner tables remain local SQLite data and never enter versioned content.
+
+## Theory reading and learner-data compatibility (v0.36.0)
+
+Theory is keyed by canonical stable `theoryId`, never `lessonId` or the latest source path. Database migration 0 → 1 creates the separate `theory_learning_state` table transactionally and records `PRAGMA user_version = 1`; it is idempotent and rejects newer database versions. The table has no cascading dependency on source availability. Theory reads and writes do not modify practice state, drafts, notes, quiz results, or the practice continue target.
+
+`GET /api/theory/learning-state?theoryId=...` returns the following shape (also used by `theoryLearningStates` in JSON backup schema 5):
+
+```json
+{
+  "theoryId": "theory/chapter-04-statistics/03-sampling",
+  "completed": false,
+  "review": true,
+  "readingPosition": 840,
+  "readingPercent": 37.5,
+  "anchor": "编程任务使用-colab-或笔记本",
+  "anchorOffset": -90,
+  "fingerprint": "<64 lowercase hexadecimal characters>",
+  "sourceLessonId": null,
+  "lastReadAt": "2026-12-25T00:00:00.000Z",
+  "updatedAt": "2026-12-25T00:00:00.000Z"
+}
+```
+
+- `PUT /api/theory/learning-state` requires boolean `completed` and `review`. These mean explicitly marked understood/needs review, not inferred mastery. It preserves the saved position and `lastReadAt`.
+- `PUT /api/theory/reading-position` requires integer `readingPosition` (0–10,000,000), finite `readingPercent` (0–100, stored to one decimal), string `anchor` (up to 500 characters, no control characters), integer `anchorOffset` (±10,000,000), current `fingerprint`, and a valid practice `sourceLessonId` or `null`. It preserves explicit flags and updates `lastReadAt`. GET also returns the state shape.
+- The content API exposes a fingerprint over the source SHA-256, a newline, and the published Chinese Markdown. A different fingerprint rejects position writes with 409 without changing existing records. Unchanged content restores a surviving anchor plus offset, or the saved pixels. Changed content restores a surviving section start or the top; an explicit URL anchor wins.
+- Only nonempty reviewed Chinese content with a matching source path/hash is learnable. Empty/heading-only sources or Chinese bodies, stale/draft translations, English-only entries and archived/missing sources do not accept new state writes (409). GET may still return a retained state. An untouched known entry returns false flags, zero position, empty anchor/fingerprint, and null timestamps/context.
+- `/api/curriculum` adds `theoryLearning: { states, target }` independently of its existing practice `target`. The latest `lastReadAt` selects the theory target; its `kind` is `continue` or `unavailable`. Without read history, the first readable Chinese entry is the `start` target. An unavailable latest source is explained, not silently skipped. A saved `sourceLessonId` only restores return-navigation context.
+
+JSON schema 5 requires a `theoryLearningStates` array and replaces theory records in the same validated transaction as practice data, including an explicitly empty array. Schema 3/4 imports preserve current theory records; schema 3 still clears practice drafts as before. Imported aliases normalize to canonical IDs; duplicate canonical/alias records, invalid fields or timestamps reject the whole import. Well-formed but unknown, archived and currently unreadable theory records are retained. Import results report `theoryLearningStates`, `theoryStatesPreserved` and `unknownTheoryRecords` separately from practice counts. Markdown export includes theory flags, position and section, but is not importable. Import undo snapshots and revision triggers include theory data.
+
+This contract does not add theory notes, review-item collections, drafts, tutor conversations or quiz attempts; those remain R2–R4 work.
 
 ## Assessment evidence (v0.29.0)
 

@@ -43,6 +43,9 @@ test("v3/v4 backup retains unknown lessons and drafts; invalid and failed import
   const draft = (await api("/api/reader-draft")).data;
   assert.equal((await api("/api/reader-draft", "PUT", { ...draft, noteText: "v4 草稿" })).status, 200);
   const v4 = (await api("/api/export?format=json")).data;
+  assert.equal(v4.schemaVersion, 5);
+  v4.schemaVersion = 4;
+  delete v4.theoryLearningStates;
   assert.equal(v4.schemaVersion, 4); assert.equal(v4.readerDrafts[0].data.noteText, "v4 草稿");
   await api("/api/import", "POST", v4);
   assert.equal((await api("/api/reader-draft")).data.noteText, "v4 草稿");

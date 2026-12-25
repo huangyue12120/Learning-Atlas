@@ -1094,7 +1094,7 @@ test("publishes only reviewed theory translations with a matching source fingerp
   const translationFile = join(directory, "zh.md");
   writeFileSync(sourceFile, "# Sampling\n\nSource body.\n", "utf8");
   const fingerprint = createHash("sha256").update(readFileSync(sourceFile)).digest("hex");
-  const translation = (status: string, sha256: string, revision = "0123456789012345678901234567890123456789", branch = "main") => `---\nkind: theory-translation\nsource:\n  repository: maths-cs-ai-compendium\n  path: chapter 04 - statistics/03. sampling.md\n  branch: ${branch}\n${revision ? `  revision: ${revision}\n` : ""}  sha256: ${sha256}\nstatus: ${status}\n---\n# 抽样\n`;
+  const translation = (status: string, sha256: string, revision = "0123456789012345678901234567890123456789", branch = "main") => `---\nkind: theory-translation\nsource:\n  repository: maths-cs-ai-compendium\n  path: chapter 04 - statistics/03. sampling.md\n  branch: ${branch}\n${revision ? `  revision: ${revision}\n` : ""}  sha256: ${sha256}\nstatus: ${status}\n---\n# 抽样\n\n来源正文。\n`;
 
   assert.equal(publishableTheoryDocument(sourceFile, join(directory, "missing.md")), null);
   writeFileSync(translationFile, translation("draft", fingerprint), "utf8");
@@ -1104,7 +1104,7 @@ test("publishes only reviewed theory translations with a matching source fingerp
   writeFileSync(translationFile, translation("reviewed", "0".repeat(64)), "utf8");
   assert.equal(publishableTheoryDocument(sourceFile, translationFile), null);
   writeFileSync(translationFile, translation("reviewed", fingerprint), "utf8");
-  assert.equal(publishableTheoryDocument(sourceFile, translationFile)?.markdown.trim(), "# 抽样");
+  assert.equal(publishableTheoryDocument(sourceFile, translationFile)?.markdown.trim(), "# 抽样\n\n来源正文。");
   writeFileSync(translationFile, translation("reviewed", fingerprint, "", "main"), "utf8");
   assert.equal(publishableTheoryDocument(sourceFile, translationFile)?.revision, "main");
   writeFileSync(translationFile, translation("reviewed", fingerprint, "", "release"), "utf8");
@@ -1196,7 +1196,7 @@ test("exports learner data as JSON and Markdown", async () => {
   const jsonResponse = await fetch(`${baseUrl}/api/export?format=json`);
   assert.match(jsonResponse.headers.get("content-disposition") ?? "", /learning-atlas-data\.json/);
   const json = await jsonResponse.json();
-  assert.equal(json.schemaVersion, 4);
+  assert.equal(json.schemaVersion, 5);
   assert.deepEqual(json.learningStates[0], {
     lessonId: firstLesson.id,
     completed: true,
@@ -1263,6 +1263,9 @@ test("restores a JSON backup into a new learner database", async () => {
     reviewItems: 1,
     quizAttempts: 1,
     readerDrafts: 0,
+    theoryLearningStates: 0,
+    theoryStatesPreserved: false,
+    unknownTheoryRecords: 0,
     unknownLessonRecords: 0
   });
   const imported = await fetch(`${targetUrl}/api/export?format=json`).then((response) => response.json());
