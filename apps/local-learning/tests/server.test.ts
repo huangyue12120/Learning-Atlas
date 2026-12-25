@@ -1196,7 +1196,7 @@ test("exports learner data as JSON and Markdown", async () => {
   const jsonResponse = await fetch(`${baseUrl}/api/export?format=json`);
   assert.match(jsonResponse.headers.get("content-disposition") ?? "", /learning-atlas-data\.json/);
   const json = await jsonResponse.json();
-  assert.equal(json.schemaVersion, 5);
+  assert.equal(json.schemaVersion, 6);
   assert.deepEqual(json.learningStates[0], {
     lessonId: firstLesson.id,
     completed: true,
@@ -1265,6 +1265,12 @@ test("restores a JSON backup into a new learner database", async () => {
     readerDrafts: 0,
     theoryLearningStates: 0,
     theoryStatesPreserved: false,
+    theoryNotes: 0,
+    theoryReviewItems: 0,
+    theoryDrafts: 0,
+    theoryTutorMessages: 0,
+    theoryQuizAttempts: 0,
+    theoryLearnerDataPreserved: false,
     unknownTheoryRecords: 0,
     unknownLessonRecords: 0
   });

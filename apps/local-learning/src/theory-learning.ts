@@ -29,8 +29,8 @@ export function canonicalTheoryId(value: unknown) {
 
 export function migrateTheoryLearning(database: DatabaseSync) {
   const version = Number((database.prepare("PRAGMA user_version").get() as { user_version: number }).user_version);
-  if (version > 1) throw new Error("学习数据库版本高于当前应用，请使用更新版本打开。");
-  if (version === 1) return;
+  if (version > 2) throw new Error("学习数据库版本高于当前应用，请使用更新版本打开。");
+  if (version >= 1) return;
   database.exec("BEGIN IMMEDIATE");
   try {
     database.exec(`CREATE TABLE theory_learning_state (

@@ -1,0 +1,43 @@
+{
+  "kind": "theory-assessment",
+  "status": "reviewed",
+  "theoryId": "theory/chapter-04-statistics/03-sampling",
+  "reviewedBy": "Codex",
+  "reviewedAt": "2026-12-25",
+  "translationSha256": "f7deb8c4c72f5d23afacd3e8b809eb7595ea58832596f3ee2bc6f0162bdefc3e",
+  "source": {
+    "repository": "maths-cs-ai-compendium",
+    "path": "chapter 04 - statistics/03. sampling.md",
+    "revision": "106eb29316ccc119d56becef3eba1d23dd107cae",
+    "sha256": "817e2b3b41967ced7934226956c1a3b973cce219369d8b372b244bab930af9fa"
+  },
+  "questions": [
+    {
+      "id": "sampling-pre-population",
+      "stage": "pre",
+      "question": "总体和样本的区别是什么？",
+      "options": ["总体是完整集合，样本是实际观察到的子集", "总体是子集，样本是完整集合", "两者都只指统计量", "两者只能指人而不能指项目"],
+      "correct": 0,
+      "explanation": "总体是要研究的完整个体或项目集合，样本是实际观察到的子集。",
+      "evidence": {"heading": "抽样", "anchor": "抽样", "quote": "总体是你要研究的完整个体或项目的集合。样本是你实际观察到的子集。", "reviewNote": "Codex：逐项核对总体与实际观察子集的区别，不与参数/统计量混同，也不限于人群。"}
+    },
+    {
+      "id": "sampling-check-stratified",
+      "stage": "check",
+      "question": "分层抽样先做什么，再从哪里随机抽样？",
+      "options": ["随机抽取群后调查所有人", "只选择最容易接触的人", "按共同特征分成互不重叠的层，再从每层随机抽样", "按列表周期固定间隔抽样"],
+      "correct": 2,
+      "explanation": "分层抽样按共同特征建立互不重叠的层，再从每层随机抽取样本。",
+      "evidence": {"heading": "抽样", "anchor": "抽样", "quote": "分层抽样：根据共同特征（例如年龄组、地区）将总体分成互不重叠的层，再从每层随机抽样。", "reviewNote": "Codex：正确选项保留两步和随机性；其他选项分别是整群、便利和系统抽样。"}
+    },
+    {
+      "id": "sampling-post-bias",
+      "stage": "post",
+      "question": "仅把后续分析做得更复杂，能否自动修复样本选择偏倚？",
+      "options": ["可以，复杂分析自动消除覆盖误差", "不可以，样本选择偏倚不会因此自动消失", "可以，样本越偏结果越接近总体", "不必修复，偏倚只影响计算速度"],
+      "correct": 1,
+      "explanation": "复杂程度本身不是偏倚修正方法。这里不声称偏倚在任何条件下都不可修正，而是强调不能指望复杂分析自动消除它。",
+      "evidence": {"heading": "抽样", "anchor": "抽样", "quote": "一个偏倚的样本会导致无论分析多么复杂的结果都是偏倚的。", "reviewNote": "Codex：将原文绝对表述限定为“复杂分析不自动纠偏”，不否定有前提的重新抽样或偏倚校正。"}
+    }
+  ]
+}

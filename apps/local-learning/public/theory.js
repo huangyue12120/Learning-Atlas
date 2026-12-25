@@ -7,6 +7,7 @@ import mermaid from "/vendor/mermaid/mermaid.esm.min.mjs";
 import { createMarkdownRenderer, escapeHtml } from "/markdown.js";
 import { adjacentTheoryNotes, filterTheoryDirectory, syncTheoryDirectory, theoryDirectory, theoryReadUrl, theoryUrl } from "/theory-directory.js";
 import { applyTheme, mermaidTheme, observeSystemTheme, saveTheme, themePreference, themeSelect } from "/theme.js";
+import { createTheoryTools } from "/theory-tools.js";
 
 hljs.registerLanguage("bash", bash);
 hljs.registerLanguage("json", json);
@@ -28,6 +29,7 @@ let readingTimer;
 let readingQueue = Promise.resolve();
 let diagramQueue = Promise.resolve();
 let diagramIndex = 0;
+let learningTools;
 
 applyTheme();
 observeSystemTheme(() => void renderMermaidDiagrams());
@@ -173,6 +175,8 @@ async function restoreReadingPosition() {
 }
 
 async function navigateTheory(url) {
+  learningTools?.stop();
+  if (learningTools && !await learningTools.flush()) return;
   await saveReadingPosition();
   location.assign(url);
 }
@@ -263,8 +267,12 @@ async function loadTheory() {
   const chapter = curriculum.theory.find((item) => item.notes.some((note) => note.theoryId === theoryId));
   if (!chapter) throw new Error("理论条目不存在");
   adjacent = adjacentTheoryNotes(curriculum.theory, theoryId);
-  const body = content.markdown.replace(/^\s*#\s+.+\n+/, "");
-  const rendered = renderMarkdown(body, { resourceBaseUrl: new URL(content.resourceBaseUrl, window.location.origin).href });
+  const rendered = renderMarkdown(content.markdown, { resourceBaseUrl: new URL(content.resourceBaseUrl, window.location.origin).href });
+  const prose = document.createElement("template");
+  prose.innerHTML = rendered.html;
+  const sourceTitle = prose.content.firstElementChild?.tagName === "H1" ? prose.content.firstElementChild : null;
+  const titleAnchor = sourceTitle?.id ?? "";
+  sourceTitle?.remove();
   const reviewedRevision = content.source.reviewedRevision ?? content.source.revision;
   document.title = `${content.title} | Learning Atlas`;
   app.innerHTML = `
@@ -272,7 +280,7 @@ async function loadTheory() {
       <header class="reader-header">
         <a class="brand" href="/">Learning Atlas</a>
         <nav aria-label="主要导航"><a id="practice-return" href="/learn">实践主线</a><a href="/#theory-course" aria-current="page">理论课程</a></nav>
-        <div class="reader-header-actions"><a class="theory-practice-return" href="/learn">返回实践课</a><button type="button" class="theory-nav-toggle" aria-expanded="false" aria-controls="theory-navigation">章节</button>${themeSelect(themePreference(), "theory-theme-select")}</div>
+        <div class="reader-header-actions"><a class="theory-practice-return" href="/learn">返回实践课</a><button type="button" class="theory-nav-toggle" aria-expanded="false" aria-controls="theory-navigation">章节</button><button type="button" class="theory-tools-toggle" aria-expanded="false" aria-controls="theory-tools" hidden>学习工具</button>${themeSelect(themePreference(), "theory-theme-select")}</div>
       </header>
       <button type="button" class="theory-nav-scrim" aria-label="关闭章节导航"></button>
       <nav id="theory-navigation" class="theory-nav" aria-label="理论章节导航">
@@ -283,13 +291,13 @@ async function loadTheory() {
         <article class="theory-article">
           <header class="theory-article-header">
             <p>${escapeHtml(chapter.title)} / ${escapeHtml(content.source.path)}</p>
-            <h1>${escapeHtml(content.title)}</h1>
+            <h1${titleAnchor ? ` id="${escapeHtml(titleAnchor)}"` : ""}>${escapeHtml(content.title)}</h1>
             <div class="theory-source-meta"><span>中文全文已审核</span><span>保留原文来源</span><span>审核版本 <span title="${escapeHtml(reviewedRevision)}">${escapeHtml(reviewedRevision.slice(0, 7))}</span></span></div>
             <div class="theory-source-links"><a href="${escapeHtml(content.sourceUrl)}" target="_blank" rel="noreferrer">查看英文原文</a></div>
           </header>
           ${learningControls()}
           ${tableOfContents(rendered.headings)}
-          <div class="markdown-content theory-prose">${rendered.html}</div>
+          <div class="markdown-content theory-prose">${prose.innerHTML}</div>
           ${pagination()}
         </article>
       </main>
@@ -298,6 +306,16 @@ async function loadTheory() {
   document.querySelector("#practice-return").href = returnUrl;
   document.querySelector(".theory-practice-return").href = returnUrl;
   setDrawer(false);
+  try {
+    learningTools = await createTheoryTools({ app, theoryId, content, request, renderMarkdown, onRestore: async () => {
+      state = await request(`/api/theory/learning-state?theoryId=${encodeURIComponent(theoryId)}`);
+      document.querySelector("#theory-completed").checked = state.completed;
+      document.querySelector("#theory-review").checked = state.review;
+      updateDirectory();
+    } });
+  } catch (error) {
+    document.querySelector(".theory-learning-controls").insertAdjacentHTML("beforeend", `<p role="status">学习工具未加载：${escapeHtml(error.message)}。<button type="button" data-retry>刷新重试</button></p>`);
+  }
   activateTableOfContents();
   await renderMermaidDiagrams();
   await restoreReadingPosition();
@@ -369,7 +387,7 @@ app.addEventListener("click", async (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && drawerOpen) setDrawer(false);
-  if (readingReady && !drawerOpen && !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey &&
+  if (readingReady && !drawerOpen && !learningTools?.opened && !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey &&
       ["[", "]"].includes(event.key) && !event.target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) {
     const note = event.key === "[" ? adjacent.previous : adjacent.next;
     if (note) { event.preventDefault(); void navigateTheory(theoryUrl(note.theoryId, sourceLessonId)); }
@@ -382,7 +400,7 @@ document.addEventListener("keydown", (event) => {
   else if (!event.shiftKey && (index < 0 || index === focusable.length - 1)) { event.preventDefault(); focusable[0]?.focus(); }
 });
 
-window.addEventListener("resize", () => setDrawer(drawerOpen && window.matchMedia("(max-width: 1023px)").matches));
+window.addEventListener("resize", () => { if (!learningTools?.opened) setDrawer(drawerOpen && window.matchMedia("(max-width: 1023px)").matches); });
 
 window.addEventListener("scroll", () => {
   if (!readingReady) return;

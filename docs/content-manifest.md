@@ -1,4 +1,4 @@
-# Learning Atlas v0.36.0 内容清单
+# Learning Atlas v0.37.0 内容清单
 
 冻结日期：2026-12-25。
 
@@ -9,7 +9,7 @@
 | `ai-engineering-from-scratch` | `765c686696f161b328a846a91bceab24e84211d6` | MIT |
 | `maths-cs-ai-compendium` | `106eb29316ccc119d56becef3eba1d23dd107cae` | Apache-2.0 |
 
-此表记录 v0.36.0 的可复现发布快照，内容与 submodule 指针沿用 v0.35.0 的 Issue #40 U5 结果，本版只交付 R0/R1 理论学习功能，不增加译文、题库或关联。理论源锁定 `106eb29316ccc119d56becef3eba1d23dd107cae`，共 26 章、139 篇 target 笔记：95 篇有审核中文译文，9 篇保留历史归档，44 篇新增 target 回退英文原文。全库仍有 542 节实践课、392 份中文测验、707/2362 条正式证据与 308 条已批准理论关联。
+此表记录 v0.37.0 的可复现发布快照，译文与 submodule 指针沿用 v0.35.0 的 Issue #40 U5 结果。本版交付 R2–R4 理论笔记/复习、助理和自测试点，新增独立理论题库 3 份共 9 题，不增加译文、实践测验或理论关联。理论源锁定 `106eb29316ccc119d56becef3eba1d23dd107cae`，共 26 章、139 篇 target 笔记：95 篇有审核中文译文，9 篇保留历史归档，44 篇新增 target 回退英文原文。实践范围仍有 542 节课程、392 份中文测验、707/2362 条正式证据与 308 条已批准理论关联。
 
 ## 根项目许可证边界
 
@@ -53,6 +53,18 @@
 
 术语基线见 [`docs/translation-glossary.md`](translation-glossary.md)；此前 89 篇理论译文的中英复核见 [`docs/theory-translation-review.md`](theory-translation-review.md)，T7 的逐篇来源、结构与审核结论见 [`docs/t7-theory-review.md`](t7-theory-review.md)。
 
+### R4 理论自测试点
+
+理论测验单独统计，不并入实践的 392 份测验、2362 题或 707 条正式证据。每篇各 3 题（`pre/check/post` 各 1 题），共 9 题和 9 条经逐题对照的正文证据：
+
+| 稳定 `theoryId` | 主题 | 题库 |
+| --- | --- | --- |
+| `theory/chapter-01-vectors/01-vector-spaces` | 向量空间 | `content/assessments/theory/chapter-01-vectors/01-vector-spaces/zh.json` |
+| `theory/chapter-03-calculus/05-optimisation` | 优化 | `content/assessments/theory/chapter-03-calculus/05-optimisation/zh.json` |
+| `theory/chapter-04-statistics/03-sampling` | 抽样 | `content/assessments/theory/chapter-04-statistics/03-sampling/zh.json` |
+
+来源、完整译文 SHA-256、审核者及逐题 `reviewNote` 保存在各题库中；本轮审核署名 Codex，不代表外部人工签核。审核边界与逐题结论见[理论测验审核记录](theory-assessment-review.md)。其他理论条目没有正式计分测验，正文练习不会被自动转成题库；新增题库须另批审核。
+
 ## 内容验证
 
 发布清单使用以下检查：
@@ -71,7 +83,7 @@ npm test
 git diff --check
 ```
 
-结构检查覆盖 542 份实践译文与 104 份版本化理论条目，并要求译文的列表项不少于原文 2 项以上；测验对应检查逐题核对 392 份中文测验的题数、阶段、正确答案、未译英文和重复解析；来源指纹检查覆盖 1660 条记录；理论卡契约与实践锚点检查覆盖当前发布的 311 张卡；仓库卫生检查阻止学习数据、本地状态、凭据、私钥和常见令牌误入版本库。覆盖率检查已报告 20 个已发布 Phase 没有缺失的实践译文、中文测验或练习指南，并通过 `--fail-on-missing` 发布门禁。P13/45 的私人工作区依赖路径已在 v0.31.0 修复并通过 39 项测试。P19 的目录、根测试与先修依赖按原布局复制；第 76、81 课仅在首次复制时适配张量队列生命周期，保留原算法与测试断言，详细运行结果见 P19 记录。Python-first 例外必须在原位置明确链接到锁定的上游非 Python 实现。
+结构检查覆盖 542 份实践译文与 104 份版本化理论条目，并要求译文的列表项不少于原文 2 项以上；测验对应检查逐题核对 392 份中文测验的题数、阶段、正确答案、未译英文和重复解析；来源指纹检查覆盖 1657 条记录；理论卡契约与实践锚点检查覆盖当前发布的 311 张卡；仓库卫生检查阻止学习数据、本地状态、凭据、私钥和常见令牌误入版本库。覆盖率检查已报告 20 个已发布 Phase 没有缺失的实践译文、中文测验或练习指南，并通过 `--fail-on-missing` 发布门禁。P13/45 的私人工作区依赖路径已在 v0.31.0 修复并通过 39 项测试。P19 的目录、根测试与先修依赖按原布局复制；第 76、81 课仅在首次复制时适配张量队列生命周期，保留原算法与测试断言，详细运行结果见 P19 记录。Python-first 例外必须在原位置明确链接到锁定的上游非 Python 实现。
 
 ## 上游更新流程
 
@@ -91,7 +103,7 @@ python3 scripts/manage_upstreams.py --sync
 
 GitHub Actions 提供四类仓库自定义自动化检查：
 
-- **CI / Validate content and application** 在每次推送和面向 `main` 的 PR 中检查译文结构、1660 项来源指纹、仓库卫生、前端/服务端语法和应用 API 测试，并在已开放 Phase 存在翻译覆盖缺口时给出警告。同步 PR 必须在内容更新后通过此检查才能合入。
+- **CI / Validate content and application** 在每次推送和面向 `main` 的 PR 中检查译文结构、1657 项来源指纹、仓库卫生、前端/服务端语法和应用 API 测试，并在已开放 Phase 存在翻译覆盖缺口时给出警告。同步 PR 必须在内容更新后通过此检查才能合入。
 - **Automation / Open upstream synchronization PR** 可手动把上游 commit 指针放入一个独立 PR；它不自动合并。PR 正文为中文，附带同步后的翻译覆盖率报告。
 - **Monitoring / Report upstream source changes** 每日检测 `main` 是否领先于当前发布快照；报告器先按来源路径匹配已登记的译文、测验或理论关联，并列出已开放 Phase 中新增但尚无中文改编的课程原文、测验和 Python 实作；命中任一项时才将报告用于创建或更新 `[Upstream] Source updates require review` Issue。未命中已登记内容、也不在已开放 Phase 的上游站点、构建工具和其他文件不会创建 Issue。新增理论笔记只列出供参考。之后的检查不再需要审核时，该 Issue 自动关闭。
 - **Monitoring / Check translation coverage** 每周检查，并在 `main` 更新实践 submodule 指针、中文实践内容或发布范围时立即检查已进入中文学习范围的 Phase 是否有缺少中文实践译文、中文测验或练习指南的上游课程，创建或更新 `[Coverage] Chinese practice translations missing` Issue，缺口补齐后自动关闭；尚未接入的 Phase 不会被纳入。发布范围由 `scripts/published_scope.py` 维护，并由测试与阅读器的 Phase 列表保持一致。
@@ -108,6 +120,7 @@ GitHub Actions 提供四类仓库自定义自动化检查：
 - 实践阅读器目前加载 Phase 0–19 的 542 节课程；上下文理论层仍只呈现经过批准的关联。
 - 中文测验目前覆盖当前开放范围内有上游 `quiz.json` 的 392 节课程，另有 150 节上游课程没有测验文件。
 - 完整理论目录包含 26 章、139 篇 target 笔记；95 篇审核中文译文进入发布，9 篇旧内容作为归档，44 篇新增 target 回退英文原文。理论卡和理论阅读器的原文入口均跟随官方 `main`。
-- 理论课程按稳定 `theoryId` 独立保存浏览位置、显式已理解和需复习标记，提供目录筛选、章节汇总、连续阅读、Mermaid 与独立继续入口；百分比不代表掌握。SQLite 迁移和 schema 5 备份/旧版导入兼容见 ADR 0024 与内容契约。理论笔记、复习项列表、自测、助理、工作区与 marimo 仍未交付。
+- 理论课程按稳定 `theoryId` 独立保存浏览位置、显式学习标记、笔记、复习项、草稿和助理对话；3 篇试点支持预测、自测、正文证据回看与错题复习。百分比与分数不代表掌握；理论工作区、marimo 及题库全量扩展仍未交付。
+- SQLite 自动迁移至版本 2；schema 6 备份覆盖全部理论学习数据，schema 3/4 保留理论数据，schema 5 仅替换理论阅读状态、保留 R2–R4 数据。原子恢复、过期草稿和导入撤销规则见 ADR 0024 与内容契约。
 - 应用仅运行在 `localhost`，不提供账户、多设备同步或托管模型服务。
 - 学习数据备份不包含模型连接；完整迁移请按首次使用文档复制个人数据目录。

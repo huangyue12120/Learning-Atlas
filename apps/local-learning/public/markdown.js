@@ -1,6 +1,7 @@
 import katex from "/vendor/katex/katex.mjs";
 import { Marked, Renderer } from "/vendor/marked/marked.esm.js";
 import DOMPurify from "/vendor/dompurify/purify.es.mjs";
+import { headingIdentity } from "/heading-anchors.js";
 
 export const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", "\"": "&quot;"
@@ -15,17 +16,6 @@ function safeUrl(value, base) {
 
 function mathHtml(source, displayMode) {
   return katex.renderToString(source, { displayMode, output: "htmlAndMathml", strict: "warn", throwOnError: false, trust: false });
-}
-
-function headingSlug(title) {
-  const slug = title
-    .replace(/<[^>]+>/g, "")
-    .replace(/[`*_]/g, "")
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[^\p{Letter}\p{Number}]+/gu, "-")
-    .replace(/^-+|-+$/g, "");
-  return slug || "section";
 }
 
 function highlightedCode(hljs, source, language) {
@@ -45,12 +35,7 @@ export function createMarkdownRenderer({ hljs, renderMermaid, renderFigure, rend
       gfm: true,
       renderer: {
         heading(token) {
-          const anchor = token.text.match(/\s*<!-- learning-atlas: ([a-z0-9-]+) -->/)?.[1];
-          const title = token.text.replace(/<!--.*?-->/g, "").trim();
-          const base = anchor || headingSlug(title);
-          const seen = usedIds.get(base) ?? 0;
-          usedIds.set(base, seen + 1);
-          const id = seen ? `${base}-${seen + 1}` : base;
+          const { id, title, explicit: anchor } = headingIdentity(token.text, usedIds);
           const text = parser.parseInline(title);
           if ([2, 3].includes(token.depth)) headings.push({ id, level: token.depth, title });
           const linkedCards = anchor && renderTheoryCard ? cards.filter(card => card.slug === anchor).map(renderTheoryCard).join("") : "";

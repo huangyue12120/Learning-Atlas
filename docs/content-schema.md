@@ -23,6 +23,7 @@ content/
     <phase>/<lesson>/<file>
   assessments/
     practice/<phase>/<lesson>/zh.json
+    theory/<chapter>/<note>/zh.json
 ```
 
 Each translation is Markdown with YAML front matter. The body is the Chinese learning adaptation; the front matter makes its provenance and review state verifiable.
@@ -95,11 +96,11 @@ Run `python3 scripts/check_translation_correspondence.py <translation-file>...` 
 
 `/api/quiz` exposes `stage` and a content fingerprint, without answers. Grading exposes `correctOption`; predictions are draft state only. `/api/reader-draft?lessonId=...` supports GET/PUT for note/tutor/review text, answer/prediction selections and expanded cards. Choices bind to the quiz fingerprint and clear when questions change. Model credentials are excluded.
 
-JSON backup schema 4 adds `readerDrafts`; schema 3 remains accepted with no drafts. Schema 5 adds independent theory learning state as described below. Unknown lesson records are retained. `/api/undo` accepts the server-issued token and scope, enforces a 60-second lifetime and rejects whole-import restoration after any subsequent practice or theory learner-data write. Snapshot and learner tables remain local SQLite data and never enter versioned content.
+JSON backup schema 4 adds `readerDrafts`; schema 3 remains accepted with no drafts. Schema 5 adds independent theory reading state; schema 6 adds theory notes, review, drafts, conversations and attempts as described below. Unknown lesson records are retained. `/api/undo` accepts the server-issued token and scope, enforces a 60-second lifetime and rejects whole-import restoration after any subsequent practice or theory learner-data write. Snapshot and learner tables remain local SQLite data and never enter versioned content.
 
 ## Theory reading and learner-data compatibility (v0.36.0)
 
-Theory is keyed by canonical stable `theoryId`, never `lessonId` or the latest source path. Database migration 0 → 1 creates the separate `theory_learning_state` table transactionally and records `PRAGMA user_version = 1`; it is idempotent and rejects newer database versions. The table has no cascading dependency on source availability. Theory reads and writes do not modify practice state, drafts, notes, quiz results, or the practice continue target.
+Theory is keyed by canonical stable `theoryId`, never `lessonId` or the latest source path. Database migration 0 → 1 creates the separate `theory_learning_state` table transactionally. v0.37.0 adds migration 1 → 2 below; opening versions above 2 is rejected. The table has no cascading dependency on source availability. Theory reads and writes do not modify practice state, drafts, notes, quiz results, or the practice continue target.
 
 `GET /api/theory/learning-state?theoryId=...` returns the following shape (also used by `theoryLearningStates` in JSON backup schema 5):
 
@@ -127,7 +128,59 @@ Theory is keyed by canonical stable `theoryId`, never `lessonId` or the latest s
 
 JSON schema 5 requires a `theoryLearningStates` array and replaces theory records in the same validated transaction as practice data, including an explicitly empty array. Schema 3/4 imports preserve current theory records; schema 3 still clears practice drafts as before. Imported aliases normalize to canonical IDs; duplicate canonical/alias records, invalid fields or timestamps reject the whole import. Well-formed but unknown, archived and currently unreadable theory records are retained. Import results report `theoryLearningStates`, `theoryStatesPreserved` and `unknownTheoryRecords` separately from practice counts. Markdown export includes theory flags, position and section, but is not importable. Import undo snapshots and revision triggers include theory data.
 
-This contract does not add theory notes, review-item collections, drafts, tutor conversations or quiz attempts; those remain R2–R4 work.
+## Theory notes, review, tutoring and assessments (v0.37.0)
+
+Migration 1 → 2 transactionally creates `theory_notes`, `theory_review_items`, `theory_drafts`, `theory_tutor_messages` and `theory_quiz_attempts`, then records `PRAGMA user_version = 2`. Both fresh databases and existing version-1 databases retain practice and theory reading state. No theory learner record belongs to a practice lesson or depends on a source-file cascade.
+
+All endpoints below take `?theoryId=<canonical-or-alias>`; stored and returned IDs are canonical. New notes, review items, drafts, tutor turns and quiz submissions require publishable Chinese content and its current `fingerprint`; a mismatched fingerprint returns 409. A nonempty anchor must identify a real current section. Archived, missing or unknown-but-retained records can still be read, exported and deleted without inventing Chinese content.
+
+| Endpoint | Contract |
+| --- | --- |
+| `GET/POST /api/theory/notes` | Notes have `id`, `theoryId`, `anchor`, `text` (1–2000 characters), `createdAt`, `contentFingerprint`; GET adds `stale` relative to the current body. |
+| `DELETE /api/theory/notes/:id` | Deletes only a matching theory-owned note and returns a 60-second undo token. |
+| `GET/POST /api/theory/review-items` | Confirmed review text is 1–1000 characters; records also contain `resolved` and `resolvedAt`. GET lists unresolved items. Identical current-body text/anchor pairs reuse an existing unresolved item. |
+| `PUT/DELETE /api/theory/review-items/:id` | Marks an item reviewed or deletes it with undo; neither changes understood flags. |
+| `GET/PUT /api/theory/draft` | `anchor`, `noteText`, `reviewText`, `tutorText`, `answers`, `predictions`, `openCards`, `quizFingerprint`, `fingerprint`, `updatedAt`. Choices are keyed by question ID and zero-based option index. The reserved `openCards` array is empty in the current theory UI. |
+| `GET/POST/DELETE /api/theory/tutor/messages` | Independent history; POST takes `text`, `fingerprint`, optional `context.anchor` and `mode` (`socratic` or `explanation`), and atomically returns `userMessage` plus `assistantMessage`. DELETE clears only this theory conversation and returns undo. |
+| `POST /api/theory/tutor/messages/stream` | Same request as nonstreaming POST; SSE `start`, `delta`, `done` or `error`. Only `done` represents a saved complete turn. |
+| `DELETE /api/theory/tutor/messages/:id` | Deletes only a matching theory-owned message with undo. |
+| `GET /api/theory/quiz` | Reviewed questions expose only `id`, `stage`, `question`, `options`, with a combined `fingerprint`. Otherwise returns `status: unavailable` and no questions. |
+| `GET/POST /api/theory/quiz/attempts` | POST takes body `fingerprint`, `quizFingerprint` and a complete `answers` object. Returns score, per-question correctness/explanation/evidence and the saved attempt. GET includes current results only when fingerprints and options still match. |
+
+Text drafts are capped at 2000/1000/4000 characters for notes/review/tutor. A body fingerprint change returns empty restored draft fields with `stale: true`; old saved records remain available in backups. A quiz fingerprint change clears answers and predictions with `quizStale: true` but preserves text drafts. Persisted notes, review items and messages remain visible with stale warnings; stale tutor history is not sent as current conversation context. An unavailable or changed quiz keeps historical attempt scores with a stale label, without replaying old choices as current results.
+
+The theory tutor shares model configuration only. Evidence is the selected current section and the following section, at most 6000 characters; a missing section is rejected rather than trusted from client-provided titles. Prompts identify the source and evidence boundary, default to a diagnostic question/minimal hint, and permit full explanation only in explicit `explanation` mode. Replies must finish normally, contain 1–4000 characters, and still match the body fingerprint. Cancellation, timeout, malformed/empty/truncated replies and source changes do not save either message. Misconceptions enter review only after learner confirmation.
+
+### Schema 6 backups
+
+JSON schema 6 requires all existing practice arrays, `readerDrafts`, `theoryLearningStates`, and five new arrays:
+
+| Array | Row fields |
+| --- | --- |
+| `theoryNotes` | `id`, `theoryId`, `anchor`, `text`, `createdAt`, `contentFingerprint` |
+| `theoryReviewItems` | Note fields plus `resolved`, `resolvedAt` |
+| `theoryDrafts` | `theoryId`, `data` (draft fields), `fingerprint`, `updatedAt` |
+| `theoryTutorMessages` | Note fields plus `role` (`user` or `assistant`) |
+| `theoryQuizAttempts` | `id`, `theoryId`, `quizFingerprint`, `score`, `total`, `answers` (ordered indices), `createdAt` |
+
+Each array is limited to 10,000 rows. IDs, aliases, text, timestamps, fingerprints, choice ranges and score/answer lengths are validated; duplicate row IDs or duplicate canonical draft/state identities reject the entire import. Multiple distinct notes or messages for one theory are valid. Well-formed missing and archived identities are retained; imports never publish content or transfer state into related notes.
+
+| Backup schema | Practice data | Theory reading state | Theory R2–R4 data |
+| --- | --- | --- | --- |
+| 3 | Replace; clear practice drafts | Preserve | Preserve |
+| 4 | Replace, including drafts | Preserve | Preserve |
+| 5 | Replace, including drafts | Replace | Preserve |
+| 6 | Replace, including drafts | Replace | Replace |
+
+Explicitly empty arrays clear the corresponding replaceable collections. Any invalid theory row rolls back the entire import, including practice writes. Model configuration, credentials and workspaces are excluded. The import undo snapshot and write-revision guards include every learner table; subsequent practice or theory writes prevent an old import undo from replacing newer work. Markdown export includes all theory collections for reading only, not restoration.
+
+### Independent theory assessment content
+
+`content/assessments/theory/<chapter>/<note>/zh.json` is a separate `kind: theory-assessment` document with canonical `theoryId`, `status: reviewed`, `reviewedBy`, `reviewedAt`, source repository/path/revision/SHA-256, and `translationSha256` over the complete Chinese file. It contains 1–50 questions with unique IDs, a `stage` (`pre`, `check`, `post`), question, 2–8 options, a zero-based `correct` index, explanation, and evidence `{ heading, anchor, quote, reviewNote }`.
+
+The loader requires a current reviewed Chinese translation, a nonempty source/body, both matching hashes, a registered target path, valid questions, and a quote present within its exact named section. Heading identity is shared with the browser renderer and ignores fenced-code headings. The quiz fingerprint covers the current source hash, published body and complete question content. No valid independent document means no graded quiz; body exercises and self-checks are not converted automatically. Questions and semantic review are attributed separately from automated hash/shape checks; see the [three-note, nine-question pilot review](theory-assessment-review.md).
+
+`pre` questions also appear as ungraded predictions. Submitting the full quiz requires every answer; predictions, submissions and scores never mark understanding automatically. Results cite their approved section quote and offer a real-body evidence link and explicit wrong-answer review action. Only the three pilot notes publish theory assessments in this release; practice assessment counts and evidence coverage are unchanged.
 
 ## Assessment evidence (v0.29.0)
 

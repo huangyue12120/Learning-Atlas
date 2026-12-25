@@ -1,0 +1,43 @@
+{
+  "kind": "theory-assessment",
+  "status": "reviewed",
+  "theoryId": "theory/chapter-03-calculus/05-optimisation",
+  "reviewedBy": "Codex",
+  "reviewedAt": "2026-12-25",
+  "translationSha256": "ec85c8d0d1560b8b128cdab339127aec4b6ff18fcbe46ba5eb07cd1a9e188a89",
+  "source": {
+    "repository": "maths-cs-ai-compendium",
+    "path": "chapter 03 - calculus/05. optimisation.md",
+    "revision": "106eb29316ccc119d56becef3eba1d23dd107cae",
+    "sha256": "519a8a26e4a4422c7df7cdd432b313316f7d881bcd1d9a836f12596bcd94eb6f"
+  },
+  "questions": [
+    {
+      "id": "opt-pre-critical",
+      "stage": "pre",
+      "question": "为什么优化时会先寻找导数为零的点？",
+      "options": ["它们是临界点和极值候选点", "它们一定是全局最大值", "它们一定在定义域边界", "它们能让函数值变成零"],
+      "correct": 0,
+      "explanation": "导数为零给出驻点，需要进一步判断，不能据此保证极值或全局最优。边界点和不可导点也可能需要另行检查。",
+      "evidence": {"heading": "优化", "anchor": "优化", "quote": "找到零点很重要，因为导数 $f'(x)$ 的零点是 $f(x)$ 的**临界点**，也是寻找极大值或极小值的候选点。", "reviewNote": "Codex：逐项核对候选点而非充分条件，不把所有导数零点说成极值或拐点。"}
+    },
+    {
+      "id": "opt-check-second",
+      "stage": "check",
+      "question": "对于二阶可微函数，在内部驻点 c（f'(c) = 0）处，若 f''(c) 大于 0，可判断为何种点？",
+      "options": ["局部最大值点", "拐点", "全局最大值点", "局部最小值点"],
+      "correct": 3,
+      "explanation": "满足题干条件时，二阶导数判别法给出局部最小值，不能据此保证全局最优。",
+      "evidence": {"heading": "优化", "anchor": "优化", "quote": "如果 $f''(c) > 0$：曲线是凹向上的（就像一个碗），所以 $c$ 是一个 **局部最小值**。", "reviewNote": "Codex：补明内部驻点和二阶可微前提，结论限定局部；三个干扰项与二阶判别法不符。"}
+    },
+    {
+      "id": "opt-post-convex",
+      "stage": "post",
+      "question": "凸函数的局部最小值与全局最小值有什么关系？",
+      "options": ["局部最小值一定不是全局最小值", "每个局部最小值都是全局最小值", "只有边界点才可能是最小值", "凸函数没有最小值"],
+      "correct": 1,
+      "explanation": "凸函数不会有高于全局最低点的局部低谷，因此局部最小值也是全局最小值。",
+      "evidence": {"heading": "优化", "anchor": "优化", "quote": "凸函数的每个局部最小值都是全局最小值，因此不会出现高于全局最低点的局部低谷。", "reviewNote": "Codex：核对凸域上的凸函数结论，不声称最小值必然存在或唯一。"}
+    }
+  ]
+}

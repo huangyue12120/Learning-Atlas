@@ -1,0 +1,43 @@
+{
+  "kind": "theory-assessment",
+  "status": "reviewed",
+  "theoryId": "theory/chapter-01-vectors/01-vector-spaces",
+  "reviewedBy": "Codex",
+  "reviewedAt": "2026-12-25",
+  "translationSha256": "d84b9d94a5eebae211a3301618bab255eb288012b941110beb4ac4b184176979",
+  "source": {
+    "repository": "maths-cs-ai-compendium",
+    "path": "chapter 01 - vectors/01. vector spaces.md",
+    "revision": "106eb29316ccc119d56becef3eba1d23dd107cae",
+    "sha256": "22aa4ba123b765fa50ed2df63aa7c5ac70888a4b061866a7fe1f6d0d1cb7250a"
+  },
+  "questions": [
+    {
+      "id": "vs-pre-closure",
+      "stage": "pre",
+      "question": "以下哪项是向量空间对加法和标量乘法的必要要求？",
+      "options": ["运算结果仍留在集合中", "每个向量都必须是三维", "所有坐标都必须为正", "集合必须只有有限个元素"],
+      "correct": 0,
+      "explanation": "向量加法和标量乘法的结果必须仍在这个集合中，也就是对这些运算封闭。",
+      "evidence": {"heading": "向量空间", "anchor": "向量空间", "quote": "向量空间是一个集合，其中的向量可以相加，也可以进行标量乘法，运算结果仍留在这个集合中。", "reviewNote": "Codex：这是必要的封闭条件而非充分的全部公理；维度、坐标正负和有限性不是必要条件。"}
+    },
+    {
+      "id": "vs-check-dimension",
+      "stage": "check",
+      "question": "向量空间的维度表示什么？",
+      "options": ["向量的最大长度", "集合中向量的数量", "独立方向的数量", "坐标值的平均数"],
+      "correct": 2,
+      "explanation": "维度表示空间包含的独立方向数量。",
+      "evidence": {"heading": "向量空间", "anchor": "向量空间", "quote": "向量空间的维度是指它包含的独立方向的数量。", "reviewNote": "Codex：核对正文维度定义和 R²/R³ 例子，区分方向数量、长度与集合基数。"}
+    },
+    {
+      "id": "vs-post-counterexample",
+      "stage": "post",
+      "question": "为什么整数集合不是实数域上的向量空间？",
+      "options": ["整数不能进行加法", "用 0.5 做标量乘法会得到不属于整数的 1.5", "整数没有坐标", "整数集合没有零向量"],
+      "correct": 1,
+      "explanation": "在实数域上允许任意实数标量，3 乘以 0.5 得到 1.5，而 1.5 不在整数集合中。",
+      "evidence": {"heading": "向量空间", "anchor": "向量空间", "quote": "整数 $\\mathbb{Z}$ 不是实数域上的向量空间，因为把 $3$ 乘以 $0.5$ 会得到不属于该集合的 $1.5$。", "reviewNote": "Codex：核对实数标量 0.5 及不封闭反例；整数对加法封闭且含零，不能选其他干扰项。"}
+    }
+  ]
+}

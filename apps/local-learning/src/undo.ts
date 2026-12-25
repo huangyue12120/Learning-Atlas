@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { RequestError } from "./security.ts";
 
-const learnerTables = ["learning_state", "notes", "tutor_messages", "review_items", "quiz_attempts", "reader_drafts", "theory_learning_state"];
+const learnerTables = ["learning_state", "notes", "tutor_messages", "review_items", "quiz_attempts", "reader_drafts", "theory_learning_state", "theory_notes", "theory_review_items", "theory_drafts", "theory_tutor_messages", "theory_quiz_attempts"];
 type Snapshot = Array<{ table: string; rows: Record<string, any>[] }>;
 
 export function createUndoStore(database: DatabaseSync, now = Date.now) {
@@ -15,14 +15,14 @@ export function createUndoStore(database: DatabaseSync, now = Date.now) {
   }
   const revision = () => Number((database.prepare("SELECT revision FROM data_revision WHERE id = 1").get() as any).revision);
   return {
-    perform<T>(scope: string, selection: { table: string; lessonId?: string; id?: number }[], operation: () => T) {
+    perform<T>(scope: string, selection: { table: string; lessonId?: string; theoryId?: string; id?: number }[], operation: () => T) {
       database.prepare("DELETE FROM undo_operations WHERE expires_at <= ?").run(now());
       database.exec("SAVEPOINT undo_write");
       try {
-        const snapshot: Snapshot = selection.map(({ table, lessonId, id }) => {
+        const snapshot: Snapshot = selection.map(({ table, lessonId, theoryId, id }) => {
           if (!learnerTables.includes(table)) throw new Error("无效的撤销范围。");
-          const clauses = [...(lessonId ? ["lesson_id = ?"] : []), ...(id !== undefined ? ["id = ?"] : [])];
-          const args = [...(lessonId ? [lessonId] : []), ...(id !== undefined ? [id] : [])];
+          const clauses = [...(lessonId ? ["lesson_id = ?"] : []), ...(theoryId ? ["theory_id = ?"] : []), ...(id !== undefined ? ["id = ?"] : [])];
+          const args = [...(lessonId ? [lessonId] : []), ...(theoryId ? [theoryId] : []), ...(id !== undefined ? [id] : [])];
           return { table, rows: database.prepare(`SELECT * FROM ${table}${clauses.length ? ` WHERE ${clauses.join(" AND ")}` : ""}`).all(...args) as any[] };
         });
         const result = operation();

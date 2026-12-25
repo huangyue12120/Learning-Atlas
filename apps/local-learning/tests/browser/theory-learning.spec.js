@@ -10,8 +10,9 @@ const readingPath = theoryId => `/api/theory/reading-position?theoryId=${encodeU
 
 test.beforeEach(async ({ request }) => {
   const response = await request.post("/api/import", { data: {
-    schemaVersion: 5, learningStates: [], notes: [], tutorMessages: [], reviewItems: [],
-    quizAttempts: [], readerDrafts: [], theoryLearningStates: []
+    schemaVersion: 6, learningStates: [], notes: [], tutorMessages: [], reviewItems: [],
+    quizAttempts: [], readerDrafts: [], theoryLearningStates: [], theoryNotes: [], theoryReviewItems: [],
+    theoryDrafts: [], theoryTutorMessages: [], theoryQuizAttempts: []
   } });
   expect(response.ok()).toBe(true);
 });
@@ -175,7 +176,7 @@ test("R1 reading and flag save failures are visible and retryable", async ({ pag
   await page.goto(theoryPath(canonical));
   await expect(page.locator("#theory-save-status")).toContainText("阅读位置未保存");
   await expect(page.locator("[data-save-theory-reading]")).toBeVisible();
-  await page.locator("#theory-completed").check();
+  await page.locator("#theory-completed").click();
   await expect(page.locator("#theory-save-status")).toContainText("学习状态未保存");
   await expect(page.locator("#theory-completed")).not.toBeChecked();
   expect((await readingState(request)).completed).toBe(false);
@@ -235,3 +236,247 @@ for (const width of [1440, 375]) {
     }
   });
 }
+
+const pilot = "theory/chapter-01-vectors/01-vector-spaces";
+const personalPath = (kind, theoryId = canonical) => `/api/theory/${kind}?theoryId=${encodeURIComponent(theoryId)}`;
+const personalData = (request, kind, theoryId = canonical) => request.get(personalPath(kind, theoryId)).then(response => response.json());
+
+async function openTools(page, tool = "notes") {
+  await page.locator(".theory-tools-toggle").click();
+  await expect(page.locator("#theory-tools")).toBeVisible();
+  await page.locator(`[data-theory-tool="${tool}"]`).click();
+}
+
+for (const width of [1440, 375]) {
+  test(`R2 section notes, draft recovery, review and undo stay private and keyboard accessible at ${width}px`, async ({ page, request, browser }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const practiceTarget = (await request.get("/api/curriculum").then(response => response.json())).target;
+    await openTheory(page);
+    const anchor = await page.locator(".theory-prose h2").first().getAttribute("id");
+    await openTools(page);
+    await page.locator("#theory-tool-section").selectOption(anchor);
+    await page.locator("#theory-note-text").fill("只有本篇能看到的理论笔记。");
+    await expect.poll(async () => (await personalData(request, "draft")).noteText).toBe("只有本篇能看到的理论笔记。");
+    await page.reload();
+    await expect(page.locator(".theory-tools-toggle")).toBeVisible();
+    await openTools(page);
+    await expect(page.locator("#theory-note-text")).toHaveValue("只有本篇能看到的理论笔记。");
+    await expect(page.locator("#theory-tool-section")).toHaveValue(anchor);
+    await page.getByRole("button", { name: "保存理论笔记", exact: true }).click();
+    await expect(page.locator("#theory-note-list")).toContainText("只有本篇能看到的理论笔记。");
+    await expect(page.locator("#theory-note-text")).toHaveValue("");
+    await page.locator("[data-delete-theory-note]").click();
+    await expect(page.locator("#theory-note-list")).toContainText("尚无理论笔记");
+    await page.locator("[data-theory-undo]").click();
+    await expect(page.locator("#theory-note-list")).toContainText("只有本篇能看到的理论笔记。");
+    await page.locator('[data-theory-tool="review"]').click();
+    await page.locator("#theory-review-text").fill("确认需要重看傅里叶变换。");
+    await page.getByRole("button", { name: "确认加入理论待复习", exact: true }).click();
+    await expect(page.locator("#theory-review-list")).toContainText("确认需要重看傅里叶变换。");
+    await page.locator("[data-delete-theory-review]").click();
+    await page.locator("[data-theory-undo]").click();
+    await expect(page.locator("#theory-review-list")).toContainText("确认需要重看傅里叶变换。");
+    await page.locator("[data-resolve-theory-review]").click();
+    await expect(page.locator("#theory-review-list")).toContainText("尚无已确认");
+    if (width === 375) {
+      await expect(page.locator("#theory-tools")).toHaveAttribute("aria-modal", "true");
+      await expect(page.locator(".theory-reading-area")).toHaveAttribute("inert", "");
+      await page.locator("#theory-tools-title").focus();
+      await page.keyboard.press("Shift+Tab");
+      expect(await page.evaluate(() => Boolean(document.activeElement.closest("#theory-tools")))).toBe(true);
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => Boolean(document.activeElement.closest("#theory-tools")))).toBe(true);
+    } else {
+      const resizer = page.getByRole("separator", { name: "调整理论学习工具宽度" });
+      await resizer.focus();
+      await page.keyboard.press("End");
+      await expect(resizer).toHaveAttribute("aria-valuenow", "560");
+      await page.keyboard.press("Home");
+      await expect(resizer).toHaveAttribute("aria-valuenow", "280");
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".theory-tools-toggle")).toBeFocused();
+    await expect(page.locator(".theory-reading-area")).not.toHaveAttribute("inert", "");
+    for (const theme of ["dark", "light"]) {
+      await page.selectOption("#theory-theme-select", theme);
+      await openTools(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      mkdirSync(screenshotDirectory, { recursive: true });
+      await page.screenshot({ path: `${screenshotDirectory}/r2-tools-${width}-${theme}.png` });
+      await page.keyboard.press("Escape");
+    }
+    const otherContext = await browser.newContext({ viewport: { width, height: 900 } });
+    try {
+      const restoredPage = await otherContext.newPage();
+      await openTheory(restoredPage);
+      await openTools(restoredPage);
+      await expect(restoredPage.locator("#theory-note-list")).toContainText("只有本篇能看到的理论笔记。");
+      await expect(restoredPage.locator("#theory-note-list a")).toHaveAttribute("href", `#${anchor}`);
+    } finally { await otherContext.close(); }
+    expect((await personalData(request, "notes", pilot)).length).toBe(0);
+    expect((await request.get("/api/curriculum").then(response => response.json())).target).toEqual(practiceTarget);
+    expect((await readingState(request)).completed).toBe(false);
+  });
+
+  test(`R3 streams theory hints and explanations, preserves cancelled drafts and requires review confirmation at ${width}px`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await request.put("/api/model-config", { data: { baseUrl: "http://127.0.0.1:4176/v1", model: "atlas-fixture" } });
+    await openTheory(page, pilot);
+    await openTools(page, "tutor");
+    await page.locator("#theory-tool-section").selectOption("向量空间");
+    await page.locator("#theory-tutor-text").fill("理论成功验收：我该先检查哪一个定义？");
+    await page.getByRole("button", { name: "发送问题与提示", exact: true }).click();
+    await expect(page.locator("#theory-tutor-stream")).toContainText("你能指出");
+    await expect(page.locator("#theory-tutor-messages .assistant")).toContainText("证据支持");
+    await expect(page.locator("#theory-tutor-text")).toHaveValue("");
+    expect((await personalData(request, "tutor/messages", pilot)).length).toBe(2);
+    expect((await personalData(request, "review-items", pilot)).length).toBe(0);
+    await page.locator("#theory-tutor-text").fill("理论完整解释验收");
+    await page.getByRole("button", { name: "需要完整解释", exact: true }).click();
+    await expect(page.locator("#theory-tutor-messages .assistant")).toHaveCount(2);
+    const packets = await request.get("http://127.0.0.1:4176/requests").then(response => response.json());
+    expect(packets.at(-1).messages[0].content).toContain("学习者明确要求完整解释");
+    expect(packets.at(-1).messages[0].content).toContain("来源标识：theory/chapter-01-vectors/01-vector-spaces");
+    for (const prompt of ["理论取消验收", "断流验收", "HTML验收"]) {
+      await page.locator("#theory-tutor-text").fill(prompt);
+      await page.getByRole("button", { name: "发送问题与提示", exact: true }).click();
+      if (prompt === "理论取消验收") {
+        await expect(page.locator("#theory-tutor-stream")).toContainText("你能指出");
+        await page.locator("[data-stop-theory-tutor]").click();
+        await expect(page.locator("#theory-tools-status")).toContainText("已停止生成");
+      } else await expect(page.locator("#theory-tools-status")).toContainText("助理失败");
+      await expect(page.locator("#theory-tutor-text")).toHaveValue(prompt);
+      expect((await personalData(request, "tutor/messages", pilot)).length).toBe(4);
+    }
+    await page.getByRole("button", { name: "确认卡点并加入待复习…", exact: true }).click();
+    await expect(page.locator("#theory-review-text")).toBeFocused();
+    expect((await personalData(request, "review-items", pilot)).length).toBe(0);
+    await page.locator("#theory-review-text").fill("我确认还不理解封闭性。");
+    await page.getByRole("button", { name: "确认加入理论待复习", exact: true }).click();
+    await expect(page.locator("#theory-review-list")).toContainText("我确认还不理解封闭性。");
+    await page.locator('[data-theory-tool="tutor"]').click();
+    await page.locator("[data-clear-theory-tutor]").click();
+    await page.locator("[data-confirm-yes]").click();
+    await expect(page.locator("#theory-tutor-messages .theory-personal-record")).toHaveCount(0);
+    await page.locator("[data-theory-undo]").click();
+    await expect(page.locator("#theory-tutor-messages .theory-personal-record")).toHaveCount(4);
+    await expect(page.locator("#theory-tutor-text")).toHaveValue("HTML验收");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect((await request.get(`/api/tutor/messages?lessonId=${encodeURIComponent(sourceLessonId)}`).then(response => response.json())).length).toBe(0);
+  });
+
+  test(`R4 predictions and answer drafts survive refresh; results link to actual evidence and wrong-answer review at ${width}px`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openTheory(page, pilot);
+    await expect(page.locator("#theory-quiz-result")).toBeEmpty();
+    await page.locator("#theory-prediction input").first().check();
+    const fieldsets = page.locator("#theory-quiz-form fieldset");
+    const questionCount = await fieldsets.count();
+    await fieldsets.first().locator("input").first().check();
+    await expect.poll(async () => Object.keys((await personalData(request, "draft", pilot)).answers).length).toBe(1);
+    await page.reload();
+    await expect(page.locator("#theory-prediction input").first()).toBeChecked();
+    await expect(fieldsets.first().locator("input").first()).toBeChecked();
+    await page.getByRole("button", { name: "提交理论自测", exact: true }).click();
+    await expect(fieldsets.nth(1)).toBeFocused();
+    await expect(page.locator("#theory-quiz-status")).toContainText("请完成每一道");
+    for (let index = 1; index < questionCount; index += 1) await fieldsets.nth(index).locator("input").first().check();
+    expect((await personalData(request, "quiz/attempts", pilot)).length).toBe(0);
+    await page.getByRole("button", { name: "提交理论自测", exact: true }).click();
+    await expect(page.locator("#theory-quiz-result")).toContainText("本次得分");
+    await expect(page.locator("#theory-quiz-result blockquote")).toHaveCount(questionCount);
+    const history = await personalData(request, "quiz/attempts", pilot);
+    expect(history.length).toBe(1);
+    expect(history[0].score).toBe(1);
+    const evidence = history[0].results[0].evidence;
+    await page.locator('[data-theory-evidence="0"]').click();
+    await expect(page.locator(".theory-evidence-highlight")).toBeFocused();
+    expect(await page.locator(".theory-evidence-highlight").evaluate(element => Boolean(element.closest(".theory-prose")))).toBe(true);
+    expect(decodeURIComponent(new URL(page.url()).hash.slice(1))).toBe(evidence.anchor);
+    await page.locator("[data-theory-wrong]").first().click();
+    await expect(page.locator("[data-theory-wrong]").first()).toHaveText("已加入待复习");
+    expect((await personalData(request, "review-items", pilot)).length).toBe(1);
+    expect((await readingState(request, pilot)).completed).toBe(false);
+    await page.reload();
+    await expect(page.locator("#theory-quiz-result")).toContainText("本次得分");
+    await page.locator("[data-reset-theory-quiz]").click();
+    await expect(page.locator("#theory-quiz-result")).toBeEmpty();
+    await expect(page.locator("#theory-quiz-form input:checked")).toHaveCount(0);
+    await page.locator("#theory-quiz details summary").click();
+    await page.locator("[data-theory-attempt]").click();
+    await expect(page.locator("#theory-quiz-result")).toContainText("本次得分");
+    for (const theme of ["dark", "light"]) {
+      await page.selectOption("#theory-theme-select", theme);
+      await page.locator("#theory-quiz").scrollIntoViewIfNeeded();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      mkdirSync(screenshotDirectory, { recursive: true });
+      await page.screenshot({ path: `${screenshotDirectory}/r4-quiz-${width}-${theme}.png` });
+    }
+  });
+}
+
+test("R2–R4 backup restore is confirmed, restores theory data and supports whole-import undo", async ({ page, request }) => {
+  await openTheory(page, pilot);
+  await openTools(page);
+  await page.locator("#theory-note-text").fill("导入前的笔记");
+  await page.getByRole("button", { name: "保存理论笔记", exact: true }).click();
+  await expect(page.locator("#theory-note-list")).toContainText("导入前的笔记");
+  const backup = await request.get("/api/export?format=json").then(response => response.json());
+  backup.theoryNotes[0].text = "备份恢复的笔记";
+  await page.locator("#theory-import-file").setInputFiles({ name: "theory-backup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(backup)) });
+  await page.getByRole("button", { name: "导入并替换学习数据", exact: true }).click();
+  await expect(page.locator(".inline-confirm")).toContainText("替换实践与理论");
+  expect((await personalData(request, "notes", pilot))[0].text).toBe("导入前的笔记");
+  await page.locator("[data-confirm-yes]").click();
+  await expect(page.locator("#theory-note-list")).toContainText("备份恢复的笔记");
+  await page.locator("[data-theory-undo]").click();
+  await expect(page.locator("#theory-note-list")).toContainText("导入前的笔记");
+});
+
+test("R3 a delayed autosave cannot overwrite a tutor failure", async ({ page, request }) => {
+  await request.put("/api/model-config", { data: { baseUrl: "http://127.0.0.1:4176/v1", model: "atlas-fixture" } });
+  await openTheory(page, pilot);
+  await openTools(page, "tutor");
+  let releaseDraft;
+  const draftResponse = new Promise(resolve => { releaseDraft = resolve; });
+  await page.route("**/api/theory/draft?**", async route => {
+    const response = await route.fetch();
+    await draftResponse;
+    await route.fulfill({ response });
+  });
+  try {
+    await page.locator("#theory-tutor-text").fill("HTML验收");
+    await page.getByRole("button", { name: "发送问题与提示", exact: true }).click();
+    await expect(page.locator("#theory-tools-status")).toContainText("助理失败");
+    releaseDraft();
+    await expect(page.locator("#theory-draft-status")).toContainText("草稿已保存");
+    await expect(page.locator("#theory-tools-status")).toContainText("助理失败");
+    await expect(page.locator("#theory-tutor-text")).toHaveValue("HTML验收");
+    expect((await personalData(request, "tutor/messages", pilot)).length).toBe(0);
+  } finally { releaseDraft(); }
+});
+
+test("R2–R4 stale drafts, retained records and unavailable pilot quizzes are visible without restoring old choices", async ({ page, request }) => {
+  await openTheory(page, pilot);
+  await openTools(page);
+  await page.locator("#theory-note-text").fill("旧正文草稿不可静默恢复");
+  await expect.poll(async () => (await personalData(request, "draft", pilot)).noteText).toBe("旧正文草稿不可静默恢复");
+  await page.getByRole("button", { name: "保存理论笔记", exact: true }).click();
+  await expect(page.locator("#theory-note-list")).toContainText("旧正文草稿不可静默恢复");
+  const backup = await request.get("/api/export?format=json").then(response => response.json());
+  backup.theoryDrafts[0].fingerprint = "b".repeat(64);
+  backup.theoryDrafts[0].data.noteText = "旧草稿";
+  backup.theoryNotes[0].contentFingerprint = "b".repeat(64);
+  expect((await request.post("/api/import", { data: backup })).ok()).toBe(true);
+  await page.reload();
+  await openTools(page);
+  await expect(page.locator("#theory-note-text")).toHaveValue("");
+  await expect(page.locator("#theory-tools-status")).toContainText("旧文本与作答草稿未恢复");
+  await expect(page.locator("#theory-note-list")).toContainText("正文已变化");
+  await page.keyboard.press("Escape");
+  await openTheory(page);
+  await expect(page.locator("#theory-quiz")).toContainText("尚无独立审核的测验");
+  await expect(page.locator("#theory-prediction")).toHaveCount(0);
+});
