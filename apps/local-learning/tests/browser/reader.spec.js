@@ -82,6 +82,7 @@ test("mobile directory and learning tools trap focus, close with Escape and rest
   await page.locator(".notes-toggle").click();
   await expect(page.locator("#notes-panel")).toHaveAttribute("role", "dialog");
   await expect(page.locator("#notes-panel")).toHaveAttribute("aria-modal", "true");
+  await expect(page.locator("#notes-title")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   expect(await page.evaluate(() => Boolean(document.activeElement?.closest("#notes-panel")))).toBe(true);
   await page.keyboard.press("Escape");

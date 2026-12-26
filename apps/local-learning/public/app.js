@@ -166,7 +166,10 @@ function toggleAuxiliaryPanel(kind) {
     setPanelOpen(kind, false);
   }
   syncPanelUI();
-  if (opening) focusPanel(kind); else focusPanelTrigger(kind);
+  if (opening) {
+    focusPanel(kind);
+    window.setTimeout(() => focusPanel(kind), 0);
+  } else focusPanelTrigger(kind);
 }
 
 function desktopOverlayActive() {
@@ -226,8 +229,11 @@ function trapAuxiliaryPanelFocus(event) {
   const focusable = panelFocusableElements(panel);
   const index = focusable.indexOf(document.activeElement);
   if (!focusable.length) return;
-  if (event.shiftKey && index <= 0) { event.preventDefault(); focusable.at(-1).focus({ preventScroll: true }); }
-  else if (!event.shiftKey && (index === focusable.length - 1 || index === -1)) { event.preventDefault(); focusable[0].focus({ preventScroll: true }); }
+  const nextIndex = event.shiftKey
+    ? (index <= 0 ? focusable.length - 1 : index - 1)
+    : (index < 0 || index === focusable.length - 1 ? 0 : index + 1);
+  event.preventDefault();
+  focusable[nextIndex].focus({ preventScroll: true });
 }
 
 document.addEventListener("focusin", event => {
