@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+  <meta name="description" content="Learning Atlas 学习助理的证据范围、诊断、提示、生成和模型配置组合。"><title>09 · 学习助理与模型配置 · Learning Atlas</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/tokens.css"><link rel="stylesheet" href="../assets/components.css"><link rel="stylesheet" href="../assets/preview.css">
+</head>
+<body>
+  <div id="preview-header"></div>
+  <main class="pattern-page__main" id="main-content">
+    <header class="pattern-page__intro"><div><p class="eyebrow">09 / Pattern · Tutor</p><h1>学习助理与模型配置</h1><p>助理默认先诊断、再给最小提示；完整解释、生成过程和模型配置都显式可控。</p></div><a class="btn" href="learner-data.html">审阅个人记录 →</a></header>
+
+    <section class="pattern-canvas" aria-label="学习助理工作流组合">
+      <div class="pattern-label">DEFAULT · 证据范围 → 诊断问题 → 最小提示 → 完整解释 → 个人配置</div>
+      <header class="app-header"><a class="app-header__brand" href="course-reader.html">Learning Atlas</a><span class="app-header__meta muted small">课程内学习助理 · 演示工作流</span><div class="app-header__actions"><a class="btn btn--ghost" href="course-reader.html">返回阅读页</a><a class="btn" href="theory-reader.html">理论助理</a></div></header>
+      <div class="pattern-canvas__body stack">
+        <div class="workflow-grid" aria-label="助理工作流步骤">
+          <article class="workflow-step"><span class="workflow-step__number">01 / SCOPE</span><h3>限定证据</h3><p>只发送当前段落、已选理论卡或学习者主动附加的内容。</p></article>
+          <article class="workflow-step"><span class="workflow-step__number">02 / DIAGNOSE</span><h3>先问诊断题</h3><p>识别卡点，不用一大段答案覆盖学习者自己的推理。</p></article>
+          <article class="workflow-step"><span class="workflow-step__number">03 / HINT</span><h3>给最小提示</h3><p>提示下一步观察或实验，保持可验证和可撤回。</p></article>
+          <article class="workflow-step"><span class="workflow-step__number">04 / EXPLAIN</span><h3>按需完整解释</h3><p>学习者主动展开后，解释仍引用证据并标注不确定性。</p></article>
+        </div>
+
+        <section class="scope-selector" aria-labelledby="tutor-scope-title">
+          <div><p class="eyebrow">EVIDENCE SCOPE</p><h2 id="tutor-scope-title">本次提问会发送什么？</h2><p class="small muted">范围默认最小；切换选项不会把整门课程或个人历史一并发送。</p></div>
+          <label class="choice choice--box"><input type="checkbox" checked><span class="choice__text"><strong>当前段落</strong><span class="choice__hint">“一次更新，包含两个决定” · 约 420 字</span></span></label>
+          <label class="choice choice--box"><input type="checkbox" checked><span class="choice__text"><strong>关联理论卡</strong><span class="choice__hint">局部近似与步长 · 约 260 字</span></span></label>
+          <label class="choice choice--box"><input type="checkbox"><span class="choice__text"><strong>我的笔记</strong><span class="choice__hint">未选择；个人内容默认不附加</span></span></label>
+        </section>
+
+        <div class="tool-grid">
+          <section class="card stack" aria-labelledby="tutor-dialogue-title">
+            <div class="record__heading"><div><p class="eyebrow">SOCRATIC DIALOGUE</p><h2 id="tutor-dialogue-title">从观察开始</h2></div><span class="badge badge--learning">◐ 仅演示</span></div>
+            <div class="message message--user"><strong>我只把学习率放大了十倍，但损失值没有稳定下降。</strong><p>我不确定是梯度方向错了，还是步长太大。</p></div>
+            <div class="message"><strong>学习助理 · 诊断问题</strong><p>你能固定初始参数，只比较前 3 次更新的损失值吗？哪一次开始偏离你对“沿负梯度前进”的预期？</p></div>
+            <div class="field"><label class="field__label" for="tutor-question">补充你的观察 <span class="field__optional">（必填）</span></label><textarea class="textarea" id="tutor-question" required data-draft-status="tutor-draft-status" placeholder="我记录到第 2 次更新时……"></textarea><p class="status" id="tutor-draft-status" aria-live="polite">草稿不会因为生成失败而清空。</p></div>
+            <div class="cluster"><button class="btn btn--primary" type="button" data-demo-stream="tutor-stream" data-question-input="tutor-question"><span data-icon="chat"></span>生成最小提示</button><button class="btn btn--quiet" type="button" data-demo-action="展开完整解释">按需展开完整解释</button></div>
+            <div class="message" id="tutor-stream" hidden aria-live="polite" aria-busy="false"><div class="cluster"><span class="spinner" aria-hidden="true"></span><strong>学习助理 · 生成中</strong></div><p data-stream-text></p><button class="btn btn--compact" type="button" data-demo-stop="tutor-stream" hidden><span data-icon="stop"></span>停止生成</button></div>
+          </section>
+
+          <aside class="card stack" aria-labelledby="tutor-config-title">
+            <div class="record__heading"><div><p class="eyebrow">MODEL CONFIGURATION</p><h2 id="tutor-config-title">模型与行为</h2></div><span class="badge badge--plain badge--square">与课程内容分离</span></div>
+            <form class="stack" data-demo-form="模型配置已保存">
+              <div class="field"><label class="field__label" for="tutor-provider">提供方</label><select class="select" id="tutor-provider" required><option>本地 Ollama</option><option>OpenAI-compatible endpoint</option><option>自定义本地服务</option></select><p class="field__help">预览只展示配置结构，不读取密钥或发起请求。</p></div>
+              <div class="field"><label class="field__label" for="tutor-model">模型名称</label><input class="input" id="tutor-model" value="qwen2.5:7b" required></div>
+              <div class="field-grid"><div class="field"><label class="field__label" for="tutor-temperature">温度</label><input class="input" id="tutor-temperature" type="number" min="0" max="2" step=".1" value=".2"></div><div class="field"><label class="field__label" for="tutor-context">上下文上限</label><input class="input" id="tutor-context" type="number" min="1000" step="1000" value="6000"></div></div>
+              <label class="switch"><input type="checkbox" checked><span class="switch__track" aria-hidden="true"></span><span>默认先给诊断问题</span></label>
+              <label class="switch"><input type="checkbox"><span class="switch__track" aria-hidden="true"></span><span>允许完整解释自动展开</span></label>
+              <button class="btn btn--primary" type="submit">保存模型配置</button>
+            </form>
+          </aside>
+        </div>
+
+        <div class="specimen-grid">
+          <div class="callout callout--error"><span data-icon="alert"></span><div class="callout__content"><h3 class="callout__title">生成失败 · 草稿仍在</h3><p>模型服务在 8 秒后未响应。当前问题和已生成文本都保留，错误说明包括可执行的重试或切换提供方路径。</p><div class="cluster"><button class="btn btn--danger-quiet" type="button" data-demo-action="重试生成">重试</button><button class="btn" type="button" data-demo-action="切换到本地模型">切换提供方</button></div></div></div>
+          <div class="callout callout--learning"><span data-icon="info"></span><div class="callout__content"><h3 class="callout__title">完整解释需要你的确认</h3><p>展开后会保留证据范围和来源段落。助理不会把解释自动写入笔记、标记已理解或加入复习。</p><button class="btn" type="button" data-demo-action="展开带证据的完整解释">查看完整解释</button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-section preview-section--compact" aria-labelledby="tutor-rules-title"><div class="preview-section__heading"><h2 id="tutor-rules-title">扩展规则</h2><p>新增“导师模式”“批注模式”或新的模型提供方时，先复用范围、消息、状态和配置组件，不复制一套新对话页面。</p></div><div class="table-wrap"><table class="data-table"><thead><tr><th>需求</th><th>组合方式</th><th>不得改变的边界</th></tr></thead><tbody><tr><td>增加新的证据来源</td><td>在 <code>scope-selector</code> 增加一个可选项</td><td>默认最小范围；个人数据仍需主动勾选</td></tr><tr><td>增加“解释深度”</td><td>复用按钮状态和消息块</td><td>不跳过诊断，不自动写入学习状态</td></tr><tr><td>增加模型提供方</td><td>复用选择器、校验、成功/失败反馈</td><td>密钥不进入版本化内容或预览数据</td></tr><tr><td>增加流式输出</td><td>复用生成中、停止、失败和草稿保留状态</td><td>停止后不保存半条消息为正式记录</td></tr></tbody></table></div><div class="annotation"><h2>组合配方</h2><div class="component-recipe"><code>scope-selector</code><code>message</code><code>textarea</code><code>stream</code><code>callout--error</code><code>model-form</code></div></div></section>
+    <footer class="preview-footer" data-preview-footer></footer>
+  </main>
+  <script src="../assets/preview.js" defer></script>
+</body>
+</html>

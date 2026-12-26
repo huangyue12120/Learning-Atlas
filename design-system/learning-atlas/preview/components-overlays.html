@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+  <meta name="description" content="Learning Atlas 导航、标签页、抽屉、对话框与撤销规范。"><title>05 · 导航、面板与覆盖层 · Learning Atlas</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./assets/tokens.css"><link rel="stylesheet" href="./assets/components.css"><link rel="stylesheet" href="./assets/preview.css">
+</head>
+<body>
+  <div id="preview-header"></div>
+  <main class="preview-main" id="main-content">
+    <header class="preview-title"><p class="eyebrow">05 / Components · Overlays</p><h1>辅助功能出现，但不打断学习。</h1><p class="preview-title__description">课程目录、学习工具和确认操作使用一致的层级。理论卡优先就地展开；侧栏与抽屉由学习者主动打开，关闭后焦点返回原按钮。</p><nav class="section-nav" aria-label="本页章节"><a href="#navigation">导航与标签</a><a href="#panels">面板与抽屉</a><a href="#confirmation">确认与撤销</a><a href="#panel-resize">可调宽面板</a></nav></header>
+
+    <section class="preview-section" id="navigation" aria-labelledby="navigation-title">
+      <div class="preview-section__heading"><h2 id="navigation-title">导航、标签页与折叠</h2><p>当前导航使用 aria-current；标签页支持左右方向键与 Home/End；details/summary 用浏览器原生语义表达折叠。</p></div>
+      <div class="specimen"><div class="specimen__body stack">
+        <div class="tool-grid"><nav class="card card--quiet" aria-label="课程目录示例"><p class="eyebrow">PHASE 01 · 数学基础</p><ul class="nav-list"><li><a class="nav-link" href="#navigation">01 · 观察与记录 <small>已读</small></a></li><li><a class="nav-link" href="#navigation" aria-current="page">02 · 梯度下降 <small>当前</small></a></li><li><a class="nav-link" href="#navigation">03 · 收敛与步长 <small>未读</small></a></li></ul></nav><div><div class="tabs" role="tablist" aria-label="学习工具示例" data-tabs><button type="button" role="tab" id="overlay-tab-notes" aria-controls="overlay-panel-notes" aria-selected="true">笔记</button><button type="button" role="tab" id="overlay-tab-review" aria-controls="overlay-panel-review" aria-selected="false" tabindex="-1">复习</button><button type="button" role="tab" id="overlay-tab-tutor" aria-controls="overlay-panel-tutor" aria-selected="false" tabindex="-1">助理</button></div><section class="tab-panel" id="overlay-panel-notes" role="tabpanel" aria-labelledby="overlay-tab-notes"><p>用自己的话记录当前概念，再关联到小节。</p></section><section class="tab-panel" id="overlay-panel-review" role="tabpanel" aria-labelledby="overlay-tab-review" hidden><p>这里仅保留经学习者确认的卡点与错题。</p></section><section class="tab-panel" id="overlay-panel-tutor" role="tabpanel" aria-labelledby="overlay-tab-tutor" hidden><p>先提出诊断问题，默认不直接代答。</p></section></div></div>
+        <details class="disclosure"><summary>展开查看同步说明</summary><div class="disclosure__body"><p>中文改编经审核后才发布。上游原文变化会显示“来源待同步”，而不是自动覆盖现有译文。</p></div></details>
+        <details class="theory-card" open><summary><span class="eyebrow">CONTEXTUAL THEORY</span><strong>当前段落的理论摘要</strong><span class="muted small">就地展开，不打断阅读位置</span></summary><div class="theory-card__body"><p>只展开完成当前任务需要的概念，始终提供完整理论入口。</p></div></details>
+      </div></div>
+    </section>
+
+    <section class="preview-section" id="panels" aria-labelledby="panels-title">
+      <div class="preview-section__heading"><h2 id="panels-title">移动抽屉与对话框</h2><p>使用原生 dialog 获得焦点约束与 Escape 关闭。底部抽屉用于学习工具，对话框只用于明确需要打断的确认或配置。</p></div>
+      <div class="specimen"><div class="specimen__body"><div class="cluster"><button class="btn btn--primary" type="button" data-dialog-open="notes-drawer-demo"><span data-icon="note"></span>打开笔记抽屉</button><button class="btn btn--danger-quiet" type="button" data-dialog-open="delete-dialog-demo">打开删除确认</button></div><p class="spec-note">请用 Tab 检查焦点，用 Escape 关闭；关闭后焦点回到原按钮。窄屏抽屉可滚动，顶部保留明确关闭按钮。</p></div></div>
+      <div class="drawer-preview" style="margin-top: var(--space-5)"><div class="drawer-preview__scrim"></div><section class="drawer-preview__panel" aria-label="底部抽屉静态预览"><div class="drawer__handle" aria-hidden="true"></div><div class="panel__header"><div><p class="eyebrow">MOBILE BOTTOM SHEET</p><h3>本课笔记</h3></div><span class="badge badge--plain">静态结构预览</span></div><div class="field"><label class="field__label" for="overlay-drawer-note">记录观察</label><textarea class="textarea" id="overlay-drawer-note" placeholder="当前段落的疑问……"></textarea></div></section></div>
+    </section>
+
+    <section class="preview-section" id="confirmation" aria-labelledby="confirmation-title">
+      <div class="preview-section__heading"><h2 id="confirmation-title">就地确认与 60 秒撤销</h2><p>单条删除优先就地确认；影响全部个人数据的替换才使用对话框。撤销显示剩余时间与作用范围，不把撤销按钮藏进图标。</p></div>
+      <div class="specimen"><div class="specimen__body stack"><div class="inline-confirm" id="overlay-inline-confirm"><p><strong>删除这条笔记？</strong></p><p class="small">操作后仍可在 60 秒内撤销；示例不会删除真实数据。</p><div class="cluster"><button class="btn btn--danger" type="button" data-demo-action="确认删除">确认删除</button><button class="btn" type="button" data-demo-action="取消删除">保留笔记</button></div></div><div class="undo-bar"><span>已删除“学习率观察”笔记 · <strong>48 秒</strong></span><button class="btn" type="button" data-demo-action="撤销删除">撤销</button></div><div class="callout"><span data-icon="info"></span><div class="callout__content"><h3 class="callout__title">保留上下文</h3><p>关闭面板或确认窗口不改变阅读位置。失败反馈出现在对应操作附近，不用瞬时消失的 toast 代替错误处理。</p></div></div></div></div>
+    </section>
+
+    <section class="preview-section" id="panel-resize" aria-labelledby="panel-resize-title">
+      <div class="preview-section__heading"><h2 id="panel-resize-title">宽屏可调面板 <span class="badge badge--plain badge--square">≥1280px</span></h2><p>在宽屏点击“打开学习工具”，聚焦分隔条后用方向键调宽，Home/End 到边界；窄屏自动转换为模态底部抽屉。方向键语义与页面规范保持一致。</p></div>
+      <div class="pattern-canvas reader-shell" data-panel-open="false">
+        <article class="reader-content prose"><p class="eyebrow">COURSE READER</p><h2>当前实践内容</h2><p>学习工具出现时，正文保持可读行宽。面板不自动打开，也不替代课程内理论卡。</p><button class="btn btn--primary" type="button" data-panel-open="overlay-resizable-panel"><span data-icon="chat"></span>打开学习工具</button></article>
+        <aside class="reader-tools" id="overlay-resizable-panel" aria-labelledby="overlay-panel-title" data-adaptive-panel hidden><button class="resizer" type="button" role="separator" aria-label="调整学习工具面板宽度" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="560" aria-valuenow="320" data-resize-panel><span>↔</span></button><div class="panel__header"><div><p class="eyebrow">LEARNER TOOLS</p><h2 id="overlay-panel-title">学习工具</h2></div><button class="btn btn--compact" type="button" data-panel-close>关闭</button></div><div class="reader-tools__body"><p class="small muted">面板宽度 280–560px。小屏幕由同一内容转换为底部抽屉。</p><div class="callout"><span data-icon="book"></span><div class="callout__content"><h3 class="callout__title">当前证据范围</h3><p>梯度下降 · 参数更新段落</p></div></div><button class="btn" type="button" data-demo-action="使用面板">体验面板操作</button></div></aside>
+      </div>
+    </section>
+    <footer class="preview-footer" data-preview-footer></footer>
+  </main>
+
+  <dialog class="dialog drawer" id="notes-drawer-demo" aria-labelledby="notes-drawer-title"><div class="drawer__handle" aria-hidden="true"></div><div class="dialog__body stack"><div class="panel__header"><div><p class="eyebrow">PERSONAL DATA</p><h2 class="dialog__title" id="notes-drawer-title">本课笔记</h2></div><button class="btn btn--compact" type="button" data-dialog-close aria-label="关闭笔记抽屉">关闭</button></div><div class="field"><label class="field__label" for="dialog-note-text">当前疑问</label><textarea class="textarea" id="dialog-note-text" placeholder="用自己的话写下观察……"></textarea><p class="field__help">预览不保存输入；Escape 关闭后返回原按钮。</p></div><div class="dialog__actions"><button class="btn" type="button" data-dialog-close>取消</button><button class="btn btn--primary" type="button" data-dialog-confirm>演示保存</button></div></div></dialog>
+  <dialog class="dialog" id="delete-dialog-demo" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description"><div class="dialog__body"><span class="badge badge--review">危险操作</span><h2 class="dialog__title" id="delete-dialog-title">删除这条笔记？</h2><p id="delete-dialog-description" class="muted">只演示确认层级。真实应用中，需要显示删除范围与可撤销时限。</p><div class="dialog__actions"><button class="btn" type="button" data-dialog-close autofocus>保留笔记</button><button class="btn btn--danger" type="button" data-dialog-confirm>确认删除</button></div></div></dialog>
+  <script src="./assets/preview.js" defer></script>
+</body>
+</html>

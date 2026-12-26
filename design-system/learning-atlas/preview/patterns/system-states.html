@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+  <meta name="description" content="Learning Atlas 骨架、空状态、失败恢复、来源同步和扩展决策规则。"><title>12 · 系统状态与扩展规则 · Learning Atlas</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/tokens.css"><link rel="stylesheet" href="../assets/components.css"><link rel="stylesheet" href="../assets/preview.css">
+</head>
+<body>
+  <div id="preview-header"></div>
+  <main class="pattern-page__main" id="main-content">
+    <header class="pattern-page__intro"><div><p class="eyebrow">12 / Pattern · System States</p><h1>系统状态与扩展规则</h1><p>正常、加载、空、失败、过期和归档都使用同一套语义，不让异常状态把页面结构变成另一种产品。</p></div><a class="btn" href="../index.html">回到审阅目录</a></header>
+
+    <section class="pattern-canvas" aria-label="系统状态组合">
+      <div class="pattern-label">STATES · 骨架 / 空目录 / 加载失败 / 来源待同步 / 归档 / 缺失内容</div>
+      <header class="app-header"><a class="app-header__brand" href="home.html">Learning Atlas</a><span class="app-header__meta muted small">系统状态样例 · 不连接后端</span><div class="app-header__actions"><a class="btn btn--ghost" href="home.html">学习首页</a><a class="btn" href="course-reader.html">实践阅读</a></div></header>
+      <div class="pattern-canvas__body stack">
+        <div class="state-grid">
+          <article class="state-item card"><p class="state-label">LOADING / 结构同形</p><div class="skeleton" aria-busy="true" aria-label="正在加载课程"><span class="skeleton__line skeleton__line--title"></span><span class="skeleton__line"></span><span class="skeleton__line skeleton__line--short"></span><span class="skeleton__line" style="height: 7rem"></span></div><p class="small muted">保留最终页面的节奏和占位，不显示“已理解”或伪造进度。</p></article>
+          <article class="state-item empty-state"><span class="empty-state__mark" aria-hidden="true">○</span><h3>目录为空</h3><p class="small muted">本地快照尚未导入。先检查内容目录，再重试；个人记录保持不变。</p><button class="btn btn--primary" type="button" data-demo-action="重新读取课程目录">重新读取</button></article>
+          <article class="state-item empty-state"><span class="empty-state__mark" aria-hidden="true">!</span><h3>加载失败</h3><p class="small muted">读取课程目录时发生错误，已知课程仍提供替代入口。</p><div class="cluster"><button class="btn btn--primary" type="button" data-demo-action="重试加载课程">重试</button><a class="btn" href="course-reader.html">直接进入实践课</a></div></article>
+          <article class="state-item callout callout--error"><span data-icon="alert"></span><div class="callout__content"><h3 class="callout__title">保存失败</h3><p>阅读位置未写入本机。原始输入、最后已知状态和重试入口全部保留。</p><button class="btn btn--danger-quiet" type="button" data-demo-action="重试保存状态">重试</button></div></article>
+        </div>
+
+        <div class="specimen-grid">
+          <article class="card stack"><div class="record__heading"><div><p class="eyebrow">SOURCE STATUS</p><h2>来源待同步</h2></div><span class="badge badge--learning">◐ 需人工复核</span></div><p>上游原文已变更，当前中文改编仍是上一个已审核版本。不要把旧正文伪装成最新内容，也不要自动覆盖学习者笔记。</p><dl class="metadata"><div><dt>上游指纹</dt><dd class="mono">sha256: 7a3f…e21c</dd></div><div><dt>中文版本</dt><dd>review-2026-12-20</dd></div><div><dt>影响范围</dt><dd>正文与题库，个人数据不受影响</dd></div></dl><div class="cluster"><a class="btn" href="https://github.com/" target="_blank" rel="noreferrer">查看官方原文 <span data-icon="external"></span></a><button class="btn btn--primary" type="button" data-demo-action="创建来源复核任务">创建复核任务</button></div></article>
+          <article class="card stack"><div class="record__heading"><div><p class="eyebrow">ARCHIVED CONTENT</p><h2>已归档课程</h2></div><span class="badge badge--plain badge--square">只读</span></div><p>旧版本课程可阅读和导出引用，但不再写入当前进度、题库或助理上下文。</p><div class="callout"><span data-icon="info"></span><div class="callout__content"><h3 class="callout__title">个人记录如何处理</h3><p>笔记保留并标记关联内容已归档；复习项可以迁移到新版本，但必须由学习者确认。</p></div></div><button class="btn" type="button" data-demo-action="查看归档版本">查看归档版本</button></article>
+        </div>
+
+        <article class="card stack"><div class="record__heading"><div><p class="eyebrow">MISSING CONTENT</p><h2>缺失内容的替代路径</h2></div><span class="badge badge--review">△ 不可完成当前操作</span></div><p class="muted small">当某条中文改编不存在时，页面只展示确切原因和可执行替代入口；不使用空白卡片或假的“已完成”。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>缺失对象</th><th>页面显示</th><th>允许的替代入口</th></tr></thead><tbody><tr><td>中文课程正文</td><td>来源待同步 / 未审核中文</td><td>打开官方英文 main、返回上一级目录</td></tr><tr><td>独立自测题库</td><td>尚无独立审核测验</td><td>继续阅读正文练习，不计入评分历史</td></tr><tr><td>个人笔记关联小节</td><td>来源已归档或内容指纹变化</td><td>保留笔记，允许重新关联或导出</td></tr><tr><td>模型服务</td><td>助理不可用，草稿保留</td><td>重试、切换本地提供方或继续无助理学习</td></tr></tbody></table></div></article>
+      </div>
+    </section>
+
+    <section class="preview-section preview-section--compact" aria-labelledby="extension-rules-title"><div class="preview-section__heading"><h2 id="extension-rules-title">新增功能的决策规则</h2><p>先判断新需求属于哪一种现有语义，再组合组件；只有新的交互语义才允许增加令牌或组件。</p></div><div class="table-wrap"><table class="data-table"><thead><tr><th>如果新功能需要</th><th>优先复用</th><th>新增页面级样式前先问</th></tr></thead><tbody><tr><td>让用户提交一个动作</td><td><code>btn</code> + <code>status</code> + 校验</td><td>这是导航链接还是会改变状态的按钮？</td></tr><tr><td>让用户输入或编辑</td><td><code>field</code> + <code>input/textarea</code> + draft feedback</td><td>失败时原文是否仍在？是否需要 read-only？</td></tr><tr><td>展示关联内容</td><td><code>card</code> / <code>callout</code> / <code>theory-card</code></td><td>它是当前上下文、个人记录还是系统状态？</td></tr><tr><td>进入复杂流程</td><td><code>reader-shell</code> / <code>panel</code> / <code>dialog</code></td><td>窄屏是否应转成底部抽屉？焦点如何返回？</td></tr><tr><td>表达学习结果</td><td><code>badge</code> + 文字 + 符号</td><td>颜色之外是否有文字、形状或结构证据？</td></tr><tr><td>增加异常分支</td><td><code>empty-state</code> / <code>callout--error</code> / <code>skeleton</code></td><td>用户知道影响、下一步和恢复方式吗？</td></tr></tbody></table></div><div class="usage" style="margin-top: var(--space-5)"><div class="usage__item"><h3>允许扩展</h3><ul><li>为新的业务语义增加语义令牌。</li><li>在现有组合中增加数据条目和链接。</li><li>为真实新状态补充 loading、empty、error 或 read-only。</li><li>为窄屏和键盘提供同等入口。</li></ul></div><div class="usage__item usage__item--avoid"><h3>禁止扩展</h3><ul><li>为一个功能复制一套新的按钮、颜色或页头。</li><li>用浏览位置、动画或默认选项暗示掌握。</li><li>把课程正文、个人记录和模型配置混在一个接口里。</li><li>失败后清空输入，或没有可解释的重试路径。</li></ul></div></div><div class="annotation"><h2>组合配方</h2><div class="component-recipe"><code>skeleton</code><code>empty-state</code><code>callout</code><code>badge</code><code>data-table</code><code>usage</code></div></div></section>
+    <footer class="preview-footer" data-preview-footer></footer>
+  </main>
+  <script src="../assets/preview.js" defer></script>
+</body>
+</html>

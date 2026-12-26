@@ -21,27 +21,27 @@ export async function createTheoryTools({ app, theoryId, content, request, rende
   const draftStatus = message => { document.querySelector("#theory-draft-status").textContent = message; };
   const tools = document.createElement("aside");
   tools.id = "theory-tools";
-  tools.className = "theory-tools";
+  tools.className = "theory-tools reader-tools";
   tools.hidden = true;
   tools.setAttribute("aria-labelledby", "theory-tools-title");
   tools.innerHTML = `
     <div class="theory-tools-resizer" role="separator" aria-label="调整理论学习工具宽度" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="560" aria-valuenow="360" tabindex="0"></div>
-    <div class="theory-tools-heading"><h2 id="theory-tools-title" tabindex="-1">本篇学习工具</h2><button type="button" data-close-theory-tools>关闭</button></div>
-    <p>个人记录仅保存在本机；不会修改实践课数据。</p>
-    <nav class="theory-tool-tabs" aria-label="学习工具"><button type="button" data-theory-tool="notes">笔记</button><button type="button" data-theory-tool="review">待复习</button><button type="button" data-theory-tool="tutor">学习助理</button></nav>
+    <div class="theory-tools-heading panel__header"><h2 id="theory-tools-title" tabindex="-1">本篇学习工具</h2><button class="btn btn--ghost" type="button" data-close-theory-tools>关闭</button></div>
+    <div class="reader-tools__body"><p>个人记录仅保存在本机；不会修改实践课数据。</p>
+    <nav class="theory-tool-tabs" aria-label="学习工具"><button class="btn" type="button" data-theory-tool="notes">笔记</button><button class="btn" type="button" data-theory-tool="review">待复习</button><button class="btn" type="button" data-theory-tool="tutor">学习助理</button></nav>
     <label for="theory-tool-section">记录或提问的小节</label><select id="theory-tool-section"><option value="">本篇概览</option>${headings.map(heading => `<option value="${escapeHtml(heading.id)}">${escapeHtml(heading.textContent)}</option>`).join("")}</select>
     <p id="theory-tools-status" role="status" aria-live="polite"></p>
     <p id="theory-draft-status" role="status" aria-live="polite"></p>
-    <section data-theory-pane="notes"><h3>我的理论笔记</h3><form id="theory-note-form"><label for="theory-note-text">用自己的话记录理解或疑问</label><textarea id="theory-note-text" required maxlength="2000"></textarea><button>保存理论笔记</button></form><div id="theory-note-list"></div>
+    <section data-theory-pane="notes"><h3>我的理论笔记</h3><form id="theory-note-form"><label for="theory-note-text">用自己的话记录理解或疑问</label><textarea id="theory-note-text" required maxlength="2000"></textarea><button class="btn btn--primary">保存理论笔记</button></form><div id="theory-note-list"></div>
       <section class="export-actions"><h3>备份与恢复</h3><p>JSON 包含实践与理论的全部学习数据，导入将替换两者。Markdown 仅供阅读。模型连接、密钥和私人工作区不在备份中。</p><div><a href="/api/export?format=json" download>导出 JSON</a><a href="/api/export?format=markdown" download>导出 Markdown</a></div><form id="theory-import-form"><label for="theory-import-file">选择 JSON 备份</label><input id="theory-import-file" type="file" accept=".json,application/json" required><button>导入并替换学习数据</button></form></section>
     </section>
-    <section data-theory-pane="review" hidden><h3>待复习的理论问题</h3><p>只有你确认的卡点才加入列表；不会自动标记已理解。</p><form id="theory-review-form"><label for="theory-review-text">确认需要回顾的问题</label><textarea id="theory-review-text" required maxlength="1000"></textarea><button>确认加入理论待复习</button></form><div id="theory-review-list"></div></section>
+    <section data-theory-pane="review" hidden><h3>待复习的理论问题</h3><p>只有你确认的卡点才加入列表；不会自动标记已理解。</p><form id="theory-review-form"><label for="theory-review-text">确认需要回顾的问题</label><textarea id="theory-review-text" required maxlength="1000"></textarea><button class="btn btn--primary">确认加入理论待复习</button></form><div id="theory-review-list"></div></section>
     <section data-theory-pane="tutor" hidden><h3>一起推理</h3><p id="theory-tutor-evidence">证据仅为当前已审核中文正文和所选小节；未发送的内容不视为证据。</p>
-      <details><summary>模型连接（与实践共用）</summary><form id="theory-model-form"><label for="theory-model-url">兼容接口地址</label><input id="theory-model-url" name="baseUrl" type="url" required value="${escapeHtml(model.baseUrl)}" placeholder="http://127.0.0.1:11434/v1"><label for="theory-model-name">模型名</label><input id="theory-model-name" name="model" required maxlength="200" value="${escapeHtml(model.model)}"><label for="theory-model-key">API key（可选）</label><input id="theory-model-key" name="apiKey" type="password" autocomplete="new-password" placeholder="${model.apiKeyConfigured ? "已保存；留空保持不变" : "仅保存于本机"}"><label><input name="clearApiKey" type="checkbox">清除已保存的 key</label><button>保存模型连接</button></form></details>
-      <button type="button" data-clear-theory-tutor>清空本篇对话</button><div id="theory-tutor-messages"></div><p id="theory-tutor-stream" role="status" aria-live="polite" hidden></p>
-      <form id="theory-tutor-form"><label for="theory-tutor-text">描述你的卡点与尝试</label><textarea id="theory-tutor-text" required maxlength="4000"></textarea><button name="mode" value="socratic">发送问题与提示</button><button name="mode" value="explanation">需要完整解释</button><button type="button" data-stop-theory-tutor hidden>停止生成</button></form>
-      <button type="button" data-theory-confirm-review>确认卡点并加入待复习…</button>
-    </section>`;
+      <details><summary>模型连接（与实践共用）</summary><form id="theory-model-form"><label for="theory-model-url">兼容接口地址</label><input id="theory-model-url" name="baseUrl" type="url" required value="${escapeHtml(model.baseUrl)}" placeholder="http://127.0.0.1:11434/v1"><label for="theory-model-name">模型名</label><input id="theory-model-name" name="model" required maxlength="200" value="${escapeHtml(model.model)}"><label for="theory-model-key">API key（可选）</label><input id="theory-model-key" name="apiKey" type="password" autocomplete="new-password" placeholder="${model.apiKeyConfigured ? "已保存；留空保持不变" : "仅保存于本机"}"><label><input name="clearApiKey" type="checkbox">清除已保存的 key</label><button class="btn btn--primary">保存模型连接</button></form></details>
+      <button class="btn btn--ghost" type="button" data-clear-theory-tutor>清空本篇对话</button><div id="theory-tutor-messages"></div><p id="theory-tutor-stream" role="status" aria-live="polite" hidden></p>
+      <form id="theory-tutor-form"><label for="theory-tutor-text">描述你的卡点与尝试</label><textarea id="theory-tutor-text" required maxlength="4000"></textarea><button class="btn btn--primary" name="mode" value="socratic">发送问题与提示</button><button class="btn" name="mode" value="explanation">需要完整解释</button><button class="btn btn--ghost" type="button" data-stop-theory-tutor hidden>停止生成</button></form>
+      <button class="btn" type="button" data-theory-confirm-review>确认卡点并加入待复习…</button>
+    </section></div>`;
   const scrim = document.createElement("button");
   scrim.type = "button";
   scrim.className = "theory-tools-scrim";

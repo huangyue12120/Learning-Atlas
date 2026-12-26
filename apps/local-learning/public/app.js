@@ -92,11 +92,67 @@ function focusPanel(kind) {
   const control = panelControls[kind];
   const panel = document.querySelector(control.panel);
   const target = document.querySelector(control.heading) ?? panel?.querySelector("button, textarea, input, select");
-  target?.focus({ preventScroll: true });
+  const focus = () => {
+    if (!target || !isPanelOpen(kind) || panel?.hidden) return;
+    if (panel.contains(document.activeElement)) return;
+    syncPanelAccessibility();
+    if (panel?.closest("[inert]")) return;
+    target.focus({ preventScroll: true });
+  };
+  focus();
+  window.requestAnimationFrame(() => {
+    focus();
+    window.setTimeout(focus, 0);
+    window.setTimeout(focus, 50);
+  });
 }
 
 function focusPanelTrigger(kind) {
-  document.querySelector(panelControls[kind].trigger)?.focus({ preventScroll: true });
+  const trigger = document.querySelector(panelControls[kind].trigger);
+  const focus = () => {
+    if (!trigger || activePanelKind()) return;
+    syncPanelAccessibility();
+    trigger.focus({ preventScroll: true });
+  };
+  focus();
+  window.requestAnimationFrame(() => {
+    focus();
+    window.setTimeout(focus, 0);
+    window.setTimeout(focus, 50);
+  });
+}
+
+function focusNavigator() {
+  const panel = document.querySelector("#course-navigator");
+  const target = panel?.querySelector(".navigator-close, #course-filter, a[href]");
+  const focus = () => {
+    if (!target || !navigatorOpen || panel?.hidden) return;
+    if (panel.contains(document.activeElement)) return;
+    syncPanelAccessibility();
+    if (panel?.closest("[inert]")) return;
+    target.focus({ preventScroll: true });
+  };
+  focus();
+  window.requestAnimationFrame(() => {
+    focus();
+    window.setTimeout(focus, 0);
+    window.setTimeout(focus, 50);
+  });
+}
+
+function focusNavigatorTrigger() {
+  const trigger = document.querySelector(".navigator-toggle");
+  const focus = () => {
+    if (!trigger || navigatorOpen || activePanelKind()) return;
+    syncPanelAccessibility();
+    trigger.focus({ preventScroll: true });
+  };
+  focus();
+  window.requestAnimationFrame(() => {
+    focus();
+    window.setTimeout(focus, 0);
+    window.setTimeout(focus, 50);
+  });
 }
 
 function toggleAuxiliaryPanel(kind) {
@@ -114,7 +170,7 @@ function toggleAuxiliaryPanel(kind) {
 }
 
 function desktopOverlayActive() {
-  return window.matchMedia("(max-width: 1104px)").matches;
+  return window.matchMedia("(max-width: 1279px)").matches;
 }
 
 window.addEventListener("resize", () => {
@@ -122,7 +178,7 @@ window.addEventListener("resize", () => {
 });
 
 function modalPanel() {
-  if (navigatorOpen && window.matchMedia("(max-width: 900px)").matches) return document.querySelector("#course-navigator");
+  if (navigatorOpen && window.matchMedia("(max-width: 1023px)").matches) return document.querySelector("#course-navigator");
   const kind = activePanelKind();
   return kind && desktopOverlayActive() ? document.querySelector(panelControls[kind].panel) : null;
 }
@@ -138,7 +194,7 @@ function syncPanelUI() {
     document.querySelector(panelControls[kind].panel).hidden = !isPanelOpen(kind);
     document.querySelector(panelControls[kind].trigger)?.setAttribute("aria-expanded", String(isPanelOpen(kind)));
   }
-  const mobile = window.matchMedia("(max-width: 900px)").matches;
+  const mobile = window.matchMedia("(max-width: 1023px)").matches;
   document.querySelector("#course-navigator").hidden = mobile && !navigatorOpen;
   document.querySelector(".navigator-toggle").setAttribute("aria-expanded", String(navigatorOpen));
   const scrim = document.querySelector("#panel-scrim");
@@ -150,7 +206,7 @@ function syncPanelUI() {
 
 function syncPanelAccessibility() {
   const panel = modalPanel();
-  document.querySelectorAll(".topbar, .navigator, .lesson, .notes, .review-panel, .tutor").forEach(element => {
+  document.querySelectorAll(".skip-link, .topbar, .navigator, .lesson, .notes, .review-panel, .tutor").forEach(element => {
     element.inert = Boolean(panel && element !== panel);
     if (panel && element !== panel) element.setAttribute("aria-hidden", "true"); else element.removeAttribute("aria-hidden");
     if (element === panel) { element.setAttribute("role", "dialog"); element.setAttribute("aria-modal", "true"); }
@@ -158,17 +214,31 @@ function syncPanelAccessibility() {
   });
 }
 
+function panelFocusableElements(panel) {
+  return [...panel.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])")]
+    .filter(element => !element.closest("[hidden], [inert], details:not([open])"));
+}
+
 function trapAuxiliaryPanelFocus(event) {
   if (event.key !== "Tab") return;
   const panel = modalPanel();
   if (!panel) return;
-  const focusable = [...panel.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])")]
-    .filter(element => element.getClientRects().length && !element.closest("[hidden]"));
+  const focusable = panelFocusableElements(panel);
   const index = focusable.indexOf(document.activeElement);
   if (!focusable.length) return;
-  if (event.shiftKey && index <= 0) { event.preventDefault(); focusable.at(-1).focus(); }
-  else if (!event.shiftKey && (index === focusable.length - 1 || index === -1)) { event.preventDefault(); focusable[0].focus(); }
+  if (event.shiftKey && index <= 0) { event.preventDefault(); focusable.at(-1).focus({ preventScroll: true }); }
+  else if (!event.shiftKey && (index === focusable.length - 1 || index === -1)) { event.preventDefault(); focusable[0].focus({ preventScroll: true }); }
 }
+
+document.addEventListener("focusin", event => {
+  const panel = modalPanel();
+  if (!panel || panel.contains(event.target)) return;
+  window.queueMicrotask(() => {
+    if (modalPanel() !== panel || panel.contains(document.activeElement)) return;
+    const target = panelFocusableElements(panel)[0] ?? panel.querySelector("[tabindex='-1'], h1, h2, h3, h4, h5, h6");
+    target?.focus({ preventScroll: true });
+  });
+}, true);
 
 async function request(path, options) {
   const response = await fetch(path, options);
@@ -411,28 +481,28 @@ function render() {
     : '<p class="empty">配置后，从一个具体疑问开始。助理会先提问并给出最小提示。</p>';
   const next = document.createElement("div");
   next.innerHTML = `
-    <div class="shell${notesOpen ? " notes-open" : ""}${tutorOpen ? " tutor-open" : ""}${reviewOpen ? " review-open" : ""}${navigatorOpen ? " navigator-open" : ""}" style="--navigator-width: ${navigatorWidth}px${tutorOpen ? `; --tutor-width: ${tutorWidth}px` : ""}">
-      <div id="undo-status" role="status" aria-live="polite"></div><header class="topbar"><a class="brand" href="/">Learning Atlas</a><button type="button" class="navigator-toggle" data-action="navigator" aria-expanded="${navigatorOpen}" aria-controls="course-navigator">课程目录</button><span>本地优先 · 学习数据仅保存在此设备</span><div class="topbar-actions">${themeControl}<button type="button" class="tutor-toggle" data-action="tutor" aria-expanded="${tutorOpen}" aria-controls="tutor-panel">${tutorToggleLabel}</button><button type="button" class="notes-toggle" data-action="notes" aria-expanded="${notesOpen}" aria-controls="notes-panel">${notesToggleLabel}</button></div></header>
+    <div class="shell reader-shell${notesOpen ? " notes-open" : ""}${tutorOpen ? " tutor-open" : ""}${reviewOpen ? " review-open" : ""}${navigatorOpen ? " navigator-open" : ""}" style="--navigator-width: ${navigatorWidth}px${tutorOpen ? `; --tutor-width: ${tutorWidth}px` : ""}">
+      <div id="undo-status" role="status" aria-live="polite"></div><header class="topbar app-header"><a class="brand app-header__brand" href="/">Learning Atlas</a><button type="button" class="navigator-toggle btn btn--ghost" data-action="navigator" aria-expanded="${navigatorOpen}" aria-controls="course-navigator">课程目录</button><span class="app-header__meta">本地优先 · 学习数据仅保存在此设备</span><div class="topbar-actions app-header__actions">${themeControl}<button type="button" class="tutor-toggle btn btn--ghost" data-action="tutor" aria-expanded="${tutorOpen}" aria-controls="tutor-panel">${tutorToggleLabel}</button><button type="button" class="notes-toggle btn btn--ghost" data-action="notes" aria-expanded="${notesOpen}" aria-controls="notes-panel">${notesToggleLabel}</button></div></header>
       <button type="button" class="navigator-scrim" data-action="navigator" aria-label="关闭课程目录" hidden tabindex="-1"></button>
-      <nav id="course-navigator" class="navigator" aria-label="课程导航"><div class="navigator-resizer" role="separator" aria-label="调整实践主线宽度" aria-orientation="vertical" aria-valuemin="224" aria-valuemax="384" aria-valuenow="${navigatorWidth}" tabindex="0"></div><button class="navigator-close" type="button" data-action="navigator">关闭目录</button><p>实践主线</p><label for="course-filter">筛选课程</label><input id="course-filter" type="search" placeholder="课程名称或状态" value="${escapeHtml(navigatorFilter)}">${courseNavigation}</nav>
-      <main id="lesson" class="lesson">
+      <nav id="course-navigator" class="navigator reader-sidebar" aria-label="课程导航"><div class="navigator-resizer" role="separator" aria-label="调整实践主线宽度" aria-orientation="vertical" aria-valuemin="224" aria-valuemax="384" aria-valuenow="${navigatorWidth}" tabindex="0"></div><button class="navigator-close btn btn--ghost" type="button" data-action="navigator">关闭目录</button><p>实践主线</p><label for="course-filter">筛选课程</label><input id="course-filter" type="search" placeholder="课程名称或状态" value="${escapeHtml(navigatorFilter)}">${courseNavigation}</nav>
+      <main id="lesson" class="lesson reader-content">
         <p class="eyebrow">${escapeHtml(lesson.phase)} / ${escapeHtml(lesson.position)}</p>
         <h1>${escapeHtml(lesson.title)}</h1>
         <p class="original-title">${escapeHtml(lesson.originalTitle)}</p>
         <p class="lede">${escapeHtml(lessonLede)}</p>
         <dl class="metadata"><div><dt>预计学习</dt><dd>${escapeHtml(lesson.duration)}</dd></div><div><dt>译文状态</dt><dd>${translationLabel}</dd></div></dl>
-        ${predictionMarkup()}<div class="markdown-content" id="lesson-body">${lessonContent.html}</div>
-        <section class="notice"><p class="eyebrow">本地实践</p><h2>${practiceTitle}</h2><p>${practiceDescription}</p><div class="actions">${lesson.resources.workspace ? '<button type="button" data-action="workspace">在 VS Code 中继续</button>' : ""}${lesson.resources.exploration ? '<button type="button" data-action="exploration">用 marimo 探索</button>' : ""}</div><p id="tool-status" role="status"></p><a href="${escapeHtml(lesson.sourceUrl)}" target="_blank" rel="noreferrer">查看锁定版本的原始课程</a></section>
-        <section class="reflection" aria-labelledby="reflection-title"><p class="eyebrow">学习状态</p><h2 id="reflection-title">完成本课后，你能用自己的话解释关键概念并完成相应练习吗？</h2><div class="actions"><button type="button" data-state="completed" aria-pressed="${state.completed}">${completedLabel}</button><button type="button" data-state="review" aria-pressed="${state.review}">${reviewLabel}</button></div></section>
+        ${predictionMarkup()}<div class="markdown-content prose" id="lesson-body">${lessonContent.html}</div>
+        <section class="notice callout callout--learning"><p class="eyebrow">本地实践</p><h2>${practiceTitle}</h2><p>${practiceDescription}</p><div class="actions cluster">${lesson.resources.workspace ? '<button class="btn btn--primary" type="button" data-action="workspace">在 VS Code 中继续</button>' : ""}${lesson.resources.exploration ? '<button class="btn" type="button" data-action="exploration">用 marimo 探索</button>' : ""}</div><p id="tool-status" role="status"></p><a href="${escapeHtml(lesson.sourceUrl)}" target="_blank" rel="noreferrer">查看锁定版本的原始课程</a></section>
+        <section class="reflection card" aria-labelledby="reflection-title"><p class="eyebrow">学习状态</p><h2 id="reflection-title">完成本课后，你能用自己的话解释关键概念并完成相应练习吗？</h2><div class="actions cluster"><button class="btn" type="button" data-state="completed" aria-pressed="${state.completed}">${completedLabel}</button><button class="btn" type="button" data-state="review" aria-pressed="${state.review}">${reviewLabel}</button></div></section>
       ${lessonNavigation()}<p id="draft-status" role="status"></p></main>
       <button id="panel-scrim" class="panel-scrim" type="button" data-action="tutor" hidden tabindex="-1" aria-label="关闭辅助面板"></button>
-      <aside id="notes-panel" class="notes" aria-labelledby="notes-title"><div class="notes-heading"><div><p class="eyebrow">个人学习数据</p><h2 id="notes-title" tabindex="-1">笔记</h2></div><button type="button" class="notes-close" data-action="notes" aria-label="关闭笔记">关闭</button></div><form id="note-form"><label for="note-text">写下自己的表述</label><textarea id="note-text" name="text" required maxlength="2000" placeholder="${notePlaceholder}"></textarea><button>保存笔记</button><p id="form-status" role="status"></p></form><div class="note-list">${noteList}</div><section class="export-actions" aria-labelledby="backup-title"><h3 id="backup-title">备份与恢复</h3><p>JSON 可恢复学习数据；Markdown 仅用于阅读。恢复会替换课程状态、笔记、对话、复习项和自测记录，但不会修改模型连接或私人工作区。</p><div><a href="/api/export?format=json" download>导出 JSON</a><a href="/api/export?format=markdown" download>导出 Markdown</a></div><form id="import-form"><label for="import-file">导入 JSON 备份</label><input id="import-file" name="file" type="file" accept="application/json,.json" required><button type="submit">导入并替换学习数据</button><p id="import-status" role="status"></p></form></section></aside>
-      <aside id="tutor-panel" class="tutor" aria-labelledby="tutor-title" aria-describedby="tutor-evidence"><div class="tutor-resizer" role="separator" aria-label="调整学习助理宽度" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="560" aria-valuenow="${tutorWidth}" tabindex="0"></div><div class="tutor-heading"><div><p class="eyebrow">本地学习助理</p><h2 id="tutor-title" tabindex="-1">一起推理</h2></div><button type="button" data-stop-tutor hidden>停止生成</button><button type="button" class="tutor-close" data-action="tutor" aria-label="关闭学习助理">关闭</button></div><p id="tutor-evidence" class="tutor-evidence">当前证据：${activeSectionTitle}；已批准的上下文理论卡。</p><details class="tutor-config"><summary>模型连接${modelConfig.model ? `：${escapeHtml(modelConfig.model)}` : "（未配置）"}</summary>${modelConfigForm}</details><div class="tutor-messages">${tutorMessagesHtml}</div><form id="tutor-form"><label for="tutor-text">向学习助理说明你的卡点</label><textarea id="tutor-text" name="text" required maxlength="4000" placeholder="${tutorPlaceholder}"></textarea><button type="submit">发送问题</button><p id="tutor-status" role="status" aria-live="polite">${escapeHtml(tutorStatus)}</p></form></aside>
+      <aside id="notes-panel" class="notes reader-tools" aria-labelledby="notes-title"><div class="notes-heading panel__header"><div><p class="eyebrow">个人学习数据</p><h2 id="notes-title" tabindex="-1">笔记</h2></div><button class="btn btn--ghost notes-close" type="button" data-action="notes" aria-label="关闭笔记">关闭</button></div><div class="reader-tools__body"><form id="note-form"><label for="note-text">写下自己的表述</label><textarea id="note-text" name="text" required maxlength="2000" placeholder="${notePlaceholder}"></textarea><button class="btn btn--primary">保存笔记</button><p id="form-status" role="status"></p></form><div class="note-list">${noteList}</div><section class="export-actions" aria-labelledby="backup-title"><h3 id="backup-title">备份与恢复</h3><p>JSON 可恢复学习数据；Markdown 仅用于阅读。恢复会替换课程状态、笔记、对话、复习项和自测记录，但不会修改模型连接或私人工作区。</p><div><a href="/api/export?format=json" download>导出 JSON</a><a href="/api/export?format=markdown" download>导出 Markdown</a></div><form id="import-form"><label for="import-file">导入 JSON 备份</label><input id="import-file" name="file" type="file" accept="application/json,.json" required><button class="btn" type="submit">导入并替换学习数据</button><p id="import-status" role="status"></p></form></section></div></aside>
+      <aside id="tutor-panel" class="tutor reader-tools" aria-labelledby="tutor-title" aria-describedby="tutor-evidence"><div class="tutor-resizer" role="separator" aria-label="调整学习助理宽度" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="560" aria-valuenow="${tutorWidth}" tabindex="0"></div><div class="tutor-heading panel__header"><div><p class="eyebrow">本地学习助理</p><h2 id="tutor-title" tabindex="-1">一起推理</h2></div><button class="btn btn--ghost" type="button" data-stop-tutor hidden>停止生成</button><button class="btn btn--ghost tutor-close" type="button" data-action="tutor" aria-label="关闭学习助理">关闭</button></div><div class="reader-tools__body"><p id="tutor-evidence" class="tutor-evidence">当前证据：${activeSectionTitle}；已批准的上下文理论卡。</p><details class="tutor-config"><summary>模型连接${modelConfig.model ? `：${escapeHtml(modelConfig.model)}` : "（未配置）"}</summary>${modelConfigForm}</details><div class="tutor-messages">${tutorMessagesHtml}</div><form id="tutor-form"><label for="tutor-text">向学习助理说明你的卡点</label><textarea id="tutor-text" name="text" required maxlength="4000" placeholder="${tutorPlaceholder}"></textarea><button class="btn btn--primary" type="submit">发送问题</button><p id="tutor-status" role="status" aria-live="polite">${escapeHtml(tutorStatus)}</p></form></div></aside>
     </div>`;
   next.querySelector(".reflection")?.insertAdjacentHTML("afterend", quizPanel);
   next.querySelector(".lesson .metadata")?.insertAdjacentHTML("afterend", tableOfContents(lessonContent.headings));
   next.querySelector(".topbar-actions")?.insertAdjacentHTML("beforeend", `<button type="button" class="review-toggle" data-action="review" aria-expanded="${reviewOpen}" aria-controls="review-panel">${reviewToggleLabel}</button>`);
-  next.querySelector("#tutor-panel")?.insertAdjacentHTML("beforebegin", `<aside id="review-panel" class="review-panel" aria-labelledby="review-title"><div class="review-heading"><div><p class="eyebrow">个人学习数据</p><h2 id="review-title" tabindex="-1">待复习</h2></div><button type="button" class="review-close" data-action="review" aria-label="关闭待复习">关闭</button></div><p class="review-intro">将已经确认的卡点留在这里；完成回顾后再标记为已复习。</p><form id="review-item-form"><label for="review-item-text">用自己的话写下要复习的内容</label><textarea id="review-item-text" name="text" required maxlength="1000" placeholder="写下你希望稍后回顾的问题或概念。"></textarea><button>确认加入待复习</button><p id="review-item-status" role="status"></p></form><div class="review-items">${reviewList}</div></aside>`);
+  next.querySelector("#tutor-panel")?.insertAdjacentHTML("beforebegin", `<aside id="review-panel" class="review-panel reader-tools" aria-labelledby="review-title"><div class="review-heading panel__header"><div><p class="eyebrow">个人学习数据</p><h2 id="review-title" tabindex="-1">待复习</h2></div><button type="button" class="btn btn--ghost review-close" data-action="review" aria-label="关闭待复习">关闭</button></div><div class="reader-tools__body"><p class="review-intro">将已经确认的卡点留在这里；完成回顾后再标记为已复习。</p><form id="review-item-form"><label for="review-item-text">用自己的话写下要复习的内容</label><textarea id="review-item-text" name="text" required maxlength="1000" placeholder="写下你希望稍后回顾的问题或概念。"></textarea><button class="btn btn--primary">确认加入待复习</button><p id="review-item-status" role="status"></p></form><div class="review-items">${reviewList}</div></div></aside>`);
   next.querySelector(".tutor-messages")?.insertAdjacentHTML("afterend", `<p class="tutor-review-link">已经明确了一个卡点？<button type="button" data-action="review" data-review-add="true">在待复习中确认</button></p>`);
   next.querySelector("#tutor-status")?.insertAdjacentHTML("beforebegin", '<button type="submit" class="tutor-explain" data-tutor-mode="explanation">需要完整解释</button>');
   const existing = document.querySelector(".shell");
@@ -454,7 +524,7 @@ function render() {
     for (const kind of ["notes", "tutor", "review"]) document.querySelector(panelControls[kind].trigger).textContent = next.querySelector(panelControls[kind].trigger).textContent;
   }
   renderedLessonId = lesson.id;
-  if (changingLesson) { restoreDraft(); if (innerWidth <= 900) document.querySelector(".reader-toc details")?.removeAttribute("open"); }
+  if (changingLesson) { restoreDraft(); if (innerWidth <= 1023) document.querySelector(".reader-toc details")?.removeAttribute("open"); }
   document.querySelectorAll("form button").forEach(button => { button.disabled = false; });
   document.querySelector("#tutor-status").textContent = tutorStatus;
   document.querySelector("#quiz-status")?.replaceChildren();
@@ -567,7 +637,7 @@ app.addEventListener("pointerdown", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     const kind = activePanelKind();
-    if (navigatorOpen) { navigatorOpen = false; syncPanelUI(); document.querySelector(".navigator-toggle").focus(); return; }
+    if (navigatorOpen) { navigatorOpen = false; syncPanelUI(); focusNavigatorTrigger(); return; }
     if (kind) {
       event.preventDefault();
       toggleAuxiliaryPanel(kind);
@@ -719,8 +789,8 @@ app.addEventListener("click", async (event) => {
       reviewOpen = false;
     }
     syncPanelUI();
-    if (!navigatorOpen) document.querySelector(".navigator-toggle").focus();
-    if (navigatorOpen) document.querySelector(".navigator-close")?.focus({ preventScroll: true });
+    if (!navigatorOpen) focusNavigatorTrigger();
+    if (navigatorOpen) focusNavigator();
     return;
   }
   const tutorToggle = event.target.closest("button[data-action='tutor']");
@@ -742,11 +812,11 @@ app.addEventListener("click", async (event) => {
   if (courseLink) {
     event.preventDefault();
     await loadLesson(courseLink.dataset.lessonId).catch(showError);
-    if (navigatorOpen && window.matchMedia("(max-width: 900px)").matches) navigatorOpen = false;
+    if (navigatorOpen && window.matchMedia("(max-width: 1023px)").matches) navigatorOpen = false;
     return;
   }
   const navigatorLink = event.target.closest("#course-navigator a");
-  if (navigatorLink && navigatorOpen && window.matchMedia("(max-width: 900px)").matches) {
+  if (navigatorLink && navigatorOpen && window.matchMedia("(max-width: 1023px)").matches) {
     window.setTimeout(() => {
       navigatorOpen = false;
       syncPanelUI();
@@ -1028,7 +1098,7 @@ async function loadLesson(lessonId, navigation = "push") {
   draft = draftCache.get(lesson.id) ?? nextDraft;
   if (draft.fingerprint !== nextQuiz.fingerprint) { draft.answers = {}; draft.predictions = {}; draft.fingerprint = nextQuiz.fingerprint; }
   activeSectionTitle = "本课概览"; activeTheoryCardSlug = ""; shouldRestoreReadingPosition = true;
-  if (window.matchMedia("(max-width: 900px)").matches) navigatorOpen = false;
+  if (window.matchMedia("(max-width: 1023px)").matches) navigatorOpen = false;
   const url = `/learn?lessonId=${encodeURIComponent(lesson.id)}`;
   if (navigation === "push") window.history.pushState({}, "", url);
   else if (navigation === "replace") window.history.replaceState({}, "", url);

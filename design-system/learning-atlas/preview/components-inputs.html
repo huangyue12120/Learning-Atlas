@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+  <meta name="description" content="Learning Atlas 文本输入、选择控件、日期时间与文件输入规范。"><title>03 · 输入、选择与日期时间 · Learning Atlas</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./assets/tokens.css"><link rel="stylesheet" href="./assets/components.css"><link rel="stylesheet" href="./assets/preview.css">
+</head>
+<body>
+  <div id="preview-header"></div>
+  <main class="preview-main" id="main-content">
+    <header class="preview-title"><p class="eyebrow">03 / Components · Inputs</p><h1>输入有边界，反馈有位置。</h1><p class="preview-title__description">统一标签、帮助信息、错误和只读/禁用状态。日期、时间、开关与滑块作为扩展预留展示，并不代表现有产品已有对应功能。</p><nav class="section-nav" aria-label="本页章节"><a href="#text-fields">文本字段</a><a href="#choice-controls">选择控件</a><a href="#date-time">日期时间预留</a><a href="#model-fields">模型配置示例</a></nav></header>
+
+    <section class="preview-section" id="text-fields" aria-labelledby="text-fields-title">
+      <div class="preview-section__heading"><h2 id="text-fields-title">文本框与反馈</h2><p>标签永远在控件外可见，不能只依赖 placeholder。字段错误保留用户输入，并通过 aria-describedby 与 aria-invalid 建立关联。</p></div>
+      <div class="specimen"><div class="specimen__body stack--lg stack"><div class="field-grid">
+        <div class="field"><label class="field__label" for="input-default">笔记标题</label><input class="input" id="input-default" placeholder="例如：学习率与步长"></div>
+        <div class="field"><label class="field__label" for="input-hover">悬停状态</label><input class="input is-hover" id="input-hover" value="梯度下降"></div>
+        <div class="field"><label class="field__label" for="input-focus">键盘焦点</label><input class="input is-focus" id="input-focus" value="记录自己的问题"></div>
+        <div class="field field--success"><label class="field__label" for="input-valid">有效输入</label><input class="input" id="input-valid" value="本地模型服务" aria-describedby="input-valid-help"><p class="field__help" id="input-valid-help">✓ 格式符合要求；仍需点击测试连接。</p></div>
+        <div class="field field--error"><label class="field__label" for="input-error">模型名称</label><input class="input" id="input-error" value="   " aria-invalid="true" aria-describedby="input-error-message"><p class="field__error" id="input-error-message">请输入模型名称，例如 qwen2.5:7b。输入内容不会被清空。</p></div>
+        <div class="field"><label class="field__label" for="input-readonly">来源路径 <span class="field__optional">只读</span></label><input class="input mono" id="input-readonly" value="phases/01-foundations/10-gradient-descent" readonly></div>
+        <div class="field"><label class="field__label" for="input-disabled">当前工作区 <span class="field__optional">暂不可用</span></label><input class="input" id="input-disabled" value="尚未创建本地工作区" disabled><p class="field__help">本地工作区尚未创建，创建后可用。</p></div>
+        <div class="field"><label class="field__label" for="input-search">搜索课程</label><div class="input-group"><input class="input" type="search" id="input-search" placeholder="中文标题、英文路径"><button class="btn" type="button" data-demo-action="搜索课程"><span data-icon="search"></span><span class="sr-only">搜索</span></button></div></div>
+      </div>
+      <div class="field"><label class="field__label" for="textarea-default">用自己的话解释</label><textarea class="textarea" id="textarea-default" maxlength="2000" placeholder="我发现当学习率过大时……"></textarea></div>
+      </div></div>
+      <div class="component-recipe"><code>.field</code><code>.field__label</code><code>.input</code><code>.textarea</code><code>.field--error</code><code>.input-group</code></div>
+      <div class="annotation"><h2>字段说明与反馈</h2><p>标签、控件、反馈固定为三行；反馈行只用于必要的即时校验、暂不可用原因或风险说明。通用用法集中在组件规范，不重复压在每个字段下面。</p></div>
+    </section>
+
+    <section class="preview-section" id="choice-controls" aria-labelledby="choice-controls-title">
+      <div class="preview-section__heading"><h2 id="choice-controls-title">选择、复选与开关</h2><p>单个布尔设置用复选框或开关；一组互斥选项用单选；较长列表用选择器。所有控件保留真实 input，不通过图片模拟。</p></div>
+      <div class="specimen-grid">
+        <div class="specimen"><div class="specimen__label"><span>CHECKBOX</span><span>多选 / 独立确认</span></div><div class="specimen__body"><fieldset class="fieldset"><legend>个人学习状态</legend><label class="choice"><input type="checkbox" checked><span class="choice__text">标记为已理解<span class="choice__hint">只有你主动确认，浏览不自动完成。</span></span></label><label class="choice"><input type="checkbox"><span class="choice__text">标记为需复习<span class="choice__hint">两种状态独立，得分不自动修改。</span></span></label><label class="choice"><input type="checkbox" data-indeterminate><span class="choice__text">全选筛选<span class="choice__hint">部分选中示例。</span></span></label><label class="choice"><input type="checkbox" disabled><span class="choice__text">暂不可用<span class="choice__hint">内容尚未同步。</span></span></label></fieldset></div></div>
+        <div class="specimen"><div class="specimen__label"><span>RADIO</span><span>单选 / 自测作答</span></div><div class="specimen__body"><fieldset class="fieldset"><legend>学习率过大，最可能出现什么？</legend><label class="choice choice--box"><input type="radio" name="component-radio" checked><span class="choice__text">损失值反复震荡，难以收敛<span class="choice__hint">选择后仍可修改，不立即判定答案。</span></span></label><label class="choice choice--box"><input type="radio" name="component-radio"><span class="choice__text">每次更新都更接近最优解</span></label><label class="choice"><input type="radio" name="component-radio" disabled><span class="choice__text">禁用选项<span class="choice__hint">只用于确实不可选的条目。</span></span></label></fieldset></div></div>
+        <div class="specimen"><div class="specimen__label"><span>SELECT & SWITCH</span><span>开关为扩展预留</span></div><div class="specimen__body stack"><div class="field"><label class="field__label" for="input-select">理论目录状态</label><select class="select" id="input-select"><option>全部笔记</option><option>可阅读中文</option><option>未读</option><option>已开始</option><option>已理解</option><option>需复习</option></select></div><label class="switch"><input type="checkbox" checked><span class="switch__track" aria-hidden="true"></span><span>启用未来功能 <span class="badge badge--plain badge--square">预留</span></span></label><label class="switch"><input type="checkbox" disabled><span class="switch__track" aria-hidden="true"></span><span>禁用开关</span></label></div></div>
+      </div>
+      <div class="annotation"><h2>选择控件用法</h2><p>布尔设置使用复选框或开关，互斥选项使用单选，较长列表使用选择器；真实表单控件保留键盘和辅助技术支持。</p></div>
+    </section>
+
+    <section class="preview-section" id="date-time" aria-labelledby="date-time-title">
+      <div class="preview-section__heading"><h2 id="date-time-title">日期、时间与数值 <span class="badge badge--plain badge--square">扩展预留</span></h2><p>为将来的复习计划或学习记录筛选预置同一输入骨架，不在本轮引入新业务。日期与时间使用同主题弹层，支持键盘操作和格式校验后的手动输入。</p></div>
+      <div class="specimen"><div class="specimen__body"><div class="field-grid">
+        <div class="field"><label class="field__label" for="input-date">计划复习日期</label><div class="temporal-control" data-temporal-control="date"><input class="input mono" id="input-date" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD" value="2026-12-26" data-temporal-input="date" aria-describedby="input-date-error"><button class="btn temporal-control__toggle" type="button" data-temporal-toggle aria-label="选择日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="input-date-picker"><span data-icon="calendar"></span></button><div class="popover temporal-popover" id="input-date-picker" data-temporal-popover role="dialog" aria-label="日期选择" hidden></div></div><p class="field__error" id="input-date-error" data-temporal-error aria-live="polite" hidden></p></div>
+        <div class="field"><label class="field__label" for="input-time">提醒时间</label><div class="temporal-control" data-temporal-control="time"><input class="input mono" id="input-time" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="HH:mm" value="20:30" data-temporal-input="time" aria-describedby="input-time-error"><button class="btn temporal-control__toggle" type="button" data-temporal-toggle aria-label="选择时间" aria-haspopup="dialog" aria-expanded="false" aria-controls="input-time-picker"><span data-icon="clock"></span></button><div class="popover temporal-popover" id="input-time-picker" data-temporal-popover role="dialog" aria-label="时间选择" hidden></div></div><p class="field__error" id="input-time-error" data-temporal-error aria-live="polite" hidden></p></div>
+        <div class="field"><label class="field__label" for="input-datetime">本地日期时间</label><div class="temporal-control" data-temporal-control="datetime-local"><input class="input mono" id="input-datetime" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD HH:mm" value="2026-12-26T20:30" data-temporal-input="datetime-local" aria-describedby="input-datetime-error"><button class="btn temporal-control__toggle" type="button" data-temporal-toggle aria-label="选择日期和时间" aria-haspopup="dialog" aria-expanded="false" aria-controls="input-datetime-picker"><span data-icon="calendar"></span></button><div class="popover temporal-popover" id="input-datetime-picker" data-temporal-popover role="dialog" aria-label="日期和时间选择" hidden></div></div><p class="field__error" id="input-datetime-error" data-temporal-error aria-live="polite" hidden></p></div>
+        <div class="field"><label class="field__label" for="input-number">学习率</label><input class="input mono" id="input-number" type="number" value="0.01" step="0.01" min="0"></div>
+        <div class="field"><label class="field__label" for="input-range">探索参数 <output for="input-range">0.01</output></label><input class="range" id="input-range" type="range" min="0" max="1" step="0.01" value="0.01"></div>
+        <div class="field"><label class="field__label" for="input-file">JSON 学习备份</label><input class="input file-input" id="input-file" type="file" accept=".json,application/json"><p class="field__help">文件选择不等于导入；替换前必须再次确认。</p></div>
+      </div></div><div class="annotation"><h2>日期时间边界</h2><p>日期表达日历日期，时间遵循本机显示习惯；本地日期时间与存储的绝对时间分开处理。数值字段应明确范围和步长，文件选择不等于导入。</p></div></div>
+    </section>
+
+    <section class="preview-section" id="model-fields" aria-labelledby="model-fields-title">
+      <div class="preview-section__heading"><h2 id="model-fields-title">组合：兼容模型配置</h2><p>输入框、选择器、密码、帮助、错误和操作按钮共享同一规则。这里只演示样式，不测试连接或保存凭据。</p></div>
+      <form class="specimen" data-demo-form="模型连接检查" novalidate><div class="specimen__body stack">
+        <div class="callout"><span data-icon="info"></span><div class="callout__content"><h3 class="callout__title">配置边界</h3><p>兼容模型接口由学习者自行配置；密钥只在需要的连接操作中使用。本预览不会读取或发送输入。</p></div></div>
+        <div class="field-grid"><div class="field"><label class="field__label" for="input-endpoint">基础地址</label><input class="input mono" id="input-endpoint" type="url" value="http://127.0.0.1:11434/v1" required></div><div class="field"><label class="field__label" for="input-model">模型名称</label><input class="input mono" id="input-model" value="qwen2.5:7b" required></div></div>
+        <div class="field"><label class="field__label" for="input-key">API key <span class="field__optional">可选</span></label><div class="input-group"><input class="input mono" id="input-key" type="password" value="not-a-real-secret" autocomplete="off" aria-describedby="input-key-help"><button class="btn" type="button" data-password-toggle="input-key" aria-pressed="false">显示</button></div><p class="field__help" id="input-key-help">演示占位值；不要在设计审阅稿中填写真实密钥。</p></div>
+        <div class="cluster"><button class="btn btn--primary" type="submit">测试连接</button><button class="btn btn--ghost" type="reset">重置本页输入</button></div>
+      </div></form>
+    </section>
+    <footer class="preview-footer" data-preview-footer></footer>
+  </main>
+  <script src="./assets/preview.js" defer></script>
+</body>
+</html>

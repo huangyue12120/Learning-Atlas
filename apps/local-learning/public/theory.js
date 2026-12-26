@@ -276,18 +276,18 @@ async function loadTheory() {
   const reviewedRevision = content.source.reviewedRevision ?? content.source.revision;
   document.title = `${content.title} | Learning Atlas`;
   app.innerHTML = `
-    <div class="theory-reader-shell">
-      <header class="reader-header">
-        <a class="brand" href="/">Learning Atlas</a>
-        <nav aria-label="主要导航"><a id="practice-return" href="/learn">实践主线</a><a href="/#theory-course" aria-current="page">理论课程</a></nav>
-        <div class="reader-header-actions"><a class="theory-practice-return" href="/learn">返回实践课</a><button type="button" class="theory-nav-toggle" aria-expanded="false" aria-controls="theory-navigation">章节</button><button type="button" class="theory-tools-toggle" aria-expanded="false" aria-controls="theory-tools" hidden>学习工具</button>${themeSelect(themePreference(), "theory-theme-select")}</div>
+    <div class="theory-reader-shell reader-shell">
+      <header class="reader-header app-header">
+        <a class="brand app-header__brand" href="/">Learning Atlas</a>
+        <nav class="app-header__nav" aria-label="主要导航"><a id="practice-return" href="/learn">实践主线</a><a href="/#theory-course" aria-current="page">理论课程</a></nav>
+        <div class="reader-header-actions app-header__actions"><a class="theory-practice-return btn btn--ghost" href="/learn">返回实践课</a><button type="button" class="theory-nav-toggle btn btn--ghost" aria-expanded="false" aria-controls="theory-navigation">章节</button><button type="button" class="theory-tools-toggle btn btn--ghost" aria-expanded="false" aria-controls="theory-tools" hidden>学习工具</button>${themeSelect(themePreference(), "theory-theme-select")}</div>
       </header>
       <button type="button" class="theory-nav-scrim" aria-label="关闭章节导航"></button>
-      <nav id="theory-navigation" class="theory-nav" aria-label="理论章节导航">
-        <div class="theory-nav-heading"><a href="/#theory-course">完整理论课程</a><button type="button" class="theory-nav-close">关闭</button></div>
+      <nav id="theory-navigation" class="theory-nav reader-sidebar" aria-label="理论章节导航">
+        <div class="theory-nav-heading"><a href="/#theory-course">完整理论课程</a><button type="button" class="theory-nav-close btn btn--ghost">关闭</button></div>
         ${theoryDirectory(curriculum.theory, { theoryId, sourceLessonId, states: curriculum.theoryLearning.states })}
       </nav>
-      <main id="main-content" class="theory-reading-area">
+      <main id="main-content" class="theory-reading-area reader-content">
         <article class="theory-article">
           <header class="theory-article-header">
             <p>${escapeHtml(chapter.title)} / ${escapeHtml(content.source.path)}</p>

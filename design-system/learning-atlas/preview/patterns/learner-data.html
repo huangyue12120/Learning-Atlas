@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+  <meta name="description" content="Learning Atlas 笔记、复习、自动保存、删除撤销与数据备份恢复组合。"><title>10 · 笔记、复习与备份 · Learning Atlas</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/tokens.css"><link rel="stylesheet" href="../assets/components.css"><link rel="stylesheet" href="../assets/preview.css">
+</head>
+<body>
+  <div id="preview-header"></div>
+  <main class="pattern-page__main" id="main-content">
+    <header class="pattern-page__intro"><div><p class="eyebrow">10 / Pattern · Learner Data</p><h1>笔记、复习与备份</h1><p>个人学习数据与版本化课程内容分离；保存失败不丢草稿，危险操作可撤销。</p></div><a class="btn" href="assessment.html">审阅自测记录 →</a></header>
+
+    <section class="pattern-canvas" aria-label="个人学习数据组合">
+      <div class="pattern-label">DEFAULT · 小节笔记 / 复习项 / 自动保存 / 删除确认 / 导出导入</div>
+      <header class="app-header"><a class="app-header__brand" href="course-reader.html">Learning Atlas</a><span class="app-header__meta muted small">个人学习数据 · 本机优先</span><div class="app-header__actions"><a class="btn btn--ghost" href="course-reader.html">返回课程</a><a class="btn" href="system-states.html">系统状态</a></div></header>
+      <div class="pattern-canvas__body stack">
+        <div class="specimen-grid">
+          <section class="card stack" aria-labelledby="note-editor-title">
+            <div class="record__heading"><div><p class="eyebrow">NOTE EDITOR</p><h2 id="note-editor-title">写下自己的解释</h2></div><span class="badge badge--success">✓ 自动保存开启</span></div>
+            <div class="field"><label class="field__label" for="learner-note-section">关联课程与小节</label><select class="select" id="learner-note-section"><option>实践课程 · 梯度与参数更新 · 一次更新</option><option>理论课程 · 向量空间 · 线性组合</option><option>仅个人想法，不关联内容</option></select></div>
+            <div class="field"><label class="field__label" for="learner-note-text">笔记内容</label><textarea class="textarea" id="learner-note-text" data-draft-status="learner-note-status" maxlength="2000" placeholder="例如：学习率决定沿负梯度走多远；大步长可能超出局部近似有效范围。"></textarea><p class="status" id="learner-note-status" aria-live="polite">输入后显示自动保存反馈；失败时保留原文。</p></div>
+            <div class="cluster"><button class="btn btn--primary" type="button" data-demo-action="保存笔记">保存笔记</button><button class="btn" type="button" data-demo-action="插入当前段落引用">插入当前段落引用</button></div>
+            <div class="callout callout--error"><span data-icon="alert"></span><div class="callout__content"><h3 class="callout__title">保存失败状态</h3><p>本机数据库暂时不可用。原文仍在编辑器中，重试前不刷新、不覆盖。</p><button class="btn btn--danger-quiet" type="button" data-demo-action="重试保存笔记">重试保存</button></div></div>
+          </section>
+          <section class="card stack" aria-labelledby="review-list-title">
+            <div class="record__heading"><div><p class="eyebrow">REVIEW QUEUE</p><h2 id="review-list-title">待复习</h2></div><span class="badge badge--review">△ 2 项</span></div>
+            <article class="review-record" id="learner-review-gradient"><div class="record__heading"><h3>负梯度与步长</h3><span class="badge badge--review">需复习</span></div><p class="small">我还不能解释为什么方向正确但大步长仍会让损失增大。</p><div class="cluster"><a class="text-link" href="course-reader.html#course-update">回到证据段落</a><button class="btn btn--compact" type="button" data-demo-action="确认已解决">标记已解决</button><button class="btn btn--compact btn--danger-quiet" type="button" data-inline-confirm="delete-review-confirm">删除</button></div><div class="inline-confirm" id="delete-review-confirm" hidden><strong>删除这条复习记录？</strong><p class="small">只删除个人记录，不影响课程内容。</p><div class="cluster"><button class="btn btn--danger" type="button" data-delete-demo="learner-review-gradient">确认删除</button><button class="btn btn--compact" type="button" data-inline-cancel>取消</button></div></div></article>
+            <article class="review-record" id="learner-review-vector"><div class="record__heading"><h3>向量空间的封闭性</h3><span class="badge badge--review">需复习</span></div><p class="small">需要再次对照线性组合公式和一个具体例子。</p><div class="cluster"><a class="text-link" href="theory-reader.html#theory-combination">打开理论笔记</a><button class="btn btn--compact" type="button" data-demo-action="确认已解决">标记已解决</button></div></article>
+            <div class="undo-bar" data-undo-for="learner-review-gradient" hidden><span>已删除“负梯度与步长” · <strong data-undo-count>60</strong> 秒内可撤销</span><button class="btn btn--compact" type="button" data-restore-demo>撤销</button></div>
+          </section>
+        </div>
+
+        <section class="card stack" aria-labelledby="backup-title">
+          <div class="record__heading"><div><p class="eyebrow">BACKUP & RESTORE</p><h2 id="backup-title">备份与恢复</h2></div><span class="badge badge--plain badge--square">JSON 是完整格式</span></div>
+          <p class="muted small">导出包含笔记、复习项、主动学习标记和模型配置引用；不包含课程正文。Markdown 适合阅读，JSON 适合恢复。</p>
+          <div class="cluster"><button class="btn btn--primary" type="button" data-demo-action="导出 JSON">导出 JSON</button><button class="btn" type="button" data-demo-action="导出 Markdown">导出 Markdown</button></div>
+          <form class="field-grid" data-demo-form="JSON 导入校验完成">
+            <div class="field"><label class="field__label" for="learner-import">导入 JSON 备份</label><input class="input file-input" id="learner-import" type="file" accept="application/json,.json" required><p class="field__help">先校验版本和内容指纹，再合并；不会静默覆盖新记录。</p></div>
+            <div class="field"><label class="field__label" for="learner-import-mode">合并策略</label><select class="select" id="learner-import-mode"><option>仅添加本地不存在的记录</option><option>按更新时间询问冲突</option><option>全部替换（危险）</option></select><button class="btn btn--primary" type="submit">校验并预览导入</button></div>
+          </form>
+          <div class="callout callout--learning"><span data-icon="info"></span><div class="callout__content"><h3 class="callout__title">内容版本变化时</h3><p>旧笔记保留，但关联章节如果已变更会标为“来源过期”。导入不会把旧测验答案或掌握状态自动提升为当前证据。</p></div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="preview-section preview-section--compact" aria-labelledby="data-contract-title"><div class="preview-section__heading"><h2 id="data-contract-title">个人数据契约</h2><p>所有个人记录都可以解释、撤销和备份；没有一个按钮会把“浏览过”偷偷升级成“已理解”。</p></div><div class="table-wrap"><table class="data-table"><thead><tr><th>数据</th><th>默认行为</th><th>失败时</th><th>删除时</th></tr></thead><tbody><tr><td>笔记草稿</td><td>输入后自动保存草稿状态</td><td>保留编辑器原文，显示重试</td><td>确认后进入 60 秒撤销窗口</td></tr><tr><td>复习项</td><td>只由学习者主动加入</td><td>不改变已有复习状态</td><td>撤销条恢复同一条记录</td></tr><tr><td>导出备份</td><td>JSON 完整，Markdown 可读</td><td>校验错误不导入任何记录</td><td>导入不删除本地数据</td></tr></tbody></table></div><div class="annotation"><h2>组合配方</h2><div class="component-recipe"><code>record</code><code>textarea</code><code>status</code><code>inline-confirm</code><code>undo-bar</code><code>file-input</code><code>data-table</code></div></div></section>
+    <footer class="preview-footer" data-preview-footer></footer>
+  </main>
+  <script src="../assets/preview.js" defer></script>
+</body>
+</html>

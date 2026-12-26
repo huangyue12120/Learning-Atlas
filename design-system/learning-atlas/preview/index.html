@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Learning Atlas 标准化设计规范与组件组合预览。">
+  <title>Learning Atlas · 设计系统审阅台</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/tokens.css">
+  <link rel="stylesheet" href="./assets/components.css">
+  <link rel="stylesheet" href="./assets/preview.css">
+</head>
+<body>
+  <div id="preview-header"></div>
+  <main class="preview-main" id="main-content">
+    <header class="preview-title">
+      <p class="eyebrow">Learning Atlas / Design System / Review 01</p>
+      <h1>先统一语言，再组合功能。</h1>
+      <p class="preview-title__description">这是一套可直接打开、可交互、可切换明暗主题的设计审阅稿。它把现有功能拆为设计令牌、基础组件和功能组合，不依赖后端，也不修改现有学习应用。</p>
+      <div class="cluster" style="margin-top: var(--space-6)"><a class="btn btn--primary" href="./foundations.html">从设计基础开始 <span aria-hidden="true">→</span></a><a class="btn" href="./patterns/home.html">先看页面组合</a><span class="badge badge--success">12 份规范预览</span></div>
+    </header>
+
+    <section class="callout callout--learning" aria-labelledby="scope-title">
+      <span aria-hidden="true">◎</span>
+      <div class="callout__content"><h2 class="callout__title" id="scope-title">本轮范围与边界</h2><p>保留现有纸感、青绿、琥珀与少量红色的产品气质，重点解决复用和扩展问题。示例里的课程、笔记与模型信息均为演示数据；按钮只演示反馈，不写入学习记录。日期、时间和开关等预置组件是为未来功能预留，并不代表现有产品已提供对应能力。</p></div>
+    </section>
+
+    <section class="preview-section" id="review-order" aria-labelledby="order-title">
+      <div class="preview-section__heading"><h2 id="order-title">建议按以下顺序逐页审阅</h2><p>先确认令牌与组件，再确认组合。修改上游令牌会影响所有页面；修改组件只影响该组件及其组合。</p></div>
+      <div class="page-index">
+        <article class="page-card"><span class="page-card__number">01 / FOUNDATIONS</span><h2>色彩、字体与基础尺度</h2><p>三类颜色职责、三级字阶、4px 间距、圆角、阴影、焦点、动效及三层令牌架构。</p><div class="cluster"><a href="./foundations.html">打开规范 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">02 / ACTIONS</span><h2>按钮、链接与状态标签</h2><p>主/次/幽灵/危险操作，图标位、加载、按下、选中、禁用，以及学习状态的图文双重表达。</p><div class="cluster"><a href="./components-actions.html">打开组件 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">03 / INPUTS</span><h2>输入、选择与日期时间</h2><p>文本框、文本域、搜索、密码、选择器、复选、单选、开关、文件、日期与时间，覆盖错误及禁用状态。</p><div class="cluster"><a href="./components-inputs.html">打开组件 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">04 / CONTENT</span><h2>卡片、正文与内容反馈</h2><p>通知、理论卡、笔记、对话、代码、表格、公式、图示、阅读进度、分页和空/加载/错误状态。</p><div class="cluster"><a href="./components-content.html">打开组件 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">05 / OVERLAYS</span><h2>导航、面板与覆盖层</h2><p>课程导航、标签页、折叠面板、移动端底部抽屉、确认对话框、就地确认和 60 秒撤销条。</p><div class="cluster"><a href="./components-overlays.html">打开组件 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">06 / HOME</span><h2>学习首页组合</h2><p>首页导航、继续学习、课程视觉、Phase 卡片、理论目录、加载/空/错误状态的组件化组合。</p><div class="cluster"><a href="./patterns/home.html">打开页面 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">07 / PRACTICE</span><h2>实践课程阅读页</h2><p>课程目录、正文、理论卡、代码、本地实践、反思、自测与前后课程的完整阅读骨架。</p><div class="cluster"><a href="./patterns/course-reader.html">打开页面 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">08 / THEORY</span><h2>理论阅读与学习工具</h2><p>章节目录、理论正文、浏览位置、已理解/需复习、页面目录与可调宽学习工具面板。</p><div class="cluster"><a href="./patterns/theory-reader.html">打开页面 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">09 / TUTOR</span><h2>苏格拉底式学习助理</h2><p>证据范围、诊断问题、最小提示、完整解释、生成/停止、失败保留草稿与模型配置入口。</p><div class="cluster"><a href="./patterns/tutor.html">打开工作流 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">10 / LEARNER DATA</span><h2>笔记、复习与备份恢复</h2><p>小节关联、自动保存反馈、个人记录、复习解决、危险确认、JSON/Markdown 导出与 JSON 导入。</p><div class="cluster"><a href="./patterns/learner-data.html">打开工作流 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">11 / ASSESSMENT</span><h2>预测、自测与证据反馈</h2><p>读前预测、单选题、未答完整、评分、正确/错误、正文证据、错题待复习、历史与题库变化。</p><div class="cluster"><a href="./patterns/assessment.html">打开工作流 →</a></div></article>
+        <article class="page-card"><span class="page-card__number">12 / SYSTEM</span><h2>系统状态与扩展规则</h2><p>骨架、空目录、加载失败、来源待同步、归档内容，以及新增功能该选什么组件的决策规则。</p><div class="cluster"><a href="./patterns/system-states.html">打开规范 →</a></div></article>
+      </div>
+    </section>
+
+    <section class="preview-section" aria-labelledby="how-title">
+      <div class="preview-section__heading"><h2 id="how-title">审阅时请区分三类决策</h2><p>页面里提供交互是用于体验状态，不要求本轮实现业务逻辑。</p></div>
+      <div class="specimen-grid--three specimen-grid">
+        <article class="card"><span class="badge badge--plain">A · 风格</span><h3>颜色、字体与密度</h3><p class="muted small">例如“标题再收敛一点”“深色背景太冷”。这类意见优先改令牌。</p></article>
+        <article class="card"><span class="badge badge--plain">B · 组件</span><h3>结构、状态与行为</h3><p class="muted small">例如“危险操作要更难误触”“手机底部抽屉需要更高”。这类意见改共享组件。</p></article>
+        <article class="card"><span class="badge badge--plain">C · 组合</span><h3>页面顺序与信息层级</h3><p class="muted small">例如“学习状态应该更靠后”“模型配置不应抢占正文”。这类意见只改对应组合。</p></article>
+      </div>
+      <ul class="review-checklist" style="margin-top: var(--space-6)"><li>页头可切换浅色、深色和跟随系统；审阅记录请标明主题。</li><li>在 375、768、1024、1440px 视口检查；页面已按这些宽度验证。</li><li>用 Tab、Enter、Space、Escape 和方向键体验；组件不依赖 hover 才能操作。</li><li>需要修改时直接写“页码 + 区域 + 期望”，例如“03 / 错误输入 / 帮助文字保留原文”。</li></ul>
+    </section>
+  </main>
+  <p id="preview-global-status" class="status sr-only" role="status" aria-live="polite"></p>
+  <script src="./assets/preview.js" defer></script>
+</body>
+</html>

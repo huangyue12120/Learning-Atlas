@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+  <title>01 · 设计基础 · Learning Atlas</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./assets/tokens.css"><link rel="stylesheet" href="./assets/components.css"><link rel="stylesheet" href="./assets/preview.css">
+</head>
+<body>
+  <div id="preview-header"></div>
+  <main class="preview-main" id="main-content">
+    <header class="preview-title"><p class="eyebrow">01 / Foundations</p><h1>色彩与字体只承担明确的职责。</h1><p class="preview-title__description">沿用现有产品的纸感编辑风格。原始值只在令牌层定义，组件使用语义名；新增功能先复用语义，不为单个页面增加新颜色。</p></header>
+
+    <section class="preview-section" aria-labelledby="architecture-title">
+      <div class="preview-section__heading"><h2 id="architecture-title">三层令牌架构</h2><p>修改原始色值会同时更新两套主题中的引用；修改组件令牌只影响一个组件。</p></div>
+      <div class="specimen"><div class="specimen__label"><span>PRIMITIVE → SEMANTIC → COMPONENT</span><span>单一事实来源</span></div><div class="specimen__body">
+        <div class="specimen-grid--three specimen-grid"><article class="card card--quiet"><p class="eyebrow">01 · Primitive</p><h3>原始值</h3><code class="mono small">--palette-teal-600<br>--palette-paper-0<br>--space-4</code><p class="muted small">只描述“是什么”，不说明用途。业务组件不直接引用。</p></article><article class="card card--quiet"><p class="eyebrow">02 · Semantic</p><h3>语义别名</h3><code class="mono small">--color-primary<br>--color-canvas<br>--color-learning-ink</code><p class="muted small">描述“用来做什么”，在浅色/深色主题中映射到不同原始值。</p></article><article class="card card--quiet"><p class="eyebrow">03 · Component</p><h3>组件令牌</h3><code class="mono small">--button-surface<br>--control-border<br>--reader-measure</code><p class="muted small">组件可以局部覆盖，但默认值只能引用语义令牌。</p></article></div>
+        <div class="code-block" style="margin-top: var(--space-5)"><div class="code-block__header"><span>组件规则 / CSS</span></div><pre><code>.feature-button {
+  <span class="token-keyword">--button-surface</span>: var(--color-primary);
+  <span class="token-keyword">--button-ink</span>: var(--color-on-primary);
+}</code></pre></div>
+      </div></div>
+    </section>
+
+    <section class="preview-section" aria-labelledby="color-title">
+      <div class="preview-section__heading"><h2 id="color-title">主题色与用途</h2><p>青绿 = 导航、主要操作、已确认进度；琥珀 = 学习提示、上下文理论；红色 = 复习、错误和危险操作。任何状态都同时提供文字或形状。</p></div>
+      <div class="color-grid">
+        <article class="color-card"><div class="color-card__swatch" style="--swatch: var(--color-primary)"></div><div class="color-card__body"><strong>主要 / Primary</strong><code>--color-primary</code><p>主按钮、当前项、已理解、进度。避免大面积铺满。</p></div></article>
+        <article class="color-card"><div class="color-card__swatch" style="--swatch: var(--color-learning)"></div><div class="color-card__body"><strong>学习 / Learning</strong><code>--color-learning</code><p>理论卡边线、反思提示。不用于成功或主按钮。</p></div></article>
+        <article class="color-card"><div class="color-card__swatch" style="--swatch: var(--color-review)"></div><div class="color-card__body"><strong>复习 / Review</strong><code>--color-review</code><p>需复习、错误、危险操作；不能仅作装饰。</p></div></article>
+        <article class="color-card"><div class="color-card__swatch" style="--swatch: var(--color-canvas)"></div><div class="color-card__body"><strong>画布 / Canvas</strong><code>--color-canvas</code><p>页面最底层，保持安静，不承载长正文。</p></div></article>
+        <article class="color-card"><div class="color-card__swatch" style="--swatch: var(--color-surface)"></div><div class="color-card__body"><strong>表面 / Surface</strong><code>--color-surface</code><p>阅读、卡片、输入框和面板，不与画布混用语义。</p></div></article>
+        <article class="color-card"><div class="color-card__swatch" style="--swatch: var(--color-ink)"></div><div class="color-card__body"><strong>墨色 / Ink</strong><code>--color-ink</code><p>标题与正文。柔和/次要信息使用 soft / muted。</p></div></article>
+      </div>
+      <div class="specimen" style="margin-top: var(--space-5)"><div class="specimen__label"><span>文本与状态组合</span><span>明暗主题同步检查</span></div><div class="specimen__body"><div class="cluster"><span class="badge badge--success">✓ 已理解</span><span class="badge badge--learning">◐ 学习中</span><span class="badge badge--review">△ 需复习</span><span class="badge">○ 未开始</span><span class="badge badge--error">! 保存失败</span></div><p class="spec-note">徽章的符号与文字始终保留；颜色只是辅助。柔和底色使用对应的 `*-soft`，前景使用 `*-ink`，不要跨状态混搭。</p></div></div>
+    </section>
+
+    <section class="preview-section" aria-labelledby="type-title">
+      <div class="preview-section__heading"><h2 id="type-title">字体家族与使用边界</h2><p>正文与界面以 Atlas Sans SC / 系统中文字体为主；衬线体只用于品牌及理论阅读正文；等宽字体用于代码、路径和紧凑元数据。</p></div>
+      <div class="specimen"><div class="specimen__body">
+        <div class="type-specimen"><div class="type-specimen__meta"><span>DISPLAY / Sans / 600</span><span>32–56px · 1.2</span></div><p style="font-size: var(--text-display); line-height: 1.2; letter-spacing: -.025em">从原理，走到能运行。</p></div>
+        <div class="type-specimen"><div class="type-specimen__meta"><span>PAGE TITLE / Sans / 600</span><span>36–48px · 1.17</span></div><p style="font-size: var(--text-3xl); line-height: 1.2; font-weight: 600">用梯度下降寻找更小的损失</p></div>
+        <div class="type-specimen"><div class="type-specimen__meta"><span>SECTION / Sans / 600</span><span>28px · 1.3</span></div><p style="font-size: var(--text-xl); font-weight: 600">先建立直觉，再检查实现</p></div>
+        <div class="type-specimen"><div class="type-specimen__meta"><span>UI BODY / Sans / 400</span><span>16px · 1.75–1.9</span></div><p style="line-height: 1.85">实践课程帮助你把概念变成可运行的 Python 代码。学习状态只由你主动确认，浏览行为不会被误判为已经掌握。</p></div>
+        <div class="type-specimen"><div class="type-specimen__meta"><span>THEORY PROSE / Serif / 400</span><span>18px · 1.95</span></div><p style="font-family: var(--font-serif); font-size: var(--text-md); line-height: 1.9">A vector space gives us a precise language for direction, distance, and linear combination. 理论正文可使用衬线字体建立连续阅读节奏。</p></div>
+        <div class="type-specimen"><div class="type-specimen__meta"><span>METADATA / Mono / 400</span><span>12–14px · 1.55</span></div><p class="mono">phase 02 · lesson 10 · reviewed zh-CN</p></div>
+        <div class="type-specimen"><div class="type-specimen__meta"><span>CODE / Mono / 400</span><span>14px · 1.75</span></div><p class="mono">learning_rate = 0.01</p></div>
+      </div></div>
+      <div class="usage" style="margin-top: var(--space-5)"><div class="usage__item"><h3>层级规则</h3><ul><li>一个页面只有一个 H1，标题按结构逐级下降。</li><li>中文正文默认 16px，理论长文可用 18px。</li><li>辅助文字最低 12px；关键正文不得使用 muted。</li><li>正文行宽控制在约 60–72 个字符。</li></ul></div><div class="usage__item usage__item--avoid"><h3>不要这样扩展</h3><ul><li>不要为单独页面增加第四种字体。</li><li>不要用字号大小代替语义标题层级。</li><li>不要用全大写等宽字写长段中文。</li><li>不要用超细字重或低对比文字营造“高级感”。</li></ul></div></div>
+    </section>
+
+    <section class="preview-section" aria-labelledby="scale-title">
+      <div class="preview-section__heading"><h2 id="scale-title">间距、形状与动效</h2><p>以 4px 为基础单位；允许 2px 用于焦点偏移和细线。组件密度优先通过令牌调整，不在页面里随意写像素内边距。</p></div>
+      <div class="table-wrap"><table class="data-table token-table"><thead><tr><th>令牌</th><th>值</th><th>主要用途</th></tr></thead><tbody>
+        <tr><td><code>--space-1 / 2 / 3</code></td><td>4 / 8 / 12px</td><td>图标与文字、紧凑标签、控件内部间距</td></tr><tr><td><code>--space-4 / 5 / 6</code></td><td>16 / 20 / 24px</td><td>表单间距、卡片内边距、按钮水平间距</td></tr><tr><td><code>--space-8 / 10 / 12</code></td><td>32 / 40 / 48px</td><td>模块分隔、阅读段落与组件组</td></tr><tr><td><code>--space-16 / 20</code></td><td>64 / 80px</td><td>页面大区块，不用于组件内部</td></tr><tr><td><code>--radius-sm / md</code></td><td>3 / 6px</td><td>大多数控件 / 对话框与移动抽屉</td></tr><tr><td><code>--duration-fast / normal</code></td><td>150 / 200ms</td><td>颜色与反馈 / 形状和位移</td></tr><tr><td><code>--focus-ring</code></td><td>2px 间隙 + 3px 外环</td><td>键盘焦点；不能被移除或遮挡</td></tr><tr><td><code>--reader-measure</code></td><td>68ch</td><td>正文最大行宽；页面示例可局部覆盖</td></tr>
+      </tbody></table></div>
+      <div class="callout" style="margin-top: var(--space-5)"><span aria-hidden="true">i</span><div class="callout__content"><h3 class="callout__title">可访问性是组件的默认能力</h3><p>触控目标原则上至少 44×44px；文字对比度至少 4.5:1；控件轮廓至少 3:1；减少动态效果偏好下，旋转与骨架动画变为静态。新组件必须在默认、hover、focus-visible、active、disabled、selected 之外，根据业务补 loading、error、empty 和 read-only。</p></div></div>
+    </section>
+    <footer class="preview-footer"><a href="./index.html">← 返回审阅目录</a><a href="./components-actions.html">下一页：按钮与链接 →</a></footer>
+  </main>
+  <p id="preview-global-status" class="status sr-only" role="status"></p>
+  <script src="./assets/preview.js" defer></script>
+</body>
+</html>

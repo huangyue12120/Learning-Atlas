@@ -13,9 +13,9 @@ npm run dev
 
 然后打开 <http://127.0.0.1:4173>。
 
-当前版本为 **v0.37.0**（2026-12-25）。本版完成 R2–R4：独立理论笔记、待复习与草稿、流式理论学习助理，以及向量空间、优化、抽样 3 篇共 9 题的理论自测试点。实践主线与理论数据仍相互隔离。译文与上游快照沿用 v0.35.0：实践主线开放 Phase 0–19 的全部 542 节课程，实践正式回看证据为 707/2362；理论目录包含 26 章、139 篇 target 笔记，其中 95 篇提供版本化中文译文、9 篇保留历史归档、44 篇暂以英文原文呈现。
+当前版本为 **v0.38.0**（2026-12-26）。本版在 v0.37.0 的理论学习能力之上完成 Learning Atlas 前端视觉与交互重设计：实践与理论阅读器统一为目录、正文和学习工具三段式布局，桌面端保留可调宽面板，窄屏改用带焦点约束的抽屉。实践主线与理论数据仍相互隔离；本版不新增课程或理论内容、不改变学习数据 schema，也不改变 API 契约。译文与上游快照沿用 v0.35.0：实践主线开放 Phase 0–19 的全部 542 节课程，实践正式回看证据为 707/2362；理论目录包含 26 章、139 篇 target 笔记，其中 95 篇提供版本化中文译文、9 篇保留历史归档、44 篇暂以英文原文呈现。
 
-实践阅读器支持按课恢复草稿、测验选项与阅读位置，提供读前预测、课末自测、待复习和支持流式输出的本地学习助理。理论阅读器保留目录筛选、连续阅读、阅读恢复、显式学习标记与 Mermaid，并在“学习工具”中独立保存笔记、复习项和对话；试点篇目还提供预测、自测与正文证据回看。浏览百分比和测验分数都不代表掌握。个人数据保存在本机 SQLite，可导出 schema 6 JSON 备份并兼容 schema 3/4/5 导入；删除和导入提供限时撤销。内容范围与来源见[内容清单](docs/content-manifest.md)，本次发布与历史变更见[发布说明](docs/release-notes.md)。
+实践阅读器支持按课恢复草稿、测验选项与阅读位置，提供读前预测、课末自测、待复习和支持流式输出的本地学习助理。理论阅读器保留目录筛选、连续阅读、阅读恢复、显式学习标记与 Mermaid，并在“学习工具”中独立保存笔记、复习项和对话；试点篇目还提供预测、自测与正文证据回看。新版页面统一使用 Learning Atlas 设计令牌、响应式导航、互斥辅助面板、Escape 关闭、背景 `inert` 和焦点返回。浏览百分比和测验分数都不代表掌握。个人数据保存在本机 SQLite，可导出 schema 6 JSON 备份并兼容 schema 3/4/5 导入；删除和导入提供限时撤销。内容范围与来源见[内容清单](docs/content-manifest.md)，本次发布与历史变更见[发布说明](docs/release-notes.md)。
 
 ## 为什么使用它
 
@@ -88,6 +88,7 @@ content/
   workspace-templates/     供学习者复制的 Python 工作区模板
   explorations/            可选 marimo 探索模板
 docs/                      内容清单、首次使用说明、发布说明与 ADR
+design-system/learning-atlas/  Learning Atlas 令牌、组件与页面审阅预览源
 scripts/                   内容结构、来源指纹、覆盖率和仓库卫生校验器
 ai-engineering-from-scratch/  上游实践课程库（Git submodule）
 maths-cs-ai-compendium/      上游理论知识库（Git submodule）
@@ -166,7 +167,7 @@ GitHub Actions 的命名采用统一的 `<类别> / <动作与对象>` 形式：
 
 ---
 
-发布信息、已知限制和备份建议请参阅 [v0.37.0 发布说明](docs/release-notes.md)。
+发布信息、已知限制和备份建议请参阅 [v0.38.0 发布说明](docs/release-notes.md)。
 
 
 Python 依赖也可用 uv 按需安装：根目录 `uv sync --locked` 只安装 marimo、NumPy、Matplotlib 及其依赖；需要时使用 `uv sync --locked --extra math`、`--extra deep-learning`、`--extra audio` 等。根环境使用 `.python-version` 指定的 Python 3.14，不需要为了阅读课程安装训练框架。P19 的训练课使用 `--extra deep-learning`（含 safetensors），压缩/HDF5 语料课使用 `--extra data`（含 zstandard、h5py）；分布式示例需要本机通信，涉及 fork 的入口在 Linux / WSL 运行。完整依赖组与性能说明见[本轮建议项记录](docs/review-followups.md)。

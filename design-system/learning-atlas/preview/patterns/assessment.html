@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+  <meta name="description" content="Learning Atlas 读前预测、自测评分、正文证据和复习反馈组合。"><title>11 · 预测、自测与证据 · Learning Atlas</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/tokens.css"><link rel="stylesheet" href="../assets/components.css"><link rel="stylesheet" href="../assets/preview.css">
+</head>
+<body>
+  <div id="preview-header"></div>
+  <main class="pattern-page__main" id="main-content">
+    <header class="pattern-page__intro"><div><p class="eyebrow">11 / Pattern · Assessment</p><h1>预测、自测与证据反馈</h1><p>读前预测不计分；自测只在有独立审核题目时出现。评分反馈帮助回到正文，不自动改变掌握状态。</p></div><a class="btn" href="theory-reader.html">返回理论阅读 →</a></header>
+
+    <section class="pattern-canvas" aria-label="预测与自测组合">
+      <div class="pattern-label">DEFAULT · 读前预测 / 三道自测 / 未答错误 / 评分 / 证据 / 复习记录</div>
+      <header class="app-header"><a class="app-header__brand" href="theory-reader.html">Learning Atlas</a><span class="app-header__meta muted small">独立审核题库 · 向量空间试点</span><div class="app-header__actions"><a class="btn btn--ghost" href="course-reader.html">实践课程</a><a class="btn" href="learner-data.html">我的记录</a></div></header>
+      <div class="pattern-canvas__body stack">
+        <section class="callout callout--learning" aria-labelledby="prediction-title"><span data-icon="book"></span><div class="callout__content"><h2 class="callout__title" id="prediction-title">读前预测 · 不计分</h2><p>如果两个向量都属于同一向量空间，它们的线性组合是否仍属于该空间？先记录你当前的直觉，读完后再比较。</p><div class="field"><label class="field__label" for="prediction-text">我的预测</label><textarea class="textarea" id="prediction-text" data-draft-status="prediction-status" placeholder="我认为……因为……"></textarea><p class="status" id="prediction-status" aria-live="polite">预测不会进入评分，也不会自动标记已理解。</p></div></div></section>
+
+        <form class="quiz" data-demo-quiz>
+          <div class="record__heading"><div><p class="eyebrow">CHECKPOINT · 3 QUESTIONS</p><h2>检查关键理解</h2></div><span class="badge badge--plain badge--square">示例题库 v1.2</span></div>
+          <p class="status" data-quiz-status aria-live="polite">每题选择一个答案，再提交查看证据。</p>
+          <fieldset class="fieldset" data-question="q1" data-answer="b" tabindex="-1"><legend>1. 线性组合 u = a·v + b·w 最重要的前提是什么？</legend><label class="choice choice--box"><input type="radio" name="q1" value="a"><span class="choice__text"><strong>a. a 和 b 必须相等</strong><span class="choice__hint">系数相等并不是封闭性的要求。</span></span></label><label class="choice choice--box"><input type="radio" name="q1" value="b"><span class="choice__text"><strong>b. v、w 属于同一向量空间且空间对运算封闭</strong><span class="choice__hint">这让结果仍能留在该空间中。</span></span></label><label class="choice choice--box"><input type="radio" name="q1" value="c"><span class="choice__text"><strong>c. v 和 w 必须是单位向量</strong><span class="choice__hint">单位长度不是必要条件。</span></span></label></fieldset>
+          <fieldset class="fieldset" data-question="q2" data-answer="c" tabindex="-1"><legend>2. 梯度在参数空间中表达什么？</legend><label class="choice choice--box"><input type="radio" name="q2" value="a"><span class="choice__text"><strong>a. 一次训练的最终准确率</strong><span class="choice__hint">准确率是评估结果，不是梯度。</span></span></label><label class="choice choice--box"><input type="radio" name="q2" value="b"><span class="choice__text"><strong>b. 任意步长都保证下降的方向</strong><span class="choice__hint">大步长可能超出局部近似。</span></span></label><label class="choice choice--box"><input type="radio" name="q2" value="c"><span class="choice__text"><strong>c. 多变量函数偏导数组成的局部方向信息</strong><span class="choice__hint">它描述局部变化率。</span></span></label></fieldset>
+          <fieldset class="fieldset" data-question="q3" data-answer="a" tabindex="-1"><legend>3. 为什么过大的学习率可能让损失反而上升？</legend><label class="choice choice--box"><input type="radio" name="q3" value="a"><span class="choice__text"><strong>a. 更新超出局部线性近似有效范围</strong><span class="choice__hint">方向正确不等于任意距离都安全。</span></span></label><label class="choice choice--box"><input type="radio" name="q3" value="b"><span class="choice__text"><strong>b. 梯度一定会变成零</strong><span class="choice__hint">学习率不会直接把梯度设为零。</span></span></label><label class="choice choice--box"><input type="radio" name="q3" value="c"><span class="choice__text"><strong>c. 参数更新不再使用梯度</strong><span class="choice__hint">更新公式仍然使用梯度。</span></span></label></fieldset>
+          <div class="cluster"><button class="btn btn--primary" type="submit">提交并查看反馈</button><button class="btn" type="reset">重置示例作答</button></div>
+          <div class="stack" data-quiz-result hidden>
+            <article class="quiz-result" data-result-for="q1"><h3 data-answer-heading>回答结果</h3><p data-selected-answer></p><blockquote>证据：向量空间需要对加法和标量乘法封闭，因此同一空间中的线性组合仍在该空间。</blockquote><a class="text-link" data-evidence-link href="#assessment-evidence">回到正文证据 →</a></article>
+            <article class="quiz-result" data-result-for="q2"><h3 data-answer-heading>回答结果</h3><p data-selected-answer></p><blockquote>证据：梯度由偏导数组成，表示局部变化方向；它不单独决定安全步长。</blockquote><a class="text-link" data-evidence-link href="#assessment-evidence">回到正文证据 →</a></article>
+            <article class="quiz-result" data-result-for="q3"><h3 data-answer-heading>回答结果</h3><p data-selected-answer></p><blockquote>证据：一阶近似只在邻域内可靠；步长过大时，实际函数值可能偏离近似并上升。</blockquote><a class="text-link" data-evidence-link href="#assessment-evidence">回到正文证据 →</a></article>
+            <div class="callout callout--error"><span data-icon="alert"></span><div class="callout__content"><h3 class="callout__title">下一步由你决定</h3><p>错题可以加入待复习，但评分不会自动改变掌握状态。</p><div class="cluster"><button class="btn btn--danger-quiet" type="button" data-demo-action="加入待复习">加入待复习</button><button class="btn" type="button" data-demo-action="保存本次结果">保存本次结果</button></div></div></div>
+          </div>
+        </form>
+        <section class="card stack" id="assessment-evidence" tabindex="-1" aria-labelledby="assessment-evidence-title"><div class="record__heading"><div><p class="eyebrow">EVIDENCE & HISTORY</p><h2 id="assessment-evidence-title">正文证据与历史</h2></div><span class="badge badge--success">✓ 证据可追溯</span></div><div class="evidence-source"><strong>本次题目引用</strong><p>chapter 01 · 向量空间 · “线性组合与封闭性”；chapter 03 · 微积分 · “从向量到梯度”。每个反馈只引用已审阅段落。</p></div><div class="table-wrap"><table class="data-table"><thead><tr><th>时间</th><th>题库版本</th><th>得分</th><th>下一步</th></tr></thead><tbody><tr><td>今天 09:40</td><td>v1.1</td><td>2 / 3</td><td><span class="badge badge--review">△ 复习 q3</span></td></tr><tr><td>昨天 18:20</td><td>v1.0</td><td>3 / 3</td><td><span class="badge badge--success">✓ 已保存</span></td></tr></tbody></table></div><div class="callout callout--learning"><span data-icon="info"></span><div class="callout__content"><h3 class="callout__title">题库变化不会重写历史</h3><p>新题目或修订答案会生成新版本；历史结果保留原题目快照，并明确显示版本号。</p></div></div></section>
+      </div>
+    </section>
+
+    <section class="preview-section preview-section--compact" aria-labelledby="assessment-boundary-title"><div class="preview-section__heading"><h2 id="assessment-boundary-title">测验边界</h2><p>题目必须有独立审核和正文证据；没有题库的章节显示可解释的空状态，而不是伪造“已完成”。</p></div><div class="specimen-grid"><div class="empty-state"><span class="empty-state__mark" aria-hidden="true">○</span><h3>本章节尚无独立审核测验</h3><p class="small muted">正文中的练习仍可阅读，但不会出现在计分历史中。</p><a class="btn" href="theory-reader.html">返回理论阅读</a></div><div class="callout callout--error"><span data-icon="alert"></span><div class="callout__content"><h3 class="callout__title">评分服务不可用</h3><p>本地题库没有加载完成。已作答选项保留，可重试加载或导出当前答案。</p><div class="cluster"><button class="btn btn--danger-quiet" type="button" data-demo-action="重试加载题库">重试</button><button class="btn" type="button" data-demo-action="导出未评分答案">导出答案</button></div></div></div></div><div class="annotation"><h2>组合配方</h2><div class="component-recipe"><code>callout--learning</code><code>quiz</code><code>fieldset</code><code>choice--box</code><code>quiz-result</code><code>evidence-source</code><code>data-table</code></div></div></section>
+    <footer class="preview-footer" data-preview-footer></footer>
+  </main>
+  <script src="../assets/preview.js" defer></script>
+</body>
+</html>
